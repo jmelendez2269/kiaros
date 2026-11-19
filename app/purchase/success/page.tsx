@@ -81,6 +81,37 @@ export default async function PurchaseSuccessPage({ searchParams }: Props) {
       );
     }
 
+    if (result.earlyRenewal) {
+      const renewal = result.earlyRenewal;
+      const longDate = (date: string) =>
+        new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(
+          new Date(`${date}T12:00:00.000Z`)
+        );
+      return (
+        <div className="page-wrapper">
+          <div className="container py-12 md:py-16">
+            <div className="shell-panel-hero p-8 md:p-10">
+              <p className="shell-kicker mb-4">Renewed</p>
+              <h1 className="shell-hero-title max-w-3xl">Your {renewal.planYear} Blueprint is open.</h1>
+              <p className="shell-prose-lead mt-4">
+                Your new year runs {longDate(renewal.startsAt)} to {longDate(renewal.endsAt)}, beginning the day your
+                current one ends, so no days are lost. It renews on {longDate(renewal.nextChargeOn)} at the same price,
+                and you can cancel anytime.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href={`/blueprint?year=${renewal.planYear}`}
+                  className="inline-flex items-center rounded-full bg-leather-300 px-5 py-3 text-sm font-semibold text-stone-950"
+                >
+                  Go to my {renewal.planYear} Blueprint →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     // COPY: voice-approved 2026-09-24
     const bodyText = result.accessPlan === "monthly"
       ? `Checkout is complete. Your monthly ${BRAND.product} access is active, with the current Blueprint week plus the next four weeks available, and is linked to ${result.email}.`

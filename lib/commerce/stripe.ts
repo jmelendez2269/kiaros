@@ -22,6 +22,22 @@ import { getNextPlannerYear } from "@/lib/commerce/planner-year";
 import { buildAnnualEntitlementRecord, toISODate } from "@/lib/commerce/entitlements";
 import { buildSubscriptionCancelMetadata } from "@/lib/commerce/subscription-cancel-metadata";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import type { YearAheadOffer } from "@/lib/commerce/capabilities";
+import {
+  accessPlanFromRecurringInterval,
+  buildEarlyRenewalCheckoutParams,
+  buildEarlyRenewalMetadata,
+  buildRenewalDeferralParams,
+  buildRenewalSubscriptionParams,
+  buildSwitchToYearlyParams,
+  buildSwitchToYearlyPreviewParams,
+  buildYearlyPriceParams,
+  computeSwitchedYearlyWindow,
+  parseEarlyRenewalMetadata,
+  stripeTimestampToISODate,
+  summarizeSwitchPreview,
+  yearlyPriceLookupKey,
+} from "@/lib/commerce/year-ahead-billing";
 import { BRAND } from "@/lib/brand";
 import { sendMetaPurchaseEvent } from "@/lib/analytics/meta-capi";
 
@@ -734,7 +750,22 @@ export async function fulfillCheckoutSession(params: {
       userProfileId: result.userProfileId,
       orderId: null,
       entitlementId: null,
+      earlyRenewal: null,
     };
+  }
+
+  if (parseEarlyRenewalMetadata(session.metadata)) {
+    const renewal = await fulfillEarlyRenewalCheckout({ session, clerkUserId: params.clerkUserId });
+    await sendMetaPurchaseEvent({
+      eventId: `purchase_${session.id}`,
+      email: renewal.email,
+      valueCents: session.amount_total ?? 0,
+      currency: session.currency ?? "usd",
+      eventSourceUrl: process.env.NEXT_PUBLIC_APP_URL
+        ? `${process.env.NEXT_PUBLIC_APP_URL}/purchase/success`
+        : undefined,
+    });
+    return renewal;
   }
 
   const accessPlan = parseAccessPlan(session.metadata?.access_plan);
@@ -753,7 +784,7 @@ export async function fulfillCheckoutSession(params: {
       : undefined,
   });
 
-  return result;
+  return { ...result, earlyRenewal: null };
 }
 
 export async function finalizeCheckoutSession(params: {
@@ -791,7 +822,13 @@ export async function syncSubscriptionEntitlement(subscription: Stripe.Subscript
     return { synced: false, reason: "order_not_found" as const };
   }
 
-  const accessPlan = parseAccessPlan(order.access_plan) ?? "monthly";
+  // A monthly subscription moved to a yearly price (switch to yearly) is
+  // recorded as yearly here too, so the webhook and the switch route agree.
+  const billedPlan = accessPlanFromRecurringInterval(subscriptionItem?.price.recurring?.interval);
+  if (billedPlan === "yearly" && order.access_plan === "monthly") {
+    await applyYearlySwitch({ orderId: order.id, subscription });
+  }
+  const accessPlan = billedPlan ?? parseAccessPlan(order.access_plan) ?? "monthly";
 
   await supabase
     .from("direct_purchase_orders")
@@ -944,4 +981,413 @@ export async function syncInvoiceSubscription(invoice: Stripe.Invoice) {
   }
 
   return syncSubscriptionEntitlement(subscription);
+}
+
+// ── The year ahead: renewing early and switching to yearly ─────────────────
+// Parameters are built in lib/commerce/year-ahead-billing.ts (pure, tested);
+// this section only sends them and records the result.
+
+const LIVE_SUBSCRIPTION_STATUSES = new Set<Stripe.Subscription.Status>(["active", "trialing", "past_due"]);
+
+function toYearlyTierPricing(tier: CommerceTier) {
+  return {
+    key: tier.key,
+    name: tier.name,
+    annualPriceCents: tier.annualPriceCents,
+    oracleEnabled: tier.oracleEnabled,
+  };
+}
+
+/** One recurring yearly Price per tier and amount, found by lookup key or created once. */
+async function getOrCreateYearlyPrice(tier: CommerceTier): Promise<string> {
+  const stripe = getStripeClient();
+  const pricing = toYearlyTierPricing(tier);
+  const existing = await stripe.prices.list({
+    lookup_keys: [yearlyPriceLookupKey(pricing)],
+    active: true,
+    limit: 1,
+  });
+  if (existing.data[0]) return existing.data[0].id;
+  const created = await stripe.prices.create(buildYearlyPriceParams(pricing));
+  return created.id;
+}
+
+async function findLatestStripeCustomerId(userProfileId: string): Promise<string | null> {
+  const { data } = await createAdminSupabase()
+    .from("direct_purchase_orders")
+    .select("stripe_customer_id")
+    .eq("user_id", userProfileId)
+    .not("stripe_customer_id", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data?.stripe_customer_id ?? null;
+}
+
+/** The Stripe order and subscription behind an entitlement, when it has one. */
+async function loadEntitlementBilling(userProfileId: string, entitlementId: string) {
+  const supabase = createAdminSupabase();
+  const { data: entitlement } = await supabase
+    .from("product_entitlements")
+    .select("id, user_id, source, source_order_id, product_tier, access_plan, starts_at, ends_at, status")
+    .eq("id", entitlementId)
+    .eq("user_id", userProfileId)
+    .maybeSingle();
+  if (!entitlement) return null;
+
+  if (entitlement.source !== "stripe" || !entitlement.source_order_id) {
+    return { entitlement, order: null };
+  }
+
+  const { data: order } = await supabase
+    .from("direct_purchase_orders")
+    .select("id, metadata, access_plan, stripe_customer_id, stripe_subscription_id")
+    .eq("id", entitlement.source_order_id)
+    .maybeSingle();
+  return { entitlement, order: order ?? null };
+}
+
+export async function createEarlyRenewalCheckoutSession(params: {
+  clerkUserId: string;
+  customerEmail: string;
+  userProfileId: string;
+  offer: Extract<YearAheadOffer, { kind: "renew" }>;
+}) {
+  if (!params.offer.entitlementId) {
+    throw new Error("We couldn't find the membership to renew.");
+  }
+  const tier = getCommerceTier(parseCommerceTierKey(params.offer.productTier) ?? "planner");
+  const stripeCustomerId = await findLatestStripeCustomerId(params.userProfileId);
+
+  return getStripeClient().checkout.sessions.create(
+    buildEarlyRenewalCheckoutParams({
+      tier: toYearlyTierPricing(tier),
+      planYear: params.offer.planYear,
+      renewsEntitlementId: params.offer.entitlementId,
+      renewal: params.offer.renewal,
+      clerkUserId: params.clerkUserId,
+      customerEmail: params.customerEmail,
+      stripeCustomerId,
+      appUrl: getAppUrl(),
+    })
+  );
+}
+
+/**
+ * Records a paid early renewal: a yearly entitlement for the new term (which
+ * opens its planner year at once), and a yearly subscription whose next
+ * charge is the day after that term ends. Safe to run twice for one session.
+ */
+async function fulfillEarlyRenewalCheckout(params: {
+  session: Stripe.Checkout.Session;
+  clerkUserId?: string;
+}) {
+  const supabase = createAdminSupabase();
+  const stripe = getStripeClient();
+  const { session } = params;
+
+  if (params.clerkUserId && session.client_reference_id !== params.clerkUserId) {
+    throw new Error("This checkout session does not belong to the signed-in user.");
+  }
+  if (session.payment_status !== "paid") {
+    throw new Error("This checkout session has not been paid yet.");
+  }
+  const renewalMeta = parseEarlyRenewalMetadata(session.metadata);
+  const tierKey = parseCommerceTierKey(renewalMeta?.productTier);
+  const clerkUserId = session.client_reference_id;
+  if (!renewalMeta || !tierKey || !clerkUserId) {
+    throw new Error("The renewal is missing its details. Nothing was changed; please contact us.");
+  }
+  const tier = getCommerceTier(tierKey);
+
+  const { data: profile, error: profileError } = await supabase
+    .from("user_profiles")
+    .select("id, email, onboarding_completed_at, profile_setup_completed_at")
+    .eq("clerk_user_id", clerkUserId)
+    .single();
+  if (profileError || !profile) {
+    throw new Error(`Your ${BRAND.product} profile is not ready yet. Please try again.`);
+  }
+
+  const customerId = getStripeId(session.customer);
+  if (!customerId) {
+    throw new Error("The renewal is missing its billing account.");
+  }
+
+  const paymentIntentId = getStripeId(session.payment_intent);
+  const paymentIntent = paymentIntentId ? await stripe.paymentIntents.retrieve(paymentIntentId) : null;
+  const paymentMethodId = getStripeId(paymentIntent?.payment_method ?? null);
+
+  const purchasedAt = session.created
+    ? new Date(session.created * 1000).toISOString()
+    : new Date().toISOString();
+  const metadataForStripe = buildEarlyRenewalMetadata({
+    tier: toYearlyTierPricing(tier),
+    planYear: renewalMeta.planYear,
+    renewsEntitlementId: renewalMeta.renewsEntitlementId,
+    renewal: renewalMeta.renewal,
+  });
+
+  const { data: existingOrder } = await supabase
+    .from("direct_purchase_orders")
+    .select("id, stripe_subscription_id")
+    .eq("stripe_checkout_session_id", session.id)
+    .maybeSingle();
+
+  // 1. Move or start the yearly subscription (skipped if a previous run already did).
+  let subscriptionId = existingOrder?.stripe_subscription_id ?? null;
+  if (!subscriptionId) {
+    const renewed = await loadEntitlementBilling(profile.id, renewalMeta.renewsEntitlementId);
+    const liveSubscription = renewed?.order?.stripe_subscription_id
+      ? await retrieveSubscription(renewed.order.stripe_subscription_id).catch(() => null)
+      : null;
+
+    if (liveSubscription && LIVE_SUBSCRIPTION_STATUSES.has(liveSubscription.status)) {
+      const updated = await stripe.subscriptions.update(liveSubscription.id, {
+        ...buildRenewalDeferralParams(renewalMeta.renewal, metadataForStripe),
+        ...(paymentMethodId ? { default_payment_method: paymentMethodId } : {}),
+      });
+      subscriptionId = updated.id;
+    } else {
+      if (!paymentMethodId) {
+        throw new Error("The renewal is missing a saved card for next year's renewal.");
+      }
+      const created = await stripe.subscriptions.create(
+        buildRenewalSubscriptionParams({
+          customerId,
+          paymentMethodId,
+          yearlyPriceId: await getOrCreateYearlyPrice(tier),
+          renewal: renewalMeta.renewal,
+          metadata: metadataForStripe,
+          description: `${tier.name} annual access`,
+        }),
+        { idempotencyKey: `early-renewal-subscription-${session.id}` }
+      );
+      subscriptionId = created.id;
+    }
+  }
+
+  const subscription = await retrieveSubscription(subscriptionId);
+  const subscriptionItem = getSubscriptionItem(subscription);
+
+  // 2. The order, keyed on the checkout session.
+  const { data: order, error: orderError } = await supabase
+    .from("direct_purchase_orders")
+    .upsert(
+      {
+        clerk_user_id: clerkUserId,
+        user_id: profile.id,
+        purchaser_email: session.customer_details?.email ?? session.customer_email ?? profile.email,
+        product_tier: tier.key,
+        planner_year: renewalMeta.planYear,
+        oracle_enabled: tier.oracleEnabled,
+        access_plan: "yearly",
+        stripe_checkout_session_id: session.id,
+        stripe_payment_intent_id: paymentIntentId,
+        stripe_customer_id: customerId,
+        stripe_subscription_id: subscription.id,
+        stripe_subscription_item_id: subscriptionItem?.id ?? null,
+        stripe_price_id: subscriptionItem?.price.id ?? null,
+        amount_subtotal_cents: session.amount_subtotal ?? tier.annualPriceCents,
+        amount_total_cents: session.amount_total ?? tier.annualPriceCents,
+        currency: session.currency ?? "usd",
+        status: "paid",
+        purchased_at: purchasedAt,
+        metadata: {
+          checkout_session_id: session.id,
+          payment_status: session.payment_status,
+          subscription_status: subscription.status,
+          ...metadataForStripe,
+        },
+      },
+      { onConflict: "stripe_checkout_session_id" }
+    )
+    .select("id")
+    .single();
+  if (orderError || !order) {
+    throw new Error("We couldn't save your renewal record yet.");
+  }
+
+  // 3. The new term. It starts the day after the current one ends; until then
+  //    it is "scheduled" and opens its planner year's Blueprint at once.
+  const { data: entitlement, error: entitlementError } = await supabase
+    .from("product_entitlements")
+    .upsert(
+      {
+        user_id: profile.id,
+        source: "stripe",
+        source_order_id: order.id,
+        product_tier: tier.key,
+        planner_year: renewalMeta.planYear,
+        oracle_enabled: tier.oracleEnabled,
+        starts_at: renewalMeta.renewal.startsAt,
+        ends_at: renewalMeta.renewal.endsAt,
+        access_plan: "yearly",
+        status: "active",
+      },
+      { onConflict: "source,source_order_id" }
+    )
+    .select("id")
+    .single();
+  if (entitlementError || !entitlement) {
+    throw new Error("We couldn't record your renewal yet.");
+  }
+
+  await supabase.from("direct_purchase_orders").update({ status: "activated" }).eq("id", order.id);
+
+  return {
+    tier,
+    email: profile.email,
+    accessPlan: "yearly" as const,
+    isRenewal: true,
+    profileSetupComplete: !!profile.profile_setup_completed_at,
+    userProfileId: profile.id,
+    orderId: order.id,
+    entitlementId: entitlement.id,
+    earlyRenewal: {
+      planYear: renewalMeta.planYear,
+      startsAt: renewalMeta.renewal.startsAt,
+      endsAt: renewalMeta.renewal.endsAt,
+      nextChargeOn: renewalMeta.renewal.nextChargeOn,
+    },
+  };
+}
+
+type SwitchContext = {
+  tier: CommerceTier;
+  subscription: Stripe.Subscription;
+  subscriptionItem: Stripe.SubscriptionItem;
+  customerId: string;
+  orderId: string;
+  yearlyPriceId: string;
+};
+
+async function loadSwitchContext(userProfileId: string, entitlementId: string): Promise<SwitchContext> {
+  const billing = await loadEntitlementBilling(userProfileId, entitlementId);
+  if (!billing?.order?.stripe_subscription_id) {
+    throw new Error("We couldn't find your monthly subscription.");
+  }
+  const subscription = await retrieveSubscription(billing.order.stripe_subscription_id);
+  const subscriptionItem = getSubscriptionItem(subscription);
+  const customerId = getStripeId(subscription.customer);
+  if (!subscriptionItem || !customerId || !LIVE_SUBSCRIPTION_STATUSES.has(subscription.status)) {
+    throw new Error("Your monthly subscription isn't active, so it can't be switched.");
+  }
+  if (subscriptionItem.price.recurring?.interval !== "month") {
+    throw new Error("Your subscription is already yearly.");
+  }
+  const tier = getCommerceTier(parseCommerceTierKey(billing.entitlement.product_tier) ?? "planner");
+  return {
+    tier,
+    subscription,
+    subscriptionItem,
+    customerId,
+    orderId: billing.order.id,
+    yearlyPriceId: await getOrCreateYearlyPrice(tier),
+  };
+}
+
+/** What switching to yearly would charge today, after the credit for this month's unused days. */
+export async function previewSwitchToYearly(params: { userProfileId: string; entitlementId: string }) {
+  const context = await loadSwitchContext(params.userProfileId, params.entitlementId);
+  const prorationDate = Math.floor(Date.now() / 1000);
+  const preview = await getStripeClient().invoices.createPreview(
+    buildSwitchToYearlyPreviewParams({
+      customerId: context.customerId,
+      subscriptionId: context.subscription.id,
+      subscriptionItemId: context.subscriptionItem.id,
+      yearlyPriceId: context.yearlyPriceId,
+      prorationDate,
+    })
+  );
+  return {
+    prorationDate,
+    tier: context.tier,
+    quote: summarizeSwitchPreview(
+      preview.lines.data.map((line) => ({ amount: line.amount })),
+      preview.amount_due,
+      context.tier.annualPriceCents
+    ),
+  };
+}
+
+/**
+ * Moves a monthly subscription to yearly. Stripe charges the yearly price now,
+ * less the unused days of this month; a failed card leaves it monthly. The
+ * order and entitlement become yearly from today.
+ */
+export async function switchToYearly(params: {
+  userProfileId: string;
+  entitlementId: string;
+  prorationDate: number;
+}) {
+  const context = await loadSwitchContext(params.userProfileId, params.entitlementId);
+  const updated = await getStripeClient().subscriptions.update(
+    context.subscription.id,
+    buildSwitchToYearlyParams({
+      subscriptionItemId: context.subscriptionItem.id,
+      yearlyPriceId: context.yearlyPriceId,
+      prorationDate: params.prorationDate,
+      metadata: { ...buildTierMetadata(context.tier, "yearly"), switched_from: "monthly" },
+    }),
+    { idempotencyKey: `switch-to-yearly-${context.subscription.id}-${params.prorationDate}` }
+  );
+  const subscription = await retrieveSubscription(updated.id);
+  await applyYearlySwitch({ orderId: context.orderId, subscription });
+  return { tier: context.tier };
+}
+
+/**
+ * Records a monthly subscription that is now billed yearly. Idempotent: the
+ * switch route and the subscription webhook both call it.
+ */
+async function applyYearlySwitch(params: { orderId: string; subscription: Stripe.Subscription }) {
+  const supabase = createAdminSupabase();
+  const subscriptionItem = getSubscriptionItem(params.subscription);
+  const today = toISODate(new Date());
+  const periodEnd = subscriptionItem?.current_period_end
+    ? stripeTimestampToISODate(subscriptionItem.current_period_end)
+    : null;
+  const window = computeSwitchedYearlyWindow(today, periodEnd);
+
+  const { data: order } = await supabase
+    .from("direct_purchase_orders")
+    .select("id, metadata, access_plan")
+    .eq("id", params.orderId)
+    .maybeSingle();
+  if (!order) return;
+
+  const { data: entitlement } = await supabase
+    .from("product_entitlements")
+    .select("id, access_plan, status")
+    .eq("source", "stripe")
+    .eq("source_order_id", order.id)
+    .maybeSingle();
+
+  if (order.access_plan !== "yearly") {
+    await supabase
+      .from("direct_purchase_orders")
+      .update({
+        access_plan: "yearly",
+        stripe_price_id: subscriptionItem?.price.id ?? null,
+        metadata: {
+          ...(typeof order.metadata === "object" && order.metadata ? order.metadata : {}),
+          access_plan: "yearly",
+          switched_from_monthly_at: today,
+        },
+      })
+      .eq("id", order.id);
+  }
+
+  if (entitlement && entitlement.access_plan !== "yearly" && entitlement.status !== "revoked") {
+    await supabase
+      .from("product_entitlements")
+      .update({
+        access_plan: "yearly",
+        starts_at: window.startsAt,
+        ends_at: window.endsAt,
+        status: "active",
+      })
+      .eq("id", entitlement.id);
+  }
 }

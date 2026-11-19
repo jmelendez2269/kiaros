@@ -7,6 +7,7 @@ import {
   resolveAccessCapabilities,
   resolveCapabilityEntitlementState,
   type AccessCapabilities,
+  type CapabilityEntitlement,
 } from "./capabilities";
 
 export type ProductEntitlementRow = Tables<"product_entitlements">;
@@ -112,6 +113,28 @@ export function resolveEntitlement(
   };
 }
 
+/** Entitlement rows in the shape the capability rules read, with the subscription flag resolved. */
+export function toCapabilityEntitlements(
+  entitlements: readonly ProductEntitlementRecord[],
+  orderSubscriptionMap: Map<string, boolean> = new Map(),
+): CapabilityEntitlement[] {
+  return entitlements.map((entitlement) => ({
+    id: entitlement.id,
+    productTier: entitlement.product_tier,
+    accessPlan: getAccessPlan(entitlement.access_plan),
+    endsAt: entitlement.ends_at,
+    oracleEnabled: entitlement.oracle_enabled,
+    plannerYear: entitlement.planner_year,
+    source: entitlement.source,
+    startsAt: entitlement.starts_at,
+    status: entitlement.status,
+    isSubscription:
+      entitlement.source === "stripe" && entitlement.source_order_id
+        ? orderSubscriptionMap.get(entitlement.source_order_id) ?? false
+        : false,
+  }));
+}
+
 export function resolveUserAccess(
   entitlements: ProductEntitlementRecord[],
   asOf: Date | string = new Date(),
@@ -138,18 +161,7 @@ export function resolveUserAccess(
   const capabilities = resolveAccessCapabilities({
     asOf,
     authenticated: true,
-    entitlements: entitlementsWithSubscriptionFlag.map((entitlement) => ({
-      id: entitlement.id,
-      productTier: entitlement.product_tier,
-      accessPlan: getAccessPlan(entitlement.access_plan),
-      endsAt: entitlement.ends_at,
-      oracleEnabled: entitlement.oracle_enabled,
-      plannerYear: entitlement.planner_year,
-      source: entitlement.source,
-      startsAt: entitlement.starts_at,
-      status: entitlement.status,
-      isSubscription: entitlement.isSubscription,
-    })),
+    entitlements: toCapabilityEntitlements(entitlements, orderSubscriptionMap),
     samplerCredits,
     oneTimeAnnualRollsForward: getOneTimeAnnualRollsForward(),
   });
