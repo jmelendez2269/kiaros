@@ -18,7 +18,7 @@ interface BlueprintViewProps {
   accessEndsAt?: string | null
   /** ISO date full access extends through (may be later than accessEndsAt for eligible annual subs); null when never entitled. */
   fullAccessThrough?: string | null
-  accessState?: 'active' | 'read_only' | 'expired' | 'revoked' | null
+  accessState?: 'active' | 'scheduled' | 'read_only' | 'expired' | 'revoked' | null
   /** ACCESS-02 server-enforced scope. Null/'full' renders unchanged. */
   capability?: BlueprintYearCapability | null
   calendarDayEnabled?: boolean

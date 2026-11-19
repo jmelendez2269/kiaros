@@ -7,7 +7,12 @@ import { getPlannerYearWithOverride } from './planner-year.ts';
 const ANNUAL_FULL_YEAR_ACCESS_CUTOFF = '2026-10-01';
 
 export type CapabilityAccessPlan = "monthly" | "yearly";
-export type CapabilityEntitlementState = "active" | "read_only" | "expired" | "revoked";
+/**
+ * `scheduled`: a paid entitlement whose term starts in the future (an early
+ * renewal). It opens its own planner year's Blueprint at once, but doesn't
+ * count as current planner access on its own.
+ */
+export type CapabilityEntitlementState = "active" | "scheduled" | "read_only" | "expired" | "revoked";
 
 export type CapabilityAccessState =
   | "anonymous"
@@ -20,6 +25,9 @@ export type CapabilityAccessState =
   | "admin";
 
 export interface CapabilityEntitlement {
+  /** Row id, when the caller has one. Used to name the entitlement an offer acts on. */
+  id?: string | null;
+  productTier?: string | null;
   accessPlan: CapabilityAccessPlan;
   endsAt: string;
   oracleEnabled: boolean;
@@ -158,6 +166,7 @@ export function resolveCapabilityEntitlementState(
     : computeFullAccessThrough(entitlement);
 
   if (startsAt > endsAt) return "expired";
+  if (entitlement.status === "active" && today < startsAt) return "scheduled";
   if (entitlement.status === "active" && today >= startsAt && today <= fullAccessThrough) return "active";
   if (today > fullAccessThrough && entitlement.accessPlan === "yearly") return "read_only";
   return "expired";
@@ -170,6 +179,28 @@ function normalizedCredits(value: number | undefined): number {
 
 function sortedYears(values: Iterable<number>): number[] {
   return [...new Set(values)].filter(Number.isInteger).sort((left, right) => left - right);
+}
+
+/**
+ * The year that opens early: from Nov 1 until the Dec 1 roll, the next
+ * calendar year (2027 during November 2026). `null` the rest of the year.
+ * Date-only, like the rest of this module; the Dec 1 roll itself is ET.
+ */
+export function getLookAheadYear(asOf: Date | string): number | null {
+  const today = toCapabilityISODate(asOf);
+  const year = Number(today.slice(0, 4));
+  return today >= `${year}-11-01` && today < getPlannerYearRollDate(year + 1) ? year + 1 : null;
+}
+
+/**
+ * The year a member is looking ahead to: the early year in November, and the
+ * upcoming planner year in December (rolled, but not begun). `null` otherwise.
+ */
+export function getYearAheadTarget(asOf: Date | string): number | null {
+  const today = toCapabilityISODate(asOf);
+  const year = Number(today.slice(0, 4));
+  if (today >= `${year}-11-01`) return year + 1;
+  return null;
 }
 
 /**
@@ -195,9 +226,10 @@ function getPlannerYearRollDate(plannerYear: number): string {
  * @returns Array of planner years covered by this entitlement
  */
 function getCoveredYears(
-  entitlement: Pick<CapabilityEntitlement, "plannerYear" | "startsAt" | "endsAt" | "source">,
+  entitlement: Pick<CapabilityEntitlement, "plannerYear" | "startsAt" | "endsAt" | "source" | "accessPlan" | "fullAccessThrough">,
   useWindowRule: boolean,
   asOf: string,
+  isActive = false,
 ): number[] {
   // One-time purchases that don't roll forward: return only the purchased year
   if (!useWindowRule) {
@@ -227,6 +259,20 @@ function getCoveredYears(
     if (rollDate >= startsAt && rollDate <= endsAt && rollDate <= asOf) {
       years.add(year);
     }
+  }
+
+  // Early year (from Nov 1): an active yearly entitlement whose full access
+  // runs into the next calendar year opens that year now, a month before it
+  // becomes the current planner year. The Dec 1 rule above is unchanged.
+  const lookAheadYear = getLookAheadYear(asOf);
+  const fullAccessThrough = entitlement.fullAccessThrough ?? endsAt;
+  if (
+    isActive &&
+    lookAheadYear !== null &&
+    entitlement.accessPlan === "yearly" &&
+    fullAccessThrough >= `${lookAheadYear}-01-01`
+  ) {
+    years.add(lookAheadYear);
   }
   
   return Array.from(years).sort((a, b) => a - b);
@@ -318,15 +364,21 @@ export function resolveAccessCapabilities(input: ResolveAccessCapabilitiesInput)
     return input.oneTimeAnnualRollsForward ?? false;
   };
 
-  const fullYears = sortedYears(
-    [...activeAnnual, ...readOnlyAnnual].flatMap(({ entitlement }) => 
-      getCoveredYears(entitlement, shouldUseWindowRule(entitlement), asOf)
-    ),
+  const scheduledAnnual = resolved.filter(
+    ({ entitlement, state }) => entitlement.accessPlan === "yearly" && state === "scheduled",
   );
+
+  const fullYears = sortedYears([
+    ...[...activeAnnual, ...readOnlyAnnual].flatMap(({ entitlement, state }) =>
+      getCoveredYears(entitlement, shouldUseWindowRule(entitlement), asOf, state === "active")
+    ),
+    // An early renewal is paid for: its own planner year opens now.
+    ...scheduledAnnual.map(({ entitlement }) => entitlement.plannerYear),
+  ]);
   const fullYearSet = new Set(fullYears);
   const windowedYears = sortedYears(
     activeMonthly
-      .flatMap(({ entitlement }) => getCoveredYears(entitlement, true, asOf))
+      .flatMap(({ entitlement }) => getCoveredYears(entitlement, true, asOf, true))
       .filter((plannerYear) => !fullYearSet.has(plannerYear)),
   );
   const monthlyWindow = windowedYears.length > 0 ? getMonthlyBlueprintWindow(asOf) : null;
@@ -381,4 +433,126 @@ export function getBlueprintYearCapability(
   }
 
   return { access: "none", windowEnd: null, windowStart: null };
+}
+
+/**
+ * True while a Blueprint for `planYear` can still be written again: the year
+ * hasn't begun, and the member reads that year in full (not a rolling window).
+ */
+export function canRewriteBlueprint(
+  capabilities: AccessCapabilities,
+  planYear: number,
+  asOf: Date | string,
+): boolean {
+  return (
+    toCapabilityISODate(asOf) < `${planYear}-01-01` &&
+    getBlueprintYearCapability(capabilities, planYear).access === "full"
+  );
+}
+
+export interface EarlyRenewalTerm {
+  /** First day of the new term: the day after the current one ends. */
+  startsAt: string;
+  /** Last day of the new term (364 days after it starts, like every annual term). */
+  endsAt: string;
+  /** The day the next yearly charge falls on: the day after the new term ends. */
+  nextChargeOn: string;
+}
+
+/** The term an early renewal buys, so renewing early costs no days. */
+export function computeEarlyRenewalTerm(currentEndsAt: string): EarlyRenewalTerm {
+  const startsAt = addCapabilityDays(currentEndsAt, 1);
+  const endsAt = addCapabilityDays(startsAt, 364);
+  return { startsAt, endsAt, nextChargeOn: addCapabilityDays(endsAt, 1) };
+}
+
+export type YearAheadOffer =
+  | {
+      kind: "write";
+      planYear: number;
+      /** False once the year has begun; then the Blueprint is only read. */
+      canRewrite: boolean;
+    }
+  | {
+      kind: "renew";
+      planYear: number;
+      /** The entitlement being renewed. */
+      entitlementId: string | null;
+      productTier: string | null;
+      currentEndsAt: string;
+      renewal: EarlyRenewalTerm;
+    }
+  | {
+      kind: "switch";
+      planYear: number;
+      entitlementId: string | null;
+      productTier: string | null;
+    };
+
+/**
+ * What the Blueprint page offers for the year ahead, from Nov 1 to Dec 31.
+ *
+ * - `write`: the year ahead is already full access (yearly running into it,
+ *   an early renewal, or, from Dec 1, the roll-date rule).
+ * - `renew`: before Dec 1, a yearly member whose term ends before the year
+ *   ahead begins can renew early; the new term starts the day after.
+ * - `switch`: a monthly member can move to yearly.
+ *
+ * `null` outside Nov–Dec, for admins (who can do everything already), and for
+ * anyone without a current plan.
+ */
+export function getYearAheadOffer(input: ResolveAccessCapabilitiesInput): YearAheadOffer | null {
+  const asOf = toCapabilityISODate(input.asOf);
+  const planYear = getYearAheadTarget(asOf);
+  if (planYear === null || !input.authenticated || input.isAdmin) return null;
+
+  const capabilities = resolveAccessCapabilities(input);
+  if (capabilities.blueprintFullAccessYears.includes(planYear)) {
+    return { kind: "write", planYear, canRewrite: canRewriteBlueprint(capabilities, planYear, asOf) };
+  }
+
+  const resolved = (input.entitlements ?? []).map((entitlement) => {
+    const fullAccessThrough = computeFullAccessThrough(entitlement);
+    return {
+      entitlement,
+      fullAccessThrough,
+      state: resolveCapabilityEntitlementState({ ...entitlement, fullAccessThrough }, asOf),
+    };
+  });
+
+  const activeYearly = resolved
+    .filter(({ entitlement, state }) => state === "active" && entitlement.accessPlan === "yearly")
+    .sort((left, right) => right.entitlement.endsAt.localeCompare(left.entitlement.endsAt));
+  const lookAheadYear = getLookAheadYear(asOf);
+
+  if (activeYearly.length > 0) {
+    const latest = activeYearly[0];
+    if (lookAheadYear === planYear && latest.fullAccessThrough < `${planYear}-01-01`) {
+      const currentEndsAt = toCapabilityISODate(latest.entitlement.endsAt);
+      return {
+        kind: "renew",
+        planYear,
+        entitlementId: latest.entitlement.id ?? null,
+        productTier: latest.entitlement.productTier ?? null,
+        currentEndsAt,
+        renewal: computeEarlyRenewalTerm(currentEndsAt),
+      };
+    }
+    return null;
+  }
+
+  const activeMonthly = resolved
+    .filter(({ entitlement, state }) => state === "active" && entitlement.accessPlan === "monthly")
+    .sort((left, right) => right.entitlement.endsAt.localeCompare(left.entitlement.endsAt));
+  if (activeMonthly.length > 0) {
+    const latest = activeMonthly[0].entitlement;
+    return {
+      kind: "switch",
+      planYear,
+      entitlementId: latest.id ?? null,
+      productTier: latest.productTier ?? null,
+    };
+  }
+
+  return null;
 }

@@ -11,7 +11,7 @@ import {
 
 export type ProductEntitlementRow = Tables<"product_entitlements">;
 export type ProductEntitlementRecord = ProductEntitlementRow & { access_plan?: string | null };
-export type EntitlementAccessState = "active" | "read_only" | "expired" | "revoked";
+export type EntitlementAccessState = "active" | "scheduled" | "read_only" | "expired" | "revoked";
 
 export interface AnnualEntitlementRecord {
   access_plan: AccessPlan;
@@ -139,6 +139,8 @@ export function resolveUserAccess(
     asOf,
     authenticated: true,
     entitlements: entitlementsWithSubscriptionFlag.map((entitlement) => ({
+      id: entitlement.id,
+      productTier: entitlement.product_tier,
       accessPlan: getAccessPlan(entitlement.access_plan),
       endsAt: entitlement.ends_at,
       oracleEnabled: entitlement.oracle_enabled,

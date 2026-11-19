@@ -149,7 +149,20 @@ const annualSub: CapabilityEntitlement = {
   isSubscription: true,
 }
 
-// Before Dec 1, only 2026 accessible
+// Before Nov 1, only 2026 accessible
+let capsOct31 = resolveAccessCapabilities({
+  asOf: '2026-10-31',
+  authenticated: true,
+  entitlements: [annualSub],
+})
+deepEqual(
+  capsOct31.blueprintFullAccessYears,
+  [2026],
+  'Before Nov 1, subscription only has 2026 access'
+)
+
+// From Nov 1, a yearly term that runs into 2027 opens 2027 early
+// (lib/commerce/year-ahead-access.test.ts covers the full rule)
 let capsNov30 = resolveAccessCapabilities({
   asOf: '2026-11-30',
   authenticated: true,
@@ -157,8 +170,8 @@ let capsNov30 = resolveAccessCapabilities({
 })
 deepEqual(
   capsNov30.blueprintFullAccessYears,
-  [2026],
-  'Before Dec 1, subscription only has 2026 access'
+  [2026, 2027],
+  'From Nov 1, a yearly term running into 2027 opens 2027 early'
 )
 
 // On Dec 1, both 2026 and 2027 accessible
