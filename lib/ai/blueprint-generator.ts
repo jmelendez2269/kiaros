@@ -114,7 +114,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
     const { data: profile, error: profileError } = await admin
       .from('user_profiles')
       .select(
-        'display_name, birth_date, birth_time, birth_time_unknown, birth_tz, birth_lat, birth_lng, natal_chart, human_design, year_vision, word_of_year, what_to_release, study_focus, tradition, house_system'
+        'display_name, birth_date, birth_time, birth_time_unknown, birth_tz, birth_lat, birth_lng, natal_chart, human_design, year_vision, word_of_year, what_to_release, study_focus, tradition, house_system, onboarding_completed_at'
       )
       .eq('id', userId)
       .single()
@@ -320,27 +320,43 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       })
       .eq('id', blueprintId)
 
-    // Mark onboarding complete only after a blueprint is successfully written.
-    const { error: completionError } = await admin
-      .from('user_profiles')
-      .update({ onboarding_completed_at: new Date().toISOString() })
-      .eq('id', userId)
+    // Mark onboarding complete and seed reflection preferences only the first
+    // time. A rollover, or a 2027 Blueprint written early and written again,
+    // must not reset reflection settings the member has since changed.
+    if (!profile.onboarding_completed_at) {
+      // Mark onboarding complete only after a blueprint is successfully written.
+      const { error: completionError } = await admin
+        .from('user_profiles')
+        .update({ onboarding_completed_at: new Date().toISOString() })
+        .eq('id', userId)
 
-    if (completionError) {
-      console.error('[blueprint-generator] Failed to set onboarding_completed_at:', completionError)
+      if (completionError) {
+        console.error('[blueprint-generator] Failed to set onboarding_completed_at:', completionError)
+      }
     }
 
-    // Turn reflections on by default using the timezone already captured at
-    // onboarding — no separate opt-in screen. A user who later sets a planner
-    // location override in Settings can still change this from Reflections.
-    const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
-      p_user_id: userId,
-      p_timezone: profile.birth_tz ?? FALLBACK_TZ,
-      p_automatic: true,
-      p_include_goals: true,
-    })
-    if (reflectionPrefsError) {
-      console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
+    const { data: existingReflectionPrefs, error: reflectionPrefsLookupError } = await admin
+      .from('reflection_preferences')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle()
+    if (reflectionPrefsLookupError) {
+      console.error('[blueprint-generator] Reflection preferences lookup failed:', reflectionPrefsLookupError)
+    }
+
+    if (!existingReflectionPrefs && !reflectionPrefsLookupError) {
+      // Turn reflections on by default using the timezone already captured at
+      // onboarding — no separate opt-in screen. A user who later sets a planner
+      // location override in Settings can still change this from Reflections.
+      const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
+        p_user_id: userId,
+        p_timezone: profile.birth_tz ?? FALLBACK_TZ,
+        p_automatic: true,
+        p_include_goals: true,
+      })
+      if (reflectionPrefsError) {
+        console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
+      }
     }
 
     log('written to DB — done')

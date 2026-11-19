@@ -67,8 +67,19 @@ export async function POST() {
     );
   }
 
+  // Advance the profile's plan_year so the status route and rest of the app
+  // all read the current planner year going forward. This also covers a
+  // member who wrote this year's Blueprint early, in November.
+  if ((profile.plan_year ?? 0) < currentPlannerYear) {
+    await admin
+      .from("user_profiles")
+      .update({ plan_year: currentPlannerYear })
+      .eq("id", profile.id);
+  }
+
   // Idempotent: if a blueprint for the current planner year already exists (generating or ready),
-  // return it immediately so the polling page can pick up where it left off.
+  // return it immediately so the polling page can pick up where it left off. A failed attempt
+  // (status "error") is written again as the next version.
   const { data: existing } = await admin
     .from("blueprints")
     .select("id, status")
@@ -78,20 +89,29 @@ export async function POST() {
     .limit(1)
     .maybeSingle();
 
-  if (existing) {
-    return NextResponse.json({ blueprintId: existing.id, alreadyExists: true });
+  if (existing && existing.status !== "error") {
+    return NextResponse.json({ blueprintId: existing.id, alreadyExists: true, plannerYear: currentPlannerYear });
   }
 
-  // Advance the profile's plan_year so the status route and rest of the app
-  // all read the current planner year going forward.
-  await admin
-    .from("user_profiles")
-    .update({ plan_year: currentPlannerYear })
-    .eq("id", profile.id);
+  // Version is MAX(version) + 1 per user per plan_year, never hardcoded: an
+  // earlier failed attempt for this year may already hold version 1.
+  const { data: latest } = await admin
+    .from("blueprints")
+    .select("version")
+    .eq("user_id", profile.id)
+    .eq("plan_year", currentPlannerYear)
+    .order("version", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
   const { data: blueprint, error: insertError } = await admin
     .from("blueprints")
-    .insert({ user_id: profile.id, plan_year: currentPlannerYear, version: 1, status: "generating" })
+    .insert({
+      user_id: profile.id,
+      plan_year: currentPlannerYear,
+      version: (latest?.version ?? 0) + 1,
+      status: "generating",
+    })
     .select("id")
     .single();
 

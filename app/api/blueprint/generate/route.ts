@@ -10,6 +10,8 @@ import {
   type ProductEntitlementRecord 
 } from "@/lib/commerce/entitlements";
 import { getPlannerYearWithOverride } from "@/lib/commerce/planner-year";
+import { canRewriteBlueprint } from "@/lib/commerce/capabilities";
+import { isMockTodayDateAllowed, parseMockTodayDateParam } from "@/lib/today/mock-today-date";
 
 // Blueprint generation calls Claude with a large prompt — 5+ minutes is normal.
 // after() runs within this window, so it must be large enough for the full AI call.
@@ -40,8 +42,17 @@ export async function POST(request: Request) {
 
     // Parse optional planYear from request body
     let requestedYear: number | undefined;
+    // `rewrite: true` writes a new version of a Blueprint whose year hasn't
+    // begun yet (e.g. 2027 in November, after changing goals). The earlier
+    // version stays readable until the new one is ready.
+    let rewrite = false;
+    let mockToday: string | null = null;
     try {
       const body = await request.json();
+      rewrite = body.rewrite === true;
+      if (isMockTodayDateAllowed() && typeof body.mockToday === "string") {
+        mockToday = parseMockTodayDateParam(body.mockToday);
+      }
       if (body.planYear !== undefined) {
         // Validate that planYear is an integer
         const parsed = Number(body.planYear);
@@ -57,8 +68,16 @@ export async function POST(request: Request) {
       // No body or invalid JSON - that's fine, we'll use defaults
     }
 
-    // Use consistent asOf time for all capability checks
-    const asOf = new Date();
+    // Use consistent asOf time for all capability checks. Preview deploys may
+    // pass `mockToday` (YYYY-MM-DD), as Today and Insights do.
+    const asOf = mockToday ? new Date(`${mockToday}T12:00:00Z`) : new Date();
+
+    if (rewrite && requestedYear === undefined) {
+      return NextResponse.json(
+        { error: "Say which year's Blueprint to write again." },
+        { status: 400 }
+      );
+    }
 
     // Load user's entitlements to determine which years they can generate
     const { data: entitlements } = await admin
@@ -118,7 +137,22 @@ export async function POST(request: Request) {
       .limit(1)
       .maybeSingle();
 
-    if (existing?.status === "generating" || existing?.status === "ready") {
+    if (rewrite) {
+      if (!canRewriteBlueprint(access.capabilities, plan_year, asOf)) {
+        return NextResponse.json(
+          { error: `Your ${plan_year} Blueprint can't be written again now. It can be rewritten only before the year begins, with yearly access.` },
+          { status: 403 }
+        );
+      }
+      // One rewrite at a time: if one is already being written, follow it.
+      if (existing?.status === "generating") {
+        return NextResponse.json({
+          blueprintId: existing.id,
+          status: existing.status,
+          alreadyExists: true,
+        });
+      }
+    } else if (existing?.status === "generating" || existing?.status === "ready") {
       return NextResponse.json({
         blueprintId: existing.id,
         status: existing.status,

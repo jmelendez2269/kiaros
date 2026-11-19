@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getPlannerYearWithOverride } from "@/lib/commerce/planner-year";
 
-export async function GET() {
+export async function GET(request: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -21,7 +21,12 @@ export async function GET() {
       return NextResponse.json({ status: "error" });
     }
 
-    const plan_year = profile.plan_year ?? getPlannerYearWithOverride();
+    // `?year=2027` follows a Blueprint written for a year that isn't the
+    // profile's current one yet (the 2027 Blueprint written in November).
+    const yearParam = Number(new URL(request.url).searchParams.get("year"));
+    const requestedYear =
+      Number.isInteger(yearParam) && yearParam >= 2000 && yearParam <= 3000 ? yearParam : null;
+    const plan_year = requestedYear ?? profile.plan_year ?? getPlannerYearWithOverride();
 
     const { data: blueprint, error: blueprintError } = await admin
       .from("blueprints")

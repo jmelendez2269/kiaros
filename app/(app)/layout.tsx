@@ -123,6 +123,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     if (!currentYearBlueprint) {
       redirect('/renewing')
     }
+
+    // The member wrote this year's Blueprint early (in November), so there is
+    // nothing to generate: move the profile onto the new year quietly.
+    after(async () => {
+      const { error } = await admin
+        .from('user_profiles')
+        .update({ plan_year: currentPlannerYear })
+        .eq('id', profile.id)
+        .lt('plan_year', currentPlannerYear)
+      if (error) {
+        console.error('[app-layout] plan_year advance failed', { userId: profile.id, message: error.message })
+      }
+    })
   }
 
   // Expiry banner — only for yearly entitlements (monthly subs are handled by Stripe).
