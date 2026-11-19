@@ -125,6 +125,8 @@ async function loadBlueprintForYearUncached(
   supabaseUserId: string,
   planYear: number,
   isAdmin: boolean,
+  /** Capability date; defaults to now. Previews pass their mock day. */
+  asOf?: Date | string,
 ): Promise<LoadedBlueprint | null> {
   const admin = createAdminSupabase()
 
@@ -172,7 +174,7 @@ async function loadBlueprintForYearUncached(
     
     const capabilities = resolveUserAccess(
       (entitlementResult.data ?? []) as ProductEntitlementRecord[],
-      undefined,
+      asOf,
       undefined,
       subscriptionMap
     ).capabilities
@@ -262,3 +264,33 @@ export const currentBlueprintRowExists = cache(
     return data !== null
   },
 )
+
+export interface BlueprintYearStatus {
+  /** Status of the newest version for the year, or 'none' when never started. */
+  latestStatus: 'none' | 'generating' | 'ready' | 'error'
+  /** A ready version exists (it stays readable while a newer one is written). */
+  hasReady: boolean
+}
+
+/** Where a year's Blueprint stands, for the year-ahead card. Fails closed to 'none'. */
+export async function loadBlueprintYearStatus(
+  supabaseUserId: string,
+  planYear: number,
+): Promise<BlueprintYearStatus> {
+  const { data, error } = await createAdminSupabase()
+    .from('blueprints')
+    .select('status, version')
+    .eq('user_id', supabaseUserId)
+    .eq('plan_year', planYear)
+    .order('version', { ascending: false })
+    .limit(20)
+
+  if (error) {
+    console.error('[blueprint-load] Year status query failed:', error.message)
+    return { latestStatus: 'none', hasReady: false }
+  }
+  const latest = data?.[0]?.status
+  const latestStatus =
+    latest === 'generating' || latest === 'ready' || latest === 'error' ? latest : latest ? 'error' : 'none'
+  return { latestStatus, hasReady: (data ?? []).some((row) => row.status === 'ready') }
+}

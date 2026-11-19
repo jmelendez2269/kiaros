@@ -13,6 +13,10 @@ import {
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import type { Tradition } from '@/types/blueprint'
 import { isCalendarDayEnabled } from '@/lib/feature-flags'
+import { YearAheadPanel } from '@/components/blueprint/year-ahead/YearAheadPanel'
+import { getYearAheadTarget } from '@/lib/commerce/capabilities'
+import { lookAheadDateISO } from '@/lib/look-ahead/window'
+import { isMockTodayDateAllowed, MOCK_TODAY_QUERY_PARAM, parseMockTodayDateParam } from '@/lib/today/mock-today-date'
 
 const TRADITION_LABELS: Record<Tradition, string> = {
   evolutionary: 'Evolutionary Astrology',
@@ -25,12 +29,22 @@ const TRADITION_LABELS: Record<Tradition, string> = {
 export default async function BlueprintPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ year?: string | string[] }>
+  searchParams?: Promise<{ year?: string | string[]; [MOCK_TODAY_QUERY_PARAM]?: string | string[] }>
 }) {
   const supabase = await createServerSupabase()
-  const currentYear = getPlannerYearWithOverride()
-  const upcomingYear = getUpcomingPlanYear()
-  const yearParam = (await searchParams)?.year
+  const params = (await searchParams) ?? {}
+  // Previews can set ?mockToday=YYYY-MM-DD, as on Today and Insights; production ignores it.
+  const rawMock = params[MOCK_TODAY_QUERY_PARAM]
+  const mockToday = isMockTodayDateAllowed()
+    ? parseMockTodayDateParam(Array.isArray(rawMock) ? rawMock[0] : rawMock)
+    : null
+  const todayISO = mockToday ?? lookAheadDateISO()
+  const asOf = mockToday ? new Date(`${mockToday}T12:00:00Z`) : new Date()
+  const currentYear = getPlannerYearWithOverride(asOf)
+  // December: the rolled year that hasn't begun. November: the year that opens
+  // early (a yearly member may already have written it).
+  const upcomingYear = getUpcomingPlanYear(asOf) ?? getYearAheadTarget(todayISO)
+  const yearParam = params.year
   const wantsUpcoming = upcomingYear !== null && String(Array.isArray(yearParam) ? yearParam[0] : yearParam) === String(upcomingYear)
 
   const { userId } = await auth()
@@ -47,7 +61,7 @@ export default async function BlueprintPage({
   const [currentLoaded, upcomingLoaded, accessWindow, { data: profile }] = await Promise.all([
     appProfileUserId ? loadCurrentBlueprint(appProfileUserId, isAdmin) : Promise.resolve(null),
     appProfileUserId && upcomingYear !== null
-      ? loadBlueprintForYear(appProfileUserId, upcomingYear, isAdmin)
+      ? loadBlueprintForYear(appProfileUserId, upcomingYear, isAdmin, todayISO)
       : Promise.resolve(null),
     appProfileUserId ? getAccessWindow(appProfileUserId) : Promise.resolve(null),
     supabase
@@ -58,8 +72,13 @@ export default async function BlueprintPage({
 
   const loaded = wantsUpcoming && upcomingLoaded ? upcomingLoaded : currentLoaded
   const viewingUpcoming = !!loaded && upcomingLoaded !== null && loaded.planYear === upcomingLoaded.planYear
+  // While reading the current year, a fully readable upcoming year is offered by
+  // the year-ahead card below instead, so the two don't say the same thing.
   const otherYearLink =
-    upcomingLoaded && currentLoaded && upcomingLoaded.planYear !== currentLoaded.planYear
+    upcomingLoaded &&
+    currentLoaded &&
+    upcomingLoaded.planYear !== currentLoaded.planYear &&
+    (wantsUpcoming || upcomingLoaded.access.access !== 'full')
       ? viewingUpcoming
         ? { href: '/blueprint', year: currentLoaded.planYear }
         : { href: `/blueprint?year=${upcomingLoaded.planYear}`, year: upcomingLoaded.planYear }
@@ -164,6 +183,16 @@ export default async function BlueprintPage({
           </div>
         </div>
       )}
+      {appProfileUserId ? (
+        <div className="mx-auto mb-6 max-w-[1080px]">
+          <YearAheadPanel
+            supabaseUserId={appProfileUserId}
+            todayISO={todayISO}
+            mockToday={mockToday}
+            viewingYear={loaded.planYear}
+          />
+        </div>
+      ) : null}
       <BlueprintView
         blueprint={loaded.blueprint}
         planYear={loaded.planYear}
