@@ -803,6 +803,19 @@ html[data-theme="dawn"] ::selection {
 .rv-month:not(:disabled):hover { border-color: rgb(var(--feature-rgb) / 0.55) !important; }
 .rv-link:hover { border-color: rgb(var(--feature-rgb) / 0.45) !important; }
 
+/* Reflections (components/reflections/ReflectionsHub.tsx): period cards rise
+   in, ready ones glow with a pulsing dot, the selected one is lit, chapter
+   bars grow up from the base, and each section heading carries a small star. */
+@keyframes rf-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.rf-hub .rf-card { transition: background 0.25s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease; }
+.rf-hub .rf-card:not(:disabled):hover { transform: translateY(-2px); }
+.rf-hub .rf-readable { box-shadow: 0 10px 40px -28px hsl(var(--leather-400) / 0.9); }
+.rf-hub .rf-selected { box-shadow: 0 0 0 1px hsl(var(--leather-300) / 0.5), 0 14px 50px -24px hsl(var(--leather-400) / 0.9); }
+.rf-hub .rf-dot { box-shadow: 0 0 8px hsl(var(--leather-300)); animation: ys-glow 2.8s ease-in-out infinite; }
+.rf-hub .rf-grow { transform-origin: bottom; animation: rf-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rf-hub .rf-h { display: flex; align-items: center; gap: 0.6rem; }
+.rf-hub .rf-h::before { content: '✦'; font-size: 0.6em; color: hsl(var(--leather-300)); text-shadow: 0 0 10px hsl(var(--leather-400)); }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -912,6 +925,16 @@ html[data-theme="dawn"] ::selection {
   .rv-bar {
     animation: none !important;
     opacity: 1;
+    transform: none;
+  }
+
+  .rf-hub .rf-grow,
+  .rf-hub .rf-dot {
+    animation: none !important;
+    transform: none;
+  }
+
+  .rf-hub .rf-card:not(:disabled):hover {
     transform: none;
   }
 

@@ -161,7 +161,7 @@ export function GlyphBadge({ glyph }: { glyph: string }) {
 }
 
 /** A page header as a wide band of sky, with something of the moment on the right. */
-export function SkyHeader({ kicker = 'Insights', title, lede, aside }: { kicker?: string; title: string; lede: string; aside?: ReactNode }) {
+export function SkyHeader({ kicker = 'Insights', title, lede, aside }: { kicker?: string; title: string; lede: ReactNode; aside?: ReactNode }) {
   return (
     <header className="ih-hero relative overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-8"
       style={{ background: `radial-gradient(60% 120% at 100% 0%, ${ACCENT.base}1c, transparent 60%), radial-gradient(50% 90% at 0% 100%, ${ACCENT.deeper}18, transparent 70%), ${K.bg}`, border: `1px solid ${ACCENT.base}2a` }}>
