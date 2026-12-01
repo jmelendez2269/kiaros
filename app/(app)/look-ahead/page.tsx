@@ -13,6 +13,10 @@ import { isMockTodayDateAllowed, MOCK_TODAY_QUERY_PARAM, parseMockTodayDateParam
 import { BRAND } from '@/lib/brand'
 import { TurnOfYearCards } from '@/components/season/TurnOfYearCards'
 import { loadSeason, type Season } from '@/lib/season/load'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 export const metadata = {
   title: `Looking ahead — ${BRAND.product}`,
@@ -28,7 +32,7 @@ function Closed({ title, body, href, cta }: { title: string; body: string; href:
       <Kicker color={K.ember}>Looking ahead</Kicker>
       <h1 style={{ ...serif, margin: 0, fontSize: 38, lineHeight: 1.1 }}>{title}</h1>
       <p style={{ ...dim, margin: 0 }}>{body}</p>
-      <Link href={href} className="self-start text-sm underline underline-offset-4" style={{ color: K.copperHi }}>{cta} →</Link>
+      <Link href={href} className="self-start text-sm underline underline-offset-4" style={{ color: ACCENT.hi }}>{cta} →</Link>
     </div>
   )
 }
@@ -136,12 +140,12 @@ export default async function LookAheadPage({
           ) : null}
           <Frame>
             <div className="flex flex-col gap-1">
-              <Kicker color={K.violetDim}>The turn of the year</Kicker>
+              <Kicker color={ACCENT.hi}>The turn of the year</Kicker>
               {turns.map((t, i) => {
                 const here = todayISO >= t.date && (i === turns.length - 1 || todayISO < turns[i + 1].date)
                 return (
                   <div key={t.date} className="flex items-baseline gap-3.5 py-3" style={{ borderBottom: i < turns.length - 1 ? `1px solid ${K.line}` : 'none' }}>
-                    <span style={{ flex: 'none', width: 58, fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.12em', color: here ? K.copperHi : K.inkDim }}>
+                    <span style={{ flex: 'none', width: 58, fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.12em', color: here ? ACCENT.hi : K.inkDim }}>
                       {shortDate(t.date).toUpperCase()}
                     </span>
                     <span style={{ fontSize: 14.5, lineHeight: 1.5 }}>{t.line}{here ? ' You are here.' : ''}</span>

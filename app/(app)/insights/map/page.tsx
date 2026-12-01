@@ -28,6 +28,10 @@ import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { todayISO } from '@/lib/today/get-today-context'
 import { K, Kicker } from '@/components/almanac'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Patterns — ${BRAND.product}`,
@@ -150,7 +154,7 @@ export default async function PatternsPage() {
       <InsightsPollingShell initialInFlight={inFlightCount}>
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid max-w-2xl gap-2">
-            <Kicker color={K.violetDim}>Insights · patterns</Kicker>
+            <Kicker color={ACCENT.hi}>Insights · patterns</Kicker>
             <h1 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 42, lineHeight: 1.08 }}>Everything {BRAND.product} has noticed</h1>
             <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: K.inkDim }}>
               Observed personal evidence drawn from your entries and captures, not a fixed rule.

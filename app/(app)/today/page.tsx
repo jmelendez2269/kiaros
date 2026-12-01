@@ -4,7 +4,7 @@ import { createAdminSupabase } from '@/lib/supabase/admin'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { getTodayContext } from '@/lib/today/get-today-context'
 import { getShapeOfToday } from '@/lib/today/shape-of-today'
 import { SkyBanner } from '@/components/today/SkyBanner'
@@ -249,7 +249,7 @@ export default async function TodayPage({
           </Frame>
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Kicker color={K.copper}>Today&rsquo;s plan</Kicker>
+              <Kicker color={FEATURE_TONE.today}>Today&rsquo;s plan</Kicker>
               <PlanImportModal />
             </div>
             <div style={{ marginTop: 12 }}>
@@ -278,7 +278,7 @@ export default async function TodayPage({
             <SkyNow data={skyNow.data} />
           ) : (
             <Frame tone="cocoa" padding={20} stars>
-              <Kicker color={K.copper}>Sky now</Kicker>
+              <Kicker color={FEATURE_TONE.today}>Sky now</Kicker>
               <p
                 style={{
                   marginTop: 10,
@@ -295,7 +295,7 @@ export default async function TodayPage({
             </Frame>
           )}
           <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} />
-          <Frame tone="umber" padding={20}>
+          <Frame tone="umber" padding={20} feature="year">
             <WeekRibbon week={context.week} />
           </Frame>
           <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
@@ -307,7 +307,7 @@ export default async function TodayPage({
       <DeeperToday defaultOpen={deeperOpenByDefault}>
         <div className="grid gap-5">
           {blueprintLoaded ? (
-            <Frame tone="umber" padding={20}>
+            <Frame tone="umber" padding={20} feature="year">
               <WeekArc
                 weeks={blueprintLoaded.blueprint.weeks}
                 currentWeekNumber={context.meta.isoWeek}
@@ -320,8 +320,8 @@ export default async function TodayPage({
           {jupiterSeason.status === 'ok' ? <JupiterSeason data={jupiterSeason} /> : null}
 
           {blueprintLoaded && yearEphemeris ? (
-            <Frame tone="umber" padding={20}>
-              <Kicker color={K.copper}>The year at a glance</Kicker>
+            <Frame tone="umber" padding={20} feature="year">
+              <Kicker color={FEATURE_TONE.year}>The year at a glance</Kicker>
               <div style={{ marginTop: 12 }}>
                 <YearChartShell yearEphemeris={yearEphemeris} weeks={blueprintLoaded.blueprint.weeks} />
               </div>

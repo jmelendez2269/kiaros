@@ -11,6 +11,10 @@ import {
 } from '@/lib/period-review/copy'
 import { periodLabel, periodFor, type PeriodReviewKind } from '@/lib/period-review/periods'
 import { sanitizePeriodReviewOutput } from '@/lib/period-review/sanitize-output'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 interface Props {
   kind: PeriodReviewKind
@@ -84,7 +88,7 @@ export function PeriodReviewPanel({ kind, year, index }: Props) {
 
   return (
     <Frame tone="umber" padding={22}>
-      <Kicker color={K.copper}>Period review</Kicker>
+      <Kicker color={ACCENT.base}>Period review</Kicker>
       <div
         style={{
           marginTop: 6,
@@ -102,7 +106,7 @@ export function PeriodReviewPanel({ kind, year, index }: Props) {
       ) : null}
 
       {error ? (
-        <p style={{ marginTop: 12, color: K.brickHi, fontSize: 13 }} role="alert">
+        <p style={{ marginTop: 12, color: ACCENT.deep, fontSize: 13 }} role="alert">
           {error}
         </p>
       ) : null}
@@ -128,7 +132,7 @@ export function PeriodReviewPanel({ kind, year, index }: Props) {
 
       {showEmptyJournalBanner && kind === 'month' ? (
         <p style={{ marginTop: 18, fontSize: 14, color: K.inkDim, lineHeight: 1.65 }}>
-          <Link href={writeHref} style={{ color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+          <Link href={writeHref} style={{ color: ACCENT.hi, textDecoration: 'underline', textUnderlineOffset: 3 }}>
             {emptyJournalClosingLinkLabel(period)}
           </Link>
         </p>
@@ -145,9 +149,9 @@ export function PeriodReviewPanel({ kind, year, index }: Props) {
             letterSpacing: '0.14em',
             padding: '10px 16px',
             borderRadius: 999,
-            border: `1px solid ${K.copper}88`,
+            border: `1px solid ${ACCENT.base}88`,
             background: K.bg3,
-            color: K.copperHi,
+            color: ACCENT.hi,
             cursor: pending ? 'wait' : 'pointer',
           }}
         >

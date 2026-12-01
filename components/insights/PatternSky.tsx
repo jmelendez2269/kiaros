@@ -7,6 +7,10 @@ import {
   TYPE_COLOR,
   yearFraction,
 } from '@/lib/insights/pattern-sky'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export interface SkyPattern {
   id: string
@@ -59,7 +63,7 @@ export function PatternConstellations({ patterns, hrefBase = '' }: { patterns: S
   const cols = shown.length <= 2 ? shown.length : shown.length <= 4 ? 2 : 3
   return (
     <section aria-label="Your patterns as constellations" className="pc-sky relative overflow-hidden rounded-2xl"
-      style={{ background: `radial-gradient(70% 90% at 20% 15%, #5a3eba30, transparent 60%), radial-gradient(60% 80% at 85% 90%, #2f5e9a26, transparent 65%), ${K.bg}`, border: `1px solid ${K.line}` }}>
+      style={{ background: `radial-gradient(70% 90% at 20% 15%, ${ACCENT.deeper}30, transparent 60%), radial-gradient(60% 80% at 85% 90%, #2f5e9a26, transparent 65%), ${K.bg}`, border: `1px solid ${K.line}` }}>
       {/* Wide screens: up to three across. Phones: one column of the strongest few, so labels stay readable. */}
       <div className="hidden sm:block">
         <ConstellationSvg shown={shown} hrefBase={hrefBase} pre={`${pre}w`} W={1000} rowH={280} cols={cols} />
@@ -84,9 +88,9 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
         <defs>
           {types.map(t => (
             <radialGradient key={t} id={`${pre}-halo-${t}`}>
-              <stop offset="0%" stopColor={TYPE_COLOR[t] ?? K.copper} stopOpacity={0.34} />
-              <stop offset="55%" stopColor={TYPE_COLOR[t] ?? K.copper} stopOpacity={0.08} />
-              <stop offset="100%" stopColor={TYPE_COLOR[t] ?? K.copper} stopOpacity={0} />
+              <stop offset="0%" stopColor={TYPE_COLOR[t] ?? ACCENT.base} stopOpacity={0.34} />
+              <stop offset="55%" stopColor={TYPE_COLOR[t] ?? ACCENT.base} stopOpacity={0.08} />
+              <stop offset="100%" stopColor={TYPE_COLOR[t] ?? ACCENT.base} stopOpacity={0} />
             </radialGradient>
           ))}
           <filter id={`${pre}-glow`} x="-200%" y="-200%" width="500%" height="500%">
@@ -113,7 +117,7 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
 
         {shown.map((p, i) => {
           const { stars } = layout[p.id]
-          const color = TYPE_COLOR[p.type] ?? K.copper
+          const color = TYPE_COLOR[p.type] ?? ACCENT.base
           const dated = [...p.dates].sort()
           // The newest entries carry dates; earlier stars beyond the evidence list stay undated.
           const dateFor = (j: number) => dated[dated.length - (stars.length - j)] ?? ''
@@ -249,14 +253,14 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
   const thisMonth = today.slice(0, 4) === String(year) ? Number(today.slice(5, 7)) - 1 : -1
   return (
     <div className="ys-list space-y-3">
-      <StripLegend color={K.copper} />
+      <StripLegend color={ACCENT.base} />
       <div className="hidden grid-cols-[minmax(0,220px)_1fr_48px] items-end gap-4 px-2 sm:grid">
         <span />
         <div className="grid grid-cols-12" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', color: K.inkDim }}>
           {MONTHS.map((m, i) => (
-            <span key={m} style={i === thisMonth ? { color: K.copperHi } : undefined}>
+            <span key={m} style={i === thisMonth ? { color: ACCENT.hi } : undefined}>
               {m.toUpperCase()}
-              {i === thisMonth ? <span aria-hidden className="ys-now ml-1 inline-block rounded-full align-middle" style={{ width: 4, height: 4, background: K.copperHi }} /> : null}
+              {i === thisMonth ? <span aria-hidden className="ys-now ml-1 inline-block rounded-full align-middle" style={{ width: 4, height: 4, background: ACCENT.hi }} /> : null}
             </span>
           ))}
         </div>
@@ -264,7 +268,7 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
       </div>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {patterns.map((p, i) => {
-          const color = TYPE_COLOR[p.type] ?? K.copper
+          const color = TYPE_COLOR[p.type] ?? ACCENT.base
           const delay = Math.min(i, 12) * 0.07
           return (
             <li key={p.id} className="ys-row grid gap-2 rounded-xl px-2 py-3 sm:grid-cols-[minmax(0,220px)_1fr_48px] sm:items-center sm:gap-4"

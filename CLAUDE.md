@@ -84,6 +84,14 @@ System prompts are assembled fresh per request in `lib/ai/*-system-prompt.ts`. D
 ### SQL
 Any new migration goes in `supabase/migrations/` with a numbered prefix. Never hand-edit an already-run migration — write a new one.
 
+### Feature colours
+Each feature has one colour, defined once in `components/almanac/feature-tones.ts` (`FEATURE_TONE`): Today amber, Insights cyan, Journal violet, Stelloquy blue, Calendar rose, Blueprint mint, Self coral (Goals and study, when its flag is on, pale steel). The sidebar, the page wash and the cards all read from it. To change a colour, change it there, never per component.
+- **Pages pick up their section's colour automatically.** `FeatureToneScope` (the app's `<main>`) re-points the violet accent at the section's hue: Tailwind `leather-*`, `accent`, `ring`, `almanac-copper`/`brick`/`violet-*` and `text-feature`. Inside a section, use those classes as normal. Journal keeps the theme's violet.
+- **Components using fixed `K` constants** can't be re-pointed by CSS. Use `const ACCENT = FEATURE_ACCENT.<feature>` (`base`, `hi`, `deep`, `deeper`) instead of `K.copper`, `K.copperHi`, `K.violetDim`, `K.brick` or `K.brickHi`.
+- **A card that belongs to another feature wears that feature's colour**, wherever it appears: `<Frame feature="blueprint">` plus a matching kicker colour. For example, the intention on Today is Blueprint mint and last week's look back is Insights cyan.
+- **Don't recolour colour that carries meaning**: pattern-type colours (`TYPE_COLOR`), transit aspect tones, the `.channel-*` hues, or pairs like push/initiate on Today, where violet stands against amber.
+- **New sections:** add the key to `FEATURE_TONE` and `featureForPath`, pick a hue clearly apart from the others, and keep solid fills at `leather-300`/`200` with dark text.
+
 ## Tone principles (product, not just UI)
 
 The product voice: warm, grounded, mystical-but-practical. Anti-hustle. Rest is strategy, not failure.
@@ -106,6 +114,7 @@ Always write:
 - Using the service-role client outside webhooks and system jobs
 - Assuming Claude knows the ephemeris — it doesn't, feed it real data
 - Treating a period with no journal entries as empty — reflections and look backs still read the sky; rest and unrecorded time are never explained or scored
+- Reaching for violet (`K.copper`, a raw `#a98aef`) in a new component — use the section's feature colour (see Feature colours)
 - Passing pattern readings or journal text from one period into another period's look back — only names, counts and dates cross periods (`lib/period-review/returning-threads.ts`)
 - Asking it to output markdown when we need JSON — we always want structured output for blueprint/review generation
 
@@ -127,4 +136,4 @@ A feature is done when:
 
 ---
 
-**Last updated:** 2026-11-10 — Targeted update for the daily check-in, look backs, reflections and Insights; Daily Tracker noted as not in the code. Other sections date from the 2026-06-02 live code audit (PRODUCT_BIBLE.md created from scratch; maxDuration on blueprint/generate raised to 300; AI stack: Vercel AI SDK with the Anthropic provider, not the AI Gateway).
+**Last updated:** 2026-12-01 — Added Feature colours (one colour per feature, `feature-tones.ts`). 2026-11-10 — Targeted update for the daily check-in, look backs, reflections and Insights; Daily Tracker noted as not in the code. Other sections date from the 2026-06-02 live code audit (PRODUCT_BIBLE.md created from scratch; maxDuration on blueprint/generate raised to 300; AI stack: Vercel AI SDK with the Anthropic provider, not the AI Gateway).

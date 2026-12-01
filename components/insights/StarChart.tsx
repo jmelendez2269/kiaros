@@ -17,6 +17,10 @@ import {
   type ChartNode,
   type PlacedStar,
 } from '@/lib/insights/star-chart'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 type Range = '30d' | 'quarter' | 'year'
 type MapData = { nodes: ChartNode[]; edges: ChartEdge[]; captureCount: number; excerpts?: Record<string, { date: string; whose: 'member' | 'stelloquy'; text: string }> }
@@ -80,7 +84,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
       {error ? (
         <p role="alert" className="rounded-xl p-4" style={{ border: '1px solid rgba(254,205,211,0.3)' }}>{error}</p>
       ) : !data ? (
-        <p role="status" className="mm-loading flex items-center gap-2" style={{ color: K.inkDim }}><span aria-hidden style={{ color: '#c7b3f5' }}>✦</span>Charting your sky…</p>
+        <p role="status" className="mm-loading flex items-center gap-2" style={{ color: K.inkDim }}><span aria-hidden style={{ color: ACCENT.hi }}>✦</span>Charting your sky…</p>
       ) : !stars.length ? (
         <div className="rounded-2xl p-8" style={{ border: `1px dashed ${K.lineHi}` }}>
           <h2 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 26 }}>Nothing to chart yet</h2>
@@ -92,12 +96,12 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
         </div>
       ) : (
         <section aria-label="Star chart mind map" className="mm-chart grid overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_320px]"
-          style={{ background: `radial-gradient(70% 60% at 30% 30%, #5a3eba1f, transparent 70%), radial-gradient(60% 50% at 80% 90%, #2f5e9a1a, transparent 70%), #080a11`, border: `1px solid ${K.line}` }}>
+          style={{ background: `radial-gradient(70% 60% at 30% 30%, ${ACCENT.deeper}1f, transparent 70%), radial-gradient(60% 50% at 80% 90%, #2f5e9a1a, transparent 70%), #080a11`, border: `1px solid ${K.line}` }}>
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" style={{ display: 'block' }}
             aria-label={`Star chart of ${stars.length} themes and tags from ${data.captureCount} saved conversations. ${selected ? `${selected.label} is selected.` : ''}`}>
             <defs>
               <radialGradient id="chart-disc"><stop offset="0%" stopColor="#262444" /><stop offset="45%" stopColor="#151729" /><stop offset="100%" stopColor="#0a0c14" /></radialGradient>
-              <radialGradient id="chart-core"><stop offset="0%" stopColor="#a98aef" stopOpacity={0.28} /><stop offset="100%" stopColor="#a98aef" stopOpacity={0} /></radialGradient>
+              <radialGradient id="chart-core"><stop offset="0%" stopColor={ACCENT.base} stopOpacity={0.22} /><stop offset="100%" stopColor={ACCENT.base} stopOpacity={0} /></radialGradient>
               <filter id="chart-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3" /></filter>
               <filter id="chart-rim" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
               {SECTORS.map(([kind, centre]) => {
@@ -118,7 +122,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                   d={`M${CX + Math.cos(f0) * rr} ${CY + Math.sin(f0) * rr} A ${rr} ${rr} 0 0 ${bottom ? 0 : 1} ${CX + Math.cos(f1) * rr} ${CY + Math.sin(f1) * rr}`} />
               })}
             </defs>
-            <circle className="mm-rim" cx={CX} cy={CY} r={R} fill="none" stroke="#a98aef" strokeOpacity={0.35} strokeWidth={6} filter="url(#chart-rim)" />
+            <circle className="mm-rim" cx={CX} cy={CY} r={R} fill="none" stroke={ACCENT.base} strokeOpacity={0.35} strokeWidth={6} filter="url(#chart-rim)" />
             <circle cx={CX} cy={CY} r={R} fill="url(#chart-disc)" stroke="rgba(227,226,237,0.2)" />
             <g clipPath="url(#chart-clip)">
               {SECTORS.map(([kind]) => <circle key={kind} cx={CX} cy={CY} r={R} fill={`url(#chart-neb-${kind})`} />)}
@@ -155,7 +159,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                 {edges.map(e => {
                   const a = byId.get(e.source)!, b = byId.get(e.target)!
                   const themes = a.kind === 'theme' && b.kind === 'theme'
-                  return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={themes ? '#c7b3f5' : '#a98aef'}
+                  return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={themes ? ACCENT.hi : ACCENT.base}
                     strokeOpacity={themes ? 0.22 : 0.1} strokeWidth={0.7} />
                 })}
               </g>
@@ -175,7 +179,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                 <Star key={s.id} star={s} index={i} selected={selected?.id === s.id} lit={!selected || selected.id === s.id || linked.has(s.id)} onSelect={() => setSelectedId(s.id)} />
               ))}
             </g>
-            <text className="mm-heart" x={CX} y={CY + 5} textAnchor="middle" fill="#c7b3f5" fontSize={14} fontFamily={K.fSerif}>✦</text>
+            <text className="mm-heart" x={CX} y={CY + 5} textAnchor="middle" fill={ACCENT.hi} fontSize={14} fontFamily={K.fSerif}>✦</text>
           </svg>
 
           {selected ? (
@@ -183,7 +187,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               style={{ borderColor: K.line, background: `radial-gradient(90% 50% at 100% 0%, ${KIND_META[selected.kind].color}26, transparent 70%), ${K.bg2}`, transition: 'background 0.6s ease' }}>
               <div key={selected.id} className="mm-swap flex flex-col gap-4">
               <div>
-                <Kicker color={K.violetDim}>{selected.id === brightest?.id ? 'Brightest star' : KIND_META[selected.kind].label}</Kicker>
+                <Kicker color={ACCENT.hi}>{selected.id === brightest?.id ? 'Brightest star' : KIND_META[selected.kind].label}</Kicker>
                 <h2 className="flex items-center gap-3" style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 32, fontWeight: 500, lineHeight: 1.1 }}>
                   <span aria-hidden className="flex-none rounded-full" style={{ width: 12, height: 12, background: '#fff', boxShadow: `0 0 0 2px ${KIND_META[selected.kind].color}, 0 0 16px ${KIND_META[selected.kind].color}` }} />
                   {selected.label}
@@ -248,7 +252,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               })()}
               </div>
               <div className="mt-auto grid gap-2">
-                <button type="button" className="rounded-full px-5 py-2.5 text-sm" style={{ background: `${K.copper}26`, border: `1px solid ${K.copper}66`, color: K.ink }}
+                <button type="button" className="rounded-full px-5 py-2.5 text-sm" style={{ background: `${ACCENT.base}26`, border: `1px solid ${ACCENT.base}66`, color: K.ink }}
                   onClick={() => openWith(`In my saved Stelloquy conversations, "${selected.label}" (${KIND_META[selected.kind].label.toLowerCase()}) comes up in ${selected.count} of ${data.captureCount}${lines.length ? `, most often alongside ${lines.slice(0, 3).map(l => byId.get(l.other)!.label).join(', ')}` : ''}. What do you notice about it?`)}>
                   Ask Stelloquy about {selected.label} →
                 </button>
@@ -264,7 +268,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
           <span className="flex flex-wrap items-center gap-4">
             <span style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Magnitude</span>
             {([[10, '10+'], [7, '5 to 9'], [4, '1 to 4']] as const).map(([size, label]) => (
-              <span key={label} className="flex items-center gap-1.5"><span aria-hidden style={{ width: size, height: size, borderRadius: 999, background: K.ink, opacity: size === 10 ? 1 : size === 7 ? 0.8 : 0.6, boxShadow: `0 0 ${size}px #a98aef` }} />{label}</span>
+              <span key={label} className="flex items-center gap-1.5"><span aria-hidden style={{ width: size, height: size, borderRadius: 999, background: K.ink, opacity: size === 10 ? 1 : size === 7 ? 0.8 : 0.6, boxShadow: `0 0 ${size}px ${ACCENT.base}` }} />{label}</span>
             ))}
           </span>
           <span style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{data.captureCount} {data.captureCount === 1 ? 'capture' : 'captures'}</span>
@@ -288,7 +292,7 @@ function Star({ star, index, selected, lit, onSelect }: { star: PlacedStar; inde
         {selected ? (
           <>
             <circle className="mm-pulse" cx={star.x} cy={star.y} r={18} fill="none" stroke={color} strokeWidth={1.2} />
-            <circle className="mm-ring" cx={star.x} cy={star.y} r={23} fill="none" stroke="#c7b3f5" strokeDasharray="2 4" />
+            <circle className="mm-ring" cx={star.x} cy={star.y} r={23} fill="none" stroke={ACCENT.hi} strokeDasharray="2 4" />
           </>
         ) : null}
         <circle className="mm-glow" cx={star.x} cy={star.y} r={r * 2.6} fill={color} opacity={theme || selected ? 0.6 : 0.35} filter="url(#chart-glow)" />
