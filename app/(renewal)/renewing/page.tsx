@@ -183,7 +183,7 @@ export default function RenewingPage() {
         <div className="h-2 overflow-hidden rounded-full bg-stone-900/90 ring-1 ring-white/10">
           <div className="h-full rounded-full bg-gradient-to-r from-leather-500 via-leather-300 to-leather-500 animate-[loading-bar_2s_ease-in-out_infinite]" />
         </div>
-        <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-bone-muted/60">
+        <div className="flex items-center justify-between text-xs text-bone-muted/60 font-semibold">
           <span>Reading this year&apos;s transits</span>
           <span>Shaping your year</span>
         </div>
@@ -200,9 +200,7 @@ export default function RenewingPage() {
               <button
                 key={i}
                 onClick={() => setSlideIndex(i)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === slideIndex ? "w-5 bg-leather-400" : "w-1.5 bg-stone-600 hover:bg-stone-500"
-                }`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${ i === slideIndex ? "w-5 bg-leather-400" : "w-1.5 bg-stone-600 hover:bg-stone-500" }`}
                 aria-label={`Slide ${i + 1}`}
               />
             ))}

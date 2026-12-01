@@ -27,7 +27,7 @@ export function CalendarViewSwitcher({ current }: { current: CalendarView }) {
   }
 
   return (
-    <div className="flex gap-2 text-xs uppercase tracking-wider">
+    <div className="flex gap-2 text-[0.8125rem] font-semibold">
       {VIEWS.map((v) => (
         <Link
           key={v.key}

@@ -46,8 +46,9 @@ function SourceChips({ chips }: { chips: string[] }) {
           key={chip}
           style={{
             fontFamily: K.fMono,
-            fontSize: 10,
-            letterSpacing: '0.06em',
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 11,
+            letterSpacing: '0.01em',
             color: '#A4A3B1',
             border: '1px solid rgba(164,163,177,0.35)',
             borderRadius: 999,
@@ -76,8 +77,9 @@ const navButtonStyle = {
   borderRadius: 999,
   padding: '4px 10px',
   fontFamily: K.fMono,
-  fontSize: 10,
-  letterSpacing: '0.08em',
+  fontVariantNumeric: 'tabular-nums',
+  fontSize: 11,
+  letterSpacing: '0.01em',
   color: '#A4A3B1',
   cursor: 'pointer',
 } as const
@@ -418,7 +420,6 @@ export function PeriodReviewModal({
                 style={{
                   margin: 0,
                   fontFamily: K.fSerif,
-                  fontStyle: 'italic',
                   fontSize: 28,
                   color: K.ink,
                   lineHeight: 1.2,
@@ -505,8 +506,9 @@ export function PeriodReviewModal({
                 style={{
                   marginTop: 16,
                   fontFamily: K.fMono,
-                  fontSize: 11,
-                  letterSpacing: '0.08em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12,
+                  letterSpacing: '0.01em',
                   padding: '10px 16px',
                   borderRadius: 999,
                   border: '1px solid rgba(164,163,177,0.45)',
@@ -541,8 +543,9 @@ export function PeriodReviewModal({
                 onClick={generateFirst}
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 11,
-                  letterSpacing: '0.08em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12,
+                  letterSpacing: '0.01em',
                   padding: '10px 16px',
                   borderRadius: 999,
                   border: 'none',
@@ -561,10 +564,10 @@ export function PeriodReviewModal({
                   style={{
                     margin: 0,
                     fontFamily: K.fMono,
-                    fontSize: 11,
-                    letterSpacing: '0.14em',
+                    fontWeight: 600,
+                    fontSize: 13,
+                    letterSpacing: '0.01em',
                     color: '#A98AEF',
-                    textTransform: 'uppercase',
                   }}
                 >
                   {block.title}
@@ -602,8 +605,9 @@ export function PeriodReviewModal({
                 onClick={continueWithStelloquy}
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 11,
-                  letterSpacing: '0.08em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12,
+                  letterSpacing: '0.01em',
                   padding: '10px 16px',
                   borderRadius: 999,
                   border: '1px solid #A98AEF',

@@ -199,11 +199,7 @@ export function VoicePanel() {
               key={key}
               type="button"
               onClick={() => setSelection(key)}
-              className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${
-                active
-                  ? 'border-leather-400/60 bg-leather-500/8'
-                  : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35'
-              }`}
+              className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ active ? 'border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
             >
               <span className="channel-kicker">{active ? 'Selected' : 'Voice'}</span>
               <span className="text-[1.05rem] font-semibold text-bone">{meta.label}</span>
@@ -214,11 +210,7 @@ export function VoicePanel() {
         <button
           type="button"
           onClick={() => setSelection('custom')}
-          className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${
-            selection === 'custom'
-              ? 'border-leather-400/60 bg-leather-500/8'
-              : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35'
-          }`}
+          className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ selection === 'custom' ? 'border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
         >
           <span className="channel-kicker">{selection === 'custom' ? 'Selected' : 'Voice'}</span>
           <span className="text-[1.05rem] font-semibold text-bone">Custom</span>
@@ -297,7 +289,7 @@ export function VoicePanel() {
         <article className="mt-5 rounded-[1rem] border border-leather-400/30 bg-leather-500/6 px-5 py-5">
           <header className="flex items-baseline justify-between gap-3">
             <p className="shell-kicker">Preview · {preview.patternLabel}</p>
-            <span className="text-xs uppercase tracking-[0.16em] text-bone-muted/55">
+            <span className="text-[0.8125rem] text-bone-muted/55 font-semibold">
               {preview.sampleSize} {preview.sampleSize === 1 ? 'entry' : 'entries'}
             </span>
           </header>

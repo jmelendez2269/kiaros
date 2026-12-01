@@ -155,7 +155,7 @@ export default async function PatternsPage() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid max-w-2xl gap-2">
             <Kicker color={ACCENT.hi}>Insights · patterns</Kicker>
-            <h1 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 42, lineHeight: 1.08 }}>Everything {BRAND.product} has noticed</h1>
+            <h1 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 42, lineHeight: 1.08 }}>Everything {BRAND.product} has noticed</h1>
             <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: K.inkDim }}>
               Observed personal evidence drawn from your entries and captures, not a fixed rule.
             </p>
@@ -163,7 +163,7 @@ export default async function PatternsPage() {
           <div className="flex gap-7">
             {[['Entries on file', journalEntriesCount], ['Patterns', patterns.length]].map(([label, value]) => (
               <div key={label} className="grid gap-1">
-                <span style={{ fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.ink, opacity: 0.8 }}>{label}</span>
+                <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: K.ink, opacity: 0.8 }}>{label}</span>
                 <span style={{ fontFamily: K.fSerif, fontSize: 26, lineHeight: 1 }}>{value}</span>
               </div>
             ))}

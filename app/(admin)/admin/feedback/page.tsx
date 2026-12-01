@@ -48,21 +48,13 @@ export default async function FeedbackAdminPage({
         <div className="flex gap-2">
           <a
             href="/admin/feedback"
-            className={`rounded-lg border px-3 py-1.5 text-sm ${
-              !onlyFeelsOff
-                ? 'border-border bg-muted text-foreground'
-                : 'border-border/50 text-muted-foreground hover:text-foreground'
-            }`}
+            className={`rounded-lg border px-3 py-1.5 text-sm ${ !onlyFeelsOff ? 'border-border bg-muted text-foreground' : 'border-border/50 text-muted-foreground hover:text-foreground' }`}
           >
             All
           </a>
           <a
             href="/admin/feedback?filter=feels_off"
-            className={`rounded-lg border px-3 py-1.5 text-sm ${
-              onlyFeelsOff
-                ? 'border-border bg-muted text-foreground'
-                : 'border-border/50 text-muted-foreground hover:text-foreground'
-            }`}
+            className={`rounded-lg border px-3 py-1.5 text-sm ${ onlyFeelsOff ? 'border-border bg-muted text-foreground' : 'border-border/50 text-muted-foreground hover:text-foreground' }`}
           >
             Feels off
           </a>

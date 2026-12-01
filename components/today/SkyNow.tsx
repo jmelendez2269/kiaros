@@ -503,12 +503,13 @@ export function SkyNow({ data }: Props) {
         <span
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 11.5,
             color: K.inkDim,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.01em',
           }}
         >
-          NATAL · TRANSIT
+          Natal · transit
         </span>
       </div>
 
@@ -567,9 +568,10 @@ export function SkyNow({ data }: Props) {
                 alignItems: 'center',
                 gap: 5,
                 fontFamily: K.fMono,
-                fontSize: 10,
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
                 color: K.inkDim,
-                letterSpacing: '0.08em',
+                letterSpacing: '0.01em',
               }}
             >
               <span

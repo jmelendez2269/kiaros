@@ -93,7 +93,6 @@ export function PeriodReviewPanel({ kind, year, index }: Props) {
         style={{
           marginTop: 6,
           fontFamily: K.fSerif,
-          fontStyle: 'italic',
           fontSize: 28,
           color: K.ink,
         }}
@@ -145,8 +144,9 @@ export function PeriodReviewPanel({ kind, year, index }: Props) {
           onClick={() => generate(Boolean(summary))}
           style={{
             fontFamily: K.fMono,
-            fontSize: 11,
-            letterSpacing: '0.14em',
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 12,
+            letterSpacing: '0.01em',
             padding: '10px 16px',
             borderRadius: 999,
             border: `1px solid ${ACCENT.base}88`,
@@ -157,11 +157,11 @@ export function PeriodReviewPanel({ kind, year, index }: Props) {
         >
           {summary
             ? pending
-              ? 'REGENERATING…'
-              : 'REGENERATE'
+              ? 'Regenerating…'
+              : 'Regenerate'
             : pending
-              ? 'GENERATING…'
-              : todayCardButtonLabel(period).toUpperCase()}
+              ? 'Generating…'
+              : todayCardButtonLabel(period)}
         </button>
       </div>
     </Frame>

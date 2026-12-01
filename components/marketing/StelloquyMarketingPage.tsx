@@ -131,7 +131,7 @@ function MarketingHeader({ isSignedIn }: Props) {
 
         <nav
           aria-label="Stelloquy page"
-          className="hidden items-center gap-7 font-almanac-mono text-[0.7rem] uppercase tracking-[0.16em] text-almanac-ink-dim md:flex"
+          className="hidden items-center gap-7 font-almanac-mono text-[0.82rem] tracking-normal text-almanac-ink-dim md:flex font-semibold"
         >
           <Link href="#context" className="transition-colors hover:text-almanac-ink">
             Context
@@ -151,14 +151,14 @@ function MarketingHeader({ isSignedIn }: Props) {
           {!isSignedIn ? (
             <Link
               href="/sign-in"
-              className="inline-flex min-h-11 items-center font-almanac-mono text-[0.7rem] uppercase tracking-[0.14em] text-almanac-ink-dim transition-colors hover:text-almanac-ink"
+              className="inline-flex min-h-11 items-center font-almanac-mono text-[0.82rem] tracking-normal text-almanac-ink-dim transition-colors hover:text-almanac-ink font-semibold"
             >
               Sign in
             </Link>
           ) : null}
           <Link
             href={isSignedIn ? "/oracle" : "/pricing#tiers"}
-            className="inline-flex min-h-11 items-center rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.2)] px-4 font-almanac-mono text-[0.68rem] uppercase tracking-[0.12em] text-almanac-starlight transition-colors hover:bg-[rgba(112,75,210,0.35)]"
+            className="inline-flex min-h-11 items-center rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.2)] px-4 font-almanac-mono text-[0.8rem] tracking-normal text-almanac-starlight transition-colors hover:bg-[rgba(112,75,210,0.35)] font-semibold"
           >
             {isSignedIn ? "Open Stelloquy" : "See plans"}
           </Link>
@@ -195,7 +195,7 @@ function ContextOrbit() {
           <span className="mt-7 font-almanac-display text-[0.72rem] uppercase tracking-[0.34em] text-almanac-ink">
             {BRAND.oracle}
           </span>
-          <span className="mt-2 font-almanac-mono text-[0.58rem] uppercase tracking-[0.16em] text-almanac-ink-dim">
+          <span className="mt-2 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
             context assembled
           </span>
         </div>
@@ -204,7 +204,7 @@ function ContextOrbit() {
       {orbitLabels.map((item) => (
         <div
           key={item.label}
-          className={`absolute ${item.className} max-w-[9.5rem] rounded-full border border-almanac-line-hi bg-[rgba(10,12,20,0.88)] px-3 py-2 text-center font-almanac-mono text-[0.58rem] uppercase tracking-[0.1em] text-almanac-starlight shadow-[0_10px_28px_rgba(0,0,0,0.28)] sm:max-w-none sm:px-4 sm:text-[0.64rem]`}
+          className={`absolute ${item.className} max-w-[9.5rem] rounded-full border border-almanac-line-hi bg-[rgba(10,12,20,0.88)] px-3 py-2 text-center font-almanac-mono text-[0.75rem] tracking-normal text-almanac-starlight shadow-[0_10px_28px_rgba(0,0,0,0.28)] sm:max-w-none sm:px-4 sm:text-[0.76rem] font-semibold`}
         >
           {item.label}
         </div>
@@ -219,10 +219,10 @@ function ContextSection() {
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-end">
           <div>
-            <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+            <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
               Context before prompt
             </p>
-            <h2 className="mt-4 font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-5xl">
+            <h2 className="mt-4 font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-5xl">
               It arrives carrying your year.
             </h2>
           </div>
@@ -252,10 +252,10 @@ function ConversationSection() {
     <section className="border-b border-almanac-line bg-almanac-bg2/40 py-20 md:py-28">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
         <div>
-          <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
             One question, grounded
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-5xl">
             The context changes the answer.
           </h2>
           <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -271,7 +271,7 @@ function ConversationSection() {
             </p>
           </div>
           <div className="mt-6">
-            <p className="font-almanac-mono text-[0.58rem] uppercase tracking-[0.16em] text-almanac-ink-dim">
+            <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
               Choose an interpretive lens
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -279,7 +279,7 @@ function ConversationSection() {
                 (lens) => (
                   <span
                     key={lens}
-                    className="rounded-full border border-almanac-line-hi bg-almanac-bg/70 px-3 py-1.5 font-almanac-mono text-[0.56rem] uppercase tracking-[0.08em] text-almanac-ink-dim"
+                    className="rounded-full border border-almanac-line-hi bg-almanac-bg/70 px-3 py-1.5 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold"
                   >
                     {lens}
                   </span>
@@ -297,12 +297,12 @@ function ConversationSection() {
                 <p className="font-almanac-display text-[0.72rem] uppercase tracking-[0.22em] text-almanac-ink">
                   {BRAND.oracle}
                 </p>
-                <p className="mt-1 font-almanac-mono text-[0.58rem] uppercase tracking-[0.13em] text-almanac-ink-dim">
+                <p className="mt-1 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                   Illustrative exchange
                 </p>
               </div>
             </div>
-            <span className="rounded-full border border-almanac-line-hi px-3 py-1 font-almanac-mono text-[0.56rem] uppercase tracking-[0.12em] text-almanac-ink-dim">
+            <span className="rounded-full border border-almanac-line-hi px-3 py-1 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
               Context ready
             </span>
           </div>
@@ -330,7 +330,7 @@ function ConversationSection() {
                   {["Saturn △ Midheaven", "Jupiter ☌ Moon", "Year Vision"].map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-almanac-line-hi bg-[rgba(10,12,20,0.72)] px-2.5 py-1 font-almanac-mono text-[0.56rem] uppercase tracking-[0.08em] text-almanac-ink-dim"
+                      className="rounded-full border border-almanac-line-hi bg-[rgba(10,12,20,0.72)] px-2.5 py-1 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold"
                     >
                       {tag}
                     </span>
@@ -351,10 +351,10 @@ function MemorySection() {
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <div className="max-w-xl">
-            <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+            <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
               Memory with edges
             </p>
-            <h2 className="mt-4 font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-5xl">
+            <h2 className="mt-4 font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-5xl">
               You decide what continues.
             </h2>
             <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -374,7 +374,7 @@ function MemorySection() {
                 className="relative rounded-2xl border border-almanac-line-hi bg-almanac-bg2/70 p-5"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-almanac-mono text-[0.62rem] tracking-[0.16em] text-almanac-copper-hi">
+                  <span className="font-almanac-mono text-[0.62rem] tracking-normal text-almanac-copper-hi tabular-nums">
                     {step.number}
                   </span>
                   {index < MEMORY_STEPS.length - 1 ? (
@@ -396,7 +396,7 @@ function MemorySection() {
           <div className="flex items-start gap-3">
             <BrainCircuit className="mt-0.5 h-5 w-5 shrink-0 text-almanac-plum" aria-hidden />
             <div>
-              <p className="font-almanac-mono text-[0.64rem] uppercase tracking-[0.14em] text-almanac-starlight">
+              <p className="font-almanac-mono text-[0.76rem] tracking-normal text-almanac-starlight font-semibold">
                 Patterns are observations, not verdicts
               </p>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-almanac-ink-dim">
@@ -420,10 +420,10 @@ function QuestionsSection() {
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="max-w-3xl">
-          <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
             Bring the real question
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-5xl">
             Ask from the middle of your life.
           </h2>
           <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -443,10 +443,10 @@ function QuestionsSection() {
                 strokeWidth={1.5}
                 aria-hidden
               />
-              <p className="mt-8 font-almanac-serif text-xl italic leading-snug text-almanac-ink">
+              <p className="mt-8 font-almanac-serif text-xl leading-snug text-almanac-ink">
                 “{question}”
               </p>
-              <span className="mt-4 font-almanac-mono text-[0.56rem] uppercase tracking-[0.12em] text-almanac-ink-dim">
+              <span className="mt-4 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                 Question {String(index + 1).padStart(2, "0")}
               </span>
             </article>
@@ -462,10 +462,10 @@ function ComparisonSection() {
     <section className="border-b border-almanac-line bg-almanac-bg2/40 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
             What the upgrade changes
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-5xl">
             Add a conversation layer to the planner.
           </h2>
           <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -476,7 +476,7 @@ function ComparisonSection() {
 
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           <article className="rounded-2xl border border-almanac-line bg-almanac-bg2/45 p-6 md:p-8">
-            <p className="font-almanac-mono text-[0.66rem] uppercase tracking-[0.16em] text-almanac-ink-dim">
+            <p className="font-almanac-mono text-[0.78rem] tracking-normal text-almanac-ink-dim font-semibold">
               Core Planner · no Stelloquy generation
             </p>
             <ul className="mt-7 space-y-5 text-sm leading-6 text-almanac-ink-dim">
@@ -519,10 +519,10 @@ function SamplerSection({ isSignedIn }: Props) {
     <section className="border-b border-almanac-line py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
             Or begin with three messages
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-5xl">
             A $1 sampler of Stelloquy
           </h2>
           <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -533,7 +533,7 @@ function SamplerSection({ isSignedIn }: Props) {
         <div className="mx-auto mt-10 max-w-2xl rounded-2xl border border-[rgba(169,138,239,0.4)] bg-gradient-to-br from-[rgba(112,75,210,0.12)] to-almanac-bg p-6 md:p-8">
           <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
-              <p className="font-almanac-display text-[0.68rem] uppercase tracking-[0.18em] text-almanac-copper-hi">
+              <p className="font-almanac-body text-[0.78rem] text-almanac-copper-hi font-semibold">
                 Stelloquy Sampler
               </p>
               <div className="mt-3 flex items-end gap-2">
@@ -579,19 +579,19 @@ function SamplerSection({ isSignedIn }: Props) {
 
           <div className="mt-6 grid gap-3 border-t border-almanac-line-hi pt-6 sm:grid-cols-3">
             <div>
-              <p className="font-almanac-mono text-[0.6rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+              <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                 Included
               </p>
               <p className="mt-2 text-sm text-almanac-ink">Your natal chart</p>
             </div>
             <div>
-              <p className="font-almanac-mono text-[0.6rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+              <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                 Included
               </p>
               <p className="mt-2 text-sm text-almanac-ink">Current sky</p>
             </div>
             <div>
-              <p className="font-almanac-mono text-[0.6rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+              <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                 Messages
               </p>
               <p className="mt-2 text-sm text-almanac-ink">3 total</p>
@@ -639,16 +639,16 @@ function UpgradeSection({ isSignedIn }: Props) {
               <div className="flex items-center gap-4">
                 <StelloquyOrb size={48} state="speaking" ariaLabel="Stelloquy" />
                 <div>
-                  <p className="font-almanac-mono text-[0.66rem] uppercase tracking-[0.2em] text-almanac-copper-hi">
+                  <p className="font-almanac-mono text-[0.78rem] tracking-normal text-almanac-copper-hi font-semibold">
                     The premium layer
                   </p>
-                  <p className="mt-1 font-almanac-display text-[0.65rem] uppercase tracking-[0.24em] text-almanac-ink-dim">
+                  <p className="mt-1 font-almanac-body text-[0.75rem] text-almanac-ink-dim font-semibold">
                     Included in Planner + Oracle
                   </p>
                 </div>
               </div>
 
-              <h2 className="mt-7 max-w-3xl font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-5xl">
+              <h2 className="mt-7 max-w-3xl font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-5xl">
                 The planner shows the timing. Stelloquy helps you think with it.
               </h2>
               <p className="mt-5 max-w-2xl text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -674,7 +674,7 @@ function UpgradeSection({ isSignedIn }: Props) {
             </div>
 
             <div className="rounded-2xl border border-almanac-line-hi bg-[rgba(10,12,20,0.72)] p-6">
-              <p className="font-almanac-mono text-[0.62rem] uppercase tracking-[0.16em] text-almanac-ink-dim">
+              <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                 Planner + Oracle
               </p>
               <div className="mt-4 flex items-end gap-3">
@@ -696,7 +696,7 @@ function UpgradeSection({ isSignedIn }: Props) {
         </div>
 
         <div className="mx-auto mt-16 max-w-3xl">
-          <p className="text-center font-almanac-mono text-[0.68rem] uppercase tracking-[0.24em] text-almanac-copper-hi">
+          <p className="text-center font-almanac-mono text-[0.8rem] tracking-normal text-almanac-copper-hi font-semibold">
             A few practical questions
           </p>
           <div className="mt-7 divide-y divide-almanac-line border-y border-almanac-line">
@@ -733,7 +733,7 @@ function MarketingFooter() {
             {BRAND.product.toUpperCase()}
           </span>
         </Link>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.68rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.8rem] tracking-normal text-almanac-ink-dim font-semibold">
           <Link href="/" className="transition-colors hover:text-almanac-ink">
             Planner
           </Link>
@@ -778,7 +778,7 @@ export function StelloquyMarketingPage({ isSignedIn }: Props) {
 
           <div className="relative mx-auto grid min-h-[760px] max-w-6xl gap-8 px-5 py-16 md:px-8 md:py-20 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
             <div className="min-w-0 kairos-rise" style={{ animationDelay: "0.05s" }}>
-              <p className="font-almanac-mono text-[0.68rem] uppercase tracking-[0.26em] text-almanac-copper-hi">
+              <p className="font-almanac-mono text-[0.8rem] tracking-normal text-almanac-copper-hi font-semibold">
                 {BRAND.oracle} &middot; {BRAND.oraclePronunciation}
               </p>
               <h1
@@ -788,7 +788,7 @@ export function StelloquyMarketingPage({ isSignedIn }: Props) {
                 <span className="block font-almanac-display text-[clamp(2.75rem,7vw,5.7rem)] leading-none tracking-[0.04em] text-almanac-ink">
                   {BRAND.oracle.toUpperCase()}
                 </span>
-                <span className="mt-5 block max-w-2xl font-almanac-serif text-[clamp(2.15rem,5vw,4.2rem)] italic leading-[1.05] text-almanac-starlight">
+                <span className="mt-5 block max-w-2xl font-almanac-serif text-[clamp(2.15rem,5vw,4.2rem)] leading-[1.05] text-almanac-starlight">
                   doesn&apos;t begin with a blank prompt.
                 </span>
               </h1>
@@ -813,7 +813,7 @@ export function StelloquyMarketingPage({ isSignedIn }: Props) {
                 </Link>
               </div>
 
-              <p className="mt-5 font-almanac-mono text-[0.62rem] uppercase tracking-[0.12em] text-almanac-ink-dim">
+              <p className="mt-5 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                 Included in {premium.name} &middot; from {formatUsd(premium.monthlyPriceCents)}/month
               </p>
             </div>

@@ -66,7 +66,7 @@ export default async function GiftRedeemPage({ searchParams }: Props) {
             )}
 
             {gift?.giftMessage ? (
-              <blockquote className="mt-6 max-w-2xl whitespace-pre-line rounded-[1.1rem] border border-leather-300/35 bg-leather-300/10 px-5 py-4 font-serif text-lg italic leading-8 text-bone">
+              <blockquote className="mt-6 max-w-2xl whitespace-pre-line rounded-[1.1rem] border border-leather-300/35 bg-leather-300/10 px-5 py-4 font-serif text-lg leading-8 text-bone">
                 {gift.giftMessage}
                 {gift.purchaserName ? (
                   <footer className="mt-2 text-sm not-italic text-leather-200">{gift.purchaserName}</footer>

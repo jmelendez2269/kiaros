@@ -8,7 +8,7 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.insights
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em' } as const
 
 /** How far through the quarter: a closed one is whole, the open one by its week. */
 function progress(c: QuarterCard): number {
@@ -30,7 +30,7 @@ export function QuarterCards({ cards, year }: { cards: QuarterCard[]; year: numb
         const body = (
           <>
             <span className="flex items-baseline justify-between gap-2">
-              <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 30, lineHeight: 1, color: future ? K.inkDim : K.ink }}>{label}</span>
+              <span style={{ fontFamily: K.fSerif, fontSize: 30, lineHeight: 1, color: future ? K.inkDim : K.ink }}>{label}</span>
               <span style={{ ...mono, color: c.current ? ACCENT.hi : K.inkDim }}>{months}{c.current ? ' · now' : ''}</span>
             </span>
             <span aria-hidden className="relative block h-1 overflow-hidden rounded-full" style={{ background: K.line }}>

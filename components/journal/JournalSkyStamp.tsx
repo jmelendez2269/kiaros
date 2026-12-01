@@ -3,7 +3,7 @@ import { K, Kicker, MoonGlyph } from '@/components/almanac'
 import { patternHref } from '@/lib/insights/home'
 import { writtenUnderLine, type SkyStamp } from '@/lib/journal/sky-stamp'
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' as const }
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em' }
 
 /** The sky above the entry, and a note when it is one the member has written under before. Names and counts only. */
 export function JournalSkyStamp({ stamp, dateLabel }: { stamp: SkyStamp; dateLabel: string }) {

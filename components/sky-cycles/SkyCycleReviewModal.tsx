@@ -145,13 +145,13 @@ export function SkyCycleReviewModal({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <div style={{ fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+            <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: K.inkDim }}>
               Look back
             </div>
             <h2
               id={titleId}
               tabIndex={-1}
-              style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 26, color: K.ink, outline: 'none' }}
+              style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontSize: 26, color: K.ink, outline: 'none' }}
             >
               {title}
             </h2>
@@ -194,8 +194,9 @@ export function SkyCycleReviewModal({
               style={{
                 marginTop: 12,
                 fontFamily: K.fMono,
-                fontSize: 11,
-                letterSpacing: '0.08em',
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 12,
+                letterSpacing: '0.01em',
                 padding: '10px 16px',
                 borderRadius: 999,
                 border: 'none',
@@ -210,7 +211,7 @@ export function SkyCycleReviewModal({
         ) : (
           sections.map(({ key, title: sectionTitle }) => (
             <section key={key} style={{ marginTop: 20 }}>
-              <h3 style={{ margin: 0, fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.14em', color: '#A98AEF', textTransform: 'uppercase' }}>
+              <h3 style={{ margin: 0, fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: '#A98AEF' }}>
                 {key === 'sky' && cached.sections.thread ? 'How the sky sat with it' : sectionTitle}
               </h3>
               <p style={{ marginTop: 10, fontSize: 15, lineHeight: 1.75, color: K.ink, whiteSpace: 'pre-wrap' }}>
@@ -226,8 +227,9 @@ export function SkyCycleReviewModal({
             onClick={continueWithStelloquy}
             style={{
               fontFamily: K.fMono,
-              fontSize: 11,
-              letterSpacing: '0.08em',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 12,
+              letterSpacing: '0.01em',
               padding: '10px 16px',
               borderRadius: 999,
               border: '1px solid #A98AEF',

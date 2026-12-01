@@ -239,17 +239,16 @@ export default function CurriculumSetupPage() {
         <div>
           <div
             style={{
-              fontFamily: K.fMono,
-              fontSize: 11,
-              letterSpacing: "0.22em",
-              textTransform: "uppercase",
+              fontFamily: K.fMono, fontWeight: 600,
+              fontSize: 13,
+              letterSpacing: "0.01em",
               color: ACCENT.base,
               marginBottom: 10,
             }}
           >
             New course
           </div>
-          <div style={{ fontFamily: K.fSerif, fontStyle: "italic", fontSize: 32, lineHeight: 1.15, marginBottom: 12 }}>
+          <div style={{ fontFamily: K.fSerif, fontSize: 32, lineHeight: 1.15, marginBottom: 12 }}>
             What do you want to learn?
           </div>
           <p style={{ fontSize: 15, color: K.inkDim, lineHeight: 1.7 }}>
@@ -299,10 +298,9 @@ export default function CurriculumSetupPage() {
           >
             <div
               style={{
-                fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
+                fontFamily: K.fMono, fontWeight: 600,
+                fontSize: 12,
+                letterSpacing: "0.01em",
                 color: ACCENT.base,
                 marginBottom: 2,
               }}

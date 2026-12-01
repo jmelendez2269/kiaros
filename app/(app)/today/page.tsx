@@ -283,7 +283,6 @@ export default async function TodayPage({
                 style={{
                   marginTop: 10,
                   fontFamily: K.fSerif,
-                  fontStyle: 'italic',
                   fontSize: 16,
                   color: K.inkDim,
                   lineHeight: 1.5,

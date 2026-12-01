@@ -134,7 +134,7 @@ export default async function ReviewsPage({
                     {link.glyph}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block" style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 17 }}>{link.label}</span>
+                    <span className="block" style={{ fontFamily: K.fSerif, fontSize: 17 }}>{link.label}</span>
                     <span className="block" style={{ fontSize: 13, color: K.inkDim, marginTop: 2, lineHeight: 1.45 }}>{link.hint}</span>
                   </span>
                   <span aria-hidden className="ih-arrow flex-none" style={{ color: ACCENT.hi }}>→</span>

@@ -16,7 +16,7 @@ export function AspectsChapter({ natalAspects }: Props) {
     <section id="aspects" className="scroll-mt-10 space-y-6">
       <div>
         <p className="shell-kicker mb-2">Chapter III</p>
-        <h2 className="font-serif text-3xl italic text-bone">Aspects</h2>
+        <h2 className="font-serif text-3xl text-bone">Aspects</h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-bone-muted">
           The angles between your planets — where energies merge, support each other, or ask for
           something to be worked through.
@@ -38,7 +38,7 @@ export function AspectsChapter({ natalAspects }: Props) {
                   <span className="text-sm font-medium text-bone">
                     {asp.a} {asp.aspect} {asp.b}
                   </span>
-                  <span className="font-mono text-xs text-bone-muted">{asp.orb.toFixed(1)}° orb</span>
+                  <span className="font-mono text-xs text-bone-muted tabular-nums">{asp.orb.toFixed(1)}° orb</span>
                 </div>
                 <p className={`mt-1 text-xs leading-5 ${TONE_CLASS[meta.tone]}`}>{meta.plain}</p>
               </li>

@@ -362,11 +362,7 @@ export function CaptureGraph() {
               key={kind}
               type="button"
               onClick={() => toggleKind(kind)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors ${
-                enabled
-                  ? 'border-border bg-stone-900/80 text-bone'
-                  : 'border-border/40 bg-stone-950/40 text-bone-muted/60'
-              }`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors ${ enabled ? 'border-border bg-stone-900/80 text-bone' : 'border-border/40 bg-stone-950/40 text-bone-muted/60' }`}
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"
@@ -499,7 +495,7 @@ export function CaptureGraph() {
         <div className="rounded-2xl border border-border/70 bg-stone-950/80 p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-bone-muted">
+              <p className="text-xs text-bone-muted font-semibold">
                 {KIND_LABEL[selected.kind]}
               </p>
               <h3 className="mt-1 text-lg text-bone">{selected.label}</h3>

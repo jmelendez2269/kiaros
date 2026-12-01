@@ -71,9 +71,10 @@ export function LineForToday({ streak = 0 }: Props) {
           <span
             style={{
               fontFamily: K.fMono,
-              fontSize: 10.5,
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 11.5,
               color: K.inkDim,
-              letterSpacing: '0.14em',
+              letterSpacing: '0.01em',
             }}
           >
             {streakNow}-DAY STREAK
@@ -84,7 +85,6 @@ export function LineForToday({ streak = 0 }: Props) {
       <div
         style={{
           fontFamily: K.fSerif,
-          fontStyle: 'italic',
           fontSize: 24,
           color: K.ink,
           marginTop: 8,
@@ -110,7 +110,6 @@ export function LineForToday({ streak = 0 }: Props) {
           fontFamily: K.fSerif,
           fontSize: 17,
           color: K.ink,
-          fontStyle: 'italic',
           lineHeight: 1.6,
           minHeight: 100,
           resize: 'vertical',
@@ -139,14 +138,14 @@ export function LineForToday({ streak = 0 }: Props) {
                 disabled={pending}
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 11,
+                  fontWeight: 600,
+                  fontSize: 13,
                   color: active ? K.bg : K.copperHi,
                   background: active ? K.copperHi : 'transparent',
                   border: `1px solid ${K.copper}${active ? 'ff' : '55'}`,
                   borderRadius: 999,
                   padding: '3px 9px',
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
+                  letterSpacing: '0.01em',
                   cursor: pending ? 'not-allowed' : 'pointer',
                   transition: 'background 120ms, color 120ms, border-color 120ms',
                 }}
@@ -162,10 +161,10 @@ export function LineForToday({ streak = 0 }: Props) {
             <span
               style={{
                 fontFamily: K.fMono,
-                fontSize: 10.5,
+                fontWeight: 600,
+                fontSize: 12.5,
                 color: K.sage,
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
+                letterSpacing: '0.01em',
               }}
             >
               Saved · Stelloquy is listening
@@ -175,11 +174,11 @@ export function LineForToday({ streak = 0 }: Props) {
             href="/journal"
             style={{
               fontFamily: K.fMono,
-              fontSize: 10.5,
+              fontWeight: 600,
+              fontSize: 12.5,
               color: K.inkDim,
-              letterSpacing: '0.14em',
+              letterSpacing: '0.01em',
               textDecoration: 'none',
-              textTransform: 'uppercase',
             }}
           >
             Open journal →

@@ -33,7 +33,7 @@ const VIEW_KEY = 'kairos-reviews-view'
 const VIOLET = ACCENT.base, VIOLET_HI = ACCENT.hi, RETRO = '#c1dcef', INK_SOFT = '#6e6d7c'
 
 const mono = (size = 10, color: string = K.inkDim): CSSProperties => ({
-  fontFamily: K.fMono, fontSize: size, letterSpacing: '0.14em', textTransform: 'uppercase', color,
+  fontFamily: K.fMono, fontWeight: 600, fontSize: size, letterSpacing: '0.01em', color,
 })
 
 function stateLabel(state: ReviewState, closesOn: string): string {
@@ -175,9 +175,9 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                 <g key={q.index} onClick={clickable ? () => openQuarter(q.index) : undefined} style={{ cursor: clickable ? 'pointer' : 'default' }}>
                   <rect x={x0 + 2} y={0} width={x1 - x0 - 4} height={34} rx={8}
                     fill={ready ? `${ACCENT.base}22` : K.bg3} stroke={ready ? `${ACCENT.base}88` : K.line} strokeDasharray={q.state === 'open' ? '4 4' : undefined} />
-                  <text x={x0 + 16} y={22} fill={K.ink} fontSize={14} fontFamily={K.fSerif} fontStyle="italic">Q{q.index}</text>
-                  <text x={x1 - 14} y={21} fill={ready ? VIOLET_HI : K.inkDim} fontSize={9.5} textAnchor="end" letterSpacing={1.4} fontFamily={K.fMono}>
-                    {stateLabel(q.state, shortDay(q.end)).toUpperCase()}
+                  <text x={x0 + 16} y={22} fill={K.ink} fontSize={14} fontFamily={K.fSerif}>Q{q.index}</text>
+                  <text x={x1 - 14} y={21} fill={ready ? VIOLET_HI : K.inkDim} fontSize={9.5} textAnchor="end" fontFamily={K.fMono}>
+                    {stateLabel(q.state, shortDay(q.end))}
                   </text>
                 </g>
               )
@@ -192,8 +192,8 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                   <rect x={x0 + 3} y={48} width={x1 - x0 - 6} height={H - 70} rx={10}
                     fill={isSel ? `${ACCENT.base}0d` : 'transparent'} stroke={isSel ? `${ACCENT.base}55` : 'transparent'} />
                   {m.index > 1 ? <line x1={x0} y1={52} x2={x0} y2={H - 26} stroke="rgba(227,226,237,0.06)" /> : null}
-                  <text x={cx} y={66} fill={m.state === 'future' ? INK_SOFT : K.inkDim} fontSize={10} textAnchor="middle" letterSpacing={1.6} fontFamily={K.fMono}>
-                    {monthName(m.index).slice(0, 3).toUpperCase()}
+                  <text x={cx} y={66} fill={m.state === 'future' ? INK_SOFT : K.inkDim} fontSize={10} textAnchor="middle" fontFamily={K.fMono}>
+                    {monthName(m.index).slice(0, 3)}
                   </text>
                   {m.state === 'ready' ? (<><circle className="rv-pulse" cx={cx} cy={96} r={13} fill="none" stroke={VIOLET} strokeWidth={1.2} /><circle cx={cx} cy={96} r={11} fill={VIOLET} opacity={0.5} filter="url(#rv-glow)" /><circle cx={cx} cy={96} r={7} fill={VIOLET} /><circle cx={cx} cy={96} r={2.6} fill="#ffffff" /></>)
                     : m.state === 'read' ? <><circle cx={cx} cy={96} r={9} fill={VIOLET} opacity={0.18} filter="url(#rv-glow)" /><circle cx={cx} cy={96} r={7} fill={K.bg} stroke={VIOLET} strokeWidth={1.4} /></>
@@ -208,7 +208,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
             })}
             {/* The sky */}
             <line x1={0} y1={SKY_TOP} x2={R} y2={SKY_TOP} stroke={K.line} />
-            <text x={0} y={SKY_TOP - 6} fill={K.inkDim} fontSize={9.5} letterSpacing={1.6} fontFamily={K.fMono}>THE SKY</text>
+            <text x={0} y={SKY_TOP - 6} fill={K.inkDim} fontSize={9.5} fontFamily={K.fMono}>The sky</text>
             {retro.map(e => {
               const y = RETRO_Y + retroRows[e.id] * RETRO_ROW, x0 = x(clampStart(e.start)), w = Math.max(6, x(clampEnd(e.end)) - x0)
               return (
@@ -247,12 +247,12 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                 <rect x={todayX} y={48} width={R - todayX} height={H - 70} fill={K.bg} opacity={0.45} pointerEvents="none" />
                 <line x1={todayX} y1={44} x2={todayX} y2={H - 24} stroke={VIOLET_HI} strokeWidth={4} opacity={0.25} filter="url(#rv-glow)" className="rv-today" />
                 <line x1={todayX} y1={44} x2={todayX} y2={H - 24} stroke={VIOLET_HI} strokeDasharray="3 3" />
-                <text x={todayX} y={H - 8} fill={VIOLET_HI} fontSize={10} textAnchor="middle" letterSpacing={1.4} fontFamily={K.fMono}>TODAY</text>
+                <text x={todayX} y={H - 8} fill={VIOLET_HI} fontSize={10} textAnchor="middle" fontFamily={K.fMono}>Today</text>
               </>
             ) : null}
             {/* Unwrapped at the end of the line */}
             <UnwrappedCap timeline={timeline} cy={SKY_TOP + 14} />
-            <text x={0} y={H - 8} fill="#7aa8d8" fontSize={10} letterSpacing={1.2} fontFamily={K.fMono}>▪ EACH SQUARE IS A DAY YOU WROTE</text>
+            <text x={0} y={H - 8} fill="#7aa8d8" fontSize={10} letterSpacing={1.2} fontFamily={K.fMono}>▪ Each square is a day you wrote</text>
           </svg>
         </div>
       </section>
@@ -262,7 +262,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
           style={{ background: `radial-gradient(70% 90% at 0% 0%, ${ACCENT.base}12, transparent 65%), ${K.bg2}`, border: `1px solid ${ACCENT.base}2a`, ['--ih-glow' as string]: `${ACCENT.base}44`, animationDelay: '0.1s' }}>
           <Stars seed={67} count={14} />
           <div className="relative flex items-baseline justify-between gap-3">
-            <h2 id="waiting-h" style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 26, fontWeight: 500 }}>Waiting for you</h2>
+            <h2 id="waiting-h" style={{ margin: 0, fontFamily: K.fSerif, fontSize: 26, fontWeight: 500 }}>Waiting for you</h2>
             <span style={mono(9.5)}>{waiting.length ? `${waiting.length} to read` : 'All read'}</span>
           </div>
           {waiting.length ? (
@@ -292,7 +292,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
           <Stars seed={71} count={14} />
           <div key={sel.index} className="rv-swap relative">
           <Kicker color={ACCENT.hi}>Selected · {monthName(sel.index)} {year}</Kicker>
-          <h2 id="sel-h" style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 26, fontWeight: 500, lineHeight: 1.2 }}>{sel.line}</h2>
+          <h2 id="sel-h" style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontSize: 26, fontWeight: 500, lineHeight: 1.2 }}>{sel.line}</h2>
           {selSky.length ? (
             <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
               In the sky: {selSky.slice(0, 4).map(e => `${e.title} (${shortDay(e.start)})`).join(', ')}.
@@ -322,7 +322,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
 function UnwrappedCap({ timeline, cy }: { timeline: YearTimeline; cy: number }) {
   const { year, unwrapped } = timeline
   const ux = 972
-  const label = unwrapped.state === 'waiting' ? `OPENS ${shortDay(unwrapped.opensOn).toUpperCase()}` : unwrapped.state === 'ready' ? 'READY' : 'READ'
+  const label = unwrapped.state === 'waiting' ? `Opens ${shortDay(unwrapped.opensOn)}` : unwrapped.state === 'ready' ? 'Ready' : 'Read'
   return (
     <a href="/year/unwrapped" aria-label={`${year} Unwrapped: ${unwrapped.state === 'waiting' ? `opens ${shortDay(unwrapped.opensOn)}` : unwrapped.state === 'ready' ? 'ready' : 'read'}`}>
       <defs>
@@ -337,8 +337,8 @@ function UnwrappedCap({ timeline, cy }: { timeline: YearTimeline; cy: number }) 
       <circle className="rv-spin" cx={ux} cy={cy} r={22} fill="none" stroke={VIOLET_HI} strokeOpacity={0.6} strokeDasharray="2 4" />
       <circle cx={ux} cy={cy} r={15} fill={K.bg} stroke={VIOLET_HI} strokeWidth={1.4} />
       <text x={ux} y={cy + 6} fill={VIOLET_HI} fontSize={17} textAnchor="middle" fontFamily={K.fSerif}>✦</text>
-      <text x={ux} y={cy + 66} fill={K.ink} fontSize={17} textAnchor="middle" fontFamily={K.fSerif} fontStyle="italic">Unwrapped</text>
-      <text x={ux} y={cy + 84} fill={K.inkDim} fontSize={9.5} textAnchor="middle" letterSpacing={1.4} fontFamily={K.fMono}>{label}</text>
+      <text x={ux} y={cy + 66} fill={K.ink} fontSize={17} textAnchor="middle" fontFamily={K.fSerif}>Unwrapped</text>
+      <text x={ux} y={cy + 84} fill={K.inkDim} fontSize={9.5} textAnchor="middle" fontFamily={K.fMono}>{label}</text>
     </a>
   )
 }
@@ -365,7 +365,7 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
           <section key={q.index} aria-label={`Q${q.index} ${year}`}>
             <div className="my-4 flex items-center gap-4">
               <span aria-hidden className="h-px flex-1" style={{ background: K.line }} />
-              <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 28, lineHeight: 1 }}>Q{q.index}</span>
+              <span style={{ fontFamily: K.fSerif, fontSize: 28, lineHeight: 1 }}>Q{q.index}</span>
               <button type="button" disabled={!clickable} onClick={() => openQuarter(q.index)}
                 className="rounded-full px-3 py-1 disabled:cursor-default"
                 style={{ ...mono(9.5, q.state === 'ready' ? K.bg : K.inkDim), background: q.state === 'ready' ? VIOLET : 'transparent', border: `1px solid ${q.state === 'ready' ? VIOLET : K.lineHi}` }}>
@@ -389,7 +389,7 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                         border: `1px ${m.state === 'open' ? 'dashed' : 'solid'} ${m.state === 'ready' ? `${ACCENT.base}66` : K.line}`,
                         opacity: m.state === 'future' ? 0.5 : 1, color: K.ink,
                       }}>
-                      <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 22, lineHeight: 1, width: 82, flex: 'none' }}>{monthName(m.index).slice(0, 3)}</span>
+                      <span style={{ fontFamily: K.fSerif, fontSize: 22, lineHeight: 1, width: 82, flex: 'none' }}>{monthName(m.index).slice(0, 3)}</span>
                       <span className="min-w-0 flex-1" style={{ fontSize: 13.5, lineHeight: 1.5, color: K.inkDim }}>{m.line}</span>
                       {m.state === 'ready' ? <span className="whitespace-nowrap text-sm" style={{ color: VIOLET_HI }}>Read →</span>
                         : m.state === 'read' ? <span style={mono(9.5)}>Read</span> : null}
@@ -422,7 +422,7 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
         style={{ background: `radial-gradient(120% 140% at 85% 0%, ${ACCENT.deeper}55, transparent 60%), ${K.bg2}`, border: `1px solid ${K.line}` }}>
         <div>
           <Kicker color={K.ink}>The end of the line · {shortDay(unwrapped.opensOn)}, {year + 1}</Kicker>
-          <h2 style={{ margin: '10px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 40, fontWeight: 500, lineHeight: 1.05 }}>your {year}, unwrapped.</h2>
+          <h2 style={{ margin: '10px 0 0', fontFamily: K.fSerif, fontSize: 40, fontWeight: 500, lineHeight: 1.05 }}>your {year}, unwrapped.</h2>
           <p style={{ margin: '10px 0 0', fontSize: 14.5, lineHeight: 1.6, color: K.inkDim }}>
             {unwrapped.state === 'waiting' ? 'The story of your year, from the days you wrote and the sky you moved through. It opens when the year ends.'
               : unwrapped.state === 'ready' ? 'Your year has ended. Its story is ready to prepare.' : 'Your year’s story is waiting to be read again.'}
@@ -445,7 +445,7 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
 function WeekPills({ weeks, label, className }: { weeks: TimelineWeek[]; label: string; className?: string }) {
   const shown = weeks.filter(w => w.state !== 'future')
   if (!shown.length) return null
-  const pill: CSSProperties = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.06em', padding: '5px 10px', borderRadius: 999, whiteSpace: 'nowrap' }
+  const pill: CSSProperties = { fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11.5, letterSpacing: '0.01em', padding: '5px 10px', borderRadius: 999, whiteSpace: 'nowrap' }
   return (
     <div className={className}>
       <div style={mono(9.5)}>{label}</div>
@@ -492,5 +492,5 @@ function Dot({ fill, ring }: { fill?: string; ring?: string }) {
 }
 
 function Chip({ children }: { children: React.ReactNode }) {
-  return <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.08em', padding: '5px 10px', borderRadius: 4, background: K.bg3, border: `1px solid ${K.line}`, color: K.inkDim }}>{children}</span>
+  return <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11.5, letterSpacing: '0.01em', padding: '5px 10px', borderRadius: 4, background: K.bg3, border: `1px solid ${K.line}`, color: K.inkDim }}>{children}</span>
 }

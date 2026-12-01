@@ -40,13 +40,13 @@ export function YearChartShell({ yearEphemeris, weeks }: Props) {
         {todayInYear ? (
           <Link
             href={`/year?view=week&date=${today}`}
-            className="inline-flex h-10 items-center gap-2 rounded-2xl border border-leather-400/35 bg-leather-500/15 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-leather-200 transition-colors hover:bg-leather-500/22"
+            className="inline-flex h-10 items-center gap-2 rounded-2xl border border-leather-400/35 bg-leather-500/15 px-3 text-[0.8125rem] font-semibold text-leather-200 transition-colors hover:bg-leather-500/22"
           >
             <CalendarDays size={14} />
             Today
           </Link>
         ) : (
-          <span className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-2xl border border-border/55 bg-stone-950/45 px-3 text-xs font-semibold uppercase tracking-[0.16em] text-bone-muted/40">
+          <span className="inline-flex h-10 cursor-not-allowed items-center gap-2 rounded-2xl border border-border/55 bg-stone-950/45 px-3 text-[0.8125rem] font-semibold text-bone-muted/40">
             <CalendarDays size={14} />
             Today
           </span>
@@ -57,7 +57,7 @@ export function YearChartShell({ yearEphemeris, weeks }: Props) {
           onClick={() => setShowLegend((value) => !value)}
           aria-pressed={showLegend}
           className={cn(
-            'inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-semibold uppercase tracking-[0.16em] transition-colors',
+            'inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-[0.8125rem] font-semibold transition-colors',
             showLegend
               ? 'border-plum-400/35 bg-plum-400/15 text-plum-300'
               : 'border-border/70 bg-stone-950/55 text-bone-muted hover:text-bone'

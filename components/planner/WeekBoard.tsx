@@ -117,7 +117,7 @@ export function WeekBoard({ days: initialDays, weekGoals, today }: Props) {
     <div className="space-y-4">
       {weekGoals.length > 0 && (
         <div className="shell-panel space-y-2.5 px-4 py-3.5">
-          <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-almanac-ink-dim">This week&rsquo;s goals</p>
+          <p className="text-xs font-medium text-almanac-ink-dim">This week&rsquo;s goals</p>
           <div className="flex flex-wrap gap-2">
             {weekGoals.map((goal) => {
               const added = addedGoalIds.has(goal.id)
@@ -175,13 +175,13 @@ export function WeekBoard({ days: initialDays, weekGoals, today }: Props) {
             className={cn('shell-panel flex min-h-[220px] flex-col gap-2 px-3 py-3', isToday && 'border-leather-400/60')}
           >
             <Link href={`/planner?date=${day.date}`} className="flex items-baseline justify-between gap-2 hover:opacity-80">
-              <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-almanac-ink-dim">{SHORT_DAY[i]}</span>
+              <span className="text-xs font-medium text-almanac-ink-dim">{SHORT_DAY[i]}</span>
               <span className={cn('text-lg font-semibold', isToday ? 'text-leather-200' : 'text-bone')}>{dayNum}</span>
             </Link>
 
             {character && (
               <div
-                className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-almanac-ink-dim"
+                className="flex items-center gap-1.5 text-xs text-almanac-ink-dim font-semibold"
                 title={character.reason}
               >
                 <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', ENERGY_DOT[character.energyType])} />

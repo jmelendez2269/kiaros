@@ -59,7 +59,7 @@ export function JournalConsentControls({
       disabled={disabled}
       className={`rounded-[1.1rem] border border-border/70 bg-stone-950/45 ${compact ? 'p-4' : 'p-5'}`}
     >
-      <legend className="px-2 text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/70">
+      <legend className="px-2 text-[0.8125rem] font-medium text-bone-muted/70">
         Who may read this
       </legend>
       <p className="text-sm leading-6 text-bone-muted">
@@ -116,7 +116,7 @@ export function JournalConsentControls({
           </label>
 
           <label className="block px-2 py-2">
-            <span className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-bone-muted/70">
+            <span className="mb-2 block text-[0.8125rem] font-medium text-bone-muted/70">
               Recall importance
             </span>
             <select

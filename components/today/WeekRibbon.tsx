@@ -55,12 +55,13 @@ export function WeekRibbon({ week }: Props) {
         <div
           style={{
             fontFamily: K.fMono,
-            fontSize: 11.5,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.01em',
           }}
         >
-          {rangeLabel(week).toUpperCase()}
+          {rangeLabel(week)}
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8 }}>
@@ -85,9 +86,10 @@ export function WeekRibbon({ week }: Props) {
               <div
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 10.5,
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 11.5,
                   color: K.inkDim,
-                  letterSpacing: '0.16em',
+                  letterSpacing: '0.01em',
                 }}
               >
                 {day.shortLabel}
@@ -95,7 +97,6 @@ export function WeekRibbon({ week }: Props) {
               <div
                 style={{
                   fontFamily: K.fSerif,
-                  fontStyle: 'italic',
                   fontSize: 27,
                   color: day.isToday ? K.ink : K.inkDim,
                   lineHeight: 1,

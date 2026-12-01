@@ -403,7 +403,7 @@ export function JournalComposer({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="grid gap-4 md:grid-cols-[1fr_180px]">
             <label className="block">
-              <span className="mb-2 block text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">
+              <span className="mb-2 block text-[0.8125rem] font-medium text-bone-muted/60">
                 Title
               </span>
               <input
@@ -416,7 +416,7 @@ export function JournalComposer({
             </label>
 
             <label className="block">
-              <span className="mb-2 block text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">
+              <span className="mb-2 block text-[0.8125rem] font-medium text-bone-muted/60">
                 Entry date
               </span>
               <input
@@ -435,7 +435,7 @@ export function JournalComposer({
           </div>
 
           <label className="block">
-            <span className="mb-2 block text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">
+            <span className="mb-2 block text-[0.8125rem] font-medium text-bone-muted/60">
               Reflection
             </span>
             <textarea
@@ -450,11 +450,7 @@ export function JournalComposer({
 
           <div className="flex flex-wrap gap-2">
             <label
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${
-                isRitual
-                  ? 'border-moss-400/45 bg-moss-500/12 text-moss-200'
-                  : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone'
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${ isRitual ? 'border-moss-400/45 bg-moss-500/12 text-moss-200' : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone' }`}
               title="Ritual or intentional grounding entry"
             >
               <input
@@ -468,11 +464,7 @@ export function JournalComposer({
 
             {!consentV2Enabled ? (
               <label
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${
-                  legacyOracleMemory
-                    ? 'border-plum-400/50 bg-plum-400/14 text-plum-200'
-                    : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone'
-                }`}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${ legacyOracleMemory ? 'border-plum-400/50 bg-plum-400/14 text-plum-200' : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone' }`}
                 title="Future Stelloquy conversations can draw from this entry"
               >
                 <input
@@ -550,7 +542,7 @@ export function JournalComposer({
                   href={`/journal?entry=${encodeURIComponent(row.id)}`}
                   className="channel-mine channel-card block px-5 py-4 transition-colors hover:text-bone"
                 >
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-bone-muted/80">
+                  <p className="text-xs text-bone-muted/80 font-semibold">
                     {row.dateLabel}
                     {row.sky ? ` · ${row.sky}` : ''}
                   </p>

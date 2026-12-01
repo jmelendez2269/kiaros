@@ -128,9 +128,8 @@ export function BodyGraph({ bodyGraph, size = 280 }: Props) {
             fontSize={9 * scale}
             fontFamily={K.fMono}
             fill={defined.has(c.id) ? K.bg : K.inkDim}
-            letterSpacing="0.12em"
           >
-            {c.label.toUpperCase()}
+            {c.label}
           </text>
         </g>
       ))}

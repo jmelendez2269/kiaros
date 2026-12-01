@@ -17,7 +17,7 @@ export function SkyTurnBand({ turns, headline, dateLabel }: { turns: SkyTurn[]; 
       style={{ border: `1px solid ${K.starlight}66`, background: `linear-gradient(to right, ${K.starlight}1f, ${ACCENT.base}14 55%, transparent), ${K.bg2}`, color: K.ink }}>
       <div className="grid min-w-0 flex-1 gap-1.5" style={{ flexBasis: 360 }}>
         <Kicker color={K.starlight}>The sky turned today · {dateLabel}</Kicker>
-        <p style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 26, lineHeight: 1.15 }}>{headline}</p>
+        <p style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 26, lineHeight: 1.15 }}>{headline}</p>
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: K.inkDim }}>
           {turns.map((turn) => (turn.detail ? `${turn.title}, ${turn.detail}` : turn.title)).join(' · ')}
         </p>

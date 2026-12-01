@@ -11,8 +11,8 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.insights
 
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
-const mono = { fontFamily: K.fMono, fontSize: 12, letterSpacing: 1.5 } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
+const mono = { fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, letterSpacing: 0.2 } as const
 const card = { background: K.bg2, border: `1px solid ${K.line}`, color: K.ink } as const
 
 /** Entries the member's patterns are built from: one star each. Read under their own access. */
@@ -74,12 +74,12 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
             </g>
           ))}
           {layout.loose.map((p, i) => <circle key={`l${i}`} cx={p.x} cy={p.y} r={3.4} fill={K.ink} opacity={0.85} />)}
-          <text x={120} y={118} fill={K.ink} fontSize={20} fontFamily={K.fSerif} fontStyle="italic">{label}</text>
+          <text x={120} y={118} fill={K.ink} fontSize={20} fontFamily={K.fSerif}>{label}</text>
           {strongest && progress.have > 0 ? (
-            <text x={120} y={136} fill={K.ink} fillOpacity={0.85} style={mono}>{`${patternGlyph(strongest.type, strongest.key)} ${patternTitle(strongest.type, strongest.key)}`.toUpperCase()}</text>
+            <text x={120} y={136} fill={K.ink} fillOpacity={0.85} style={mono}>{`${patternGlyph(strongest.type, strongest.key)} ${patternTitle(strongest.type, strongest.key)}`}</text>
           ) : null}
-          {first ? <text x={452} y={150} fill={K.ink} fillOpacity={0.85} style={mono}>{sentence(progress.have, progress.of, entries > 0).toUpperCase()}</text> : null}
-          <text x={560} y={52} fill={K.ink} fillOpacity={0.85} style={mono}>ROOM FOR A SKY NOT YET WRITTEN UNDER</text>
+          {first ? <text x={452} y={150} fill={K.ink} fillOpacity={0.85} style={mono}>{sentence(progress.have, progress.of, entries > 0)}</text> : null}
+          <text x={560} y={52} fill={K.ink} fillOpacity={0.85} style={mono}>Room for a sky not yet written under</text>
         </svg>
       </section>
 
@@ -96,7 +96,7 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
                     <span key={i} aria-hidden style={{ width: 10, height: 10, boxSizing: 'border-box', borderRadius: 999, background: i < progress.have ? K.ink : 'transparent', border: i < progress.have ? 'none' : `1px solid ${K.inkDim}` }} />
                   ))}
                 </span>
-                <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>{progress.have} of {progress.of} entries</span>
+                <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim }}>{progress.have} of {progress.of} entries</span>
               </div>
             ) : null}
             {'href' in item ? (
