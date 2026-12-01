@@ -590,6 +590,106 @@ html[data-theme="dawn"] ::selection {
   outline: none !important;
 }
 
+/* Pattern constellations (components/insights/PatternSky.tsx): lines draw in,
+   stars light one by one, the newest star breathes, the odd meteor crosses. */
+@keyframes pc-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes pc-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes pc-pop {
+  0%   { opacity: 0; transform: scale(0.2); }
+  70%  { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pc-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pc-halo {
+  0%   { opacity: 0; transform: scale(0.7); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pc-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0; transform: scale(2.1); }
+}
+@keyframes pc-twinkle {
+  0%, 100% { opacity: 0.12; }
+  50%      { opacity: 0.7; }
+}
+@keyframes pc-twinkle-soft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.7; }
+}
+@keyframes pc-meteor {
+  0%, 92% { opacity: 0; transform: translate(0, 0); }
+  94%     { opacity: 1; }
+  100%    { opacity: 0; transform: translate(220px, 66px); }
+}
+.pc-sky .pc-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pc-draw 1.4s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+.pc-sky .pc-fade { opacity: 0; animation: pc-fade 1.2s ease-out forwards; }
+.pc-sky .pc-star,
+.pc-sky .pc-halo,
+.pc-sky .pc-pulse,
+.pc-sky .pc-label {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pc-sky .pc-star { opacity: 0; animation: pc-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.pc-sky .pc-halo { opacity: 0; animation: pc-halo 1.6s ease-out forwards; transition: filter 0.4s ease; }
+.pc-sky .pc-label { opacity: 0; animation: pc-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.pc-sky .pc-pulse { opacity: 0; animation: pc-breathe 3.2s ease-in-out infinite; }
+.pc-sky .pc-twinkle { animation: pc-twinkle 5s ease-in-out infinite; }
+.pc-sky .pc-twinkle-soft { animation: pc-twinkle-soft 4s ease-in-out infinite; }
+.pc-sky .pc-meteor { opacity: 0; animation: pc-meteor 13s linear infinite; }
+.pc-sky .pc-constellation { cursor: pointer; outline: none; }
+.pc-sky .pc-constellation polyline { transition: stroke-opacity 0.3s ease, stroke-width 0.3s ease; }
+.pc-sky .pc-constellation:hover polyline,
+.pc-sky .pc-constellation:focus-visible polyline { stroke-opacity: 1; stroke-width: 2.2; }
+.pc-sky .pc-constellation:hover .pc-halo,
+.pc-sky .pc-constellation:focus-visible .pc-halo { filter: brightness(1.8); }
+.pc-sky .pc-constellation:focus-visible text { text-decoration: underline; }
+
+/* The long sky band (components/insights/PatternBackdrop.tsx): cards rise in,
+   each ring fills to its share, motes circle slowly, the horizon glows. */
+@keyframes lb-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes lb-fill {
+  from { stroke-dashoffset: var(--lb-share); }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes lb-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes lb-breathe {
+  0%, 100% { opacity: 0.1; transform: scale(0.92); }
+  50%      { opacity: 0.24; transform: scale(1.06); }
+}
+@keyframes lb-horizon {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.lb-band .lb-card { opacity: 0; animation: lb-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: border-color 0.3s ease, background 0.3s ease; }
+.lb-band .lb-card:hover { border-color: rgba(227, 226, 237, 0.22) !important; }
+.lb-band .lb-fill { animation: lb-fill 1.6s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.lb-band .lb-orbit,
+.lb-band .lb-breathe { transform-box: view-box; transform-origin: 32px 32px; }
+.lb-band .lb-orbit { animation: lb-orbit 48s linear infinite; }
+.lb-band .lb-breathe { animation: lb-breathe 6s ease-in-out infinite; }
+.lb-band .lb-twinkle { animation: pc-twinkle 6s ease-in-out infinite; }
+.lb-band .lb-horizon { animation: lb-horizon 9s ease-in-out infinite; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -603,6 +703,41 @@ html[data-theme="dawn"] ::selection {
   .kairos-rise,
   .kairos-ticker-track {
     animation: none !important;
+  }
+
+  .pc-sky .pc-draw,
+  .pc-sky .pc-fade,
+  .pc-sky .pc-star,
+  .pc-sky .pc-halo,
+  .pc-sky .pc-label {
+    animation: none !important;
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+
+  .pc-sky .pc-twinkle,
+  .pc-sky .pc-twinkle-soft {
+    animation: none !important;
+  }
+
+  .lb-band .lb-card,
+  .lb-band .lb-fill,
+  .lb-band .lb-orbit,
+  .lb-band .lb-breathe,
+  .lb-band .lb-twinkle,
+  .lb-band .lb-horizon {
+    animation: none !important;
+  }
+
+  .lb-band .lb-card {
+    opacity: 1;
+  }
+
+  .pc-sky .pc-pulse,
+  .pc-sky .pc-meteor {
+    animation: none !important;
+    opacity: 0;
   }
 
   .kairos-rise {

@@ -29,62 +29,145 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 function starfield(width: number, height: number, count: number) {
   let h = 7
   const rand = () => ((h = (h * 16807) % 2147483647) / 2147483647)
-  return Array.from({ length: count }, () => ({ x: rand() * width, y: rand() * height, r: rand() * 0.9 + 0.2, o: rand() * 0.35 + 0.1 }))
+  return Array.from({ length: count }, () => ({ x: rand() * width, y: rand() * height, r: rand() * 0.9 + 0.2, o: rand() * 0.35 + 0.1, t: rand() }))
+}
+
+/** Constellations drawn at most. The full list sits below the sky. */
+const MAX_SHOWN = 6
+/** On a phone, one column of the strongest few. */
+const MAX_SHOWN_PHONE = 4
+/** Stars drawn per constellation at most, one per entry. */
+const MAX_STARS = 12
+/** Seconds between one constellation starting to draw and the next. */
+const STAGGER = 0.35
+/** Seconds a constellation's line takes to draw. */
+const DRAW = 1.4
+
+/** A short, stable id prefix so two skies on one page never share gradient ids. */
+function idPrefix(ids: string[]): string {
+  let h = 0
+  for (const ch of ids.join('|')) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0
+  return `pc${(h >>> 0).toString(36)}`
 }
 
 /**
  * Each pattern is a constellation: one star per entry written under that sky,
  * joined in the order they were written. Bright ones have enough evidence to
- * trust; dotted ones are still forming.
+ * trust; dotted ones are still forming. Lines draw in and stars light one by
+ * one; the newest star breathes. All motion stops under reduced motion.
  */
 export function PatternConstellations({ patterns, hrefBase = '' }: { patterns: SkyPattern[]; /** Page the pattern anchors live on, when it is not this one. */ hrefBase?: string }) {
-  const shown = patterns.slice(0, 8)
+  const shown = patterns.slice(0, MAX_SHOWN)
   if (!shown.length) return null
-  const W = 1000, H = shown.length > 4 ? 380 : 300
-  const layout = layoutConstellations(shown.map(p => ({ id: p.id, stars: p.dates.length })), W, H)
-  const strongest = shown.find(p => !p.forming)?.id
+  const pre = idPrefix(shown.map(p => p.id))
+  const cols = shown.length <= 2 ? shown.length : shown.length <= 4 ? 2 : 3
   return (
-    <section aria-label="Your patterns as constellations" className="overflow-hidden rounded-2xl" style={{ background: `radial-gradient(90% 120% at 30% 20%, #5a3eba22, transparent 60%), ${K.bg2}`, border: `1px solid ${K.line}` }}>
+    <section aria-label="Your patterns as constellations" className="pc-sky relative overflow-hidden rounded-2xl"
+      style={{ background: `radial-gradient(70% 90% at 20% 15%, ${ACCENT.deeper}30, transparent 60%), radial-gradient(60% 80% at 85% 90%, #2f5e9a26, transparent 65%), ${K.bg}`, border: `1px solid ${K.line}` }}>
+      {/* Wide screens: up to three across. Phones: one column of the strongest few, so labels stay readable. */}
+      <div className="hidden sm:block">
+        <ConstellationSvg shown={shown} hrefBase={hrefBase} pre={`${pre}w`} W={1000} rowH={280} cols={cols} />
+      </div>
+      <div className="sm:hidden">
+        <ConstellationSvg shown={shown.slice(0, MAX_SHOWN_PHONE)} hrefBase={hrefBase} pre={`${pre}n`} W={420} rowH={220} cols={1} />
+      </div>
+    </section>
+  )
+}
+
+function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyPattern[]; hrefBase: string; pre: string; W: number; rowH: number; cols: number }) {
+  const rows = Math.ceil(shown.length / cols)
+  const H = Math.max(cols === 1 ? 240 : 340, rows * rowH)
+  const starsFor = (p: SkyPattern) => Math.max(1, Math.min(MAX_STARS, Math.max(p.dates.length, p.count)))
+  const layout = layoutConstellations(shown.map(p => ({ id: p.id, stars: starsFor(p) })), W, H, cols)
+  const strongest = shown.find(p => !p.forming)?.id
+  const types = [...new Set(shown.map(p => p.type))]
+  const edge = Math.min(150, W * 0.35)
+  return (
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${shown.length} patterns drawn as constellations`} style={{ display: 'block' }}>
         <defs>
-          <radialGradient id="pattern-glow">
-            <stop offset="0%" stopColor="#a98aef" stopOpacity={0.32} />
-            <stop offset="100%" stopColor="#a98aef" stopOpacity={0} />
-          </radialGradient>
+          {types.map(t => (
+            <radialGradient key={t} id={`${pre}-halo-${t}`}>
+              <stop offset="0%" stopColor={TYPE_COLOR[t] ?? ACCENT.base} stopOpacity={0.34} />
+              <stop offset="55%" stopColor={TYPE_COLOR[t] ?? ACCENT.base} stopOpacity={0.08} />
+              <stop offset="100%" stopColor={TYPE_COLOR[t] ?? ACCENT.base} stopOpacity={0} />
+            </radialGradient>
+          ))}
+          <filter id={`${pre}-glow`} x="-200%" y="-200%" width="500%" height="500%">
+            <feGaussianBlur stdDeviation="3.2" />
+          </filter>
+          <linearGradient id={`${pre}-meteor`} x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stopColor={K.ink} stopOpacity={0} />
+            <stop offset="100%" stopColor={K.ink} stopOpacity={0.9} />
+          </linearGradient>
         </defs>
-        {starfield(W, H, 110).map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={K.ink} opacity={s.o} />)}
-        {shown.map(p => {
+
+        {starfield(W, H, Math.round((W * H) / 2600)).map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={K.ink} opacity={s.o}
+            className={i % 3 === 0 ? 'pc-twinkle' : undefined}
+            style={i % 3 === 0 ? { animationDelay: `${(s.t * 6).toFixed(2)}s`, animationDuration: `${(3.5 + s.t * 4).toFixed(2)}s` } : undefined} />
+        ))}
+
+        <g className="pc-meteor" style={{ animationDelay: '3s' }}>
+          <line x1={W * 0.62} y1={H * 0.08} x2={W * 0.62 + 120} y2={H * 0.08 + 36} stroke={`url(#${pre}-meteor)`} strokeWidth={1.4} strokeLinecap="round" />
+        </g>
+        <g className="pc-meteor" style={{ animationDelay: '11s', animationDuration: '17s' }}>
+          <line x1={W * 0.12} y1={H * 0.55} x2={W * 0.12 + 90} y2={H * 0.55 + 26} stroke={`url(#${pre}-meteor)`} strokeWidth={1.1} strokeLinecap="round" />
+        </g>
+
+        {shown.map((p, i) => {
           const { stars } = layout[p.id]
           const color = TYPE_COLOR[p.type] ?? ACCENT.base
-          const dated = [...p.dates].sort().slice(-stars.length)
-          const minX = Math.min(...stars.map(s => s.x)), minY = Math.min(...stars.map(s => s.y))
-          const labelX = Math.max(8, Math.min(minX - 6, W - 230)), labelY = Math.max(22, minY - 30)
+          const dated = [...p.dates].sort()
+          // The newest entries carry dates; earlier stars beyond the evidence list stay undated.
+          const dateFor = (j: number) => dated[dated.length - (stars.length - j)] ?? ''
+          const meanX = stars.reduce((t, s) => t + s.x, 0) / stars.length
+          const meanY = stars.reduce((t, s) => t + s.y, 0) / stars.length
+          const minY = Math.min(...stars.map(s => s.y))
+          const labelX = Math.max(edge, Math.min(meanX, W - edge)), labelY = Math.max(30, minY - 40)
+          const base = i * STAGGER
+          const title = patternTitle(p.type, p.key)
           return (
-            <a key={p.id} href={`${hrefBase}#pattern-${p.id}`} aria-label={`${patternTitle(p.type, p.key)}, ${p.count} entries${p.forming ? ', still forming' : ''}`}>
-              {p.id === strongest ? <circle cx={stars.reduce((t, s) => t + s.x, 0) / stars.length} cy={stars.reduce((t, s) => t + s.y, 0) / stars.length} r={120} fill="url(#pattern-glow)" /> : null}
-              <polyline points={stars.map(s => `${s.x},${s.y}`).join(' ')} fill="none" stroke={color}
-                strokeOpacity={p.forming ? 0.45 : 0.7} strokeWidth={1} strokeDasharray={p.forming ? '2 4' : undefined} />
-              {stars.map((s, i) => {
-                const newest = i === stars.length - 1
+            <a key={p.id} href={`${hrefBase}#pattern-${p.id}`} className="pc-constellation"
+              aria-label={`${title}, ${p.count} entries${p.forming ? ', still forming' : ''}`}>
+              <circle className="pc-halo" cx={meanX} cy={meanY} r={p.id === strongest ? 150 : 110}
+                fill={`url(#${pre}-halo-${p.type})`} style={{ animationDelay: `${base.toFixed(2)}s` }} />
+              {stars.length > 1 ? (
+                <polyline className={p.forming ? 'pc-fade' : 'pc-draw'} pathLength={1}
+                  points={stars.map(s => `${s.x},${s.y}`).join(' ')} fill="none" stroke={color} strokeLinejoin="round"
+                  strokeOpacity={p.forming ? 0.5 : 0.75} strokeWidth={p.forming ? 1.2 : 1.5}
+                  strokeDasharray={p.forming ? '0.012 0.02' : undefined}
+                  style={{ animationDelay: `${(base + 0.2).toFixed(2)}s`, animationDuration: p.forming ? undefined : `${DRAW}s` }} />
+              ) : null}
+              {stars.map((s, j) => {
+                const newest = j === stars.length - 1
+                const r = newest ? 5 : 3.2
+                const delay = base + 0.2 + (stars.length > 1 ? (j / (stars.length - 1)) * DRAW : 0)
                 return (
-                  <g key={i}>
-                    <title>{dated[i] ?? ''}</title>
-                    <circle cx={s.x} cy={s.y} r={newest ? 4.2 : 2.6} fill={p.forming ? color : K.ink} opacity={p.forming ? 0.6 : 0.95} />
-                    {newest && !p.forming ? <circle cx={s.x} cy={s.y} r={8} fill="none" stroke={color} strokeOpacity={0.4} /> : null}
+                  <g key={j} className="pc-star" style={{ animationDelay: `${delay.toFixed(2)}s` }}>
+                    <title>{dateFor(j)}</title>
+                    <circle cx={s.x} cy={s.y} r={r * 2.4} fill={color} opacity={p.forming ? 0.35 : 0.6} filter={`url(#${pre}-glow)`} />
+                    <circle cx={s.x} cy={s.y} r={r} fill={p.forming ? color : K.ink} opacity={p.forming ? 0.75 : 1}
+                      className={newest ? undefined : 'pc-twinkle-soft'} style={newest ? undefined : { animationDelay: `${((j * 0.7) % 4).toFixed(2)}s` }} />
+                    {newest && !p.forming ? (
+                      <circle className="pc-pulse" cx={s.x} cy={s.y} r={10} fill="none" stroke={color} strokeWidth={1.2}
+                        style={{ animationDelay: `${(delay + 0.4).toFixed(2)}s` }} />
+                    ) : null}
                   </g>
                 )
               })}
-              <text x={labelX} y={labelY} fill={K.ink} fontSize={15} fontFamily={K.fSerif} fontStyle="italic">
-                {patternGlyph(p.type, p.key)} {patternTitle(p.type, p.key)}
-              </text>
-              <text x={labelX} y={labelY + 14} fill={K.inkDim} fontSize={8.5} letterSpacing={1.3} fontFamily={K.fMono}>
-                {`${p.count} ${p.count === 1 ? 'ENTRY' : 'ENTRIES'}${p.forming ? ' · FORMING' : ''}`}
-              </text>
+              <g className="pc-label" style={{ animationDelay: `${(base + 0.5).toFixed(2)}s` }}>
+                <text x={labelX} y={labelY} textAnchor="middle" fill={K.ink} fontSize={19} fontFamily={K.fSerif} fontStyle="italic">
+                  <tspan fill={color}>{patternGlyph(p.type, p.key)}</tspan> {title}
+                </text>
+                <text x={labelX} y={labelY + 17} textAnchor="middle" fill={K.inkDim} fontSize={9.5} letterSpacing={1.6} fontFamily={K.fMono}>
+                  {`${p.count} ${p.count === 1 ? 'ENTRY' : 'ENTRIES'}${p.forming ? ' · FORMING' : ''}`}
+                </text>
+              </g>
             </a>
           )
         })}
       </svg>
-    </section>
   )
 }
 
