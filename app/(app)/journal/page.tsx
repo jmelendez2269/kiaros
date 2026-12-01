@@ -34,6 +34,9 @@ export default async function JournalPage({
   }
 
   const selectedEntryId = value('entry') ?? ''
+  // ?date=YYYY-MM-DD (from a day on the calendar): the entries written that day, instead of the latest.
+  const rawDay = value('date') ?? ''
+  const dayFilter = /^\d{4}-\d{2}-\d{2}$/.test(rawDay) ? rawDay : null
 
   const [oracleMemoryRes, journalEntriesRes, profileRes, selectedEntryRes, recentRes] = await Promise.all([
     supabase.from('journal_entries').select('id', { count: 'exact', head: true }).eq('include_in_stelloquy', true),
@@ -54,9 +57,10 @@ export default async function JournalPage({
     supabase
       .from('journal_entries')
       .select('id, title, body, entry_date, lunar_phase, lunar_sign, include_in_insights, include_in_stelloquy, transit_context, mood_tag')
+      .match(dayFilter ? { entry_date: dayFilter } : {})
       .order('entry_date', { ascending: false })
       .order('created_at', { ascending: false })
-      .limit(4),
+      .limit(dayFilter ? 20 : 4),
   ])
   const recentEntries = ((recentRes.data ?? []) as RecentEntrySource[]).map(recentEntryRow)
 
@@ -100,7 +104,7 @@ export default async function JournalPage({
   const { timeZone: stampTz } = resolvePlannerLocation(profileRes.data)
   const rawMock = params[MOCK_TODAY_QUERY_PARAM]
   const mockToday = isMockTodayDateAllowed() ? parseMockTodayDateParam(Array.isArray(rawMock) ? rawMock[0] : rawMock) : null
-  const skyStampDate = selectedEntryRes.data?.entry_date ?? resolveTodayDateISO({ timeZone: stampTz, mockToday })
+  const skyStampDate = selectedEntryRes.data?.entry_date ?? dayFilter ?? resolveTodayDateISO({ timeZone: stampTz, mockToday })
   const [skyStamp, dayLogRes] = await Promise.all([
     loadSkyStamp(supabase, profileRes.data?.id, skyStampDate).catch(() => null),
     supabase.from('daily_logs').select('energy_level, mood_tag').eq('log_date', skyStampDate).maybeSingle(),
@@ -111,7 +115,7 @@ export default async function JournalPage({
 
   return (
     <JournalComposer
-      key={selectedEntryRes.data?.id ?? 'new-entry'}
+      key={selectedEntryRes.data?.id ?? `new-entry:${dayFilter ?? ''}`}
       iaJournalShell={iaJournalShell}
       skyStampDate={skyStampDate}
       skyStampSlot={skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} /> : null}
@@ -142,6 +146,7 @@ export default async function JournalPage({
       initialNewEntryConsent={initialNewEntryConsent}
       hasOracleAccess={hasOracleAccess}
       recentEntries={recentEntries}
+      recentDay={dayFilter && !selectedEntryRes.data ? { date: dayFilter, label: skyStampLabel } : null}
     />
   )
 }

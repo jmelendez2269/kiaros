@@ -67,6 +67,8 @@ interface JournalComposerProps {
   skyStampDate?: string
   /** The newest few entries, already shaped for the list under the editor. */
   recentEntries?: RecentEntryRow[]
+  /** Set when opened on one day (e.g. from the calendar): its entries are listed, and a new entry is dated that day. */
+  recentDay?: { date: string; label: string } | null
 }
 
 const PRIVATE_CONSENT: JournalConsentState = {
@@ -109,6 +111,7 @@ export function JournalComposer({
   skyStampSlot = null,
   skyStampDate,
   recentEntries = [],
+  recentDay = null,
 }: JournalComposerProps) {
   const iaJournal = iaJournalShell || iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
   const isEditing = Boolean(initialEntry)
@@ -117,7 +120,7 @@ export function JournalComposer({
   const [title, setTitle] = useState(
     initialEntry?.title ?? (initialPrompt ? truncate(initialPrompt, 120) : ''),
   )
-  const [entryDate, setEntryDate] = useState(initialEntry?.entry_date ?? '')
+  const [entryDate, setEntryDate] = useState(initialEntry?.entry_date ?? recentDay?.date ?? '')
   const [body, setBody] = useState(
     initialEntry?.body ?? (initialPrompt ? `${initialPrompt}\n\n` : ''),
   )
@@ -167,9 +170,10 @@ export function JournalComposer({
     openWith(`I just saved ${heading} in my journal:\n\n${lastSavedEntry.body}\n\nWhat do you make of it?`)
   }
 
+  const dayDate = recentDay?.date ?? null
   useEffect(() => {
-    if (!isEditing) setEntryDate(todayISO())
-  }, [isEditing])
+    if (!isEditing) setEntryDate(dayDate ?? todayISO())
+  }, [isEditing, dayDate])
 
   // State above is seeded from initialPrompt only on mount. When the user is
   // already on /journal and a link changes ?prompt= (e.g. from the period
@@ -511,10 +515,24 @@ export function JournalComposer({
         Back to Insights →
       </Link>
 
+      {recentDay ? (
+        <section className="space-y-3" aria-labelledby="journal-day-heading">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 px-1">
+            <p id="journal-day-heading" className="shell-eyebrow">Written on {recentDay.label}</p>
+            <Link href="/journal" className="text-xs text-bone-muted underline decoration-border underline-offset-4 transition-colors hover:text-bone">
+              Latest entries →
+            </Link>
+          </div>
+          {recentEntries.length ? null : (
+            <p className="px-1 text-sm text-bone-muted">Nothing written on this day yet. The entry above is dated {recentDay.label}, if you&rsquo;d like to add one.</p>
+          )}
+        </section>
+      ) : null}
+
       {recentEntries.length > 0 ? (
         <section className="space-y-3" aria-labelledby="journal-recent-heading">
           <div className="flex items-baseline justify-between gap-3 px-1">
-            <p id="journal-recent-heading" className="shell-eyebrow">Recent entries</p>
+            <p id="journal-recent-heading" className="shell-eyebrow">{recentDay ? `${recentEntries.length} ${recentEntries.length === 1 ? 'entry' : 'entries'} that day` : 'Recent entries'}</p>
             {iaJournal ? (
               <Link href="/journal/entries" className="text-xs text-bone-muted underline decoration-border underline-offset-4 transition-colors hover:text-bone">
                 All {entryCount} →

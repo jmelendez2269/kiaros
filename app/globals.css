@@ -872,6 +872,8 @@ html[data-theme="dawn"] ::selection {
 .jr-prompt { transition: box-shadow 0.3s ease, color 0.2s ease; }
 .jr-prompt:hover { box-shadow: 0 0 16px hsl(var(--leather-400) / 0.3); }
 
+.plan-howdid { animation: mm-fade 0.5s ease-out both; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {

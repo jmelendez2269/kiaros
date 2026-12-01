@@ -200,21 +200,26 @@ export function MonthGrid({
                 />
               ) : null}
               {hasJournal ? (
-                <span
-                  title="You wrote"
-                  aria-label="You wrote this day"
+                <Link
+                  href={`/journal?date=${iso}`}
+                  title="Read what you wrote"
+                  aria-label={`Read what you wrote on ${iso}`}
+                  className="grid place-items-center rounded-full transition-colors hover:bg-white/10"
                   style={{
                     position: 'absolute',
-                    bottom: 6,
-                    right: 8,
+                    bottom: 1,
+                    right: 2,
+                    width: 24,
+                    height: 24,
                     fontFamily: K.fSerif,
                     fontSize: 13,
                     lineHeight: 1,
                     color: K.starlight,
+                    textDecoration: 'none',
                   }}
                 >
                   ✎
-                </span>
+                </Link>
               ) : null}
               <div className="mt-auto hidden border-t border-border/40 pt-2 lg:block">
                 <PlanChecklist
