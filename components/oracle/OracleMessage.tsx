@@ -142,11 +142,11 @@ export function OracleMessage({ message, precedingUserText, onCapture }: Props) 
 
   if (isUser) {
     return (
-      <div className="flex justify-end">
+      <div className="st-msg flex justify-end">
         <div className="max-w-[80%] space-y-2">
           <div
             ref={textRef}
-            className="whitespace-pre-wrap rounded-2xl rounded-tr-sm border border-leather-400/30 bg-leather-500/20 px-4 py-3 text-[15px] leading-7 text-bone"
+            className="whitespace-pre-wrap rounded-2xl rounded-tr-sm border border-leather-400/35 bg-gradient-to-br from-leather-500/30 to-leather-500/15 px-4 py-3 text-[15px] leading-7 text-bone shadow-[0_10px_30px_-18px_hsl(var(--leather-400)/0.8)]"
           >
             {text}
           </div>
@@ -207,13 +207,13 @@ export function OracleMessage({ message, precedingUserText, onCapture }: Props) 
   }
 
   return (
-    <div className="flex justify-start gap-2.5">
+    <div className="st-msg flex justify-start gap-2.5">
       <StelloquyOrb size={28} state="speaking" ariaLabel="Stelloquy" className="mt-5" />
       <div className="max-w-[85%] space-y-1">
-        <p className="pl-1 text-xs text-bone-muted/40 font-semibold">Stelloquy</p>
+        <p className="pl-1 text-xs text-leather-200/70 font-semibold">Stelloquy</p>
         <div
           ref={textRef}
-          className="whitespace-pre-wrap rounded-2xl rounded-tl-sm border border-border/80 bg-stone-950/80 px-4 py-3 text-[15px] leading-7 text-bone-muted"
+          className="st-reply whitespace-pre-wrap rounded-2xl rounded-tl-sm border border-leather-400/20 bg-stone-950/80 px-4 py-3 text-[15px] leading-7 text-bone/90"
         >
           {text}
         </div>

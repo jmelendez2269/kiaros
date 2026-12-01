@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { OracleConversation } from './OracleConversation'
 import { StelloquyOrb } from './StelloquyOrb'
 import { isIaOverlaysEnabled } from '@/lib/ia-overlays-flag'
+import { Stars } from '@/components/insights/HomeParts'
 
 const ORACLE_TRADITIONS = [
   { id: 'evolutionary', label: 'Evolutionary' },
@@ -42,11 +43,16 @@ export function OracleChat({ today, userTradition, aside = null }: Props) {
   return (
     <div className={`mx-auto flex gap-5 ${aside ? 'max-w-6xl' : 'max-w-4xl'}`}>
     <div className="flex h-[calc(100vh-8rem)] min-w-0 flex-1 flex-col">
-      <div className="shell-panel mb-5 px-6 py-6">
-        <p className="shell-kicker mb-3">Stelloquy · steh-LOH-kwee</p>
+      <div className="st-head relative mb-5 overflow-hidden rounded-2xl border border-leather-400/25 px-6 py-6">
+        <Stars seed={131} count={34} />
+        <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--leather-400) / 0.6), transparent)' }} />
+        <div className="relative">
+        <p className="shell-kicker mb-3 text-leather-200">Stelloquy · steh-LOH-kwee</p>
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
-            <StelloquyOrb size={64} state="listening" ariaLabel="Stelloquy listening" />
+            <span className="st-orb relative inline-grid place-items-center">
+              <StelloquyOrb size={64} state="listening" ariaLabel="Stelloquy listening" />
+            </span>
             <div>
               <h1 className="shell-section-title">A conversation with the stars</h1>
               <p className="mt-2 text-sm leading-7 text-bone-muted">
@@ -54,23 +60,28 @@ export function OracleChat({ today, userTradition, aside = null }: Props) {
               </p>
             </div>
           </div>
-          <div className="shell-panel-soft px-4 py-3 text-sm text-bone-muted">{today}</div>
+          <div className="rounded-full border border-leather-400/30 bg-leather-400/10 px-4 py-2 text-sm text-bone-muted">{today}</div>
         </div>
 
-        <div className="mt-5 flex gap-1.5 overflow-x-auto">
+        <div className="mt-5 flex items-center gap-3 overflow-x-auto">
+          <div role="tablist" aria-label="Lens" className="inline-flex shrink-0 gap-1 rounded-full border border-white/10 bg-white/[.03] p-1">
           {ORACLE_TRADITIONS.map((t) => (
             <button
               key={t.id}
               type="button"
+              role="tab"
+              aria-selected={active === t.id}
               onClick={() => handleTabClick(t.id)}
-              className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${ active === t.id ? 'bg-leather-500/30 text-bone border border-leather-400/50' : 'text-bone-muted border border-border/50 hover:text-bone hover:border-border' }`}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${ active === t.id ? 'bg-leather-400/20 text-bone ring-1 ring-leather-300/50 shadow-[0_0_18px_hsl(var(--leather-400)/0.35)]' : 'text-bone-muted hover:text-bone' }`}
             >
               {t.label}
             </button>
           ))}
+          </div>
           <span className="ml-auto shrink-0 self-center text-[0.75rem] font-semibold text-bone-muted/50">
             5 lenses
           </span>
+        </div>
         </div>
       </div>
 

@@ -248,10 +248,15 @@ export function OracleConversation({
         </div>
       ) : null}
 
-      <div className="flex-1 space-y-4 overflow-y-auto pb-4">
+      <div className="st-scroll flex-1 space-y-4 overflow-y-auto pb-4">
         {messages.length === 0 ? (
-          <div className="space-y-6 pt-12">
-            <p className="text-center text-sm text-bone-muted">
+          <div className="st-empty space-y-6 pt-12">
+            <div className="flex justify-center">
+              <span className="st-orb relative inline-grid place-items-center">
+                <StelloquyOrb size={72} state="listening" ariaLabel="Stelloquy is listening" />
+              </span>
+            </div>
+            <p className="mx-auto max-w-md text-center text-sm leading-6 text-bone-muted">
               Ask Stelloquy anything grounded in your chart, current transits, selected journal memory, or recurring sky patterns.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
@@ -260,9 +265,9 @@ export function OracleConversation({
                   key={prompt}
                   onClick={() => handleSend(prompt)}
                   disabled={isLoading}
-                  className="rounded-full border border-border/80 bg-stone-950/80 px-4 py-2 text-sm text-bone-muted transition-colors hover:border-leather-400/45 hover:text-bone disabled:opacity-50"
+                  className="st-prompt rounded-full border border-leather-400/25 bg-leather-400/[.06] px-4 py-2 text-sm text-bone-muted transition hover:border-leather-400/55 hover:text-bone disabled:opacity-50"
                 >
-                  {prompt}
+                  <span aria-hidden className="mr-1.5 text-leather-200">✦</span>{prompt}
                 </button>
               ))}
             </div>
@@ -295,7 +300,7 @@ export function OracleConversation({
         )}
 
         {isLoading && lastRole === 'user' && (
-          <div className="flex items-center gap-2.5 pl-1 text-xs text-bone-muted/60 font-semibold">
+          <div className="st-thinking flex items-center gap-2.5 pl-1 text-xs text-bone-muted/60 font-semibold">
             <StelloquyOrb size={28} state="thinking" ariaLabel="Stelloquy is thinking" />
             <span>Thinking</span>
           </div>

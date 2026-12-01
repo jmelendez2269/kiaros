@@ -52,12 +52,12 @@ export function OracleInput({ onSend, isLoading }: Props) {
           placeholder="Ask Stelloquy…"
           disabled={isLoading}
           rows={1}
-          className="min-h-[44px] max-h-[120px] flex-1 resize-none rounded-xl border border-border/80 bg-stone-950/80 px-4 py-3 text-sm text-bone placeholder:text-bone-muted/40 focus:outline-none focus:ring-1 focus:ring-leather-400 disabled:opacity-50"
+          className="st-input min-h-[44px] max-h-[120px] flex-1 resize-none rounded-xl border border-border/80 bg-stone-950/80 px-4 py-3 text-sm text-bone placeholder:text-bone-muted/40 focus:outline-none focus:ring-1 focus:ring-leather-400 disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim() || overLimit}
-          className="shrink-0 rounded-xl border border-leather-400/50 bg-leather-500/35 px-4 py-3 text-sm font-medium text-bone shadow-glow transition-colors hover:bg-leather-500/45 disabled:cursor-not-allowed disabled:opacity-50"
+          className="st-send shrink-0 rounded-xl border border-leather-400/50 bg-leather-500/35 px-4 py-3 text-sm font-medium text-bone shadow-glow transition hover:bg-leather-500/45 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isLoading ? '...' : 'Send'}
         </button>

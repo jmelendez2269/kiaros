@@ -906,6 +906,20 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 .bp-chip { transition: box-shadow 0.25s ease; }
 .bp-chip:hover { box-shadow: 0 0 14px currentColor; }
 
+/* Stelloquy (components/oracle/*): the header carries a small sky and the orb
+   a soft halo; messages ease in as they arrive; Stelloquy's replies carry a
+   faint glow on their leading edge; the input and Send glow while you type. */
+.st-head { background: radial-gradient(70% 120% at 100% 0%, hsl(var(--leather-400) / 0.12), transparent 60%), radial-gradient(60% 100% at 0% 100%, hsl(var(--leather-500) / 0.12), transparent 70%), #0a0c14; }
+.st-orb::before { content: ''; position: absolute; inset: -40%; border-radius: 999px; background: radial-gradient(circle, hsl(var(--leather-400) / 0.28), transparent 65%); animation: lb-breathe 6s ease-in-out infinite; pointer-events: none; }
+.st-msg { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.st-reply { box-shadow: inset 2px 0 0 hsl(var(--leather-400) / 0.45), 0 12px 36px -26px hsl(var(--leather-400) / 0.7); }
+.st-empty { animation: mm-fade 0.7s ease-out both; }
+.st-prompt:hover { box-shadow: 0 0 16px hsl(var(--leather-400) / 0.3); }
+.st-thinking { animation: mm-fade 0.4s ease-out both; }
+.st-input { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+.st-input:focus { box-shadow: 0 0 0 1px hsl(var(--leather-400) / 0.25), 0 14px 40px -24px hsl(var(--leather-400) / 0.9); }
+.st-send:not(:disabled):hover { box-shadow: 0 0 22px hsl(var(--leather-400) / 0.5); }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1067,6 +1081,10 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
     box-shadow: 0 0 0 1px var(--cal-glow);
   }
 
+  .st-orb::before,
+  .st-msg,
+  .st-empty,
+  .st-thinking,
   .bp-page > *,
   .bp-turn,
   .bp-strip .bp-bar,
