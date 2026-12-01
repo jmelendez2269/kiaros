@@ -91,6 +91,13 @@
     --almanac-kairos-lo: #5a3eba;
     --almanac-prism: #4ee7fd;
     --almanac-chronos: #df9b3f;
+    --almanac-rose: #e88fb4;
+    --almanac-mint: #7dd6a0;
+    --almanac-coral: #f0907a;
+
+    /* Current page's feature colour; FeatureToneScope overrides it per section. */
+    --feature-tone: #a98aef;
+    --feature-rgb: 169 138 239;
   }
 
   html {

@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from 'react'
 import Link from 'next/link'
-import { Frame, K, Kicker, GLYPH } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker, GLYPH } from '@/components/almanac'
 import { AskOracleButton } from '@/components/oracle/AskOracleButton'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import type { TransitWritten } from '@/lib/insights/home'
@@ -61,7 +61,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
   if (data.status === 'no-chart') {
     return (
       <Frame tone="umber" padding={20}>
-        <Kicker color={K.violetDim} opacity={1}>Active transits</Kicker>
+        <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
         <p
           style={{
             marginTop: 10,
@@ -85,7 +85,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
   if (!hasAny) {
     return (
       <Frame tone="umber" padding={20}>
-        <Kicker color={K.violetDim} opacity={1}>Active transits</Kicker>
+        <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
         <p
           style={{
             marginTop: 10,
@@ -105,7 +105,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
 
   return (
     <Frame tone="umber" padding={20}>
-      <Kicker color={K.violetDim} opacity={1}>Active transits</Kicker>
+      <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
 
       {/* Current / short-wave transits */}
       {current.length > 0 ? (

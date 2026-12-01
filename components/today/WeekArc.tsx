@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { weekArcHref } from '@/lib/calendar/calendar-day-routes'
 import type { EnergyType, WeekBlueprint } from '@/types/blueprint'
 
@@ -61,7 +61,7 @@ export function WeekArc({ weeks, currentWeekNumber, calendarDayEnabled = false }
           marginBottom: 14,
         }}
       >
-        <Kicker>Your week arc</Kicker>
+        <Kicker color={FEATURE_TONE.year}>Your week arc</Kicker>
         <div
           style={{
             fontFamily: K.fMono,

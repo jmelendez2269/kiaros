@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { K } from '@/components/almanac'
+import { FEATURE_TONE, K } from '@/components/almanac'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { addDays } from '@/lib/reflections/periods'
 import { reflectionLine } from '@/lib/reflections/report-line'
@@ -43,13 +43,13 @@ export async function LastWeekTodayCard({ todayDate, profileId }: { todayDate: s
         gap: 8,
         padding: 22,
         borderRadius: 16,
-        border: `1px solid ${K.violetDim}66`,
-        background: `linear-gradient(to right, ${K.violetDim}1a, transparent 70%), ${K.bg2}`,
+        border: `1px solid ${FEATURE_TONE.insights}66`,
+        background: `linear-gradient(to right, ${FEATURE_TONE.insights}1a, transparent 70%), ${K.bg2}`,
         color: K.ink,
         textDecoration: 'none',
       }}
     >
-      <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.violetDim }}>
+      <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: FEATURE_TONE.insights }}>
         From Insights &middot; last week&rsquo;s look back &middot; {weekRangeLabel(week)}
       </span>
       <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 22, lineHeight: 1.3 }}>

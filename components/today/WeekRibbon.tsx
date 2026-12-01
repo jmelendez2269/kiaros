@@ -1,4 +1,4 @@
-import { K, Kicker, MoonGlyph } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker, MoonGlyph } from '@/components/almanac'
 import type { TodayContext } from '@/lib/today/get-today-context'
 
 interface Props {
@@ -47,7 +47,7 @@ export function WeekRibbon({ week }: Props) {
           marginBottom: 12,
         }}
       >
-        <Kicker>The week ahead</Kicker>
+        <Kicker color={FEATURE_TONE.year}>The week ahead</Kicker>
         <div
           style={{
             fontFamily: K.fMono,

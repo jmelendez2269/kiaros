@@ -15,6 +15,7 @@ import {
   SELF_NAV_HINT_LEGACY,
 } from '@/lib/goals-study/ia-goals-routes'
 import { K } from './tokens'
+import { FEATURE_TONE, isInsightsPath } from './feature-tones'
 import { StarField } from './StarField'
 import { AppHelpMenu } from '@/components/feedback/AppHelpMenu'
 import { IaOverlaysNoticeStack } from '@/components/overlays/IaOverlaysNoticeStack'
@@ -49,7 +50,7 @@ const NAV: ReadonlyArray<{
     label: 'Today',
     hint: 'sky now · daily focus',
     glyph: '☉',
-    tone: K.ember,
+    tone: FEATURE_TONE.today,
     href: '/today',
     subItems: [
       { label: 'Day planner', href: '/planner', hint: 'time-blocked daily planning' },
@@ -60,7 +61,7 @@ const NAV: ReadonlyArray<{
     label: 'Insights',
     hint: 'patterns · reviews · your year',
     glyph: '◎',
-    tone: K.prism,
+    tone: FEATURE_TONE.insights,
     href: '/insights',
     collapsible: true,
     subItems: [
@@ -75,7 +76,7 @@ const NAV: ReadonlyArray<{
     label: 'Journal',
     hint: 'write · entries · from Stelloquy',
     glyph: '✎',
-    tone: K.copper,
+    tone: FEATURE_TONE.journal,
     href: '/journal',
   },
   {
@@ -83,7 +84,7 @@ const NAV: ReadonlyArray<{
     label: BRAND.oracle,
     hint: 'ongoing conversation',
     glyph: '✦',
-    tone: K.stelloBlueSoft,
+    tone: FEATURE_TONE.stelloquy,
     href: '/oracle',
   },
   {
@@ -91,7 +92,7 @@ const NAV: ReadonlyArray<{
     label: 'Calendar',
     hint: 'week · month · year',
     glyph: '▦',
-    tone: K.plum,
+    tone: FEATURE_TONE.year,
     href: '/year',
     collapsible: true,
     subItems: [
@@ -105,7 +106,7 @@ const NAV: ReadonlyArray<{
     label: 'Blueprint',
     hint: 'the full 52-week read',
     glyph: '◐',
-    tone: K.copperHi,
+    tone: FEATURE_TONE.blueprint,
     href: '/blueprint',
   },
   {
@@ -113,7 +114,7 @@ const NAV: ReadonlyArray<{
     label: 'Self',
     hint: SELF_NAV_HINT_LEGACY,
     glyph: '✺',
-    tone: K.sage,
+    tone: FEATURE_TONE.self,
     href: '/self',
     collapsible: true,
     subItems: [
@@ -129,7 +130,7 @@ const GOALS_STUDY_NAV: (typeof NAV)[number] = {
   label: 'Goals and study',
   hint: 'life areas · study plans',
   glyph: '◈',
-  tone: K.starlight,
+  tone: FEATURE_TONE.goalsStudy,
   href: '/areas',
   collapsible: true,
   subItems: [
@@ -238,19 +239,6 @@ function isSectionActive(
     return pathname.startsWith('/oracle')
   }
   return pathname.startsWith('/journal') && !isInsightsPath(pathname)
-}
-
-/** Pages that belong to Insights: reviews, patterns, look back, unwrapped. */
-function isInsightsPath(pathname: string): boolean {
-  return (
-    pathname.startsWith('/reviews') ||
-    pathname.startsWith('/period-review') ||
-    pathname.startsWith('/insights') ||
-    pathname.startsWith('/reflections') ||
-    pathname.startsWith('/journal/patterns') ||
-    pathname.startsWith('/journal/look-back') ||
-    pathname.startsWith('/year/unwrapped')
-  )
 }
 
 const SIDEBAR_STORAGE_KEY = 'kiaros-desktop-sidebar-collapsed'

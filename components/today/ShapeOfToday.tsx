@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { patternHref, timesWritten, type HomePattern } from '@/lib/insights/home'
 import type { ShapeOfToday, ShapeTone } from '@/lib/today/shape-of-today'
 
@@ -75,7 +75,7 @@ export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = []
           marginBottom: 12,
         }}
       >
-        <Kicker>The shape of today</Kicker>
+        <Kicker color={FEATURE_TONE.today}>The shape of today</Kicker>
         <div
           style={{
             fontFamily: K.fMono,
