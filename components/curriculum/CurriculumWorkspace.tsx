@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Brain, Check, ChevronDown, Loader2, Plus, Search, Sparkles, X } from 'lucide-react'
 import type { CurriculumPlanRow, CurriculumPlanProgress } from '@/types/curriculum'
+import { AsideLines, SkyHeader } from '@/components/insights/HomeParts'
+import { iaGoalsFlagEnabled } from '@/lib/goals-study/ia-goals-routes'
 
 type GenerateStep = 'analyzing' | 'generating' | 'saving'
 
@@ -74,7 +76,7 @@ function CourseCard({
   return (
     <Link
       href={`/curriculum/${plan.id}`}
-      className="channel-ai channel-card group flex flex-col gap-4 px-5 py-5"
+      className="ar-card ar-course channel-ai channel-card group flex flex-col gap-4 px-5 py-5"
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-[1.12rem] leading-snug text-bone">{plan.title}</h3>
@@ -91,7 +93,7 @@ function CourseCard({
 
       <div className="channel-mine mt-auto space-y-2">
         <div className="channel-meter" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="channel-meter-fill" style={{ width: `${pct}%` }} />
+          <div className="channel-meter-fill ar-meter" style={{ width: `${pct}%` }} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-bone-muted">
           <span>
@@ -318,25 +320,25 @@ export function CurriculumWorkspace({
   const isBusy = phase === 'detecting' || phase === 'generating'
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="shell-kicker mb-1.5">AI Curriculum</p>
-          <h1 className="text-[1.85rem] font-semibold leading-tight text-bone md:text-[2.1rem]">Courses</h1>
-          <p className="mt-1.5 text-sm text-bone-muted">
-            {studyFocus ? <>Current focus: <span className="text-bone">{studyFocus}</span></> : 'Build a study path. Approve it to drop sessions into your planner.'}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-2 self-start rounded-full bg-leather-500/30 px-4 py-2 text-sm font-semibold text-bone shadow-glow"
-          style={{ border: '1px solid var(--almanac-violet-outline)' }}
-        >
-          <Plus size={15} />
-          New course
-        </button>
-      </header>
+    <div className="ar-page space-y-6">
+      <SkyHeader
+        feature={iaGoalsFlagEnabled(process.env.NEXT_PUBLIC_IA_GOALS) ? 'goalsStudy' : 'self'}
+        kicker="AI Curriculum"
+        title="Courses"
+        lede={studyFocus ? <>Current focus: <span className="text-bone">{studyFocus}</span></> : 'Build a study path. Approve it to drop sessions into your planner.'}
+        aside={<>
+          <AsideLines top={`${initialPlans.length} ${initialPlans.length === 1 ? 'course' : 'courses'}`} bottom="Sessions land in your planner" />
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="ar-new inline-flex items-center gap-2 rounded-full bg-leather-500/30 px-4 py-2 text-sm font-semibold text-bone shadow-glow"
+            style={{ border: '1px solid var(--almanac-violet-outline)' }}
+          >
+            <Plus size={15} />
+            New course
+          </button>
+        </>}
+      />
 
       {showSearch ? (
         <div className="relative w-full md:max-w-sm">

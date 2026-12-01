@@ -4,6 +4,8 @@ import { areaActivationWeeks, areaHouseDetails, getAreaDefinition, slugifyAreaNa
 import { BRAND } from '@/lib/brand'
 import { loadCurrentBlueprint } from '@/lib/blueprint/load'
 import type { NatalChart } from '@/types/blueprint'
+import { AsideLines, SkyHeader } from '@/components/insights/HomeParts'
+import { isIaGoalsEnabled } from '@/lib/feature-flags'
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10)
@@ -34,37 +36,31 @@ export default async function AreasPage() {
   const natalChart = (profileRes.data?.natal_chart as NatalChart | null) ?? null
 
   return (
-    <div className="space-y-8">
-      <section className="shell-panel px-6 py-7 md:px-8">
-        <p className="shell-kicker mb-3">Areas</p>
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="max-w-3xl">
-            <h1 className="shell-section-title">Your life areas, interpreted through the chart</h1>
-            <p className="mt-4 text-base leading-7 text-bone-muted">
-              Each area becomes its own workspace with houses, natal placements, timing windows, and planner guidance. This is where
-              {' '}{BRAND.product} starts feeling less like a tracker and more like a chart-specific planning system.
-            </p>
-          </div>
-          <div className="shell-panel-soft px-4 py-3 text-sm text-bone-muted">
-            {natalChart ? `Whole-sign houses anchored by ${natalChart.rising} rising` : 'Birth chart details will deepen these area readings once the natal chart is ready.'}
-          </div>
-        </div>
-      </section>
+    <div className="ar-page space-y-8">
+      <SkyHeader
+        feature={isIaGoalsEnabled() ? 'goalsStudy' : 'self'}
+        kicker="Areas"
+        title="Your life areas, interpreted through the chart"
+        lede={`Each area becomes its own workspace with houses, natal placements, timing windows, and planner guidance. This is where ${BRAND.product} starts feeling less like a tracker and more like a chart-specific planning system.`}
+        aside={<AsideLines top={natalChart ? `${natalChart.rising} rising` : 'Chart still forming'} bottom={natalChart ? 'Whole-sign houses' : 'Readings deepen once it is ready'} />}
+      />
 
       {categories.length > 0 ? (
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {categories.map((category) => {
+          {categories.map((category, index) => {
             const area = getAreaDefinition(category.name)
             const slug = slugifyAreaName(category.name)
             const activationWeeks = areaActivationWeeks(category.name, weeks)
             const currentWindow = activationWeeks.find((week) => week.startDate <= today && today <= week.endDate) ?? activationWeeks[0] ?? null
             const houseDetails = areaHouseDetails(category.name, natalChart)
+            const activeNow = !!currentWindow && currentWindow.startDate <= today && today <= currentWindow.endDate
 
             return (
               <Link
                 key={category.id}
                 href={`/areas/${slug}`}
-                className="shell-panel group flex h-full flex-col justify-between px-4 py-5 transition-colors hover:border-leather-400/35 hover:bg-leather-500/8 sm:px-6 sm:py-6"
+                className={`ar-card shell-panel group relative flex h-full flex-col justify-between overflow-hidden px-4 py-5 transition-colors hover:border-leather-400/35 hover:bg-leather-500/8 sm:px-6 sm:py-6${activeNow ? ' ar-active' : ''}`}
+                style={{ animationDelay: `${(index * 0.07).toFixed(2)}s` }}
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
@@ -74,7 +70,10 @@ export default async function AreasPage() {
                         {category.icon_key ? `${category.icon_key} ${category.name}` : category.name}
                       </h2>
                     </div>
-                    <span className="shell-pill">{area.energyMode}</span>
+                    <span className="flex flex-col items-end gap-2">
+                      <span className="shell-pill">{area.energyMode}</span>
+                      {activeNow ? <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-leather-200"><span aria-hidden className="ar-dot h-1.5 w-1.5 rounded-full bg-leather-300" />Active now</span> : null}
+                    </span>
                   </div>
 
                   <p className="mt-4 text-sm leading-7 text-bone-muted">
@@ -92,8 +91,8 @@ export default async function AreasPage() {
                     </div>
                   )}
 
-                  <div className="mt-5 rounded-[1rem] border border-border/70 bg-stone-950/60 p-4">
-                    <p className="text-[0.8125rem] font-medium text-bone-muted/60">Current timing</p>
+                  <div className="mt-5 rounded-[1rem] border border-leather-400/20 bg-stone-950/60 p-4" style={{ backgroundImage: 'radial-gradient(90% 120% at 100% 0%, hsl(var(--leather-400) / 0.09), transparent 60%)' }}>
+                    <p className="text-[0.8125rem] font-medium text-bone-muted/60"><span aria-hidden className="mr-1.5 text-leather-200">✦</span>Current timing</p>
                     <p className="mt-3 text-sm font-semibold text-bone">
                       {currentWindow ? currentWindow.theme : 'No dedicated area window yet'}
                     </p>
@@ -105,10 +104,11 @@ export default async function AreasPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 border-t border-border/70 pt-4">
+                <div className="mt-6 flex items-end justify-between gap-3 border-t border-border/70 pt-4">
                   <p className="text-sm text-leather-200">
                     {category.success || area.plannerPrompt}
                   </p>
+                  <span aria-hidden className="ih-arrow flex-none text-leather-200">→</span>
                 </div>
               </Link>
             )

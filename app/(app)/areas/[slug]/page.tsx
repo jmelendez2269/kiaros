@@ -16,6 +16,7 @@ import type { NatalChart } from '@/types/blueprint'
 import { AreaGoalsPanel, type AreaGoal } from '@/components/areas/AreaGoalsPanel'
 import { BRAND } from '@/lib/brand'
 import { recentEntryRow, type RecentEntrySource } from '@/lib/journal/recent-entries'
+import { Stars } from '@/components/insights/HomeParts'
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10)
@@ -148,7 +149,9 @@ export default async function AreaDetailPage({
   return (
     <div className="space-y-10 pb-6">
       {/* HERO */}
-      <section className="shell-panel-hero px-7 py-9 md:px-10 md:py-11">
+      <section className="ar-hero shell-panel-hero relative overflow-hidden px-7 py-9 md:px-10 md:py-11">
+        <Stars seed={149} count={36} />
+        <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--leather-400) / 0.6), transparent)' }} />
         <div className="relative flex flex-col gap-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-2xl">
@@ -166,7 +169,7 @@ export default async function AreaDetailPage({
             <div
               className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full border px-4 py-2 text-[0.82rem] font-semibold ${statusTone(activeNow, activeWeeks.length)}`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${activeNow ? 'bg-leather-300' : 'bg-bone-muted/50'}`} />
+              <span className={`h-1.5 w-1.5 rounded-full ${activeNow ? 'ar-dot bg-leather-300' : 'bg-bone-muted/50'}`} />
               {statusLabel(activeNow, activeWeeks.length)}
             </div>
           </div>
