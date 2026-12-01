@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { UserButton, SignOutButton } from '@clerk/nextjs'
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Settings, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { BRAND } from '@/lib/brand'
 import { BrandMark } from '@/components/shared/BrandMark'
 import { cn } from '@/lib/utils'
@@ -42,13 +42,25 @@ const NAV: ReadonlyArray<{
   collapsible?: boolean
   subItems?: ReadonlyArray<SubNavItem>
 }> = [
-  // Insights leads: it is the home page, and Today follows it.
+  // Today leads, and Insights follows it. Each top-level item wears its own
+  // tone at rest, so the sections read as distinct doors, not grey text.
+  {
+    key: 'today',
+    label: 'Today',
+    hint: 'sky now · daily focus',
+    glyph: '☉',
+    tone: K.ember,
+    href: '/today',
+    subItems: [
+      { label: 'Day planner', href: '/planner', hint: 'time-blocked daily planning' },
+    ],
+  },
   {
     key: 'insights',
     label: 'Insights',
     hint: 'patterns · reviews · your year',
     glyph: '◎',
-    tone: K.violetDim,
+    tone: K.prism,
     href: '/insights',
     collapsible: true,
     subItems: [
@@ -59,22 +71,11 @@ const NAV: ReadonlyArray<{
     ],
   },
   {
-    key: 'today',
-    label: 'Today',
-    hint: 'sky now · daily focus',
-    glyph: '☉',
-    tone: K.copper,
-    href: '/today',
-    subItems: [
-      { label: 'Day planner', href: '/planner', hint: 'time-blocked daily planning' },
-    ],
-  },
-  {
     key: 'journal',
     label: 'Journal',
     hint: 'write · entries · from Stelloquy',
     glyph: '✎',
-    tone: K.brickHi,
+    tone: K.copper,
     href: '/journal',
   },
   {
@@ -82,7 +83,7 @@ const NAV: ReadonlyArray<{
     label: BRAND.oracle,
     hint: 'ongoing conversation',
     glyph: '✦',
-    tone: K.kairosHi,
+    tone: K.stelloBlueSoft,
     href: '/oracle',
   },
   {
@@ -104,7 +105,7 @@ const NAV: ReadonlyArray<{
     label: 'Blueprint',
     hint: 'the full 52-week read',
     glyph: '◐',
-    tone: K.ember,
+    tone: K.copperHi,
     href: '/blueprint',
   },
   {
@@ -363,36 +364,45 @@ function NavRow({
             title={collapsed ? n.label : undefined}
             aria-current={pathname === n.href ? 'page' : undefined}
             data-tour={`nav-${n.key}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: collapsed ? 0 : 12,
-              padding: collapsed
-                ? '10px 6px'
-                : collapsibleKey
-                  ? '10px 56px 10px 12px'
-                  : '10px 12px',
-              borderRadius: 10,
-              border: `1px solid ${isActive ? `${n.tone}66` : 'transparent'}`,
-              background: isActive ? `linear-gradient(to right, ${n.tone}1a, transparent)` : 'transparent',
-              justifyContent: collapsed ? 'center' : 'flex-start',
-              textDecoration: 'none',
-              transition: 'background 200ms ease, border-color 200ms ease',
-            }}
+            data-active={isActive ? 'true' : undefined}
+            className="kiaros-nav-top"
+            style={
+              {
+                '--nav-bg': isActive
+                  ? `linear-gradient(to right, ${n.tone}33, ${n.tone}0a)`
+                  : `linear-gradient(to right, ${n.tone}17, transparent 85%)`,
+                '--nav-bg-hover': `linear-gradient(to right, ${n.tone}2e, ${n.tone}08)`,
+                '--nav-border': isActive ? `${n.tone}b3` : `${n.tone}40`,
+                '--nav-border-hover': `${n.tone}99`,
+                '--nav-glow': isActive ? `0 0 18px ${n.tone}33` : 'none',
+                '--nav-glow-hover': `0 0 14px ${n.tone}2b`,
+                display: 'flex',
+                alignItems: 'center',
+                gap: collapsed ? 0 : 12,
+                padding: collapsed
+                  ? '10px 6px'
+                  : collapsibleKey
+                    ? '10px 56px 10px 12px'
+                    : '10px 12px',
+                borderRadius: 10,
+                justifyContent: collapsed ? 'center' : 'flex-start',
+                textDecoration: 'none',
+              } as CSSProperties
+            }
           >
             <div
               style={{
                 width: 30,
                 height: 30,
                 borderRadius: '50%',
-                border: `1px solid ${isActive ? n.tone : K.line}`,
+                border: `1px solid ${n.tone}${isActive ? '' : 'b3'}`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: isActive ? n.tone : K.inkDim,
+                color: n.tone,
                 fontFamily: K.fSerif,
                 fontSize: 16,
-                background: K.bg,
+                background: isActive ? `${n.tone}2e` : `${n.tone}1a`,
                 flexShrink: 0,
               }}
             >
@@ -404,8 +414,8 @@ function NavRow({
                   style={{
                     fontFamily: K.fBody,
                     fontSize: 18,
-                    fontWeight: 500,
-                    color: isActive ? K.ink : K.inkDim,
+                    fontWeight: isActive ? 600 : 500,
+                    color: K.ink,
                   }}
                 >
                   {n.label}
@@ -446,7 +456,7 @@ function NavRow({
                 border: 'none',
                 borderRadius: 8,
                 background: 'transparent',
-                color: isActive ? n.tone : K.inkDim,
+                color: n.tone,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

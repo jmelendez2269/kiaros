@@ -603,3 +603,25 @@ html[data-theme="dawn"] ::selection {
     transform: none;
   }
 }
+
+/* Sidebar top-level items: tinted in their own tone at rest, brighter on hover.
+   Colours come from per-item custom properties set in AlmanacSidebar. */
+.kiaros-nav-top {
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  box-shadow: var(--nav-glow);
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+.kiaros-nav-top:not([data-active]):hover,
+.kiaros-nav-top:not([data-active]):focus-visible {
+  background: var(--nav-bg-hover);
+  border-color: var(--nav-border-hover);
+  box-shadow: var(--nav-glow-hover);
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiaros-nav-top:hover,
+  .kiaros-nav-top:focus-visible {
+    transform: none;
+  }
+}

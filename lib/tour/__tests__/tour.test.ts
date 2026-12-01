@@ -14,7 +14,7 @@ const sidebar = readFileSync(new URL('../../../components/almanac/AlmanacSidebar
 
 describe('the sidebar tour', () => {
   it('visits every top-level item in sidebar order, then Curriculum', () => {
-    assert.deepEqual(TOUR_STEPS.map(s => s.id), ['today', 'journal', 'stelloquy', 'insights', 'year', 'blueprint', 'self', 'curriculum'])
+    assert.deepEqual(TOUR_STEPS.map(s => s.id), ['today', 'insights', 'journal', 'stelloquy', 'year', 'blueprint', 'self', 'curriculum'])
     const navKeys = [...sidebar.matchAll(/^    key: '(\w+)',$/gm)].map(m => m[1])
     assert.deepEqual(TOUR_STEPS.slice(0, navKeys.length).map(s => s.id), navKeys, 'tour order follows the NAV list')
   })
