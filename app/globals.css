@@ -887,6 +887,24 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 .cal-grid .cal-wrote:hover { text-shadow: 0 0 12px rgba(227, 226, 237, 0.9); }
 .cal-view:not([aria-pressed='true']):hover { color: var(--almanac-ink, #e3e2ed) !important; background: rgb(var(--feature-rgb) / 0.12) !important; }
 
+/* Blueprint (components/blueprint/*): sections fade in (opacity only), the
+   week bars of the year strip grow up one by one, the current week glows,
+   quarters glow on hover and the current one carries a soft mint ring. */
+.bp-page > * { animation: mm-fade 0.7s ease-out backwards; }
+.bp-page > *:nth-child(2) { animation-delay: 0.08s; }
+.bp-page > *:nth-child(3) { animation-delay: 0.16s; }
+.bp-page > *:nth-child(4) { animation-delay: 0.24s; }
+.bp-page > *:nth-child(n + 5) { animation-delay: 0.32s; }
+.bp-strip .bp-bar { transform-origin: bottom; animation: rf-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; transition: opacity 0.2s ease, box-shadow 0.2s ease; }
+.bp-strip .bp-bar:hover { opacity: 1 !important; box-shadow: 0 0 10px var(--bp-tone); }
+.bp-strip .bp-now { animation: rf-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards, bp-now 3.2s ease-in-out 1.2s infinite; }
+@keyframes bp-now { 0%, 100% { box-shadow: 0 0 6px var(--bp-tone); } 50% { box-shadow: 0 0 16px var(--bp-tone); } }
+.bp-quarter { transition: box-shadow 0.4s ease, border-color 0.4s ease; }
+.bp-quarter:hover { box-shadow: 0 20px 70px -40px hsl(var(--leather-400) / 0.7); }
+.bp-current { box-shadow: 0 0 0 1px hsl(var(--leather-300) / 0.35), 0 24px 80px -44px hsl(var(--leather-400) / 0.8); }
+.bp-chip { transition: box-shadow 0.25s ease; }
+.bp-chip:hover { box-shadow: 0 0 14px currentColor; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1046,6 +1064,12 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 
   .cal-grid .cal-today {
     box-shadow: 0 0 0 1px var(--cal-glow);
+  }
+
+  .bp-page > *,
+  .bp-strip .bp-bar,
+  .bp-strip .bp-now {
+    animation: none !important;
   }
 
   .rv-river .rv-pulse,

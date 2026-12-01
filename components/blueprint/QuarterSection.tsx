@@ -82,7 +82,7 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
     return (
       <section
         id={`q${quarter.quarter}`}
-        className={cn('scroll-mt-10 overflow-hidden rounded-[1.75rem] border bg-stone-950/60', tone.border)}
+        className={cn('bp-quarter scroll-mt-10 overflow-hidden rounded-[1.75rem] border bg-stone-950/60', tone.border)}
       >
         <button
           type="button"
@@ -107,7 +107,7 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
   return (
     <section
       id={`q${quarter.quarter}`}
-      className={cn('scroll-mt-10 overflow-hidden rounded-[1.75rem] border bg-stone-950/60', tone.border)}
+      className={cn('bp-quarter scroll-mt-10 overflow-hidden rounded-[1.75rem] border bg-stone-950/60', tone.border, isCurrentQuarter && 'bp-current')}
     >
       <header className="px-5 py-5 md:px-6">
         <div className="flex flex-wrap items-center gap-2">

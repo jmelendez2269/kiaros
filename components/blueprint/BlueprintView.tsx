@@ -11,6 +11,13 @@ import type { BlueprintYearCapability } from '@/lib/commerce/capabilities'
 import { cn } from '@/lib/utils'
 import { CalendarTabs } from '@/components/calendar/CalendarTabs'
 import { BlueprintYearStrip } from './BlueprintYearStrip'
+import { AsideLines, ShareRing, SkyHeader, Stars } from '@/components/insights/HomeParts'
+import { dayOfYear, daysInYear } from '@/lib/reviews/year-timeline'
+import { currentWeekNumber } from '@/lib/blueprint/year-strip'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.blueprint
 
 interface BlueprintViewProps {
   blueprint: BlueprintOutput
@@ -57,6 +64,8 @@ export function BlueprintView({
   const currentQuarter = Math.ceil(currentMonth / 3)
 
   const [mode, setMode] = useState<Mode>('layered')
+  const todayIso = new Date().toISOString().slice(0, 10)
+  const thisYear = new Date().getFullYear()
 
   useEffect(() => {
     const stored = window.localStorage.getItem(MODE_KEY)
@@ -69,23 +78,15 @@ export function BlueprintView({
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 pb-20 animate-fade-in">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="shell-kicker mb-1.5">{planYear} Blueprint</p>
-          <h1 className="text-[1.85rem] font-semibold leading-tight text-bone md:text-[2.1rem]">
-            {blueprint.yearTheme || 'Your year, laid out'}
-          </h1>
-          {calendarDayEnabled ? (
-            <div className="mt-4">
-              <CalendarTabs />
-            </div>
-          ) : null}
-          <p className="mt-1.5 text-sm text-bone-muted">
-            Everything for the year — quarters, months, and weeks — on one page.
-          </p>
+    <div className="bp-page mx-auto max-w-6xl space-y-8 pb-20">
+      <SkyHeader
+        feature="blueprint"
+        kicker={`${planYear} Blueprint`}
+        title={blueprint.yearTheme || 'Your year, laid out'}
+        lede={<>
+          Everything for the year — quarters, months, and weeks — on one page.
           {accessEndsAt ? (
-            <p className="mt-2 text-sm text-bone-muted/80">
+            <span className="mt-2 block text-sm text-bone-muted/80">
               {accessState === 'active' ? (
                 <>
                   Your planner year runs through{' '}
@@ -97,12 +98,18 @@ export function BlueprintView({
                   <span className="text-bone">{longDate(accessEndsAt)}</span>.
                 </>
               )}
-            </p>
+            </span>
           ) : null}
-        </div>
-
+        </>}
+        aside={<>
+          {planYear === thisYear ? (
+            <div className="flex items-center gap-3">
+              <ShareRing count={dayOfYear(todayIso)} of={daysInYear(planYear)} size={60} feature="blueprint" />
+              <AsideLines top={currentWeekNumber(blueprint.weeks, todayIso) ? `Week ${currentWeekNumber(blueprint.weeks, todayIso)} of ${blueprint.weeks.length}` : `Day ${dayOfYear(todayIso)}`} bottom={`${Math.round((dayOfYear(todayIso) / daysInYear(planYear)) * 100)}% through ${planYear}`} />
+            </div>
+          ) : null}
         <div
-          className="flex items-center gap-1 self-start rounded-full border border-border/60 bg-stone-950/60 p-1"
+          className="flex items-center gap-1 rounded-full border border-border/60 bg-stone-950/60 p-1"
           role="tablist"
           aria-label="View mode"
         >
@@ -119,7 +126,9 @@ export function BlueprintView({
             label="List"
           />
         </div>
-      </header>
+        </>}
+      />
+      {calendarDayEnabled ? <CalendarTabs /> : null}
 
       {capability?.access === 'windowed' ? (
         <WindowedAccessBanner windowEnd={capability.windowEnd} />
@@ -207,7 +216,10 @@ function YearOverview({ blueprint }: { blueprint: BlueprintOutput }) {
   const hasInvitations = blueprint.pushPeriods.length > 0 || blueprint.restPeriods.length > 0
 
   return (
-    <section className="shell-panel px-6 py-6 md:px-8 md:py-7">
+    <section className="bp-overview shell-panel relative overflow-hidden px-6 py-6 md:px-8 md:py-7"
+      style={{ background: `radial-gradient(70% 90% at 100% 0%, ${ACCENT.base}14, transparent 60%), radial-gradient(60% 80% at 0% 100%, ${ACCENT.deeper}10, transparent 70%)` }}>
+      <Stars seed={109} count={22} />
+      <div className="relative">
       {blueprint.yearSummary ? (
         <BlueprintNarrative
           text={blueprint.yearSummary}
@@ -234,6 +246,7 @@ function YearOverview({ blueprint }: { blueprint: BlueprintOutput }) {
           />
         </div>
       ) : null}
+      </div>
     </section>
   )
 }
@@ -265,7 +278,7 @@ function InvitationStrip({
           {periods.map((p, i) => (
             <span
               key={`${p.startDate}-${i}`}
-              className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.72rem]', chip)}
+              className={cn('bp-chip inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.72rem]', chip)}
               title={p.reason}
             >
               <span className="font-mono text-[0.7rem] tabular-nums">
