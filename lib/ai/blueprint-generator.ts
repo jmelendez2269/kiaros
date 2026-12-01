@@ -32,6 +32,7 @@ import {
 } from './blueprint-system-prompt'
 import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/types/blueprint'
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
+import { seedReflectionPreferences } from '@/lib/reflections/default-preferences'
 
 const GOAL_YEAR_CHOICES = ['carry', 'reshape', 'release'] as const
 
@@ -349,16 +350,29 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
     }
 
     // Turn reflections on by default using the timezone already captured at
-    // onboarding — no separate opt-in screen. A user who later sets a planner
-    // location override in Settings can still change this from Reflections.
-    const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
-      p_user_id: userId,
-      p_timezone: profile.birth_tz ?? FALLBACK_TZ,
-      p_automatic: true,
-      p_include_goals: true,
-    })
-    if (reflectionPrefsError) {
-      console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
+    // onboarding — no separate opt-in screen. A member who already has
+    // preferences keeps them: rollovers, write-aheads and regenerations never
+    // switch automatic reflections or goals back on.
+    const { data: existingPrefs, error: existingPrefsError } = await admin
+      .from('reflection_preferences')
+      .select('timezone, automatic, include_goals')
+      .eq('user_id', userId)
+      .maybeSingle()
+    if (existingPrefsError) {
+      // Without the current row we can't tell a first-time member from one
+      // with saved choices, so leave their preferences untouched.
+      console.error('[blueprint-generator] Failed to read reflection preferences:', existingPrefsError)
+    } else {
+      const seeded = seedReflectionPreferences(existingPrefs ?? null, profile.birth_tz ?? FALLBACK_TZ)
+      const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
+        p_user_id: userId,
+        p_timezone: seeded.timezone,
+        p_automatic: seeded.automatic,
+        p_include_goals: seeded.include_goals,
+      })
+      if (reflectionPrefsError) {
+        console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
+      }
     }
 
     log('written to DB — done')
