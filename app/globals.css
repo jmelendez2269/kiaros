@@ -701,6 +701,17 @@ html[data-theme="dawn"] ::selection {
 .ys-list .ys-row:hover .ys-band { filter: brightness(1.5); }
 .ys-list .ys-now { animation: ys-glow 2.4s ease-in-out infinite; }
 
+/* Pattern cards (components/insights/PatternInsights.tsx): featured cards rise
+   in and glow in their type's colour on hover; compact rows open softly. */
+.pcard { opacity: 0; animation: lb-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: border-color 0.4s ease, box-shadow 0.4s ease; }
+.pcard:hover,
+.pcard:focus-within { border-color: var(--pcard-glow) !important; box-shadow: 0 0 0 1px var(--pcard-glow), 0 18px 60px -30px var(--pcard-glow); }
+.pcompact { transition: background 0.3s ease, box-shadow 0.3s ease; }
+.pcompact > summary::-webkit-details-marker { display: none; }
+.pcompact > summary:hover { background: rgba(227, 226, 237, 0.035); }
+.pcompact[open] { background: rgba(227, 226, 237, 0.02); box-shadow: inset 0 0 0 1px var(--pcard-glow); }
+.pcompact[open] .pcompact-body { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -750,6 +761,13 @@ html[data-theme="dawn"] ::selection {
   .ys-strip .ys-today,
   .ys-list .ys-row,
   .ys-list .ys-now {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .pcard,
+  .pcompact[open] .pcompact-body {
     animation: none !important;
     opacity: 1;
     transform: none;
