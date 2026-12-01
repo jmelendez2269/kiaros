@@ -80,7 +80,7 @@ export function toSeasonEntitlements(records: SeasonRecords): SeasonEntitlement[
   })
 }
 
-function subscriptionMapOf(records: SeasonRecords): Map<string, boolean> {
+export function subscriptionMapOf(records: SeasonRecords): Map<string, boolean> {
   const map = new Map<string, boolean>()
   for (const [id, order] of records.orders) map.set(id, !!order.stripe_subscription_id)
   return map

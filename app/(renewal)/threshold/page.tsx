@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { deriveAstrologicalYearWord } from '@/lib/astrology/year-word'
-import { hasPlannerAccessToYear, loadThresholdRow } from '@/lib/threshold/load'
+import { plannerAccessForYear, loadThresholdRow } from '@/lib/threshold/load'
 import { todayInNewYork } from '@/lib/threshold/state'
 import { reports } from '@/lib/reflections/repository'
 import { buildStoryFrames } from '@/lib/reflections/story'
@@ -66,7 +66,7 @@ export default async function ThresholdPage() {
   const todayET = todayInNewYork(now)
 
   const [access, threshold, blueprintsResult, lookBack] = await Promise.all([
-    hasPlannerAccessToYear(admin, profile.id, planYear, now),
+    plannerAccessForYear(profile.id, planYear, now),
     loadThresholdRow(admin, profile.id, planYear),
     admin
       .from('blueprints')
@@ -80,17 +80,18 @@ export default async function ThresholdPage() {
   ])
   if (access === null || blueprintsResult.error) return <DataUnavailable />
 
-  if (!access) {
+  // Access that never reached the closing year either: nothing to look back on here.
+  if (!access.covered && !access.lapsed) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-4">
         <div className="shell-panel max-w-md space-y-4 px-8 py-10 text-center">
           <p className="shell-kicker">{planYear}</p>
           <h1 className="font-serif text-3xl text-bone">Your access doesn&apos;t reach {planYear} yet</h1>
           <p className="text-bone-muted">
-            Everything from {priorYear} stays here for you. When your access covers {planYear}, you can cross into it from Today.
+            When your access covers {planYear}, you can cross into it from Today.
           </p>
           <div className="flex justify-center gap-3 pt-2">
-            <Link href="/settings" className="rounded-2xl border border-leather-400/50 bg-leather-500/35 px-5 py-2.5 text-sm text-bone hover:bg-leather-500/45">Billing and access</Link>
+            <Link href="/pricing" className="rounded-2xl border border-leather-400/50 bg-leather-500/35 px-5 py-2.5 text-sm text-bone hover:bg-leather-500/45">See plans</Link>
             <Link href="/today" className="rounded-2xl border border-white/15 px-5 py-2.5 text-sm text-bone-muted hover:text-bone">Back to Today</Link>
           </div>
         </div>
@@ -122,6 +123,19 @@ export default async function ThresholdPage() {
       }
       astroWord={astroWord ? { word: astroWord.word, rationale: astroWord.rationale } : null}
       lookBack={lookBack}
+      access={
+        access.covered
+          ? access.renewal
+            ? {
+                kind: 'ending',
+                currentEndsOn: access.renewal.currentEndsOn,
+                newStartsOn: access.renewal.newStartsOn,
+                newEndsOn: access.renewal.newEndsOn,
+                priceCents: access.renewal.priceCents,
+              }
+            : { kind: 'covered' }
+          : { kind: 'lapsed' }
+      }
       blueprint={{
         status: latest ? (latest.status === 'ready' || latest.status === 'generating' || latest.status === 'error' ? latest.status : 'ready') : 'none',
         canRebuild: threshold.available && threshold.row?.blueprint_action !== 'rebuilt',
