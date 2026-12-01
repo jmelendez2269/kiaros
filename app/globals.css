@@ -651,6 +651,38 @@ html[data-theme="dawn"] ::selection {
 .pc-sky .pc-constellation:focus-visible .pc-halo { filter: brightness(1.8); }
 .pc-sky .pc-constellation:focus-visible text { text-decoration: underline; }
 
+/* The long sky band (components/insights/PatternBackdrop.tsx): cards rise in,
+   each ring fills to its share, motes circle slowly, the horizon glows. */
+@keyframes lb-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes lb-fill {
+  from { stroke-dashoffset: var(--lb-share); }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes lb-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes lb-breathe {
+  0%, 100% { opacity: 0.1; transform: scale(0.92); }
+  50%      { opacity: 0.24; transform: scale(1.06); }
+}
+@keyframes lb-horizon {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.lb-band .lb-card { opacity: 0; animation: lb-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: border-color 0.3s ease, background 0.3s ease; }
+.lb-band .lb-card:hover { border-color: rgba(227, 226, 237, 0.22) !important; }
+.lb-band .lb-fill { animation: lb-fill 1.6s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.lb-band .lb-orbit,
+.lb-band .lb-breathe { transform-box: view-box; transform-origin: 32px 32px; }
+.lb-band .lb-orbit { animation: lb-orbit 48s linear infinite; }
+.lb-band .lb-breathe { animation: lb-breathe 6s ease-in-out infinite; }
+.lb-band .lb-twinkle { animation: pc-twinkle 6s ease-in-out infinite; }
+.lb-band .lb-horizon { animation: lb-horizon 9s ease-in-out infinite; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -680,6 +712,19 @@ html[data-theme="dawn"] ::selection {
   .pc-sky .pc-twinkle,
   .pc-sky .pc-twinkle-soft {
     animation: none !important;
+  }
+
+  .lb-band .lb-card,
+  .lb-band .lb-fill,
+  .lb-band .lb-orbit,
+  .lb-band .lb-breathe,
+  .lb-band .lb-twinkle,
+  .lb-band .lb-horizon {
+    animation: none !important;
+  }
+
+  .lb-band .lb-card {
+    opacity: 1;
   }
 
   .pc-sky .pc-pulse,
