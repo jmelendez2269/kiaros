@@ -2,6 +2,13 @@ import Link from 'next/link'
 import type { SkyReading } from '@/lib/reflections/report-schema'
 import { ReturningThreads } from '@/components/period-review/ReturningThreads'
 
+/** The journal, opened on a question or line to write from. */
+export const journalPromptHref = (prompt: string) => {
+  // The entry keeps its prompt beside the sky, and that is capped at 500 characters.
+  const flat = prompt.replace(/\s+/g, ' ').trim()
+  return `/journal?${new URLSearchParams({ prompt: flat.length > 480 ? `${flat.slice(0, 479).trimEnd()}…` : flat }).toString()}`
+}
+
 const chipClass = 'rounded-full border border-leather-300/40 bg-leather-400/[.08] px-3 py-1 font-mono text-[11px] tracking-wide text-leather-200'
 
 function Prose({ text }: { text: string }) {
@@ -27,6 +34,7 @@ export function SkyReadingView({ reading, unit, quiet }: { reading: SkyReading; 
     {sections.questionToCarry && <div className="space-y-2 rounded-r-xl border-l-2 border-leather-300/50 bg-leather-400/[.05] py-3 pl-4 pr-3">
       <h4 className="text-sm text-leather-200">A question to carry</h4>
       <p className="font-display text-xl leading-relaxed">{sections.questionToCarry}</p>
+      <Link href={journalPromptHref(sections.questionToCarry)} className="inline-block text-sm text-leather-200 underline underline-offset-4">Answer it in your journal →</Link>
     </div>}
     <ReturningThreads patterns={sourceChips.patterns} themes={sourceChips.themes} />
     {quiet && <p className="text-sm text-bone-muted">

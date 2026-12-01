@@ -7,7 +7,7 @@ import { reflectionShareCard } from '@/lib/reflections/share-card'
 import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
 import { PageHints } from '@/components/tour/PageHints'
 import { REFLECTIONS_SEEN_EVENT } from '@/lib/reflections/notification'
-import { SkyReadingView } from '@/components/reflections/SkyReading'
+import { journalPromptHref, SkyReadingView } from '@/components/reflections/SkyReading'
 import { UnwrappedStory } from '@/components/reflections/UnwrappedStory'
 import { buildStoryFrames } from '@/lib/reflections/story'
 import { LookBackPreview } from '@/components/period-review/LookBackPreview'
@@ -402,7 +402,8 @@ function ExperimentCard({ passage, report, carried, busy, onCarry }: { passage: 
   return <div className="space-y-3 rounded-xl border border-white/10 bg-white/[.02] p-4" style={{ boxShadow: carried ? `inset 0 0 0 1px ${ACCENT.base}44` : undefined }}>
     <p className="leading-7">{passage.text}</p>
     <EvidenceView ids={passage.sources} report={report} />
-    {carried ? <p className="text-sm text-emerald-100/80">You’re carrying this forward. It’s waiting for you below.</p>
+    {carried ? <p className="text-sm text-emerald-100/80">You’re carrying this forward. It’s waiting for you below.{' '}
+        <Link href={journalPromptHref(`Carrying forward: ${passage.text} How is it going?`)} className="whitespace-nowrap text-leather-200 underline underline-offset-4">Write about how it’s going →</Link></p>
       : editing ? <form className="space-y-3" onSubmit={e => { e.preventDefault(); void onCarry(String(new FormData(e.currentTarget).get('text') ?? '')) }}>
           <label className="block space-y-2"><span className="text-sm">In your own words</span><textarea name="text" defaultValue={passage.text} required maxLength={1000} rows={3} className={inputClass} /></label>
           <div className="flex flex-wrap gap-3"><button disabled={busy} className={buttonClass}>Carry this forward</button><button type="button" className={buttonClass} onClick={() => setEditing(false)}>Cancel</button></div>
@@ -415,7 +416,10 @@ function IntentionItem({ item, busy, onSave }: { item: Intention; busy: boolean;
   if (!editing) return <li className="ih-item space-y-2 rounded-xl border border-white/10 border-l-2 border-l-leather-300/50 bg-white/[.02] p-5">
     <p className="leading-7">{item.text}</p>
     {item.outcome ? <p className="whitespace-pre-line text-sm text-bone-muted"><span className="text-bone">What you noticed:</span> {item.outcome}</p> : null}
-    <button type="button" className={linkButtonClass} onClick={() => setEditing(true)}>{item.outcome ? 'Edit' : 'Add how it went'}</button>
+    <div className="flex flex-wrap items-center gap-4">
+      <button type="button" className={linkButtonClass} onClick={() => setEditing(true)}>{item.outcome ? 'Edit' : 'Add how it went'}</button>
+      <Link href={journalPromptHref(`Carrying forward: ${item.text} How is it going?`)} className="text-sm text-leather-200 underline underline-offset-4">Write about it in your journal →</Link>
+    </div>
   </li>
   return <li><form className="space-y-3 rounded-xl border border-white/15 p-5" onSubmit={e => { e.preventDefault(); const form = new FormData(e.currentTarget); void onSave(String(form.get('text') ?? ''), String(form.get('outcome') ?? '')).then(ok => { if (ok) setEditing(false) }) }}>
     <label className="block space-y-2"><span className="text-sm">Your intention</span><textarea name="text" defaultValue={item.text} maxLength={1000} required rows={2} className={inputClass} /></label>

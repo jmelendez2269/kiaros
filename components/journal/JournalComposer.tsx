@@ -228,13 +228,14 @@ export function JournalComposer({
                 transit_context:
                   initialPrompt || initialArea || initialTheme || initialContext
                     ? {
-                        prompt: initialPrompt || undefined,
-                        area: initialArea || undefined,
-                        theme: initialTheme || undefined,
+                        // The API keeps at most 500 characters of the prompt beside the sky.
+                        prompt: initialPrompt ? initialPrompt.slice(0, 500) : undefined,
+                        area: initialArea ? initialArea.slice(0, 120) : undefined,
+                        theme: initialTheme ? initialTheme.slice(0, 200) : undefined,
                         week: initialWeek ? Number(initialWeek) : undefined,
                         start: initialStart || undefined,
                         end: initialEnd || undefined,
-                        context: initialContext || undefined,
+                        context: initialContext ? initialContext.slice(0, 2000) : undefined,
                       }
                     : null,
               }

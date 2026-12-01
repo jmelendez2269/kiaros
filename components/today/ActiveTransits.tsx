@@ -118,7 +118,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
             >
               <TransitRow row={row} first={i === 0} />
             </AskOracleButton>
-            <WrittenLink written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
+            <SkyLinks row={row} written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
           </Fragment>
           ))}
         </div>
@@ -193,7 +193,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
                 >
                   <TransitRow row={row} first={i === 0} />
                 </AskOracleButton>
-                <WrittenLink written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
+                <SkyLinks row={row} written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
               </Fragment>
               ))}
             </div>
@@ -284,14 +284,25 @@ function TransitRow({ row, first }: { row: ActiveTransitRow; first: boolean }) {
 }
 
 /** Back into Insights: the pattern for this sky. Same link for every member; without Stelloquy access it lands on the names-and-counts preview. */
-function WrittenLink({ written }: { written?: TransitWritten }) {
-  if (!written) return null
+/** A journal prompt for writing under one transit. Asks, never tells. */
+export function transitJournalPrompt(row: Pick<ActiveTransitRow, 'planet' | 'aspect' | 'natalPlanet'>): string {
+  return `${row.planet} ${row.aspect} your ${row.natalPlanet} is in the sky today. Where do you notice it?`
+}
+
+const skyLink = { fontFamily: K.fBody, fontSize: 13.5, textDecoration: 'underline', textUnderlineOffset: 4 } as const
+
+/** Under each transit: write under it now, and the pattern when the member has before. */
+function SkyLinks({ row, written }: { row: ActiveTransitRow; written?: TransitWritten }) {
   return (
-    <Link
-      href={written.href}
-      style={{ display: 'inline-block', padding: '4px 0 8px', fontFamily: K.fBody, fontSize: 13.5, color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 4 }}
-    >
-      You have written under this sky {written.count === 1 ? 'once' : `${written.count} times`} →
-    </Link>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', padding: '4px 0 8px' }}>
+      <Link href={`/journal?${new URLSearchParams({ prompt: transitJournalPrompt(row) }).toString()}`} style={{ ...skyLink, color: FEATURE_TONE.journal }}>
+        Write under this sky →
+      </Link>
+      {written ? (
+        <Link href={written.href} style={{ ...skyLink, color: K.copperHi }}>
+          You have written under it {written.count === 1 ? 'once' : `${written.count} times`} →
+        </Link>
+      ) : null}
+    </div>
   )
 }
