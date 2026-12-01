@@ -17,8 +17,8 @@ export function BigThreeSeals({ natalChart, birthTimeKnown }: { natalChart: Nata
   ].filter((i) => i.show)
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
-      {items.map((i) => (
-        <div key={i.name} style={{ borderRadius: 16, border: `1px solid ${K.line}`, background: K.bg2, padding: 22, display: 'flex', gap: 16, alignItems: 'center' }}>
+      {items.map((i, index) => (
+        <div key={i.name} className="sf-seal" style={{ borderRadius: 16, border: `1px solid ${i.color}33`, background: `radial-gradient(90% 120% at 0% 0%, ${i.color}1a, transparent 60%), ${K.bg2}`, padding: 22, display: 'flex', gap: 16, alignItems: 'center', animationDelay: `${(0.1 + index * 0.1).toFixed(2)}s`, ['--sf-glow' as string]: `${i.color}66` }}>
           <Seal color={i.color} size={52}>{i.glyph}</Seal>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={label}>{i.name}</span>

@@ -7,6 +7,10 @@ interface Props {
   birthTimeKnown: boolean
 }
 
+const PLANET_GLYPH: Record<Planet, string> = {
+  Sun: '☉', Moon: '☽', Mercury: '☿', Venus: '♀', Mars: '♂', Jupiter: '♃', Saturn: '♄', Uranus: '♅', Neptune: '♆', Pluto: '♇',
+}
+
 const PLANETS: Planet[] = [
   'Sun', 'Moon', 'Mercury', 'Venus', 'Mars',
   'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto',
@@ -23,7 +27,7 @@ export function IdentityChapter({ natalChart, birthTimeKnown }: Props) {
         </p>
       </div>
 
-      <div className="space-y-10">
+      <div className="space-y-4">
         {PLANETS.map((planet) => {
           const position = natalChart[planet.toLowerCase() as Lowercase<Planet>]
           const explanation = buildNatalPlacementExplanation({
@@ -38,9 +42,10 @@ export function IdentityChapter({ natalChart, birthTimeKnown }: Props) {
           const glyphKey = planet.toLowerCase()
 
           return (
-            <article key={planet} id={glyphKey} className="scroll-mt-10 border-t border-border/60 pt-6">
+            <article key={planet} id={glyphKey} className="sf-reveal sf-place scroll-mt-10 rounded-2xl border border-white/[.07] bg-white/[.015] px-5 py-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-serif text-xl text-bone">
+                <h3 className="flex items-center gap-3 font-serif text-xl text-bone">
+                  <span aria-hidden className="grid h-9 w-9 flex-none place-items-center rounded-full border border-leather-400/40 bg-leather-400/10 text-base text-leather-200">{PLANET_GLYPH[planet]}</span>
                   {planet} in {position.sign}
                   {position.retrograde ? <span className="ml-2 text-sm text-bone-muted">℞</span> : null}
                 </h3>
@@ -58,9 +63,9 @@ export function IdentityChapter({ natalChart, birthTimeKnown }: Props) {
                   House {position.house}: {explanation.houseMeaning.long}
                 </p>
               ) : null}
-              <div className="mt-3 rounded-xl border border-border/50 bg-stone-950/50 px-4 py-3">
+              <div className="mt-3 rounded-xl border border-leather-400/20 bg-stone-950/50 px-4 py-3" style={{ backgroundImage: 'radial-gradient(80% 120% at 100% 0%, hsl(var(--leather-400) / 0.08), transparent 60%)' }}>
                 <p className="text-[0.8125rem] text-bone-muted/60 font-semibold">
-                  Sabian symbol · {sabian.position}
+                  <span aria-hidden className="mr-1.5 text-leather-200">✦</span>Sabian symbol · {sabian.position}
                 </p>
                 <p className="mt-1.5 font-serif text-bone">{sabian.symbol}</p>
                 {sabian.interpretation ? (

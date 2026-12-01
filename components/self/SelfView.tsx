@@ -7,6 +7,7 @@ import { useActiveAnchor } from './use-active-anchor'
 import { ChapterQuarterFooter } from './ChapterQuarterFooter'
 import Link from 'next/link'
 import { BigThreeSeals } from './BigThreeSeals'
+import { AsideLines, SkyHeader, Stars } from '@/components/insights/HomeParts'
 import { IdentityChapter } from './chapters/IdentityChapter'
 import { HousesChapter } from './chapters/HousesChapter'
 import { AspectsChapter } from './chapters/AspectsChapter'
@@ -124,9 +125,11 @@ export function SelfView({
   )
 
   return (
-    <div className="mx-auto flex max-w-6xl gap-10 pb-24">
+    <div className="sf-page mx-auto flex max-w-6xl gap-10 pb-24">
       <aside className="sticky top-10 hidden h-fit w-[22rem] shrink-0 lg:block">
-        <div className="shell-panel flex flex-col items-center gap-6 px-6 py-8">
+        <div className="sf-wheel shell-panel relative flex flex-col items-center gap-6 overflow-hidden px-6 py-8">
+          <Stars seed={137} count={26} />
+          <span aria-hidden className="sf-halo pointer-events-none absolute" />
           <EphemerisWheel
             size={300}
             natal={natal}
@@ -141,7 +144,7 @@ export function SelfView({
                 <a
                   key={c.id}
                   href={`#${c.id}`}
-                  className={`rounded-lg px-3 py-2 text-sm transition-colors ${ isActive ? 'bg-leather-500/15 font-medium text-bone' : 'text-bone-muted hover:text-bone' }`}
+                  className={`sf-nav relative rounded-lg px-3 py-2 text-sm transition ${ isActive ? 'sf-nav-active bg-leather-500/15 font-medium text-bone' : 'text-bone-muted hover:bg-white/[.03] hover:text-bone' }`}
                 >
                   {c.label}
                 </a>
@@ -152,19 +155,17 @@ export function SelfView({
       </aside>
 
       <div className="min-w-0 flex-1 space-y-20 pt-4">
-        <header className="space-y-1.5">
-          <p className="shell-kicker">Self · one reading</p>
-          <h1 className="text-[1.85rem] font-semibold leading-tight text-bone md:text-[2.1rem]">
-            {displayName ? `${displayName}'s chart` : 'Your chart'}
-          </h1>
-          <p className="max-w-3xl text-sm leading-7 text-bone-muted">
+        <SkyHeader
+          feature="self"
+          kicker="Self · one reading"
+          title={displayName ? `${displayName}'s chart` : 'Your chart'}
+          lede={<>
             Identity, houses, aspects, design, the arc of your life right now, and the areas
             you&apos;re building. Read it as one input among many — not a verdict.
-            {birthCity ? (
-              <span className="text-bone-muted/70"> Drawn from your birth in {birthCity}.</span>
-            ) : null}
-          </p>
-        </header>
+            {birthCity ? <span className="text-bone-muted/70"> Drawn from your birth in {birthCity}.</span> : null}
+          </>}
+          aside={<AsideLines top={`${natalChart.sun.sign} Sun · ${natalChart.moon.sign} Moon`} bottom={birthTimeKnown ? `${natalChart.rising} rising` : 'Rising needs a birth time'} />}
+        />
 
         <BigThreeSeals natalChart={natalChart} birthTimeKnown={birthTimeKnown} />
 
