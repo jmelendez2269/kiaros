@@ -683,6 +683,24 @@ html[data-theme="dawn"] ::selection {
 .lb-band .lb-twinkle { animation: pc-twinkle 6s ease-in-out infinite; }
 .lb-band .lb-horizon { animation: lb-horizon 9s ease-in-out infinite; }
 
+/* Year strips (components/insights/PatternSky.tsx): rows rise in, sky bands
+   unfurl left to right, the days you wrote light up, today glows. */
+@keyframes ys-unfurl {
+  from { opacity: 0; transform: scaleX(0); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+@keyframes ys-glow {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.ys-strip .ys-band { transform-origin: left center; opacity: 0; animation: ys-unfurl 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: filter 0.3s ease; }
+.ys-strip .ys-mark { opacity: 0; animation: pc-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.ys-strip .ys-today { animation: ys-glow 3.6s ease-in-out infinite; }
+.ys-list .ys-row { opacity: 0; animation: lb-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: background 0.3s ease; }
+.ys-list .ys-row:hover { background: rgba(227, 226, 237, 0.03); }
+.ys-list .ys-row:hover .ys-band { filter: brightness(1.5); }
+.ys-list .ys-now { animation: ys-glow 2.4s ease-in-out infinite; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -725,6 +743,16 @@ html[data-theme="dawn"] ::selection {
 
   .lb-band .lb-card {
     opacity: 1;
+  }
+
+  .ys-strip .ys-band,
+  .ys-strip .ys-mark,
+  .ys-strip .ys-today,
+  .ys-list .ys-row,
+  .ys-list .ys-now {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
   }
 
   .pc-sky .pc-pulse,

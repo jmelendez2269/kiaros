@@ -168,10 +168,11 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
 }
 
 /**
- * One pattern across a year: the soft band is when that sky was overhead,
- * the bright marks are the days you wrote under it.
+ * One pattern across a year: the soft glowing band is when that sky was
+ * overhead, the bright stars are the days you wrote under it. Built in HTML
+ * rather than a stretched SVG so the stars stay round at any width.
  */
-export function YearStrip({ year, entryDates, skyDates, color, today, height = 22, label }: {
+export function YearStrip({ year, entryDates, skyDates, color, today, height = 22, label, delay = 0 }: {
   year: number
   entryDates: string[]
   skyDates: string[]
@@ -179,30 +180,61 @@ export function YearStrip({ year, entryDates, skyDates, color, today, height = 2
   today?: string
   height?: number
   label: string
+  /** Seconds before this strip animates in, to stagger a list of them. */
+  delay?: number
 }) {
   const inYear = (d: string) => d.slice(0, 4) === String(year)
-  const marks = [...new Set(entryDates.filter(inYear).map(d => d.slice(0, 10)))]
+  const marks = [...new Set(entryDates.filter(inYear).map(d => d.slice(0, 10)))].sort()
   const runs = toRuns(skyDates.filter(inYear))
-  const todayX = today && inYear(today) ? yearFraction(today, year) * 1000 : null
+  const todayPct = today && inYear(today) ? yearFraction(today, year) * 100 : null
+  const bandH = Math.round(height * 0.46)
+  const star = Math.max(6, Math.round(height * 0.34))
+  const pct = (d: string) => yearFraction(d, year) * 100
   return (
-    <svg viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none" width="100%" height={height} role="img"
-      aria-label={`${label}: ${marks.length} ${marks.length === 1 ? 'day' : 'days'} written under this sky in ${year}`} style={{ display: 'block' }}>
-      <rect x={0} y={height / 2 - 1} width={1000} height={2} fill={K.line} />
-      {runs.map(([a, b]) => {
-        const x0 = yearFraction(a, year) * 1000, x1 = yearFraction(b, year) * 1000 + 1000 / 365
-        return <rect key={a} x={x0} y={height * 0.22} width={Math.max(2, x1 - x0)} height={height * 0.56} rx={1} fill={color} opacity={0.3} />
+    <div role="img" className="ys-strip relative w-full" style={{ height }}
+      aria-label={`${label}: ${marks.length} ${marks.length === 1 ? 'day' : 'days'} written under this sky in ${year}`}>
+      {Array.from({ length: 11 }, (_, i) => (
+        <span key={i} aria-hidden className="absolute w-px" style={{ left: `${((i + 1) / 12) * 100}%`, top: '22%', bottom: '22%', background: K.line }} />
+      ))}
+      <span aria-hidden className="absolute inset-x-0 h-px" style={{ top: `calc(50% - 0.5px)`, background: `linear-gradient(90deg, transparent, ${K.lineHi} 3%, ${K.lineHi} 97%, transparent)` }} />
+      {runs.map(([a, b], i) => {
+        const left = pct(a), right = Math.min(100, pct(b) + 100 / 365)
+        return (
+          <span key={a} aria-hidden className="ys-band absolute rounded-full"
+            style={{
+              left: `${left}%`, width: `max(3px, ${right - left}%)`, top: `calc(50% - ${bandH / 2}px)`, height: bandH,
+              background: `linear-gradient(90deg, ${color}38, ${color}66, ${color}38)`, boxShadow: `0 0 10px ${color}30`,
+              animationDelay: `${(delay + i * 0.03).toFixed(2)}s`,
+            }} />
+        )
       })}
-      {marks.map(d => <rect key={d} x={yearFraction(d, year) * 1000 - 2} y={0} width={4} height={height} rx={1} fill={color} />)}
-      {todayX !== null ? <rect x={todayX} y={0} width={1.5} height={height} fill={K.inkDim} opacity={0.5} /> : null}
-    </svg>
+      {todayPct !== null ? (
+        <span aria-hidden className="ys-today absolute" style={{ left: `${todayPct}%`, top: 0, bottom: 0, width: 1.5, marginLeft: -0.75, background: `linear-gradient(180deg, transparent, ${K.ink}, transparent)` }} />
+      ) : null}
+      {marks.map((d, i) => (
+        <span key={d} title={d} className="ys-mark absolute rounded-full"
+          style={{
+            left: `${pct(d)}%`, top: '50%', width: star, height: star, marginLeft: -star / 2, marginTop: -star / 2,
+            background: K.ink, boxShadow: `0 0 0 1.5px ${color}, 0 0 9px ${color}`,
+            animationDelay: `${(delay + 0.45 + i * 0.05).toFixed(2)}s`,
+          }} />
+      ))}
+    </div>
   )
 }
 
 export function StripLegend({ color }: { color: string }) {
   return (
-    <span className="flex flex-wrap gap-4" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
-      <span><span aria-hidden style={{ display: 'inline-block', width: 4, height: 10, background: color, marginRight: 6, verticalAlign: 'middle' }} />You wrote</span>
-      <span><span aria-hidden style={{ display: 'inline-block', width: 14, height: 8, background: color, opacity: 0.25, marginRight: 6, verticalAlign: 'middle' }} />Sky present</span>
+    <span className="flex flex-wrap items-center gap-4" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block rounded-full" style={{ width: 7, height: 7, background: K.ink, boxShadow: `0 0 0 1.5px ${color}, 0 0 7px ${color}` }} />You wrote
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block rounded-full" style={{ width: 18, height: 8, background: `linear-gradient(90deg, ${color}38, ${color}66, ${color}38)` }} />Sky present
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="inline-block" style={{ width: 1.5, height: 11, background: K.ink, opacity: 0.7 }} />Today
+      </span>
     </span>
   )
 }
@@ -214,29 +246,41 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
   today: string
   skyDaysByPatternId: Record<string, string[]>
 }) {
+  const thisMonth = today.slice(0, 4) === String(year) ? Number(today.slice(5, 7)) - 1 : -1
   return (
-    <div className="space-y-2">
-      <div className="hidden grid-cols-[minmax(0,220px)_1fr_40px] items-end gap-4 sm:grid">
-        <StripLegend color={K.copper} />
+    <div className="ys-list space-y-3">
+      <StripLegend color={K.copper} />
+      <div className="hidden grid-cols-[minmax(0,220px)_1fr_48px] items-end gap-4 px-2 sm:grid">
+        <span />
         <div className="grid grid-cols-12" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', color: K.inkDim }}>
-          {MONTHS.map(m => <span key={m}>{m.toUpperCase()}</span>)}
+          {MONTHS.map((m, i) => (
+            <span key={m} style={i === thisMonth ? { color: K.copperHi } : undefined}>
+              {m.toUpperCase()}
+              {i === thisMonth ? <span aria-hidden className="ys-now ml-1 inline-block rounded-full align-middle" style={{ width: 4, height: 4, background: K.copperHi }} /> : null}
+            </span>
+          ))}
         </div>
         <span style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', color: K.inkDim, textAlign: 'right' }}>ENTRIES</span>
       </div>
-      <ul className="divide-y" style={{ listStyle: 'none', padding: 0, margin: 0, borderColor: K.line }}>
-        {patterns.map(p => {
+      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        {patterns.map((p, i) => {
           const color = TYPE_COLOR[p.type] ?? K.copper
+          const delay = Math.min(i, 12) * 0.07
           return (
-            <li key={p.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,220px)_1fr_40px] sm:items-center sm:gap-4" style={{ borderColor: K.line }}>
+            <li key={p.id} className="ys-row grid gap-2 rounded-xl px-2 py-3 sm:grid-cols-[minmax(0,220px)_1fr_48px] sm:items-center sm:gap-4"
+              style={{ animationDelay: `${delay.toFixed(2)}s`, borderTop: i ? `1px solid ${K.line}` : undefined }}>
               <a href={`#pattern-${p.id}`} className="flex min-w-0 items-center gap-3" style={{ color: K.ink }}>
-                <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 16, width: 26, textAlign: 'center', color, flex: 'none' }}>{patternGlyph(p.type, p.key)}</span>
+                <span aria-hidden className="grid flex-none place-items-center rounded-full"
+                  style={{ width: 30, height: 30, fontFamily: K.fSerif, fontSize: p.type === 'aspect' ? 11.5 : 16, color, background: `radial-gradient(circle, ${color}2a, transparent 70%)`, border: `1px solid ${color}44` }}>
+                  {patternGlyph(p.type, p.key)}
+                </span>
                 <span className="min-w-0">
-                  <span className="block truncate" style={{ fontSize: 14.5 }}>{patternTitle(p.type, p.key)}</span>
+                  <span className="block truncate" style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 16 }}>{patternTitle(p.type, p.key)}</span>
                   {p.forming ? <span style={{ fontFamily: K.fMono, fontSize: 9, letterSpacing: '0.14em', color: K.inkDim }}>FORMING</span> : null}
                 </span>
               </a>
-              <YearStrip year={year} entryDates={p.dates} skyDates={skyDaysByPatternId[p.id] ?? []} color={color} today={today} label={patternTitle(p.type, p.key)} />
-              <span className="hidden text-right sm:block" style={{ fontFamily: K.fSerif, fontSize: 20 }}>{p.count}</span>
+              <YearStrip year={year} entryDates={p.dates} skyDates={skyDaysByPatternId[p.id] ?? []} color={color} today={today} height={26} label={patternTitle(p.type, p.key)} delay={delay} />
+              <span className="hidden text-right sm:block" style={{ fontFamily: K.fSerif, fontSize: 22, color: K.ink }}>{p.count}</span>
             </li>
           )
         })}
