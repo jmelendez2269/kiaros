@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { separateBackdrop } from './load-backdrop'
 import { loadCachedPeriodReview } from '@/lib/period-review/cache'
 import { latestClosedMonth, periodLabel } from '@/lib/period-review/periods'
 import { addDays } from '@/lib/reflections/periods'
@@ -60,7 +61,7 @@ export async function loadInsightsHome(profileId: string, today: string, opts: {
     line: monthText ? firstSentence(monthText, 200) : null,
   }
 
-  const patterns = (patternsRes.data ?? []) as PatternRowForSky[]
+  const { patterns } = await separateBackdrop(admin, profileId, (patternsRes.data ?? []) as PatternRowForSky[])
   const days = (ephemerisRes.data?.data as unknown as YearEphemeris | null)?.days
   const todayDay = Array.isArray(days) ? days.find((d) => d.date === today) : null
 

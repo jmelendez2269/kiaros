@@ -25,6 +25,7 @@ import { redirect } from 'next/navigation'
 import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
 import { CheckInRhythms } from '@/components/insights/CheckInRhythms'
 import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
+import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { todayISO } from '@/lib/today/get-today-context'
 import { K, Kicker } from '@/components/almanac'
 
@@ -74,8 +75,8 @@ export default async function PatternsPage() {
       .from('user_pattern_insights')
       .select('id, pattern_type, pattern_key, sample_size, last_seen')
       .order('sample_size', { ascending: false })
-      .limit(24)
-    return <PatternsUpgradeState patterns={teaser ?? []} />
+    const { patterns: teaserPatterns } = await separateBackdrop(supabase, profile?.id, teaser ?? [])
+    return <PatternsUpgradeState patterns={teaserPatterns.slice(0, 24)} />
   }
 
   let includedEntriesCountQuery = supabase
@@ -112,7 +113,7 @@ export default async function PatternsPage() {
       .limit(12),
   ])
 
-  const patterns = (patternsRes.data ?? []) as PatternRow[]
+  const { patterns, backdrop } = await separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[])
   const settingsRow = settingsRes.data
   const journalEntriesCount = entryCountRes.error ? 0 : entryCountRes.count ?? 0
   const includedEntriesCount = includedCountRes.error ? 0 : includedCountRes.count ?? 0
@@ -184,6 +185,7 @@ export default async function PatternsPage() {
                 voiceLabel={savedVoiceLabel}
                 skyYear={skyYear}
                 skyDaysByPatternId={skyDaysByPatternId}
+                backdrop={backdrop}
               />
             )
           }

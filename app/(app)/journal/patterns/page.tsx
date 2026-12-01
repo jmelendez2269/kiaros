@@ -50,6 +50,7 @@ export default async function JournalPatternsPage({
         voiceLabel={data.savedVoiceLabel}
         skyYear={data.skyYear}
         skyDaysByPatternId={data.skyDaysByPatternId}
+        backdrop={data.backdrop}
       />
     )
 

@@ -8,6 +8,8 @@ import { PatternConstellations, PatternYearStrips, StripLegend, YearStrip, type 
 import { patternGlyph, patternTitle, TYPE_COLOR } from '@/lib/insights/pattern-sky'
 import { K } from '@/components/almanac'
 import { AskStelloquyButton } from './AskStelloquyButton'
+import { PatternBackdrop } from './PatternBackdrop'
+import type { BackdropSky } from '@/lib/insights/backdrop'
 import { monthLabel, monthReviewHref } from '@/lib/insights/star-chart'
 
 export type PatternRow = Pick<
@@ -274,6 +276,8 @@ interface PatternInsightsProps {
   /** The year the strips show, and per pattern the dates its sky was overhead. */
   skyYear?: number
   skyDaysByPatternId?: Record<string, string[]>
+  /** Slow and always-on skies, shown behind the patterns rather than among them. */
+  backdrop?: BackdropSky[]
 }
 
 export function PatternInsights({
@@ -283,6 +287,7 @@ export function PatternInsights({
   voiceLabel,
   skyYear,
   skyDaysByPatternId = {},
+  backdrop = [],
 }: PatternInsightsProps) {
   const today = new Date().toISOString().slice(0, 10)
   const strip: StripContext = { year: skyYear ?? Number(today.slice(0, 4)), today, skyDaysByPatternId }
@@ -332,6 +337,7 @@ export function PatternInsights({
             </>
           )}
         </p>
+        {backdrop.length > 0 ? <div className="mx-auto mt-8 max-w-xl text-left"><PatternBackdrop backdrop={backdrop} /></div> : null}
         <section aria-label={`Every pattern across ${strip.year}`} className="mx-auto mt-8 max-w-xl rounded-2xl p-5 text-left" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
           <p className="channel-kicker mb-2" style={{ color: K.violetDim }}>Every pattern across {strip.year}</p>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
@@ -351,6 +357,8 @@ export function PatternInsights({
           wrote them. Bright ones have enough entries to trust; dotted ones are still forming.
         </p>
       </div>
+
+      <PatternBackdrop backdrop={backdrop} />
 
       {featured.length > 0 ? (
         <section className="space-y-4">
