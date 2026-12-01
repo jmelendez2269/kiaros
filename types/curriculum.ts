@@ -17,7 +17,23 @@ export interface CurriculumDraftWeek {
   sessions: CurriculumDraftSession[]
 }
 
+/** Written once a course ends: what it held, and where it could lead. Stored on the plan's curriculum JSON. */
+export interface CourseLookBack {
+  generatedAt: string
+  sessionsDone: number
+  sessionsTotal: number
+  minutesDone: number
+  /** Journal entries written for the course that the member opened to Insights. */
+  entriesRead: number
+  summary: string
+  whatGrew: string[]
+  inYourWords: string | null
+  nextCourse: { title: string; prompt: string } | null
+  nextGoal: string | null
+}
+
 export interface CurriculumDraft {
+  lookBack?: CourseLookBack
   title: string
   topic: string
   summary: string

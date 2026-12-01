@@ -948,6 +948,9 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 .ar-meter { transform-origin: left center; animation: rv-unfurl 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards; }
 .ar-new { transition: box-shadow 0.3s ease; }
 .ar-new:hover { box-shadow: 0 0 24px hsl(var(--leather-400) / 0.5); }
+.ar-lookback { animation: lb-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.ar-grew { animation: lb-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.ar-reflow { animation: mm-fade 0.5s ease backwards; }
 
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
@@ -1111,6 +1114,9 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
   }
 
   .ar-card,
+  .ar-lookback,
+  .ar-grew,
+  .ar-reflow,
   .ar-dot,
   .ar-meter,
   .sf-halo,

@@ -26,6 +26,8 @@ export interface QuarterlyReviewStats {
   goal_linked_tasks_completed: number
   /** Consented journal entries this quarter that were written for an area, most first. Older snapshots have none. */
   journal_entries_by_area?: Array<{ area: string; count: number }>
+  /** Course sessions done this quarter for courses that serve an area goal, by goal. Older snapshots have none. */
+  curriculum_sessions_by_goal?: Array<{ goal: string; done: number }>
 }
 
 export interface PriorQuarterContext {
@@ -154,6 +156,9 @@ function statsToText(stats: QuarterlyReviewStats): string {
   ]
   if (stats.journal_entries_by_area?.length) {
     lines.push(`  Journal entries written for a life area: ${stats.journal_entries_by_area.map((a) => `${a.area} ${a.count}`).join(', ')}`)
+  }
+  if (stats.curriculum_sessions_by_goal?.length) {
+    lines.push(`  Course sessions done for a goal: ${stats.curriculum_sessions_by_goal.map((g) => `"${g.goal}" ${g.done}`).join(', ')}`)
   }
   return lines.join('\n')
 }

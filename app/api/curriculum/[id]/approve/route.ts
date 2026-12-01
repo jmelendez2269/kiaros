@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import type { CurriculumDraft, CurriculumDraftSession } from '@/types/curriculum'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { draftSessions, scheduleCourse } from '@/lib/curriculum/schedule'
+import { loadScheduleSky } from '@/lib/curriculum/schedule-sky'
 
 function getNextMonday(from = new Date()) {
   const date = new Date(from)
@@ -22,16 +24,26 @@ function toISODate(date: Date) {
   return date.toISOString().slice(0, 10)
 }
 
-function dayOffsetForSession(index: number, total: number) {
-  if (total <= 1) return 0
-  return Math.round((index * 4) / (total - 1))
-}
+function buildScheduledSessions(
+  planId: string,
+  userId: string,
+  title: string,
+  draft: CurriculumDraft,
+  startDate: Date,
+  weeklyHours: number,
+  sky: Awaited<ReturnType<typeof loadScheduleSky>>,
+) {
+  const slots = scheduleCourse({
+    sessions: draftSessions(draft.weeks),
+    startDate: toISODate(startDate),
+    weeklyHours,
+    energyWeeks: sky.energyWeeks,
+    mercuryRetrograde: sky.mercuryRetrograde,
+  })
+  const dateFor = new Map(slots.map((slot) => [`${slot.weekNumber}:${slot.order}`, slot.date]))
 
-function buildScheduledSessions(planId: string, userId: string, title: string, draft: CurriculumDraft, startDate: Date) {
-  return draft.weeks.flatMap((week) => {
-    const weekStart = addDays(startDate, (week.weekNumber - 1) * 7)
-
-    return week.sessions.map((session: CurriculumDraftSession, index) => ({
+  return draft.weeks.flatMap((week) =>
+    week.sessions.map((session: CurriculumDraftSession, index) => ({
       curriculum_plan_id: planId,
       user_id: userId,
       curriculum_title: title,
@@ -41,10 +53,10 @@ function buildScheduledSessions(planId: string, userId: string, title: string, d
       description: session.description,
       session_type: session.type,
       estimated_minutes: session.minutes,
-      scheduled_for: toISODate(addDays(weekStart, dayOffsetForSession(index, week.sessions.length))),
+      scheduled_for: dateFor.get(`${week.weekNumber}:${index + 1}`) ?? toISODate(addDays(startDate, (week.weekNumber - 1) * 7)),
       status: 'scheduled' as const,
     }))
-  })
+  )
 }
 
 export async function POST(_: Request, context: { params: Promise<{ id: string }> }) {
@@ -73,7 +85,9 @@ export async function POST(_: Request, context: { params: Promise<{ id: string }
 
   const draft = plan.curriculum as unknown as CurriculumDraft
   const startDate = plan.start_date ? new Date(`${plan.start_date}T12:00:00`) : getNextMonday()
-  const scheduledSessions = buildScheduledSessions(plan.id, profile.id, plan.title, draft, startDate)
+  const lastWeek = Math.max(1, ...draft.weeks.map((w) => w.weekNumber))
+  const sky = await loadScheduleSky(profile.id, toISODate(startDate), toISODate(addDays(startDate, lastWeek * 7)))
+  const scheduledSessions = buildScheduledSessions(plan.id, profile.id, plan.title, draft, startDate, Number(plan.weekly_hours) || 3, sky)
 
   const { error: deleteError } = await admin
     .from('curriculum_sessions')

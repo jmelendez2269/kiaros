@@ -31,6 +31,12 @@ interface GenerateSessionInput {
   session: CurriculumDraftSession
   displayName?: string | null
   studyFocus?: string | null
+  /** How their chart learns: Mercury, the 3rd and 9th houses. */
+  learnerChart?: string | null
+  /** The sky on the session's day and their Blueprint week. */
+  sessionDay?: string | null
+  /** Their latest journal entry for this course, read only with Insights consent. */
+  lastEntry?: { date: string; text: string } | null
 }
 
 export interface GeneratedSessionContent extends CurriculumSessionContent {
@@ -60,6 +66,8 @@ function buildSystemPrompt() {
     'The "body" field is markdown allowed (headings, lists, inline code, blockquotes). Keep it tight — a learner should read it in roughly the session length.',
     'Reference the week\'s theme and goal so the session feels part of a sequence, not isolated.',
     'Never invent prerequisite knowledge; if something needs grounding, give it in one or two sentences.',
+    'If you are told about the day\'s sky or the learner\'s week, you may open with one grounded line connecting it to the session (a rest week means a gentler pace; a retrograde suits going back over things). One line at most; the lesson is the point.',
+    'If you are given their last journal entry for this course, pick up from it where it helps (a question they raised, a sticking point). Do not quote it at length or judge it.',
   ].join(' ')
 }
 
@@ -73,6 +81,7 @@ CURRICULUM
 - Summary: ${input.planSummary || '—'}
 - Learner: ${input.displayName || 'Learner'}
 - Existing study focus: ${input.studyFocus || '—'}
+${input.learnerChart ? `\nHOW THEIR CHART LEARNS\n${input.learnerChart}\n` : ''}${input.sessionDay ? `\nTHE DAY OF THIS SESSION\n${input.sessionDay}\n` : ''}${input.lastEntry ? `\nTHEIR LAST JOURNAL ENTRY FOR THIS COURSE (${input.lastEntry.date})\n"""\n${input.lastEntry.text}\n"""\n` : ''}
 
 WEEK ${input.week.weekNumber}
 - Theme: ${input.week.theme}

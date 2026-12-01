@@ -15,6 +15,7 @@ import { anthropic } from '@ai-sdk/anthropic'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { countByArea } from '@/lib/journal/entry-context'
+import { loadCoursesByGoal } from '@/lib/curriculum/course-goal'
 import { isJournalConsentV2Enabled } from '@/lib/feature-flags'
 import {
   assembleQuarterlyReviewSystemPrompt,
@@ -74,6 +75,22 @@ export function quarterlyReviewModel() {
  * generator and the streaming endpoint so they stay aligned on prompts
  * and stats.
  */
+/** Course sessions done this quarter, by the area goal their course serves. Empty until migration 0060 has run. */
+async function courseSessionsByGoal(userProfileId: string, rows: Array<{ status: string; curriculum_plan_id: string }>): Promise<Array<{ goal: string; done: number }>> {
+  const coursesByGoal = await loadCoursesByGoal(userProfileId)
+  if (!coursesByGoal.size) return []
+  const { data: goals } = await createAdminSupabase().from('area_goals').select('id, title').in('id', [...coursesByGoal.keys()])
+  const titleOf = new Map((goals ?? []).map((g) => [g.id, g.title]))
+  const goalOfPlan = new Map<string, string>()
+  for (const [goalId, courses] of coursesByGoal) for (const c of courses) goalOfPlan.set(c.id, goalId)
+  const done = new Map<string, number>()
+  for (const row of rows) {
+    const goalId = goalOfPlan.get(row.curriculum_plan_id)
+    if (row.status === 'done' && goalId) done.set(goalId, (done.get(goalId) ?? 0) + 1)
+  }
+  return [...done.entries()].map(([goalId, count]) => ({ goal: titleOf.get(goalId) ?? 'A goal', done: count })).sort((a, b) => b.done - a.done)
+}
+
 export async function loadQuarterlyReviewPromptBundle(
   opts: GenerateReviewSummaryOptions,
 ): Promise<QuarterlyReviewPromptBundle> {
@@ -134,7 +151,7 @@ export async function loadQuarterlyReviewPromptBundle(
       .lte('created_at', `${end}T23:59:59Z`),
     admin
       .from('curriculum_sessions')
-      .select('status')
+      .select('status, curriculum_plan_id')
       .eq('user_id', userProfileId)
       .gte('scheduled_for', start)
       .lte('scheduled_for', end),
@@ -196,6 +213,7 @@ export async function loadQuarterlyReviewPromptBundle(
 
   const sessionRows = sessionsRes.data ?? []
   const sessionsCompleted = sessionRows.filter((s) => s.status === 'done').length
+  const sessionsByGoal = await courseSessionsByGoal(userProfileId, sessionRows)
 
   const statsSnapshot: QuarterlyReviewStats = {
     daily_logs_count: dailyLogsRes.count ?? 0,
@@ -207,6 +225,7 @@ export async function loadQuarterlyReviewPromptBundle(
     area_goals_completed_this_quarter: areaGoalsCompletedRes.count ?? 0,
     goal_linked_tasks_completed: goalLinkedTasksRes.count ?? 0,
     journal_entries_by_area: countByArea((areaJournalRes.data ?? []).map((row) => row.transit_context)),
+    curriculum_sessions_by_goal: sessionsByGoal,
   }
 
   const priorQuarter: PriorQuarterContext | null = isFormQuarterlyReviewRow(priorReviewRes.data)

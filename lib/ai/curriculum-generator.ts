@@ -38,6 +38,12 @@ export interface GenerateCurriculumInput {
   targetWeeks?: number | null
   studyFocus?: string | null
   displayName?: string | null
+  /** How their chart learns: Mercury, the 3rd and 9th houses. */
+  learnerChart?: string | null
+  /** The year the course runs through: Blueprint quarters, week energies, Mercury retrogrades. */
+  learnerYear?: string | null
+  /** Approved courses the learner already has under way, by title. */
+  otherCourses?: string[]
 }
 
 function buildSystemPrompt() {
@@ -54,6 +60,8 @@ function buildSystemPrompt() {
     'Minutes must be realistic and proportional to the chosen density.',
     'Avoid filler, repeated weeks, vague advice, or impossible pacing.',
     'When the prompt describes specific tools or gear, weave them into sessions — do not treat them as optional extras.',
+    'When you are given the learner\'s chart and year, let them shape the pacing quietly: lighter weeks where their year rests, review weeks where Mercury is retrograde, and a way of teaching that suits their Mercury and 3rd and 9th houses.',
+    'Do not write astrology into session titles or turn the course into an astrology lesson. Never use hustle language (optimise, level up, grind).',
   ].join(' ')
 }
 
@@ -65,6 +73,7 @@ function buildUserPrompt(input: GenerateCurriculumInput) {
   return `
 Learner: ${input.displayName || 'Learner'}
 ${input.studyFocus ? `Study focus context: ${input.studyFocus}` : ''}
+${input.learnerChart ? `\nHow their chart learns:\n${input.learnerChart}\n` : ''}${input.learnerYear ? `\nThe year this course runs through (from their Blueprint and the real sky):\n${input.learnerYear}\n` : ''}${input.otherCourses?.length ? `\nCourses already under way: ${input.otherCourses.join('; ')}. Keep the weekly hours realistic alongside them.\n` : ''}
 
 Learner's prompt:
 """

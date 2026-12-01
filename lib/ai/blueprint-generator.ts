@@ -15,6 +15,7 @@
  */
 
 import { generateText } from 'ai'
+import { coursesForPlanYear } from '@/lib/blueprint/courses-for-year'
 import { blueprintYearAnchors } from '@/lib/blueprint/year-anchors'
 import { anthropic } from '@ai-sdk/anthropic'
 
@@ -162,6 +163,17 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       return [{ title, choice: row.choice as (typeof GOAL_YEAR_CHOICES)[number], reshapedTitle: (row.reshaped_title as string | null) ?? null }]
     })
 
+    // Courses the member has approved that run into this plan year, so the
+    // year's study weeks can be paced around them. Optional.
+    const { data: courseRows, error: courseError } = await admin
+      .from('curriculum_plans')
+      .select('title, topic, start_date, duration_weeks, weekly_hours, status')
+      .eq('user_id', userId)
+      .in('status', ['approved', 'paused'])
+    if (courseError) log(`courses unavailable (${courseError.code ?? 'error'})`)
+    const courses = coursesForPlanYear(courseRows ?? [], planYear)
+    log(`courses loaded (${courses.length})`)
+
     const { data: journalPatterns } = await admin
       .from('user_pattern_insights')
       .select('pattern_type, pattern_key, sample_size, confidence, first_seen, last_seen, summary, evidence')
@@ -290,6 +302,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       startDate,
       goalChoices,
       yearAnchors,
+      courses,
     })
 
     // ── 7. Call Claude ────────────────────────────────────────────────

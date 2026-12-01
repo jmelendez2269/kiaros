@@ -11,6 +11,7 @@
  */
 
 import type { NatalChart, YearEphemeris } from '@/types/blueprint'
+import { coursesToPromptText, type CourseForPrompt } from '@/lib/blueprint/courses-for-year'
 import { anchorsToPromptText, type BlueprintYearAnchors } from '@/lib/blueprint/year-anchors'
 import type { Json, Tables } from '@/types/database'
 import { summariseTransitWindows } from '@/lib/ephemeris/transit-calculator'
@@ -47,6 +48,8 @@ interface BlueprintPromptContext {
   goalChoices?: GoalChoiceForPrompt[]
   /** The year's eclipses in the member's chart and the profection year, calculated (lib/blueprint/year-anchors). */
   yearAnchors?: BlueprintYearAnchors
+  /** Approved courses that run into this plan year (lib/blueprint/courses-for-year). */
+  courses?: CourseForPrompt[]
 }
 
 export interface GoalChoiceForPrompt {
@@ -461,6 +464,7 @@ export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string
   } = ctx
   const goalChoiceText = goalChoicesToText(goalChoices)
   const anchorText = ctx.yearAnchors ? anchorsToPromptText(ctx.yearAnchors) : null
+  const courseText = coursesToPromptText(ctx.courses ?? [])
 
   const transitSummary = summariseTransitWindows(ephemeris)
   const weeks = generateWeekList(startDate, planYear)
@@ -491,7 +495,11 @@ Year vision: ${yearVision ?? 'Not provided'}
 Word of the year: ${wordOfYear ?? 'Not chosen'}
 What ${userName} wants to release: ${whatToRelease ?? 'Not specified'}
 Study / curriculum focus: ${studyFocus ?? 'Not specified'}
-
+${courseText ? `
+Courses already under way (from their Curriculum; real dates):
+${courseText}
+Let the weeks these courses run through carry them: name a course in a week's intentions only where it fits that week's energy, keep rest weeks light even when a course runs, and do not invent courses or dates.
+` : ''}
 ═══════════════════════════════════════════
 GOAL CATEGORIES (in priority order)
 ═══════════════════════════════════════════

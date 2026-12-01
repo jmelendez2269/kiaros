@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { auth } from '@clerk/nextjs/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { generateCurriculumDraft } from '@/lib/ai/curriculum-generator'
+import { loadCourseGenerationContext } from '@/lib/curriculum/learner-context-load'
 
 const requestSchema = z.object({
   targetWeeks: z.number().int().min(1).max(52),
@@ -49,7 +50,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       return NextResponse.json({ error: 'No original prompt found for this plan.' }, { status: 400 })
     }
 
+    const learner = await loadCourseGenerationContext(profile.id, body.targetWeeks ?? 12)
     const draft = await generateCurriculumDraft({
+      learnerChart: learner.chart,
+      learnerYear: learner.year,
+      otherCourses: learner.otherCourses,
       prompt: storedPrompt,
       targetWeeks: body.targetWeeks,
       studyFocus: profile.study_focus ?? null,

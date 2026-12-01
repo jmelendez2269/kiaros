@@ -26,6 +26,8 @@ interface CurriculumWorkspaceProps {
   progressByPlan: Record<string, CurriculumPlanProgress>
   studyFocus: string | null
   goalNames: string[]
+  /** A prompt to open the builder with, e.g. from a course look back's next step. */
+  initialPrompt?: string | null
 }
 
 type DrawerPhase = 'compose' | 'detecting' | 'split' | 'generating'
@@ -145,13 +147,14 @@ export function CurriculumWorkspace({
   progressByPlan,
   studyFocus,
   goalNames,
+  initialPrompt = null,
 }: CurriculumWorkspaceProps) {
   const router = useRouter()
   const [plans, setPlans] = useState(() => initialPlans.map(normalizePlan))
   const [search, setSearch] = useState('')
   const [shelfOpen, setShelfOpen] = useState(false)
-  const [createOpen, setCreateOpen] = useState(false)
-  const [prompt, setPrompt] = useState('')
+  const [createOpen, setCreateOpen] = useState(Boolean(initialPrompt))
+  const [prompt, setPrompt] = useState(() => (initialPrompt ?? '').slice(0, 2000))
   const [phase, setPhase] = useState<DrawerPhase>('compose')
   const [splitCourses, setSplitCourses] = useState<SplitCourse[]>([])
   const [generatingStatus, setGeneratingStatus] = useState('')

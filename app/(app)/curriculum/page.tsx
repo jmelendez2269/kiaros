@@ -28,7 +28,9 @@ function deriveCurrentWeek(
   return Math.min(Math.max(furthestCompletedWeek, 1), plan.duration_weeks || 1)
 }
 
-export default async function CurriculumPage() {
+export default async function CurriculumPage({ searchParams }: { searchParams: Promise<{ prompt?: string | string[] }> }) {
+  const { prompt } = await searchParams
+  const initialPrompt = typeof prompt === 'string' && prompt.trim() ? prompt.trim().slice(0, 2000) : null
   const supabase = await createServerSupabase()
 
   const [profileRes, categoriesRes, plansRes, progressRes] = await Promise.all([
@@ -77,6 +79,7 @@ export default async function CurriculumPage() {
       progressByPlan={progressByPlan}
       studyFocus={profileRes.data?.study_focus ?? null}
       goalNames={goalNames}
+      initialPrompt={initialPrompt}
     />
   )
 }

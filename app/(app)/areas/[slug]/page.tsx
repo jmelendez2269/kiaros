@@ -14,6 +14,7 @@ import {
 import { loadCurrentBlueprint } from '@/lib/blueprint/load'
 import type { NatalChart } from '@/types/blueprint'
 import { AreaGoalsPanel, type AreaGoal } from '@/components/areas/AreaGoalsPanel'
+import { loadCoursesByGoal, type GoalCourse } from '@/lib/curriculum/course-goal'
 import { BRAND } from '@/lib/brand'
 import { recentEntryRow, type RecentEntrySource } from '@/lib/journal/recent-entries'
 import { Stars } from '@/components/insights/HomeParts'
@@ -124,6 +125,10 @@ export default async function AreaDetailPage({
   const areaEntries = ((areaEntriesRes.data ?? []) as RecentEntrySource[]).map(recentEntryRow)
   const areaEntryCount = areaEntriesRes.error ? 0 : areaEntriesRes.count ?? areaEntries.length
   const initialGoals = (goalsRes.data ?? []) as AreaGoal[]
+  const coursesByGoal = profileRes.data?.id && initialGoals.length
+    ? await loadCoursesByGoal(profileRes.data.id, initialGoals.map((goal) => goal.id))
+    : new Map<string, GoalCourse[]>()
+  const goalCourses = initialGoals.flatMap((goal) => (coursesByGoal.get(goal.id) ?? []).map((course) => ({ course, goal: goal.title })))
 
   const area = getAreaDefinition(category.name)
   const natalChart = (profileRes.data?.natal_chart as NatalChart | null) ?? null
@@ -474,6 +479,25 @@ export default async function AreaDetailPage({
           startDate: w.startDate,
         }))}
       />
+
+      {goalCourses.length ? (
+        <section aria-labelledby="area-courses">
+          <p className="shell-kicker mb-2">Study</p>
+          <h2 id="area-courses" className="shell-subsection-title mb-4">Courses serving these goals</h2>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {goalCourses.map(({ course, goal }, i) => (
+              <li key={course.id}>
+                <Link href={`/curriculum/${course.id}`} className="ar-card block rounded-2xl border border-border/70 bg-stone-950/60 px-5 py-4 hover:border-leather-400/45"
+                  style={{ animationDelay: `${(0.06 * i).toFixed(2)}s` }}>
+                  <p className="text-[0.8125rem] font-semibold text-leather-200">For: {goal}</p>
+                  <p className="mt-1 text-sm font-semibold text-bone">{course.title}</p>
+                  <p className="mt-1 text-xs capitalize text-bone-muted">{course.status === 'approved' ? 'Under way' : course.status}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   )
 }
