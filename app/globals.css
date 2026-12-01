@@ -963,3 +963,28 @@ html[data-theme="dawn"] ::selection {
     transform: none;
   }
 }
+
+/* Floating notices (FloatingNotices.tsx): bottom left, above the feedback
+   button, clear of the Stelloquy dock on the right. */
+.kiaros-floating-notices {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4.75rem + var(--kiaros-settings-sticky-save-offset, 0px));
+  width: min(380px, calc(100vw - 2rem));
+  max-height: calc(100vh - 7.5rem);
+  overflow-y: auto;
+}
+.kiaros-floating-notices:empty {
+  display: none;
+}
+.kiaros-floating-notice > * {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+.kiaros-floating-notice {
+  animation: kiaros-notice-in 260ms ease-out both;
+}
+@keyframes kiaros-notice-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiaros-floating-notice { animation: none; }
+}
