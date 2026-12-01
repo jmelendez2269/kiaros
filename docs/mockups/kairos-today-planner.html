@@ -1,0 +1,423 @@
+<title>Kairos Today and Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the existing Kairos Today and Planner screens, simplified, with the almanac additions marked NEW. Two views switched by tabs. Prismarium opens as a right drawer. Single deliberate dark theme (Kairos Obsidian). */
+:root{
+  color-scheme: dark;
+  --bg:#0a0c14; --bg2:#12141f; --bg3:#1a1c2c; --bg4:#21243a;
+  --line:rgba(227,226,237,.10); --line2:rgba(227,226,237,.18);
+  --ink:#e3e2ed; --dim:#a3a2b8; --faint:#75748c;
+  --violet:#704bd2; --violet-lt:#a98aef; --lav:#c7b3f5;
+  --own:#6798cb; --amber:#df9b3f; --hard:#e48a8a;
+  --new:#f0c674;
+  --prism:#4ee7fd; --prism-bg:#0b1519; --prism-bg2:#10202a;
+  --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  background-image:radial-gradient(900px 420px at 15% -10%, rgba(103,152,203,.14), transparent 70%),radial-gradient(700px 380px at 95% 100%, rgba(112,75,210,.10), transparent 70%);background-attachment:fixed}
+.wrap{max-width:1280px;margin:0 auto;padding-block:22px 80px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+button{font-family:var(--sans)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.kicker.cop{color:var(--violet-lt)}
+/* top bar */
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.tabs{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.tabs button{background:transparent;border:0;color:var(--dim);padding:8px 18px;font-size:14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:rgba(112,75,210,.25);color:var(--ink)}
+.newtoggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);cursor:pointer;user-select:none}
+.newtoggle input{accent-color:var(--new);width:16px;height:16px}
+.proto{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lav);border:1px solid var(--line2);border-radius:999px;padding:4px 12px}
+/* NEW marker */
+.isnew{position:relative}
+body.shownew .isnew{outline:1.5px dashed rgba(240,198,116,.65);outline-offset:4px;border-radius:10px}
+body.shownew .isnew::after{content:attr(data-new);position:absolute;top:-11px;right:8px;background:var(--new);color:#1a1405;font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:4px;white-space:nowrap;z-index:2}
+body.shownew .old{opacity:.72}
+.frame{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+/* banner */
+.banner{border-radius:14px;padding:26px 24px 22px;position:relative;overflow:hidden;background:linear-gradient(180deg,#0f1330 0%,#3a2a78 55%,#8f78d6 100%);min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.banner svg.mtn{position:absolute;left:0;right:0;bottom:0;width:100%;height:70px}
+.banner .sun{position:absolute;right:16%;bottom:44px;width:46px;height:46px;border-radius:50%;background:#f4e3c3;box-shadow:0 0 40px 12px rgba(244,227,195,.35)}
+.banner .meta{position:relative;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e9e3ff}
+.banner h1{position:relative;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:0;color:#fff;text-wrap:balance;max-width:24ch}
+.stack{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* right now */
+.rn{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.rn .big{font-family:var(--serif);font-style:italic;font-size:26px;line-height:1.1}
+.rn .sm{font-size:13px;color:var(--dim)}
+.hourchip{display:inline-flex;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:8px 12px}
+.hourchip .g{font-family:var(--serif);font-size:24px;line-height:1}
+.hourchip .t{font-size:13px}
+.hourchip .t b{display:block;font-weight:500;font-size:14px}
+/* plan */
+.plan{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pi{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg3);border:1px solid var(--line)}
+.pi .box{width:16px;height:16px;border-radius:4px;border:1px solid var(--line2)}
+.pi .when{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.fgt{cursor:pointer;background:transparent;border:1px solid rgba(169,138,239,.4);color:var(--lav);border-radius:999px;padding:3px 10px;font-size:12px;white-space:nowrap}
+.fgt:hover{background:rgba(112,75,210,.15)}
+.shape p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.shape .h{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12.5px;border:1px solid rgba(169,138,239,.35);color:var(--lav);border-radius:999px;padding:3px 10px}
+.otd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (max-width:520px){.otd{grid-template-columns:minmax(0,1fr)}}
+.otd button{cursor:pointer;text-align:left;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);display:flex;gap:10px;align-items:center;transition:border-color .2s;min-width:0}
+.otd button:hover{border-color:rgba(78,231,253,.45)}
+.otd .sw{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid var(--line2)}
+.otd .nm{font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.1;display:block}
+.otd .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.otd .go{font-family:var(--mono);font-size:9.5px;color:var(--prism);letter-spacing:.1em}
+.line{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.3}
+.ribbon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) auto;gap:5px;margin-top:10px;align-items:stretch}
+.rd{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;font-size:12px}
+.rd.on{border-color:rgba(169,138,239,.55)}
+.rd .n{font-family:var(--serif);font-style:italic;font-size:18px;display:block}
+.rd .v{display:block;font-family:var(--mono);font-size:9px;color:var(--amber);min-height:12px}
+.sabbat{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;display:flex;flex-direction:column;justify-content:center}
+.sabbat b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px}
+/* sky now */
+.wheelph{aspect-ratio:1;max-width:100%;border-radius:12px;background:radial-gradient(circle at 50% 40%,#181a2a,#0a0c14);display:flex;align-items:center;justify-content:center}
+.wheelph svg{width:86%;height:86%}
+.skyrow{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13.5px}
+.skyrow .void{color:var(--amber)}
+.tr{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tr div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;font-size:13.5px;padding:8px 10px;background:var(--bg3);border-radius:10px;border:1px solid var(--line)}
+.tr .g{font-family:var(--serif);font-size:17px}
+.tr small{color:var(--faint);display:block}
+/* nudge */
+.nudge{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.nudge .h{font-family:var(--serif);font-style:italic;font-size:22px}
+.nudge .links{display:flex;flex-wrap:wrap;gap:8px}
+.lnk{cursor:pointer;background:transparent;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13.5px}
+.lnk.p{border-color:rgba(78,231,253,.4);color:var(--prism)}
+.lnk:hover{background:rgba(255,255,255,.04)}
+/* planner */
+.pl-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.days{display:flex;flex-wrap:wrap;gap:5px}
+.days button{cursor:pointer;background:var(--bg2);border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:6px 11px;font-size:13px}
+.days button[aria-pressed="true"]{color:var(--ink);border-color:rgba(169,138,239,.6);background:rgba(112,75,210,.16)}
+.planner{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.planner{grid-template-columns:minmax(0,1fr)}}
+.gridwrap{height:620px;overflow-y:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg2)}
+.grid{position:relative;height:1152px}
+.hr{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--faint);padding:2px 0 0 6px}
+.rail{position:absolute;top:0;bottom:0}
+.ew{position:absolute;left:52px;width:10px;border-radius:3px}
+.ph{position:absolute;left:66px;width:22px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:13px;color:#c9c8da;border-radius:3px}
+.voidband{position:absolute;left:92px;right:8px;background:repeating-linear-gradient(135deg,rgba(223,155,63,.10) 0 6px,transparent 6px 12px);border-left:2px solid rgba(223,155,63,.7);border-radius:4px;padding:4px 8px;font-size:11.5px;color:var(--amber)}
+.blk{position:absolute;left:96px;right:12px;border-radius:8px;padding:6px 10px;font-size:13px;background:rgba(103,152,203,.16);border:1px solid rgba(103,152,203,.4);overflow:hidden}
+.blk .t{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.blk.rit{background:rgba(112,75,210,.24);border-color:rgba(169,138,239,.55)}
+.blk .pbtn{margin-top:4px;cursor:pointer;background:transparent;border:0;color:var(--prism);font-size:12px;padding:0}
+.now{position:absolute;left:44px;right:0;border-top:2px solid var(--lav)}
+.now::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--lav)}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tray{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ti{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.ti .nm{font-weight:500}
+.ti .meta{font-size:12px;color:var(--faint)}
+.finder{border-color:rgba(169,138,239,.45)}
+.fc{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.fc.top{border-color:rgba(169,138,239,.5);background:linear-gradient(180deg,rgba(112,75,210,.14),rgba(112,75,210,.02))}
+.fc .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet-lt)}
+.fc .when{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.1}
+.fc .hr2{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.tier{align-self:flex-start;font-size:11.5px;border-radius:999px;padding:2px 9px;border:1px solid}
+.t1{color:var(--lav);border-color:rgba(169,138,239,.5)} .t2{color:var(--own);border-color:rgba(103,152,203,.5)} .t3{color:var(--amber);border-color:rgba(223,155,63,.5)}
+.reasons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.reasons li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:6px}
+.reasons li::before{content:"+";color:var(--own);font-family:var(--mono)}
+.reasons li.m::before{content:"−";color:var(--amber)}
+.reasons li.c::before{content:"!";color:var(--hard)}
+.adapt{font-size:12.5px;color:var(--dim)}
+.place{cursor:pointer;background:var(--violet);border:0;color:#fff;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:500;align-self:flex-start}
+.place:hover{background:#7d58de}
+.closefind{cursor:pointer;background:transparent;border:0;color:var(--dim);font-size:13px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--prism-bg);border-left:1px solid rgba(78,231,253,.25);transform:translateX(102%);transition:transform .3s cubic-bezier(.16,1,.3,1);z-index:21;overflow-y:auto;
+  padding-top:calc(24px + env(safe-area-inset-top, 0px));padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px));padding-left:24px;padding-right:max(24px, env(safe-area-inset-right, 0px))}
+.drawer.on{transform:none}
+.drawer .brand{display:flex;justify-content:space-between;align-items:center}
+.drawer .mark{font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--prism)}
+.drawer .x{background:transparent;border:1px solid rgba(78,231,253,.3);color:var(--ink);border-radius:8px;width:36px;height:36px;cursor:pointer}
+.drawer h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:30px;line-height:1.1;margin:16px 0 4px}
+.drawer .lead{color:var(--dim);margin:0 0 14px}
+.pbox{background:var(--prism-bg2);border:1px solid rgba(78,231,253,.18);border-radius:12px;padding:14px;margin-bottom:12px;font-size:14px}
+.pbox .kicker{color:#8fdbe8;margin-bottom:6px;display:block}
+.pbox p{margin:0} .pbox ul{margin:0;padding-left:18px} .pbox li{margin-bottom:4px}
+.carried{display:flex;flex-direction:column;gap:6px}
+.carried div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px}
+.carried b{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding-top:2px}
+.pcta{width:100%;margin-top:6px;cursor:pointer;background:var(--prism);color:#061015;border:0;border-radius:8px;padding:12px;font-weight:600;font-size:15px}
+.later{width:100%;margin-top:8px;cursor:pointer;background:transparent;color:var(--dim);border:1px solid var(--line2);border-radius:8px;padding:10px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--bg4);border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:14px;transition:all .3s;pointer-events:none;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12.5px;color:var(--faint);margin-top:24px;max-width:92ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Screens">
+      <button role="tab" id="tabToday" aria-selected="true" data-view="today">Today</button>
+      <button role="tab" id="tabPlanner" aria-selected="false" data-view="planner">Planner</button>
+    </div>
+    <span class="proto">Prototype · existing screens + additions</span>
+    <label class="newtoggle" for="shownew"><input type="checkbox" id="shownew" checked> Mark what's new</label>
+  </div>
+
+  <!-- TODAY -->
+  <section id="viewToday" aria-label="Today">
+    <div class="banner old">
+      <div class="sun"></div>
+      <svg class="mtn" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 44 L120 22 L210 40 L330 8 L450 38 L560 18 L690 46 L800 14 L930 36 L1040 20 L1200 42 L1200 70 Z" fill="#0a0c14"/></svg>
+      <span class="meta">Tue 1 Dec · Week 49 · Day 335 · ☽ last quarter in ♍</span>
+      <h1>Clear the shelf before you fill it again.</h1>
+    </div>
+
+    <div class="stack">
+      <div class="frame old">
+        <div class="rn">
+          <div><span class="kicker cop">Right now</span><div class="big">Settling · until sunset 4:29pm</div><div class="sm">Declining light. Reflect, wrap up, plan tomorrow.</div></div>
+          <div class="hourchip isnew" data-new="New · current hour"><span class="g">☽</span><span class="t"><b>Moon hour</b>3:42 – 4:29pm · next ♄ Saturn</span></div>
+        </div>
+      </div>
+
+      <div class="frame isnew" data-new="Same nudge, new door" id="nudge">
+        <div class="nudge">
+          <div><span class="kicker cop">New moon · Tue 8 Dec, 7:53pm (preview)</span><div class="h">Starting something new?</div><div style="font-size:13px;color:var(--dim)">The moon-day nudge you already have, as it will look next week.</div></div>
+          <div class="links"><button class="lnk" data-toast="Opens your journal in ritual mode (as today)">Write the intention in your journal →</button><button class="lnk p" data-bridge="newmoon">Build the full working in Prismarium →</button></div>
+        </div>
+      </div>
+
+      <div class="two">
+        <div class="col">
+          <div class="frame old"><span class="kicker cop">Today's intention</span><div class="line" style="margin-top:6px">Make room. One drawer, one decision, one goodbye.</div></div>
+
+          <div class="frame">
+            <span class="kicker cop">Today's plan</span>
+            <div class="plan" id="todayPlan"></div>
+          </div>
+
+          <div class="frame shape">
+            <span class="kicker cop old">The shape of today</span>
+            <div class="old"><div class="h" style="margin-top:6px">A clearing day</div><p>Waning light and a Virgo Moon. Less adding, more sorting. Mars's day gives you the push to start the part you've been avoiding.</p></div>
+            <div class="isnew" data-new="New · good for" style="margin-top:14px;padding:6px 4px"><span class="kicker">Good today for</span><div class="tags"><span class="tag">sorting</span><span class="tag">clearing out</span><span class="tag">editing</span><span class="tag">health routines</span></div></div>
+            <div class="isnew" data-new="New · of the day, opens Prismarium" style="margin-top:16px;padding:6px 4px"><span class="kicker">Of the day · ♂ Mars</span><div class="otd" id="otd"></div></div>
+          </div>
+
+          <div class="frame old"><span class="kicker cop">Line for today</span><div class="line" style="margin-top:6px">What did the day try to teach me?</div></div>
+
+          <div class="frame">
+            <span class="kicker cop">This week</span>
+            <div class="ribbon" id="ribbon"></div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="frame">
+            <span class="kicker cop old">Sky now</span>
+            <div class="wheelph old" style="margin-top:10px"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="rgba(227,226,237,.18)"/><circle cx="100" cy="100" r="74" fill="none" stroke="rgba(227,226,237,.12)"/><circle cx="100" cy="100" r="46" fill="none" stroke="rgba(227,226,237,.10)"/><g font-family="Georgia,serif" font-size="12" fill="#c7b3f5"><text x="150" y="70">☽</text><text x="40" y="150">☉</text><text x="118" y="168">♀</text><text x="60" y="44">♂</text><text x="160" y="128">♃</text></g><g stroke="#a98aef" stroke-opacity=".5"><line x1="153" y1="66" x2="104" y2="132"/><line x1="44" y1="146" x2="98" y2="58"/></g><text x="100" y="104" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#75748c">SKY NOW (EXISTING)</text></svg></div>
+            <div class="skyrow isnew" data-new="New · void of course" style="padding:6px 4px"><span>☽ in ♍ Virgo all day</span><span>Not void today</span><span class="void">Next void: Wed 4:10am – 3:05pm</span></div>
+          </div>
+          <div class="frame">
+            <span class="kicker cop old">Active transits</span>
+            <div class="tr">
+              <div class="isnew" data-new="New · lunar return"><span class="g">☽ ☌ ☽</span><span>Your lunar return, tonight around 8pm<small>The Moon is back at 26° Virgo, where it was when you were born. A natural night to set the month's intention.</small></span></div>
+              <div class="old"><span class="g">♄ □ ☉</span><span>Saturn square your natal Sun<small>Exact Dec 14 · structure asks for a revision</small></span></div>
+              <div class="old"><span class="g">♀ △ ♃</span><span>Venus trine your natal Jupiter<small>Exact Dec 3 · ease in shared plans</small></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANNER -->
+  <section id="viewPlanner" aria-label="Planner" hidden>
+    <div class="pl-head">
+      <div><span class="kicker cop">Planner · Day</span><div style="font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.1" id="plTitle"></div></div>
+      <div class="days" id="days" role="group" aria-label="Day"></div>
+    </div>
+    <div class="planner">
+      <div class="gridwrap" id="gridwrap"><div class="grid" id="grid"></div></div>
+      <div class="side">
+        <div class="frame" id="finderBox" hidden></div>
+        <div class="frame">
+          <span class="kicker cop">Unscheduled</span>
+          <div class="tray" id="tray"></div>
+        </div>
+        <div class="frame old" style="font-size:13px;color:var(--dim)">
+          <span class="kicker">Rails</span>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#3d5566;margin-right:8px"></span>Energy windows (existing)</span>
+            <span><span style="font-family:var(--serif);margin-right:8px">♄</span>Planetary hours (existing)</span>
+            <span class="isnew" data-new="New" style="padding:2px 4px"><span style="display:inline-block;width:10px;height:10px;border-left:2px solid var(--amber);background:rgba(223,155,63,.2);margin-right:8px"></span>Void-of-course Moon</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Prototype. Moon signs, phases, void-of-course times and the lunar return timing for this week are real Kairos ephemeris output (New York time). The chart, the transits listed, the plan items and the correspondences are sample data. The Prismarium panel previews the handoff; it doesn't open Prismarium.</p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dtitle"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PG={Saturn:"♄",Jupiter:"♃",Mars:"♂",Sun:"☉",Venus:"♀",Mercury:"☿",Moon:"☽"};
+const CHALDEAN=["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"];
+const DAYRULER=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+const TONE={Saturn:"#3c4a63",Jupiter:"#3f3b78",Mars:"#6a3341",Sun:"#7a5a2a",Venus:"#2f5a4c",Mercury:"#5a4a2a",Moon:"#3d5566"};
+const fmt=m=>{m=Math.round(m);let h=Math.floor(m/60)%24,mm=m%60;const ap=h>=12?"pm":"am";return `${h%12||12}:${String(mm).padStart(2,"0")}${ap}`;};
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2800);}
+
+// real ephemeris for the week (NY); sunrise/sunset sample
+const WEEK=[
+ {d:30,lab:"Mon",dow:1,sign:"♍",rise:423,set:989,voids:[[310,555]]},
+ {d:1,lab:"Tue",dow:2,sign:"♍",rise:424,set:989,voids:[],today:true},
+ {d:2,lab:"Wed",dow:3,sign:"♎",rise:425,set:988,voids:[[250,905]]},
+ {d:3,lab:"Thu",dow:4,sign:"♎",rise:426,set:988,voids:[]},
+ {d:4,lab:"Fri",dow:5,sign:"♎",rise:427,set:988,voids:[[1065,1420]]},
+ {d:5,lab:"Sat",dow:6,sign:"♏",rise:428,set:988,voids:[]},
+ {d:6,lab:"Sun",dow:0,sign:"♏",rise:429,set:988,voids:[]}
+];
+const BLOCKS={1:[{s:540,e:600,t:"Deep work: Q4 notes"},{s:780,e:840,t:"Lunch walk"},{s:1200,e:1230,t:"Lunar return: set the month's intention",rit:true}],
+              2:[{s:600,e:720,t:"Client call prep"},{s:960,e:1020,t:"Gym"}],
+              3:[{s:570,e:660,t:"Writing block"}],
+              5:[{s:600,e:690,t:"Market run"}]};
+const OTD=[{k:"Colour",n:"Red",c:"#b8423f",why:"Mars's colour. Heat, nerve and forward motion.",entry:"Mars's colour: blood, heat and forward motion. Lit on a Tuesday for courage and for starting something difficult."},
+ {k:"Stone",n:"Carnelian",c:"#c8643a",why:"Carried for courage and speaking up.",entry:"An orange-red chalcedony carried since antiquity for nerve and for speaking up. Ruled by Mars, with a share of the Sun."},
+ {k:"Herb",n:"Ginger",c:"#d9a95b",why:"A warming root for getting things moving.",entry:"A warming root under Mars. Added to workings to speed them up, or simply drunk hot to get yourself moving."}];
+
+// finder results (from the timing engine), keyed by task
+const TASKS=[
+ {id:"spare",t:"Clear out the spare room",dur:120,kind:"cleanse",where:"today",
+  cards:[{lbl:"Strongest · today",day:1,s:989,e:1063,hr:"4:29 – 5:43pm · ♄ Saturn hour",tier:["t1","Very supportive"],r:[["","Last quarter: the Moon is decreasing"],["","Virgo Moon, the sign of order and cleaning"],["","Saturn's hour, for clearing out"]],note:"Today is the strongest window this week."},
+         {lbl:"Also good",day:5,s:428,e:474,hr:"7:08 – 7:54am · ♄ Saturn hour",tier:["t2","Good"],r:[["","Waning Moon"],["","Saturn's day and hour"]]},
+         {lbl:"Workable",day:2,s:905,e:1025,hr:"after 3:05pm",tier:["t3","Workable"],r:[["","Waning Moon"],["c","Moon is void until 3:05pm, so start after"]]}]},
+ {id:"release",t:"Let-go ritual",dur:60,kind:"ritual",where:"tray",
+  cards:[{lbl:"Strongest",day:5,s:1135,e:1209,hr:"6:55 – 8:09pm · ♄ Saturn hour",tier:["t1","Very supportive"],r:[["","Waning Moon, three days before new"],["","Saturn's day and Saturn's hour"],["","Moon opposes your natal Venus this afternoon"],["m","Moon in its fall in Scorpio; modern release practice favours it"]]},
+         {lbl:"Soonest good",day:3,s:1355,e:1428,hr:"10:35 – 11:48pm · ♀ Venus hour",tier:["t2","Good"],r:[["","Waning Moon"],["","Venus in her own sign, for the heart side of it"],["m","Jupiter's day leans toward growth"]]},
+         {lbl:"Tonight",day:1,s:1136,e:1209,hr:"6:56 – 8:09pm · ♂ Mars hour",tier:["t3","Workable"],r:[["","Last quarter: the Moon has turned toward release"],["m","Mars's day and hour run hot for this"]],adapt:"Open with a cooling cleanse, or move it to the Saturn hour at 4:29pm."}]},
+ {id:"raise",t:"Ask Dana about the raise",dur:30,kind:"task",where:"tray",
+  cards:[{lbl:"Strongest",day:10,s:757,e:803,hr:"Thu 10 Dec · 12:37 – 1:23pm · ♃ Jupiter hour",tier:["t1","Very supportive"],r:[["","Waxing Moon, the first full day after new"],["","Jupiter's day and Jupiter's hour"],["","Moon in Capricorn, your 9th house of prospects"]]},
+         {lbl:"Also good",day:11,s:617,e:664,hr:"Fri 11 Dec · 10:17 – 11:04am · ♃ Jupiter hour",tier:["t2","Good"],r:[["","Waxing Moon"],["","Jupiter hour on Venus's day, for asking warmly"]],note:"The soonest good time is the strongest one, so here's the next best."},
+         {lbl:"Tonight",day:1,s:1062,e:1136,hr:"5:42 – 6:56pm · ♃ Jupiter hour",tier:["t3","Workable"],r:[["","Jupiter's hour"],["m","Waning Moon: better for preparing the case than asking"]],adapt:"Use this hour to write your case. Make the ask on the 10th."}]},
+ {id:"sketch",t:"Sketch the new series",dur:90,kind:"task",where:"tray",
+  cards:[{lbl:"Strongest",day:13,s:762,e:808,hr:"Sun 13 Dec · 12:42 – 1:28pm · ☉ Sun hour",tier:["t1","Very supportive"],r:[["","Waxing crescent, five days after new"],["","Sun's day and hour, for work you want seen"],["","Moon in Aquarius, for original ideas"]]},
+         {lbl:"Soonest good",day:10,s:571,e:617,hr:"Thu 10 Dec · 9:31 – 10:17am · ♀ Venus hour",tier:["t2","Good"],r:[["","First full day of the waxing Moon"],["","Venus hour, for making something beautiful"]]},
+         {lbl:"Tonight",day:1,s:1283,e:1356,hr:"9:23 – 10:36pm · ♀ Venus hour",tier:["t3","Workable"],r:[["","Venus hour, during your lunar return in your 5th house"],["m","Waning Moon: better for making room than beginning"]],adapt:"Clear the desk tonight. Make the first mark on the 10th or 13th."}]}
+];
+let st={view:"today",day:1,finding:null,placed:{}};
+
+function hours(D){const dl=(D.set-D.rise)/12,nl=(1440-(D.set-D.rise))/12,first=CHALDEAN.indexOf(DAYRULER[D.dow]),pf=CHALDEAN.indexOf(DAYRULER[(D.dow+6)%7]);const o=[];
+ for(let i=0;i<12;i++){const s=D.set-1440+i*nl,e=s+nl;if(e>0)o.push({s:Math.max(0,s),e,r:CHALDEAN[(pf+12+i)%7]});}
+ for(let i=0;i<12;i++)o.push({s:D.rise+i*dl,e:D.rise+(i+1)*dl,r:CHALDEAN[(first+i)%7]});
+ for(let i=0;i<12;i++){const s=D.set+i*nl;if(s<1440)o.push({s,e:Math.min(1440,s+nl),r:CHALDEAN[(first+12+i)%7]});}return o;}
+
+/* TODAY */
+function renderToday(){
+  const items=[{t:"Deep work: Q4 notes",w:"9:00am"},{t:"Lunch walk",w:"1:00pm"}];
+  const spare=TASKS[0]; const placed=st.placed.spare;
+  $("todayPlan").innerHTML=items.map(i=>`<div class="pi old"><span class="box"></span><span>${esc(i.t)}</span><span class="when">${i.w}</span></div>`).join("")+
+   `<div class="pi"><span class="box"></span><span>${esc(spare.t)}</span>${placed?`<span class="when">${esc(placed.hr.split(" · ")[0])}</span>`:`<button class="fgt isnew" data-new="New" data-find="spare">✦ Find a good time</button>`}</div>`+
+   `<div class="pi old"><span class="box"></span><span>Lunar return: set the month's intention</span><span class="when">8:00pm</span></div>`;
+  $("otd").innerHTML=OTD.map((o,i)=>`<button data-otd="${i}"><span class="sw" style="background:${o.c}"></span><span style="min-width:0"><span class="k">${o.k}</span><span class="nm">${o.n}</span><span class="go">PRISMARIUM ↗</span></span></button>`).join("");
+  $("ribbon").innerHTML=WEEK.map(D=>`<div class="rd ${D.today?"on":""}"><span>${D.lab}</span><span class="n">${D.d}</span><span>☽ ${D.sign}</span><span class="v isnew" data-new="${D.voids.length?"Void":""}">${D.voids.length?"void "+fmt(D.voids[0][0]).replace(":00",""):""}</span></div>`).join("")+
+   `<div class="sabbat isnew" data-new="New · sabbat"><span class="kicker" style="font-size:9.5px">Next sabbat</span><b>Yule · 20 days</b><span style="color:var(--faint)">Mon 21 Dec</span></div>`;
+  // the "void" markers only flagged where they exist
+  document.querySelectorAll(".rd .v").forEach(v=>{if(!v.textContent)v.classList.remove("isnew");});
+}
+
+/* PLANNER */
+function renderDays(){ $("days").innerHTML=WEEK.map(D=>`<button data-day="${D.d}" aria-pressed="${D.d===st.day}">${D.lab} ${D.d}${D.today?" · today":""}</button>`).join(""); }
+function renderGrid(){
+  const D=WEEK.find(x=>x.d===st.day); const PX=48/60; // 48px per hour
+  $("plTitle").textContent=`${({Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"})[D.lab]} ${D.d} ${D.d===30?"November":"December"} · ☽ in ${D.sign}`;
+  let h="";
+  for(let i=0;i<24;i++) h+=`<div class="hr" style="top:${i*60*PX}px">${i===0?"12am":fmt(i*60).replace(":00","")}</div>`;
+  // energy windows (existing)
+  const noon=(D.rise+D.set)/2; const ew=[[0,D.rise,"#25304a"],[D.rise,(D.rise+noon)/2,"#3f6a8a"],[(D.rise+noon)/2,(noon+D.set)/2,"#7a5ec9"],[(noon+D.set)/2,D.set,"#5a5a86"],[D.set,1440,"#25304a"]];
+  ew.forEach(([s,e,c])=>h+=`<div class="ew old" style="top:${s*PX}px;height:${(e-s)*PX}px;background:${c}"></div>`);
+  hours(D).forEach(x=>h+=`<div class="ph old" style="top:${x.s*PX}px;height:${(x.e-x.s)*PX-1}px;background:${TONE[x.r]}" title="${x.r} hour">${PG[x.r]}</div>`);
+  D.voids.forEach(([s,e])=>h+=`<div class="voidband isnew" data-new="New · void Moon" style="top:${s*PX}px;height:${(e-s)*PX}px">☽ Void of course ${fmt(s)} – ${fmt(e)} · fine for routine, hold off on beginnings</div>`);
+  (BLOCKS[D.d]||[]).forEach(b=>h+=`<div class="blk old ${b.rit?"rit":""}" style="top:${b.s*PX}px;height:${Math.max(30,(b.e-b.s)*PX)}px"><div class="t">${fmt(b.s)} – ${fmt(b.e)}</div>${esc(b.t)}</div>`);
+  Object.entries(st.placed).forEach(([id,p])=>{ if(p.day!==D.d) return; const T=TASKS.find(t=>t.id===id); const rit=T.kind==="ritual";
+    h+=`<div class="blk isnew ${rit?"rit":""}" data-new="Placed by Find a good time" style="top:${p.s*PX}px;height:${Math.max(rit?62:40,(p.e-p.s)*PX)}px"><div class="t">${fmt(p.s)} – ${fmt(p.e)} · ${esc(p.hr.split(" · ").pop())}</div>${esc(T.t)}${rit?`<br><button class="pbtn" data-bridge="${id}">Build the full working in Prismarium →</button>`:""}</div>`;});
+  if(D.today) h+=`<div class="now" style="top:${(16*60+5)*PX}px"></div>`;
+  $("grid").innerHTML=h;
+}
+function renderTray(){
+  $("tray").innerHTML=TASKS.filter(t=>t.where==="tray"&&!st.placed[t.id]).map(t=>`<div class="ti"><span class="nm">${esc(t.t)}</span><span class="meta">${t.dur} min${t.kind==="ritual"?" · ritual":""}</span><button class="fgt isnew" data-new="New" data-find="${t.id}" style="align-self:flex-start">✦ Find a good time</button></div>`).join("")||`<span style="color:var(--faint);font-size:13px">Nothing waiting to be placed.</span>`;
+}
+function renderFinder(){
+  const box=$("finderBox"); if(!st.finding){box.hidden=true;return;}
+  const T=TASKS.find(t=>t.id===st.finding); box.hidden=false; box.className="frame finder isnew"; box.dataset.new="New · timing engine";
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span class="kicker cop">Find a good time</span><button class="closefind" data-closefind>Close</button></div>
+   <div style="font-family:var(--serif);font-style:italic;font-size:21px;margin-top:4px">${esc(T.t)}</div>
+   ${T.cards.map((c,i)=>`<div class="fc ${i===0?"top":""}"><span class="lbl">${esc(c.lbl)}</span><span class="when">${esc(c.day<=6||c.day===30?(WEEK.find(w=>w.d===c.day).lab+" "+c.day+" Dec"):c.hr.split(" · ")[0])}</span><span class="hr2">${esc(c.day>6&&c.day!==30?c.hr.split(" · ").slice(1).join(" · "):c.hr)}</span><span class="tier ${c.tier[0]}">${c.tier[1]}</span><ul class="reasons">${c.r.map(([k,t])=>`<li class="${k}"><span>${esc(t)}</span></li>`).join("")}</ul>${c.note?`<span class="adapt">${esc(c.note)}</span>`:""}${c.adapt?`<span class="adapt">${esc(c.adapt)}</span>`:""}<button class="place" data-place="${i}">Place it</button></div>`).join("")}`;
+}
+function renderPlanner(){renderDays();renderGrid();renderTray();renderFinder();}
+
+/* view switching */
+function setView(v){st.view=v;$("viewToday").hidden=v!=="today";$("viewPlanner").hidden=v!=="planner";$("tabToday").setAttribute("aria-selected",v==="today");$("tabPlanner").setAttribute("aria-selected",v==="planner");if(v==="planner"){renderPlanner();scrollGrid();}}
+function scrollGrid(){const D=WEEK.find(x=>x.d===st.day);const target=st.finding?0:(D.today?15*48:8*48);$("gridwrap").scrollTop=target;}
+
+/* drawer */
+const brand=`<div class="brand"><span class="mark">PRISMARIUM</span><button class="x" data-close aria-label="Close">✕</button></div>`;
+function openDrawer(html){const d=$("drawer");d.innerHTML=html;d.classList.add("on");d.setAttribute("aria-hidden","false");$("scrim").classList.add("on");d.querySelector(".x").focus();
+ d.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeDrawer);d.querySelector(".pcta").onclick=()=>{closeDrawer();toast("Prototype: this would open Prismarium with this filled in");};}
+function closeDrawer(){$("drawer").classList.remove("on");$("drawer").setAttribute("aria-hidden","true");$("scrim").classList.remove("on");}
+function bridge(key){
+  let intent,when,why;
+  if(key==="newmoon"){intent="Begin something new (from the new moon nudge)";when="Tue 8 Dec, after the New Moon at 7:53pm";why="New Moon in Sagittarius. Kairos will suggest the hour once you name what you're starting.";}
+  else{const T=TASKS.find(t=>t.id===key);const p=st.placed[key]||T.cards[0];intent=T.t;when=`${p.day<=6||p.day===30?WEEK.find(w=>w.d===p.day).lab+" "+p.day+" Dec, ":""}${p.hr}`;why=p.r.slice(0,3).map(x=>x[1]).join(". ")+".";}
+  openDrawer(`${brand}<h3 id="dtitle">The Working</h3><p class="lead">Kairos found the time. Prismarium composes the ritual.</p>
+   <div class="pbox"><span class="kicker">Carried over from Kairos</span><div class="carried"><div><b>Intention</b><span>${esc(intent)}</span></div><div><b>When</b><span>${esc(when)}</span></div><div><b>Why</b><span>${esc(why)}</span></div></div></div>
+   <div class="pbox"><span class="kicker">Prismarium adds</span><ul><li>The correspondences for this intention, checked against your shelf, with swaps</li><li>The composed working: timing, gather, begin, name your intent, the rite, close</li><li>A record of the real sky when you cast it, and a follow-up log</li></ul></div>
+   <div class="pbox"><span class="kicker">Comes back to Kairos</span><p>The working stays on your Planner, and your follow-up notes land in your journal and quarterly review.</p></div>
+   <button class="pcta">Continue in Prismarium →</button><button class="later" data-close>Not now</button>`);
+}
+function entry(i){const o=OTD[i];openDrawer(`${brand}<h3 id="dtitle">${o.n}</h3><p class="lead">${o.k} · from the Prismarium library</p><div class="pbox"><p>${esc(o.entry)}</p></div>
+ <div class="pbox"><span class="kicker">In Prismarium you can</span><ul><li>Read the full entry, its sources and where traditions disagree</li><li>See what it connects to on the correspondence map</li><li>Add it to your shelf and use it in a working</li></ul></div>
+ <button class="pcta">Read the full entry in Prismarium →</button><button class="later" data-close>Back to Today</button>`);}
+
+/* events */
+document.addEventListener("click",e=>{
+  const v=e.target.closest("[data-view]"); if(v){setView(v.dataset.view);return;}
+  const f=e.target.closest("[data-find]"); if(f){st.finding=f.dataset.find;const T=TASKS.find(t=>t.id===st.finding);st.day=1;setView("planner");return;}
+  if(e.target.closest("[data-closefind]")){st.finding=null;renderFinder();return;}
+  const p=e.target.closest("[data-place]"); if(p){const T=TASKS.find(t=>t.id===st.finding);const c=T.cards[+p.dataset.place];st.placed[T.id]=c;st.finding=null;
+    const inWeek=WEEK.some(w=>w.d===c.day);
+    if(inWeek){st.day=c.day;renderPlanner();$("gridwrap").scrollTop=Math.max(0,c.s*0.8-120);toast(`Placed: ${T.t}`);}
+    else{renderPlanner();toast(`Placed on ${c.hr.split(" · ")[0]}. It's in next week's planner.`);}
+    renderToday();return;}
+  const d=e.target.closest("[data-day]"); if(d){st.day=+d.dataset.day;renderDays();renderGrid();scrollGrid();return;}
+  const b=e.target.closest("[data-bridge]"); if(b){bridge(b.dataset.bridge);return;}
+  const o=e.target.closest("[data-otd]"); if(o){entry(+o.dataset.otd);return;}
+  const t=e.target.closest("[data-toast]"); if(t){toast(t.dataset.toast);return;}
+});
+$("scrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+$("shownew").addEventListener("change",e=>document.body.classList.toggle("shownew",e.target.checked));
+document.body.classList.add("shownew");
+renderToday();
+})();
+</script>

@@ -24,6 +24,15 @@ export function isMemoryDefaultsEnabled(): boolean {
   return enabled(value);
 }
 
+/**
+ * Almanac lines on Today: current planetary hour, void-of-course Moon, "good
+ * today for", week voids, next sabbat and the lunar return. Off unless set.
+ * Plan: docs/planning/sky-timing-almanac-plan.md (Phase 2).
+ */
+export function isAlmanacTodayEnabled(): boolean {
+  return enabled(process.env.KIAROS_ALMANAC_TODAY);
+}
+
 export function isFunnelEventsEnabled(): boolean {
   return enabled(process.env.KIAROS_FUNNEL_EVENTS);
 }
