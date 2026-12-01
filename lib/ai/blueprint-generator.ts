@@ -32,6 +32,8 @@ import {
 } from './blueprint-system-prompt'
 import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/types/blueprint'
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
+import { chooseReflectionTimezone } from '@/lib/reflections/default-timezone'
+import { seedReflectionPreferences } from '@/lib/reflections/default-preferences'
 
 const GOAL_YEAR_CHOICES = ['carry', 'reshape', 'release'] as const
 
@@ -41,6 +43,12 @@ interface GenerateBlueprintOptions {
   blueprintId: string
   userId: string       // Supabase user UUID (not Clerk ID)
   planYear: number
+  /**
+   * The browser's IANA timezone, sent by onboarding. Used only to seed the
+   * reflections timezone for a member who has none yet; birth_tz is the
+   * birthplace's zone, not where the member lives.
+   */
+  localTimezone?: string
 }
 
 function derivePlanYearStart(planYear: number): string {
@@ -104,7 +112,7 @@ function validateFullYearBlueprint(blueprint: BlueprintOutput, planYear: number)
 // ─── Main ─────────────────────────────────────────────────────────────────
 
 export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Promise<void> {
-  const { blueprintId, userId, planYear } = opts
+  const { blueprintId, userId, planYear, localTimezone } = opts
   const admin = createAdminSupabase()
   const t0 = Date.now()
   const log = (msg: string) =>
@@ -116,7 +124,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
     const { data: profile, error: profileError } = await admin
       .from('user_profiles')
       .select(
-        'display_name, birth_date, birth_time, birth_time_unknown, birth_tz, birth_lat, birth_lng, natal_chart, human_design, year_vision, word_of_year, what_to_release, study_focus, tradition, house_system'
+        'display_name, birth_date, birth_time, birth_time_unknown, birth_tz, planner_tz, birth_lat, birth_lng, natal_chart, human_design, year_vision, word_of_year, what_to_release, study_focus, tradition, house_system'
       )
       .eq('id', userId)
       .single()
@@ -348,17 +356,39 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       console.error('[blueprint-generator] Failed to set onboarding_completed_at:', completionError)
     }
 
-    // Turn reflections on by default using the timezone already captured at
-    // onboarding — no separate opt-in screen. A user who later sets a planner
-    // location override in Settings can still change this from Reflections.
-    const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
-      p_user_id: userId,
-      p_timezone: profile.birth_tz ?? FALLBACK_TZ,
-      p_automatic: true,
-      p_include_goals: true,
-    })
-    if (reflectionPrefsError) {
-      console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
+    // Turn reflections on by default — no separate opt-in screen. A member
+    // who already has preferences keeps them: rollovers, write-aheads and
+    // regenerations never move their timezone or switch automatic reflections
+    // or goals back on. For a first-time seed the timezone is where the member
+    // lives, not where they were born: their planner timezone, then the
+    // browser's from onboarding, and only then the birthplace's.
+    const { data: existingPrefs, error: existingPrefsError } = await admin
+      .from('reflection_preferences')
+      .select('timezone, automatic, include_goals')
+      .eq('user_id', userId)
+      .maybeSingle()
+    if (existingPrefsError) {
+      // Without the current row we can't tell a first-time member from one
+      // with saved choices, so leave their preferences untouched.
+      console.error('[blueprint-generator] Failed to read reflection preferences:', existingPrefsError)
+    } else {
+      const fallbackTimezone =
+        chooseReflectionTimezone({
+          existing: existingPrefs?.timezone ?? null,
+          plannerTz: profile.planner_tz,
+          localTz: localTimezone ?? null,
+          birthTz: profile.birth_tz,
+        }) ?? FALLBACK_TZ
+      const seeded = seedReflectionPreferences(existingPrefs ?? null, fallbackTimezone)
+      const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
+        p_user_id: userId,
+        p_timezone: seeded.timezone,
+        p_automatic: seeded.automatic,
+        p_include_goals: seeded.include_goals,
+      })
+      if (reflectionPrefsError) {
+        console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
+      }
     }
 
     log('written to DB — done')
