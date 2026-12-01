@@ -36,6 +36,9 @@ import { PeriodReviewTodayCards } from '@/components/period-review/PeriodReviewT
 import { TodayJournalMemoryNotice } from '@/components/today/TodayJournalMemoryNotice'
 import { SkyCyclesTodayCard } from '@/components/sky-cycles/SkyCyclesTodayCard'
 import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodReviewAutoOpenManager'
+import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
+import { loadThresholdInvitation } from '@/lib/threshold/load'
+import { invitationPhase, todayInNewYork } from '@/lib/threshold/state'
 import { isCalendarDayEnabled } from '@/lib/feature-flags'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import type { YearEphemeris } from '@/types/blueprint'
@@ -166,6 +169,14 @@ export default async function TodayPage({
   ) ?? null
   const calendarDayEnabled = isCalendarDayEnabled()
 
+  const thresholdInvite = await loadThresholdInvitation(supabaseUserId)
+  const thresholdPhase = thresholdInvite
+    ? invitationPhase(thresholdInvite.planYear, todayInNewYork())
+    : 'closing'
+  const periodReviewAutoOpen = periodReviewPublicFlagEnabled() ? (
+    <PeriodReviewAutoOpenManager todayDate={todayDate} allowTestParams={mockAllowed} />
+  ) : null
+
   const moonDayPhase = getMoonDayPhaseForLocalDate(todayDate, timeZone)
   const moonDayNudge = moonDayPhase
     ? {
@@ -192,6 +203,18 @@ export default async function TodayPage({
         humanDesignWeather={humanDesignWeather}
         moonDayNudge={moonDayNudge}
       />
+
+      {thresholdInvite ? (
+        <YearThresholdInvitation
+          planYear={thresholdInvite.planYear}
+          priorYear={thresholdInvite.priorYear}
+          pending={thresholdInvite.pending}
+          phase={thresholdPhase}
+          storageKey={`kairos:threshold-invite:${supabaseUserId}:${thresholdInvite.planYear}${thresholdPhase === 'open' ? ':open' : ''}`}
+        >
+          {periodReviewAutoOpen}
+        </YearThresholdInvitation>
+      ) : null}
 
       <TodayJournalMemoryNotice profileId={supabaseUserId} />
 
@@ -261,9 +284,7 @@ export default async function TodayPage({
       <TodayCurriculum result={curriculum} />
 
       <PeriodReviewTodayCards todayDate={todayDate} />
-      {periodReviewPublicFlagEnabled() ? (
-        <PeriodReviewAutoOpenManager todayDate={todayDate} allowTestParams={mockAllowed} />
-      ) : null}
+      {thresholdInvite ? null : periodReviewAutoOpen}
 
       <DeeperToday defaultOpen={deeperOpenByDefault}>
         <div className="grid gap-5">

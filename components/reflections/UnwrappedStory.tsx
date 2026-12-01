@@ -63,8 +63,10 @@ export function UnwrappedStory({ frames, title, lede, reportAnchor, onShare }: {
   frames: StoryFrame[]
   title: string
   lede: string
-  reportAnchor: string
-  onShare: () => void
+  /** Omit where there is no full report below the story. */
+  reportAnchor?: string
+  /** Omit to hide the share link. */
+  onShare?: () => void
 }) {
   const [playing, setPlaying] = useState<number | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -98,7 +100,7 @@ export function UnwrappedStory({ frames, title, lede, reportAnchor, onShare }: {
           <p className="mt-2 leading-relaxed text-bone-muted">{lede}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <a href={`#${reportAnchor}`} className="rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/10">Skip to the report ↓</a>
+          {reportAnchor ? <a href={`#${reportAnchor}`} className="rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/10">Skip to the report ↓</a> : null}
           <button ref={returnRef} type="button" onClick={() => setPlaying(0)} className="rounded-full px-4 py-2 text-sm" style={{ background: '#704bd2', color: INK }}>Play the story</button>
         </div>
       </div>
@@ -115,7 +117,7 @@ export function UnwrappedStory({ frames, title, lede, reportAnchor, onShare }: {
         <div role="dialog" aria-modal="true" aria-label={`${title}, frame ${playing + 1} of ${total}`} className="fixed inset-0 z-[90] flex items-center justify-center p-4" style={{ background: 'rgba(8,10,17,0.94)' }}>
           <div className="grid w-full max-w-[440px] gap-3">
             <div style={{ aspectRatio: '9 / 15' }}>
-              <FrameCard frame={frames[playing]} index={playing} total={total} large active={playing} onShare={() => { close(); onShare() }} />
+              <FrameCard frame={frames[playing]} index={playing} total={total} large active={playing} onShare={onShare ? () => { close(); onShare() } : undefined} />
             </div>
             <div className="flex justify-between gap-3">
               <button type="button" onClick={() => step(-1)} disabled={playing === 0} className="rounded-full border border-white/20 px-4 py-2 text-sm disabled:opacity-40" style={{ color: INK }}>← Back</button>

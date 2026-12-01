@@ -78,8 +78,29 @@ export async function POST() {
     .limit(1)
     .maybeSingle();
 
+  // A failed build is retried in place, so "Try again" on /renewing actually
+  // tries again instead of polling the same error forever.
+  if (existing?.status === "error") {
+    const { error: resetError } = await admin
+      .from("blueprints")
+      .update({ status: "generating", error_message: null })
+      .eq("id", existing.id);
+    if (resetError) {
+      console.error("[rollover] Blueprint retry reset failed:", resetError);
+      return NextResponse.json({ error: "Couldn't restart the build. Please try again." }, { status: 500 });
+    }
+    after(() =>
+      runBlueprintGeneration({
+        blueprintId: existing.id,
+        userId: profile.id,
+        planYear: currentPlannerYear,
+      })
+    );
+    return NextResponse.json({ blueprintId: existing.id, retried: true, plannerYear: currentPlannerYear });
+  }
+
   if (existing) {
-    return NextResponse.json({ blueprintId: existing.id, alreadyExists: true });
+    return NextResponse.json({ blueprintId: existing.id, alreadyExists: true, plannerYear: currentPlannerYear });
   }
 
   // Advance the profile's plan_year so the status route and rest of the app

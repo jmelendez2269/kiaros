@@ -12,8 +12,9 @@ import { FeedbackButton } from '@/components/feedback/FeedbackButton'
 import { ReflectionNotification } from '@/components/reflections/ReflectionNotification'
 import { PatternDiscoveryNotifier } from '@/components/insights/PatternDiscoveryNotifier'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
-import { shouldRollOver } from '@/lib/commerce/capabilities'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
+import { loadThresholdInvitation } from '@/lib/threshold/load'
+import { inCrossingSeason, shouldSendToThreshold, todayInNewYork } from '@/lib/threshold/state'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
@@ -93,36 +94,23 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     await admin.from('user_profiles').update({ last_seen_at: new Date().toISOString() }).eq('id', profile.id)
   })
 
-  // If the planner year has rolled (Dec 1) and the user has access to the new year,
-  // send them to the year-rollover generation page. The check for an existing
-  // current-year blueprint prevents a redirect loop once the rollover route has
-  // created the blueprint row.
-  const asOf = new Date();
-  const currentPlannerYear = getPlannerYearWithOverride(asOf);
-  const coveredYears = [
-    ...access.capabilities.blueprintFullAccessYears,
-    ...access.capabilities.blueprintWindowedAccessYears,
-  ];
-  
-  if (
-    access.hasPlannerAccess &&
-    shouldRollOver({
-      profilePlanYear: profile?.plan_year ?? null,
-      coveredYears,
-      asOf,
-    })
-  ) {
-    const { data: currentYearBlueprint } = await admin
-      .from('blueprints')
-      .select('id')
-      .eq('user_id', profile.id)
-      .eq('plan_year', currentPlannerYear)
-      .limit(1)
-      .maybeSingle()
-
-    if (!currentYearBlueprint) {
-      redirect('/renewing')
-    }
+  // The new planner year (Dec 1) is never built on its own: Today invites the
+  // member to cross into it (/threshold). Only once the calendar year itself
+  // has turned, with still no Blueprint for it, are they sent to the threshold,
+  // since there is nothing current left to show them.
+  // Crossing (or onboarding) sets plan_year to the current planner year, so
+  // only members whose plan_year is behind can be waiting on one.
+  // Outside Dec 1 - Jan 31 a member with a Blueprint is never invited, so the
+  // lookup is skipped for everyone else. The result also feeds the sidebar's
+  // "Cross into" entry, so the way in is reachable from every page.
+  const plannerYear = getPlannerYearWithOverride()
+  const todayET = todayInNewYork()
+  const thresholdInvite =
+    (profile.plan_year ?? 0) < plannerYear || inCrossingSeason(plannerYear, todayET)
+      ? await loadThresholdInvitation(profile.id)
+      : null
+  if (shouldSendToThreshold(thresholdInvite, todayET)) {
+    redirect('/threshold')
   }
 
   // Expiry banner — only for yearly entitlements (monthly subs are handled by Stripe).
@@ -167,6 +155,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             showPatternDiscovery={showPatternDiscovery}
             patternScope={profile.id}
             initialPatternIds={initialPatternIds}
+            crossing={thresholdInvite ? { planYear: thresholdInvite.planYear, pending: thresholdInvite.pending } : null}
           />
           <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col md:min-h-screen">
             <main className="w-full min-w-0 flex-1 px-3 pb-8 pt-4 sm:px-4 md:px-7 md:pb-10 md:pt-6 xl:px-10 2xl:px-12">

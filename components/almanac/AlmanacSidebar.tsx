@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { UserButton, SignOutButton } from '@clerk/nextjs'
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Settings, X } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Settings, Sunrise, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { BRAND } from '@/lib/brand'
 import { BrandMark } from '@/components/shared/BrandMark'
@@ -538,6 +538,60 @@ function NavRow({
   )
 }
 
+type Crossing = { planYear: number; pending: boolean }
+
+/**
+ * The way into /threshold from every page while the member is invited, so a
+ * missed pop-up never depends on visiting Today. Leaves once they've crossed.
+ */
+function CrossingLink({
+  crossing,
+  collapsed,
+  pathname,
+  onNavigate,
+}: {
+  crossing: Crossing
+  collapsed: boolean
+  pathname: string
+  onNavigate?: () => void
+}) {
+  const label = `Cross into ${crossing.planYear}`
+  const active = pathname.startsWith('/threshold')
+  return (
+    <Link
+      href="/threshold"
+      onClick={onNavigate}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
+      aria-current={active ? 'page' : undefined}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: collapsed ? 'center' : 'flex-start',
+        gap: 10,
+        minHeight: 44,
+        padding: collapsed ? 0 : '8px 12px',
+        borderRadius: 10,
+        border: `1px solid ${K.borderStrong}`,
+        background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
+        color: K.ink,
+        textDecoration: 'none',
+        flexShrink: 0,
+      }}
+    >
+      <Sunrise size={16} aria-hidden="true" style={{ color: K.inkDim, flexShrink: 0 }} />
+      {!collapsed ? (
+        <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <span style={{ fontSize: 14 }}>{label}</span>
+          <span style={{ fontSize: 12, color: K.inkDim }}>
+            {crossing.pending ? 'look back, then build the year' : 'look back, set new intentions'}
+          </span>
+        </span>
+      ) : null}
+    </Link>
+  )
+}
+
 function SidebarBody({
   navItems,
   pathname,
@@ -551,6 +605,7 @@ function SidebarBody({
   showPatternDiscovery,
   patternScope,
   initialPatternIds,
+  crossing,
 }: {
   navItems: typeof NAV
   pathname: string
@@ -564,6 +619,7 @@ function SidebarBody({
   showPatternDiscovery: boolean
   patternScope: string
   initialPatternIds: string[]
+  crossing: Crossing | null
 }) {
   const footerMenuAnchorRef = useRef<HTMLDivElement>(null)
 
@@ -628,6 +684,10 @@ function SidebarBody({
             patternScope={patternScope}
             initialPatternIds={initialPatternIds}
           />
+        ) : null}
+
+        {crossing ? (
+          <CrossingLink crossing={crossing} collapsed={collapsed} pathname={pathname} onNavigate={onNavigate} />
         ) : null}
 
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: collapsed ? 0 : 2 }}>
@@ -841,6 +901,7 @@ export function AlmanacSidebar({
   showPatternDiscovery = false,
   patternScope = '',
   initialPatternIds = [],
+  crossing = null,
 }: {
   hasOracleAccess: boolean
   calendarDayEnabled?: boolean
@@ -850,6 +911,8 @@ export function AlmanacSidebar({
   showPatternDiscovery?: boolean
   patternScope?: string
   initialPatternIds?: string[]
+  /** Set while the member is invited to cross into the new planner year. */
+  crossing?: Crossing | null
 }) {
   const goalsIaOn =
     goalsIaEnabled || iaGoalsFlagEnabled(process.env.NEXT_PUBLIC_IA_GOALS)
@@ -912,6 +975,7 @@ export function AlmanacSidebar({
           showPatternDiscovery={showPatternDiscovery}
           patternScope={patternScope}
           initialPatternIds={initialPatternIds}
+          crossing={crossing}
         />
       </aside>
 
@@ -993,6 +1057,7 @@ export function AlmanacSidebar({
               showPatternDiscovery={showPatternDiscovery}
               patternScope={patternScope}
               initialPatternIds={initialPatternIds}
+              crossing={crossing}
             />
           </div>
         </div>
