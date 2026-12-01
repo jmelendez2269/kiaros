@@ -136,7 +136,7 @@ export function StelloquyShell({ today }: Props) {
                 marginTop: 5,
               }}
             >
-              ⌘ K · ANYWHERE
+              ⌘ K · anywhere
             </div>
           </div>
         </button>

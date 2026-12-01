@@ -26,7 +26,7 @@ export function CosmicPlanView({ blueprint, planYear }: CosmicPlanViewProps) {
               <p className="shell-kicker">{planYear} Cosmic Plan</p>
               <Link
                 href="/blueprint"
-                className="text-xs font-semibold uppercase tracking-[0.14em] text-leather-200/80 transition-colors hover:text-leather-200"
+                className="text-[0.8125rem] font-semibold text-leather-200/80 transition-colors hover:text-leather-200"
               >
                 Read the full blueprint →
               </Link>

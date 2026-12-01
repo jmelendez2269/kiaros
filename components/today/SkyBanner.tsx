@@ -162,7 +162,7 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
           }}
         >
           <div>
-            WEEK {String(meta.isoWeek).padStart(2, '0')} · DAY {String(meta.dayOfYear).padStart(3, '0')}
+            Week {String(meta.isoWeek).padStart(2, '0')} · day {String(meta.dayOfYear).padStart(3, '0')}
           </div>
           <AskOracleButton
             prompt={sunPrompt}

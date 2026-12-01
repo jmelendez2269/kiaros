@@ -489,15 +489,15 @@ export default function SettingsPageIa() {
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Theme</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Theme</p>
               <p className="mt-2 text-sm font-medium text-bone">{selectedTheme.name}</p>
             </div>
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Plan year</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Plan year</p>
               <p className="mt-2 text-sm font-medium text-bone">{form.plan_year}</p>
             </div>
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Word of year</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Word of year</p>
               <p className="mt-2 text-sm font-medium text-bone">{astrologicalWord || "Calculated from your chart"}</p>
             </div>
           </div>
@@ -634,7 +634,7 @@ export default function SettingsPageIa() {
                 <button key={t} type="button" onClick={() => handleTraditionChange(t)} className={`rounded-xl border px-4 py-3 text-left transition-[color,background-color,border-color] duration-[120ms] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${traditionCardClass(form.tradition === t)}`}>
                   <p className="text-sm font-medium">{TRADITION_LABELS[t]}</p>
                   <p className="mt-1 text-xs leading-5 text-bone-muted">{TRADITION_DESCRIPTIONS[t]}</p>
-                  <p className="mt-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-bone-muted/60">Default: {HOUSE_SYSTEM_LABELS[TRADITION_HOUSE_DEFAULTS[t]]}</p>
+                  <p className="mt-2 text-[0.78rem] font-semibold text-bone-muted/60">Default: {HOUSE_SYSTEM_LABELS[TRADITION_HOUSE_DEFAULTS[t]]}</p>
                 </button>
               ))}
             </div>
@@ -729,8 +729,8 @@ export default function SettingsPageIa() {
                   <div><p className="shell-kicker">Planner + Oracle</p><h3 className="shell-subsection-title mt-1">Stelloquy usage this month</h3></div>
                 </div>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3"><p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Messages used</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.messageCount} <span className="text-bone-muted/70">/ {oracleUsage.limit}</span></p></div>
-                  <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3"><p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Remaining</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.remaining}</p></div>
+                  <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3"><p className="text-[0.78rem] font-semibold text-bone-muted/70">Messages used</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.messageCount} <span className="text-bone-muted/70">/ {oracleUsage.limit}</span></p></div>
+                  <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3"><p className="text-[0.78rem] font-semibold text-bone-muted/70">Remaining</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.remaining}</p></div>
                 </div>
                 <button
                   type="button"
@@ -748,7 +748,7 @@ export default function SettingsPageIa() {
                 {usageDetailsOpen ? (
                   <div className="mt-4 space-y-3">
                     <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-                      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Cache hit rate</p>
+                      <p className="text-[0.78rem] font-semibold text-bone-muted/70">Cache hit rate</p>
                       <p className="mt-2 text-lg font-medium text-bone">{Math.round(oracleUsage.cacheHitRate * 100)}%</p>
                     </div>
                     <p className="text-xs leading-6 text-bone-muted/75">

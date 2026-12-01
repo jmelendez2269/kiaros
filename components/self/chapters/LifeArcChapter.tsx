@@ -50,7 +50,7 @@ export function LifeArcChapter({ lifeArc }: Props) {
 
           {lifeArc.hd ? (
             <div className="rounded-xl border border-border/50 bg-stone-950/50 px-5 py-4">
-              <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/60">
+              <p className="text-[0.8125rem] text-bone-muted/60 font-semibold">
                 Held alongside your design
               </p>
               <p className="mt-1.5 text-sm text-bone">

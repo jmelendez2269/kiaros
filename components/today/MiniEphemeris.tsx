@@ -46,7 +46,7 @@ export function MiniEphemeris({ transit, natal }: Props) {
             letterSpacing: '0.01em',
           }}
         >
-          {natal ? 'NATAL · TRANSIT' : 'TRANSIT'}
+          {natal ? 'Natal · transit' : 'Transit'}
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -64,9 +64,9 @@ export function MiniEphemeris({ transit, natal }: Props) {
           letterSpacing: '0.01em',
         }}
       >
-        {natal ? <span style={{ color: K.copperHi }}>◯ NATAL</span> : <span />}
-        <span style={{ color: K.starlight }}>◌ TRANSIT</span>
-        <span style={{ color: K.sage }}>— ASPECT</span>
+        {natal ? <span style={{ color: K.copperHi }}>◯ Natal</span> : <span />}
+        <span style={{ color: K.starlight }}>◌ Transit</span>
+        <span style={{ color: K.sage }}>— Aspect</span>
       </div>
     </div>
   )

@@ -513,7 +513,7 @@ export default function OnboardingGeneratingPage() {
           Creating your personalized {BRAND.product}
         </h2>
         {(displayTradition || goalAreas.length > 0) && (
-          <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/60">
+          <p className="text-[0.8125rem] text-bone-muted/60 font-semibold">
             {[
               displayTradition
                 ? `${displayTradition.charAt(0).toUpperCase() + displayTradition.slice(1)} tradition`
@@ -539,7 +539,7 @@ export default function OnboardingGeneratingPage() {
           className={
             ia5 && generatingMode === "blueprint"
               ? `flex items-center justify-between ${ONBOARDING_IA5_BUILDING_PROGRESS_LABEL}`
-              : "flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-bone-muted/60"
+              : "flex items-center justify-between text-xs text-bone-muted/60 font-semibold"
           }
         >
           <span>{progressLeft}</span>

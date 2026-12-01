@@ -271,10 +271,10 @@ export async function MonthChartView({
                 color: K.inkDim,
               }}
             >
-              <span>{intentionsCount} INTENTIONS</span>
-              <span>{keyTransitsCount} TRANSITS</span>
-              <span>{monthSessions.length} SESSIONS</span>
-              <span>{moonPhaseCount} MOON {moonPhaseCount === 1 ? 'PHASE' : 'PHASES'}</span>
+              <span>{intentionsCount} intentions</span>
+              <span>{keyTransitsCount} transits</span>
+              <span>{monthSessions.length} sessions</span>
+              <span>{moonPhaseCount} moon {moonPhaseCount === 1 ? 'phase' : 'phases'}</span>
             </div>
           </div>
 
@@ -516,7 +516,7 @@ export async function MonthChartView({
                   textDecoration: 'none',
                 }}
               >
-                BROWSE ALL TRACKS →
+                Browse all tracks →
               </Link>
             </Frame>
           </div>
@@ -579,7 +579,7 @@ export async function MonthChartView({
                 letterSpacing: '0.01em',
               }}
             >
-              JAN — DEC
+              Jan — Dec
             </div>
           </div>
           <PushRestRibbon periods={arc} todayPct={todayPct} />

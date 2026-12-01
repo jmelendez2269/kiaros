@@ -533,7 +533,7 @@ function SamplerSection({ isSignedIn }: Props) {
         <div className="mx-auto mt-10 max-w-2xl rounded-2xl border border-[rgba(169,138,239,0.4)] bg-gradient-to-br from-[rgba(112,75,210,0.12)] to-almanac-bg p-6 md:p-8">
           <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
-              <p className="font-almanac-display text-[0.68rem] uppercase tracking-[0.18em] text-almanac-copper-hi">
+              <p className="font-almanac-body text-[0.78rem] text-almanac-copper-hi font-semibold">
                 Stelloquy Sampler
               </p>
               <div className="mt-3 flex items-end gap-2">
@@ -642,7 +642,7 @@ function UpgradeSection({ isSignedIn }: Props) {
                   <p className="font-almanac-mono text-[0.78rem] tracking-normal text-almanac-copper-hi font-semibold">
                     The premium layer
                   </p>
-                  <p className="mt-1 font-almanac-display text-[0.65rem] uppercase tracking-[0.24em] text-almanac-ink-dim">
+                  <p className="mt-1 font-almanac-body text-[0.75rem] text-almanac-ink-dim font-semibold">
                     Included in Planner + Oracle
                   </p>
                 </div>

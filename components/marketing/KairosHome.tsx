@@ -370,7 +370,7 @@ function OracleDeepDive() {
               I've been pulled in two directions about my creative work. Focus on one thing, or keep both going?
             </div>
             <div className="max-w-[92%] space-y-3 rounded-2xl rounded-tl-sm border border-almanac-line-hi bg-almanac-bg2/80 px-4 py-4">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[rgba(199,179,245,0.8)]">
+              <p className="text-[0.78rem] font-semibold text-[rgba(199,179,245,0.8)]">
                 Stelloquy &middot; grounded in your chart, your goals, your memory
               </p>
               <p className="text-sm leading-7 text-almanac-ink-dim">

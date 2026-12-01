@@ -679,14 +679,14 @@ function quarterStatus(
 function statusLabel(status: QuarterStatus): { label: string; tone: string } {
   switch (status) {
     case 'completed':
-      return { label: 'COMPLETED', tone: K.sage }
+      return { label: 'Completed', tone: K.sage }
     case 'draft':
-      return { label: 'DRAFT', tone: K.copperHi }
+      return { label: 'Draft', tone: K.copperHi }
     case 'future':
-      return { label: 'FUTURE QUARTER', tone: K.inkDim }
+      return { label: 'Future quarter', tone: K.inkDim }
     case 'not-started':
     default:
-      return { label: 'NOT STARTED', tone: K.inkDim }
+      return { label: 'Not started', tone: K.inkDim }
   }
 }
 
@@ -882,7 +882,7 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
                 color: K.copperHi,
               }}
             >
-              OPEN →
+              Open →
             </span>
           </Link>
         ) : null}
@@ -954,7 +954,7 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
                 {quarterBlueprint.intention ? (
                   <div>
                     <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.copperHi, marginBottom: 4 }}>
-                      INTENTION
+                      Intention
                     </div>
                     <div style={{ fontFamily: K.fBody, fontSize: 13, color: K.ink, lineHeight: 1.55 }}>
                       {quarterBlueprint.intention}
@@ -964,7 +964,7 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
                 {quarterBlueprint.cosmicHighlights.length > 0 ? (
                   <div>
                     <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.copperHi, marginBottom: 6 }}>
-                      KEY TRANSITS
+                      Key transits
                     </div>
                     <ul style={{ margin: 0, padding: '0 0 0 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {quarterBlueprint.cosmicHighlights.map((h, i) => (

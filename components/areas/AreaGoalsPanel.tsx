@@ -279,7 +279,7 @@ export function AreaGoalsPanel({ slug, areaName, initialGoals, upcomingWindows }
                       <p className="mt-2 text-sm leading-[1.65] text-bone-muted">{goal.description}</p>
                     ) : null}
                     {wkLabel ? (
-                      <p className="mt-2 text-xs uppercase tracking-[0.14em] text-leather-200/80">{wkLabel}</p>
+                      <p className="mt-2 text-[0.8125rem] text-leather-200/80 font-semibold">{wkLabel}</p>
                     ) : null}
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-2">
@@ -287,7 +287,7 @@ export function AreaGoalsPanel({ slug, areaName, initialGoals, upcomingWindows }
                       value={goal.status}
                       disabled={busy}
                       onChange={(e) => patchGoal(goal.id, { status: e.target.value })}
-                      className={`cursor-pointer rounded-full border px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.16em] outline-none transition-colors ${meta.tone}`}
+                      className={`cursor-pointer rounded-full border px-3 py-1 text-[0.8rem] font-semibold outline-none transition-colors ${meta.tone}`}
                     >
                       {STATUS_ORDER.map((s) => (
                         <option key={s} value={s} className="bg-stone-950 text-bone">
@@ -331,7 +331,7 @@ export function AreaGoalsPanel({ slug, areaName, initialGoals, upcomingWindows }
           <button
             type="button"
             onClick={() => setShowArchived((v) => !v)}
-            className="rounded-full border border-border/60 bg-stone-950/60 px-3 py-1 text-[0.7rem] uppercase tracking-[0.14em] text-bone-muted transition-colors hover:border-leather-400/40 hover:text-bone"
+            className="rounded-full border border-border/60 bg-stone-950/60 px-3 py-1 text-[0.8rem] text-bone-muted transition-colors hover:border-leather-400/40 hover:text-bone font-semibold"
           >
             {showArchived ? 'Hide archived' : 'Show archived'}
           </button>

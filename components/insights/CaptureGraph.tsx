@@ -495,7 +495,7 @@ export function CaptureGraph() {
         <div className="rounded-2xl border border-border/70 bg-stone-950/80 p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-bone-muted">
+              <p className="text-xs text-bone-muted font-semibold">
                 {KIND_LABEL[selected.kind]}
               </p>
               <h3 className="mt-1 text-lg text-bone">{selected.label}</h3>

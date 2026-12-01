@@ -170,7 +170,7 @@ export function MonthBriefPanel({
   const stampLabel = stampDate
     ? new Date(stampDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
     : null
-  const stampPrefix = editedAt ? 'EDITED' : 'GENERATED'
+  const stampPrefix = editedAt ? 'Edited' : 'Generated'
   const stampColor = editedAt ? K.copperHi : K.inkDim
 
   return (
@@ -212,7 +212,7 @@ export function MonthBriefPanel({
                 opacity: pinBusy ? 0.6 : 1,
               }}
             >
-              {pinned ? '★ PINNED' : '☆ PIN'}
+              {pinned ? '★ Pinned' : '☆ Pin'}
             </button>
           ) : null}
           {status === 'ready' && brief && !editing ? (
@@ -233,7 +233,7 @@ export function MonthBriefPanel({
                 cursor: 'pointer',
               }}
             >
-              EDIT
+              Edit
             </button>
           ) : null}
           {status === 'ready' && !pinned && !editing ? (
@@ -253,7 +253,7 @@ export function MonthBriefPanel({
                 cursor: 'pointer',
               }}
             >
-              REGENERATE
+              Regenerate
             </button>
           ) : null}
         </div>
@@ -335,7 +335,7 @@ export function MonthBriefPanel({
                     opacity: editBusy ? 0.6 : 1,
                   }}
                 >
-                  CANCEL
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -355,7 +355,7 @@ export function MonthBriefPanel({
                     opacity: editBusy ? 0.6 : 1,
                   }}
                 >
-                  {editBusy ? 'SAVING…' : 'SAVE'}
+                  {editBusy ? 'Saving…' : 'Save'}
                 </button>
               </div>
             </div>
@@ -405,7 +405,7 @@ function BriefSkeleton() {
         />
       ))}
       <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, color: K.inkDim, letterSpacing: '0.01em', marginTop: 6 }}>
-        WRITING YOUR BRIEF…
+        Writing your brief…
       </div>
     </div>
   )

@@ -142,7 +142,7 @@ export default function OnboardingTraditionPage() {
                   <p className="font-medium text-bone">{t.label}</p>
                   <p className="mt-1 text-sm leading-6 text-bone-muted">{t.description}</p>
                 </div>
-                <span className="mt-0.5 shrink-0 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-bone-muted/60">
+                <span className="mt-0.5 shrink-0 text-[0.78rem] font-semibold text-bone-muted/60">
                   {t.defaultSystem}
                 </span>
               </div>
@@ -167,7 +167,7 @@ export default function OnboardingTraditionPage() {
                   <p className="font-medium text-bone">{h.label}</p>
                   <p className="mt-1 text-sm leading-6 text-bone-muted">{h.description}</p>
                 </div>
-                <span className="mt-0.5 shrink-0 max-w-[9rem] text-right text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-bone-muted/60">
+                <span className="mt-0.5 shrink-0 max-w-[9rem] text-right text-[0.78rem] font-semibold text-bone-muted/60">
                   {h.usedBy}
                 </span>
               </div>

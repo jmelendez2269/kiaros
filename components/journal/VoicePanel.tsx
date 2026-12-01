@@ -289,7 +289,7 @@ export function VoicePanel() {
         <article className="mt-5 rounded-[1rem] border border-leather-400/30 bg-leather-500/6 px-5 py-5">
           <header className="flex items-baseline justify-between gap-3">
             <p className="shell-kicker">Preview · {preview.patternLabel}</p>
-            <span className="text-xs uppercase tracking-[0.16em] text-bone-muted/55">
+            <span className="text-[0.8125rem] text-bone-muted/55 font-semibold">
               {preview.sampleSize} {preview.sampleSize === 1 ? 'entry' : 'entries'}
             </span>
           </header>

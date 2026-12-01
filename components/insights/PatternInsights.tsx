@@ -101,7 +101,7 @@ function EvidenceList({
                 >
                   {entry.title?.trim() || 'Untitled entry'}
                 </Link>
-                <span className="shrink-0 text-xs uppercase tracking-[0.16em] text-bone-muted/55">
+                <span className="shrink-0 text-[0.8125rem] text-bone-muted/55 font-semibold">
                   {entry.entry_date}
                 </span>
               </div>
@@ -123,7 +123,7 @@ function PatternRead({ pattern }: { pattern: PatternRow }) {
       <div>
         <p className="shell-prose-lead text-bone">{pattern.ai_summary}</p>
         {pattern.ai_summary_voice_label ? (
-          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-bone-muted/55">
+          <p className="mt-2 text-[0.8125rem] text-bone-muted/55 font-semibold">
             Voice · {pattern.ai_summary_voice_label}
           </p>
         ) : null}
@@ -149,7 +149,7 @@ function PatternMonths({ evidence }: { evidence: EvidenceEntry[] }) {
   if (!months.length) return null
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs uppercase tracking-[0.16em] text-bone-muted/55">You wrote under it in</span>
+      <span className="text-[0.8125rem] text-bone-muted/55 font-semibold">You wrote under it in</span>
       {months.map((month) => (
         <Link
           key={month}

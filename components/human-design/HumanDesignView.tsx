@@ -145,7 +145,7 @@ function CentersPanel({
 function CenterList({ label, centers, tone }: { label: string; centers: string[]; tone: 'leather' | 'muted' }) {
   return (
     <div>
-      <p className={`mb-2 text-xs font-medium uppercase tracking-[0.16em] ${tone === 'leather' ? 'text-leather-200' : 'text-bone-muted/80'}`}>
+      <p className={`mb-2 text-[0.8125rem] font-medium ${tone === 'leather' ? 'text-leather-200' : 'text-bone-muted/80'}`}>
         {label} ({centers.length})
       </p>
       {centers.length === 0 ? (
@@ -240,7 +240,7 @@ function PrimeGiftsPanel({ sequence }: { sequence: HumanDesignChart['activationS
 function SpectrumRow({ label, value, tone }: { label: string; value: string; tone: AccentTone }) {
   return (
     <div className="flex items-center gap-2">
-      <dt className={`w-14 text-[10px] font-semibold uppercase tracking-[0.14em] ${ACCENT_KICKER[tone]}`}>{label}</dt>
+      <dt className={`w-14 text-xs font-semibold ${ACCENT_KICKER[tone]}`}>{label}</dt>
       <dd className="text-bone">{value}</dd>
     </div>
   )

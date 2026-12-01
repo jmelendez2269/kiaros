@@ -93,7 +93,7 @@ export function UnwrappedStory({ frames, title, lede, reportAnchor, onShare }: {
     <section aria-label={`${title}: the story in ${total} frames`} className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="text-xs uppercase tracking-[.24em] text-amber-200/70">Your lived year</p>
+          <p className="text-[0.8125rem] text-amber-200/70 font-semibold">Your lived year</p>
           <h2 className="mt-2 font-display text-4xl">{title}</h2>
           <p className="mt-2 leading-relaxed text-bone-muted">{lede}</p>
         </div>

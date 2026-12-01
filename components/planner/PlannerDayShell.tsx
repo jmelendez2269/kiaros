@@ -112,7 +112,7 @@ export function PlannerDayShell({
       </div>
 
       {showViewToggles ? (
-        <div className="flex gap-2 text-xs uppercase tracking-wider">
+        <div className="flex gap-2 text-[0.8125rem] font-semibold">
           <Link
             href={plannerDayTabHref(safeDate)}
             className={cn(

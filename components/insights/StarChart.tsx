@@ -118,7 +118,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               return (
                 <g key={kind}>
                   <line x1={CX + Math.cos(b) * (R - 26)} y1={CY + Math.sin(b) * (R - 26)} x2={CX + Math.cos(b) * R} y2={CY + Math.sin(b) * R} stroke="rgba(227,226,237,0.3)" />
-                  <text fill={KIND_META[kind].color} fontSize={10} letterSpacing={3} fontFamily={K.fMono}>
+                  <text fill={KIND_META[kind].color} fontSize={10} letterSpacing={0.5} fontFamily={K.fMono}>
                     <textPath href={`#chart-arc-${i}`} startOffset="50%" textAnchor="middle">{KIND_META[kind].plural}</textPath>
                   </text>
                 </g>

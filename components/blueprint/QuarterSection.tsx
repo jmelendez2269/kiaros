@@ -91,7 +91,7 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
         >
           <span
             className={cn(
-              'rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.22em]',
+              'rounded-full border px-3 py-1 text-[0.8125rem] font-bold',
               tone.chip
             )}
           >
@@ -116,14 +116,14 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
           </span>
           <span
             className={cn(
-              'rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.22em]',
+              'rounded-full border px-3 py-1 text-[0.8125rem] font-bold',
               tone.chip
             )}
           >
             Q{quarter.quarter} · {QUARTER_WINDOWS[quarter.quarter]}
           </span>
           {isCurrentQuarter ? (
-            <span className="rounded-full border border-leather-400/45 bg-leather-500/20 px-3 py-1 text-xs uppercase tracking-[0.18em] text-leather-200">
+            <span className="rounded-full border border-leather-400/45 bg-leather-500/20 px-3 py-1 text-[0.8125rem] text-leather-200 font-semibold">
               Current
             </span>
           ) : null}
@@ -155,7 +155,7 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
                   {quarter.focusAreas.map((area) => (
                     <span
                       key={area}
-                      className="rounded-full border border-border/60 bg-stone-950/80 px-3 py-1 text-xs uppercase tracking-[0.16em] text-bone-muted"
+                      className="rounded-full border border-border/60 bg-stone-950/80 px-3 py-1 text-[0.8125rem] text-bone-muted font-semibold"
                     >
                       {area}
                     </span>

@@ -25,7 +25,7 @@ export function MonthBoard({ plan, today }: Props) {
         {SHORT_DAY_NAMES.map((label) => (
           <div
             key={label}
-            className="bg-stone-900/80 py-2 text-[10px] font-medium uppercase tracking-[0.18em] text-bone-muted/60"
+            className="bg-stone-900/80 py-2 text-xs font-medium text-bone-muted/60"
           >
             {label}
           </div>

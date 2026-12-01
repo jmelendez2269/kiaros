@@ -28,7 +28,7 @@ export function GiftShareCard({ code, redeemUrl, recipientName }: Props) {
   return (
     <div className="grid gap-4">
       <div className="rounded-[1.1rem] border border-leather-300/45 bg-leather-300/12 px-5 py-5">
-        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-leather-200">Gift code</p>
+        <p className="text-[0.78rem] font-semibold text-leather-200">Gift code</p>
         <p className="mt-2 break-all font-mono text-xl tracking-normal text-bone md:text-2xl tabular-nums">{code}</p>
         <p className="mt-3 break-all text-sm text-bone-muted">{redeemUrl}</p>
       </div>

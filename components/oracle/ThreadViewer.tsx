@@ -37,7 +37,7 @@ export function ThreadViewer({ messages, savedAt, onClose }: Props) {
             <p id="thread-viewer-title" className="font-serif text-lg text-bone">
               Saved conversation
             </p>
-            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-bone-muted/55">
+            <p className="mt-1 text-[0.8125rem] text-bone-muted/55 font-semibold">
               Saved{' '}
               {new Date(savedAt).toLocaleDateString('en-US', {
                 month: 'short',

@@ -84,7 +84,7 @@ export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = []
             letterSpacing: '0.01em',
           }}
         >
-          WEEK {String(isoWeek).padStart(2, '0')} · DAY {String(dayOfYear).padStart(3, '0')}
+          Week {String(isoWeek).padStart(2, '0')} · day {String(dayOfYear).padStart(3, '0')}
         </div>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 14 }}>

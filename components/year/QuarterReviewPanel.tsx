@@ -334,20 +334,20 @@ export function QuarterReviewPanel({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: status === 'error' ? K.brick : K.inkDim }}>
           {status === 'synthesizing'
-            ? 'SAVING…'
+            ? 'Saving…'
             : status === 'streaming'
-              ? 'REFLECTING…'
+              ? 'Reflecting…'
               : status === 'regenerating'
-                ? 'REGENERATING REFLECTION…'
+                ? 'Regenerating reflection…'
                 : status === 'saving'
-                  ? 'SAVING DRAFT…'
+                  ? 'Saving draft…'
                   : status === 'saved'
-                    ? 'SAVED'
+                    ? 'Saved'
                     : status === 'error' && error
-                      ? error.toUpperCase()
+                      ? error
                       : isCompleted
-                        ? 'EDIT TO RE-SAVE'
-                        : 'NOT YET SAVED'}
+                        ? 'Edit to re-save'
+                        : 'Not yet saved'}
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button
@@ -356,7 +356,7 @@ export function QuarterReviewPanel({
             disabled={busy}
             style={secondaryButtonStyle(busy)}
           >
-            {isCompleted ? 'SAVE CHANGES' : 'SAVE DRAFT'}
+            {isCompleted ? 'Save changes' : 'Save draft'}
           </button>
           {isCompleted ? (
             <button
@@ -365,7 +365,7 @@ export function QuarterReviewPanel({
               disabled={busy}
               style={secondaryButtonStyle(busy)}
             >
-              REGENERATE
+              Regenerate
             </button>
           ) : (
             <button
@@ -374,7 +374,7 @@ export function QuarterReviewPanel({
               disabled={busy}
               style={primaryButtonStyle(busy)}
             >
-              COMPLETE REVIEW
+              Complete review
             </button>
           )}
         </div>
@@ -402,7 +402,7 @@ export function QuarterReviewPanel({
       ) : aiSummary || status === 'streaming' ? (
         <div style={{ marginTop: 8 }}>
           <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.copperHi, marginBottom: 10 }}>
-            REFLECTION
+            Reflection
           </div>
           <div
             style={{
@@ -422,7 +422,7 @@ export function QuarterReviewPanel({
       {statsSnapshot ? (
         <div style={{ marginTop: 8 }}>
           <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.copperHi, marginBottom: 10 }}>
-            ACTIVITY THIS QUARTER
+            Activity this quarter
           </div>
           <div
             style={{

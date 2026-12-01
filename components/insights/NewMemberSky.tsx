@@ -70,12 +70,12 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
             </g>
           ))}
           {layout.loose.map((p, i) => <circle key={`l${i}`} cx={p.x} cy={p.y} r={3.4} fill={K.ink} opacity={0.85} />)}
-          <text x={120} y={118} fill={K.ink} fontSize={20} fontFamily={K.fSerif} fontStyle="italic">{label}</text>
+          <text x={120} y={118} fill={K.ink} fontSize={20} fontFamily={K.fSerif}>{label}</text>
           {strongest && progress.have > 0 ? (
             <text x={120} y={136} fill={K.ink} fillOpacity={0.85} style={mono}>{`${patternGlyph(strongest.type, strongest.key)} ${patternTitle(strongest.type, strongest.key)}`}</text>
           ) : null}
           {first ? <text x={452} y={150} fill={K.ink} fillOpacity={0.85} style={mono}>{sentence(progress.have, progress.of, entries > 0)}</text> : null}
-          <text x={560} y={52} fill={K.ink} fillOpacity={0.85} style={mono}>ROOM FOR A SKY NOT YET WRITTEN UNDER</text>
+          <text x={560} y={52} fill={K.ink} fillOpacity={0.85} style={mono}>Room for a sky not yet written under</text>
         </svg>
       </section>
 

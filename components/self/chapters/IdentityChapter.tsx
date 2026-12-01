@@ -59,7 +59,7 @@ export function IdentityChapter({ natalChart, birthTimeKnown }: Props) {
                 </p>
               ) : null}
               <div className="mt-3 rounded-xl border border-border/50 bg-stone-950/50 px-4 py-3">
-                <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/60">
+                <p className="text-[0.8125rem] text-bone-muted/60 font-semibold">
                   Sabian symbol · {sabian.position}
                 </p>
                 <p className="mt-1.5 font-serif text-bone">{sabian.symbol}</p>

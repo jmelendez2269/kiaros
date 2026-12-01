@@ -164,8 +164,8 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                 <g key={q.index} onClick={clickable ? () => openQuarter(q.index) : undefined} style={{ cursor: clickable ? 'pointer' : 'default' }}>
                   <rect x={x0 + 2} y={0} width={x1 - x0 - 4} height={34} rx={8}
                     fill={ready ? '#a98aef22' : K.bg3} stroke={ready ? '#a98aef88' : K.line} strokeDasharray={q.state === 'open' ? '4 4' : undefined} />
-                  <text x={x0 + 16} y={22} fill={K.ink} fontSize={14} fontFamily={K.fSerif} fontStyle="italic">Q{q.index}</text>
-                  <text x={x1 - 14} y={21} fill={ready ? VIOLET_HI : K.inkDim} fontSize={9.5} textAnchor="end" letterSpacing={1.4} fontFamily={K.fMono}>
+                  <text x={x0 + 16} y={22} fill={K.ink} fontSize={14} fontFamily={K.fSerif}>Q{q.index}</text>
+                  <text x={x1 - 14} y={21} fill={ready ? VIOLET_HI : K.inkDim} fontSize={9.5} textAnchor="end" fontFamily={K.fMono}>
                     {stateLabel(q.state, shortDay(q.end))}
                   </text>
                 </g>
@@ -181,7 +181,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                   <rect x={x0 + 3} y={48} width={x1 - x0 - 6} height={H - 70} rx={10}
                     fill={isSel ? '#a98aef0d' : 'transparent'} stroke={isSel ? '#a98aef55' : 'transparent'} />
                   {m.index > 1 ? <line x1={x0} y1={52} x2={x0} y2={H - 26} stroke="rgba(227,226,237,0.06)" /> : null}
-                  <text x={cx} y={66} fill={m.state === 'future' ? INK_SOFT : K.inkDim} fontSize={10} textAnchor="middle" letterSpacing={1.6} fontFamily={K.fMono}>
+                  <text x={cx} y={66} fill={m.state === 'future' ? INK_SOFT : K.inkDim} fontSize={10} textAnchor="middle" fontFamily={K.fMono}>
                     {monthName(m.index).slice(0, 3)}
                   </text>
                   {m.state === 'ready' ? (<><circle cx={cx} cy={96} r={13} fill={VIOLET} opacity={0.18} /><circle cx={cx} cy={96} r={7} fill={VIOLET} /></>)
@@ -196,7 +196,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
             })}
             {/* The sky */}
             <line x1={0} y1={SKY_TOP} x2={R} y2={SKY_TOP} stroke={K.line} />
-            <text x={0} y={SKY_TOP - 6} fill={K.inkDim} fontSize={9.5} letterSpacing={1.6} fontFamily={K.fMono}>THE SKY</text>
+            <text x={0} y={SKY_TOP - 6} fill={K.inkDim} fontSize={9.5} fontFamily={K.fMono}>The sky</text>
             {retro.map(e => {
               const y = RETRO_Y + retroRows[e.id] * RETRO_ROW, x0 = x(clampStart(e.start)), w = Math.max(6, x(clampEnd(e.end)) - x0)
               return (
@@ -233,12 +233,12 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
               <>
                 <rect x={todayX} y={48} width={R - todayX} height={H - 70} fill={K.bg} opacity={0.45} pointerEvents="none" />
                 <line x1={todayX} y1={44} x2={todayX} y2={H - 24} stroke={VIOLET_HI} strokeDasharray="3 3" />
-                <text x={todayX} y={H - 8} fill={VIOLET_HI} fontSize={10} textAnchor="middle" letterSpacing={1.4} fontFamily={K.fMono}>TODAY</text>
+                <text x={todayX} y={H - 8} fill={VIOLET_HI} fontSize={10} textAnchor="middle" fontFamily={K.fMono}>Today</text>
               </>
             ) : null}
             {/* Unwrapped at the end of the line */}
             <UnwrappedCap timeline={timeline} cy={SKY_TOP + 14} />
-            <text x={0} y={H - 8} fill="#7aa8d8" fontSize={10} letterSpacing={1.2} fontFamily={K.fMono}>▪ EACH SQUARE IS A DAY YOU WROTE</text>
+            <text x={0} y={H - 8} fill="#7aa8d8" fontSize={10} fontFamily={K.fMono}>▪ Each square is a day you wrote</text>
           </svg>
         </div>
       </section>
@@ -316,8 +316,8 @@ function UnwrappedCap({ timeline, cy }: { timeline: YearTimeline; cy: number }) 
       <circle cx={ux} cy={cy} r={40} fill="url(#unwrapped-glow)" />
       <circle cx={ux} cy={cy} r={15} fill={K.bg} stroke={VIOLET_HI} strokeWidth={1.4} />
       <text x={ux} y={cy + 6} fill={VIOLET_HI} fontSize={17} textAnchor="middle" fontFamily={K.fSerif}>✦</text>
-      <text x={ux} y={cy + 66} fill={K.ink} fontSize={17} textAnchor="middle" fontFamily={K.fSerif} fontStyle="italic">Unwrapped</text>
-      <text x={ux} y={cy + 84} fill={K.inkDim} fontSize={9.5} textAnchor="middle" letterSpacing={1.4} fontFamily={K.fMono}>{label}</text>
+      <text x={ux} y={cy + 66} fill={K.ink} fontSize={17} textAnchor="middle" fontFamily={K.fSerif}>Unwrapped</text>
+      <text x={ux} y={cy + 84} fill={K.inkDim} fontSize={9.5} textAnchor="middle" fontFamily={K.fMono}>{label}</text>
     </a>
   )
 }

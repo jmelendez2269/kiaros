@@ -68,7 +68,7 @@ export function OracleChat({ today, userTradition, aside = null }: Props) {
               {t.label}
             </button>
           ))}
-          <span className="ml-auto shrink-0 self-center text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/50">
+          <span className="ml-auto shrink-0 self-center text-[0.75rem] font-semibold text-bone-muted/50">
             5 lenses
           </span>
         </div>

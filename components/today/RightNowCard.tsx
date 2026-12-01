@@ -67,7 +67,7 @@ export function RightNowCard({ windows }: Props) {
             textDecoration: 'none',
           }}
         >
-          OPEN PLANNER →
+          Open planner →
         </Link>
       </div>
 

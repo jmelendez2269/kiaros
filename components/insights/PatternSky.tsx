@@ -153,11 +153,11 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
                 )
               })}
               <g className="pc-label" style={{ animationDelay: `${(base + 0.5).toFixed(2)}s` }}>
-                <text x={labelX} y={labelY} textAnchor="middle" fill={K.ink} fontSize={19} fontFamily={K.fSerif} fontStyle="italic">
+                <text x={labelX} y={labelY} textAnchor="middle" fill={K.ink} fontSize={19} fontFamily={K.fSerif}>
                   <tspan fill={color}>{patternGlyph(p.type, p.key)}</tspan> {title}
                 </text>
-                <text x={labelX} y={labelY + 17} textAnchor="middle" fill={K.inkDim} fontSize={9.5} letterSpacing={1.6} fontFamily={K.fMono}>
-                  {`${p.count} ${p.count === 1 ? 'ENTRY' : 'ENTRIES'}${p.forming ? ' · FORMING' : ''}`}
+                <text x={labelX} y={labelY + 17} textAnchor="middle" fill={K.inkDim} fontSize={9.5} fontFamily={K.fMono}>
+                  {`${p.count} ${p.count === 1 ? 'entry' : 'entries'}${p.forming ? ' · forming' : ''}`}
                 </text>
               </g>
             </a>
@@ -260,7 +260,7 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
             </span>
           ))}
         </div>
-        <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10.5, letterSpacing: '0.01em', color: K.inkDim, textAlign: 'right' }}>ENTRIES</span>
+        <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10.5, letterSpacing: '0.01em', color: K.inkDim, textAlign: 'right' }}>Entries</span>
       </div>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {patterns.map((p, i) => {
@@ -276,7 +276,7 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate" style={{ fontFamily: K.fSerif, fontSize: 16 }}>{patternTitle(p.type, p.key)}</span>
-                  {p.forming ? <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10, letterSpacing: '0.01em', color: K.inkDim }}>FORMING</span> : null}
+                  {p.forming ? <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10, letterSpacing: '0.01em', color: K.inkDim }}>Forming</span> : null}
                 </span>
               </a>
               <YearStrip year={year} entryDates={p.dates} skyDates={skyDaysByPatternId[p.id] ?? []} color={color} today={today} height={26} label={patternTitle(p.type, p.key)} delay={delay} />

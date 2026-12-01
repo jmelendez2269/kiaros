@@ -403,7 +403,7 @@ export function JournalComposer({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="grid gap-4 md:grid-cols-[1fr_180px]">
             <label className="block">
-              <span className="mb-2 block text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">
+              <span className="mb-2 block text-[0.8125rem] font-medium text-bone-muted/60">
                 Title
               </span>
               <input
@@ -416,7 +416,7 @@ export function JournalComposer({
             </label>
 
             <label className="block">
-              <span className="mb-2 block text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">
+              <span className="mb-2 block text-[0.8125rem] font-medium text-bone-muted/60">
                 Entry date
               </span>
               <input
@@ -435,7 +435,7 @@ export function JournalComposer({
           </div>
 
           <label className="block">
-            <span className="mb-2 block text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">
+            <span className="mb-2 block text-[0.8125rem] font-medium text-bone-muted/60">
               Reflection
             </span>
             <textarea
@@ -542,7 +542,7 @@ export function JournalComposer({
                   href={`/journal?entry=${encodeURIComponent(row.id)}`}
                   className="channel-mine channel-card block px-5 py-4 transition-colors hover:text-bone"
                 >
-                  <p className="text-[11px] uppercase tracking-[0.14em] text-bone-muted/80">
+                  <p className="text-xs text-bone-muted/80 font-semibold">
                     {row.dateLabel}
                     {row.sky ? ` · ${row.sky}` : ''}
                   </p>

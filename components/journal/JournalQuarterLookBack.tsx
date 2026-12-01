@@ -49,14 +49,14 @@ function quarterStatus(
 function statusLabel(status: QuarterStatus): { label: string; tone: string } {
   switch (status) {
     case 'complete':
-      return { label: 'COMPLETE', tone: K.sage }
+      return { label: 'Complete', tone: K.sage }
     case 'draft':
-      return { label: 'DRAFT', tone: K.copperHi }
+      return { label: 'Draft', tone: K.copperHi }
     case 'future':
-      return { label: 'FUTURE QUARTER', tone: K.inkDim }
+      return { label: 'Future quarter', tone: K.inkDim }
     case 'not-started':
     default:
-      return { label: 'NOT STARTED', tone: K.inkDim }
+      return { label: 'Not started', tone: K.inkDim }
   }
 }
 
@@ -258,7 +258,7 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
               color: K.copperHi,
             }}
           >
-            OPEN →
+            Open →
           </span>
         </Link>
       ) : null}

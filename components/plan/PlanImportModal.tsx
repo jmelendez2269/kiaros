@@ -114,7 +114,7 @@ export function PlanImportModal() {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-bone-muted/20 bg-stone-950 p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm font-medium uppercase tracking-widest text-bone-muted/60">Import a plan</p>
+          <p className="text-sm font-medium text-bone-muted/60">Import a plan</p>
           <button
             type="button"
             onClick={() => {
@@ -135,7 +135,7 @@ export function PlanImportModal() {
                   key={s}
                   type="button"
                   onClick={() => setSource(s)}
-                  className={`rounded-full border px-3 py-1 text-xs uppercase tracking-wider transition-colors ${ source === s ? 'border-leather-400/60 bg-leather-500/25 text-bone' : 'border-bone-muted/20 text-bone-muted hover:text-bone' }`}
+                  className={`rounded-full border px-3 py-1 text-[0.8125rem] transition-colors ${ source === s ? 'border-leather-400/60 bg-leather-500/25 text-bone' : 'border-bone-muted/20 text-bone-muted hover:text-bone' } font-semibold`}
                 >
                   {s === 'text' ? 'Paste text' : s === 'url' ? 'Paste URL' : 'Upload PDF'}
                 </button>
@@ -187,7 +187,7 @@ export function PlanImportModal() {
             {result.warning && <p className="text-xs text-amber-400">{result.warning}</p>}
 
             <div>
-              <label className="mb-1 block text-xs uppercase tracking-wider text-bone-muted/60">Start date</label>
+              <label className="mb-1 block text-[0.8125rem] text-bone-muted/60 font-semibold">Start date</label>
               <input
                 type="date"
                 value={startDate}

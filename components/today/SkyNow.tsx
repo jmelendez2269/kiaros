@@ -509,7 +509,7 @@ export function SkyNow({ data }: Props) {
             letterSpacing: '0.01em',
           }}
         >
-          NATAL · TRANSIT
+          Natal · transit
         </span>
       </div>
 

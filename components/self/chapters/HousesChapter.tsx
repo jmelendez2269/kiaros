@@ -46,7 +46,7 @@ export function HousesChapter({ natalChart, birthTimeKnown }: Props) {
       ) : (
         <>
           <div id="ascendant" className="scroll-mt-10 rounded-xl border border-border/50 bg-stone-950/50 px-5 py-4">
-            <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/60">Rising · Ascendant</p>
+            <p className="text-[0.8125rem] text-bone-muted/60 font-semibold">Rising · Ascendant</p>
             <p className="mt-1.5 font-serif text-xl text-bone">{natalChart.rising} rising</p>
             <p className="mt-1 text-sm leading-6 text-bone-muted">
               How you show up — your body, your style, the way you enter a room.

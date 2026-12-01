@@ -477,11 +477,11 @@ export function PublicPricingPage({
                   <span className="h-2 w-2 rounded-full bg-stone-700" />
                   <span className="h-2 w-2 rounded-full bg-stone-700" />
                 </div>
-                <p className="text-[0.62rem] font-medium uppercase tracking-[0.22em] text-bone-muted/30">
+                <p className="text-[0.75rem] font-medium text-bone-muted/30">
                   Kairos · Your Dashboard
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-leather-400/25 bg-leather-500/10 px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.15em] text-leather-200/70">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-leather-400/25 bg-leather-500/10 px-2.5 py-0.5 text-[0.75rem] font-semibold text-leather-200/70">
                 <span className="h-1 w-1 animate-pulse rounded-full bg-leather-300/80" />
                 Demo preview
               </span>
@@ -567,7 +567,7 @@ export function PublicPricingPage({
                   key={day.date}
                   className={`rounded-[1.1rem] border px-3 py-4 ${ "isToday" in day && day.isToday ? "border-leather-400/50 bg-leather-500/15" : "border-border/70 bg-stone-950/60" }`}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bone-muted">{day.day}</p>
+                  <p className="text-[0.8125rem] font-semibold text-bone-muted">{day.day}</p>
                   <p className="mt-2 text-2xl font-semibold text-bone">{day.date}</p>
                   <p className="text-sm text-bone-muted">{day.month}</p>
                   <div className="mt-4 flex items-center gap-2 text-sm text-bone">
@@ -621,7 +621,7 @@ export function PublicPricingPage({
             <div className="px-6 py-5">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="shell-kicker text-leather-200">Q2 · Apr–Jun</span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-leather-400/40 bg-leather-500/20 px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-leather-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-leather-400/40 bg-leather-500/20 px-2.5 py-0.5 text-[0.75rem] font-semibold text-leather-200">
                   <span className="h-1 w-1 rounded-full bg-leather-300" />
                   Now
                 </span>
@@ -680,7 +680,7 @@ export function PublicPricingPage({
           {/* Demo: Focused areas with journal prompts */}
           <div className="mt-4">
             <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-bone-muted/55">
+              <p className="text-[0.8125rem] font-medium text-bone-muted/55">
                 Top life areas activated this week
               </p>
               <p className="text-xs text-bone-muted/60">
@@ -693,7 +693,7 @@ export function PublicPricingPage({
                   key={area.name}
                   className="group rounded-[1rem] border border-border/70 bg-stone-950/60 px-4 py-4"
                 >
-                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-leather-200/85">
+                  <p className="text-[0.75rem] font-semibold text-leather-200/85">
                     {area.kicker}
                   </p>
                   <div className="mt-3 flex items-start justify-between gap-3">
@@ -784,13 +784,13 @@ export function PublicPricingPage({
                   key={jp.source}
                   className="group rounded-[1rem] border border-border/70 bg-stone-950/60 px-4 py-4 transition-all hover:border-leather-400/35 hover:bg-leather-500/8"
                 >
-                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-leather-300/70">
+                  <p className="text-[0.75rem] font-semibold text-leather-300/70">
                     {jp.source}
                   </p>
                   <p className="mt-2 text-sm leading-6 text-bone-muted italic">
                     &ldquo;{jp.prompt}&rdquo;
                   </p>
-                  <p className="mt-3 text-[0.68rem] font-medium text-leather-300/60 uppercase tracking-[0.14em]">
+                  <p className="mt-3 text-[0.78rem] font-medium text-leather-300/60">
                     Opens journal with this prompt →
                   </p>
                 </div>
@@ -875,7 +875,7 @@ export function PublicPricingPage({
                 {/* Oracle response */}
                 <div className="flex justify-start">
                   <div className="max-w-[92%] space-y-3 rounded-[1rem] rounded-tl-sm border border-border/60 bg-stone-900/80 px-4 py-4">
-                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-leather-300/70">
+                    <p className="text-[0.75rem] font-semibold text-leather-300/70">
                       Oracle · grounded in your chart, your goals, and your memory
                     </p>
                     <p className="text-sm leading-7 text-bone-muted">
@@ -1084,7 +1084,7 @@ export function PublicPricingPage({
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:items-stretch">
                   <div className="py-3">
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">
+                    <p className="text-[0.78rem] font-semibold text-bone-muted/70">
                       Monthly
                     </p>
                     <p className="text-3xl font-semibold text-bone">
@@ -1096,10 +1096,10 @@ export function PublicPricingPage({
                   </div>
                   <div className="rounded-[1rem] border border-leather-300/45 bg-leather-300/12 px-4 py-3 shadow-[0_0_24px_rgba(216,180,151,0.08)]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-leather-200">
+                      <p className="text-[0.78rem] font-semibold text-leather-200">
                         Annual direct
                       </p>
-                      <span className="rounded-full bg-leather-300 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-stone-950">
+                      <span className="rounded-full bg-leather-300 px-2 py-0.5 text-[0.75rem] font-bold text-stone-950">
                         Best value
                       </span>
                     </div>
