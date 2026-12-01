@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     .single()
   if (profileError || !profile) return NextResponse.json({ error: 'Profile not found' }, { status: 404 })
 
-  const access = await hasPlannerAccessToYear(admin, profile.id, planYear, asOf)
+  const access = await hasPlannerAccessToYear(profile.id, planYear, asOf)
   if (access === null) return NextResponse.json({ error: "We couldn't check your access just now. Please try again in a moment." }, { status: 503 })
   if (!access) return NextResponse.json({ error: `Your access doesn't include ${planYear} yet.` }, { status: 403 })
 

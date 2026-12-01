@@ -7,6 +7,9 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   cleanIntention,
+  quietUntil,
+  stillQuiet,
+  thresholdStorageKeys,
   inCrossingSeason,
   invitationPhase,
   shouldSendToThreshold,
@@ -26,11 +29,11 @@ const base: ThresholdStateInput = {
 
 describe('thresholdInvitation', () => {
   it('invites a returning member with no new-year Blueprint, as pending', () => {
-    assert.deepEqual(thresholdInvitation(base), { planYear: 2027, priorYear: 2026, pending: true })
+    assert.deepEqual(thresholdInvitation(base), { planYear: 2027, priorYear: 2026, pending: true, access: 'covered' })
   })
 
   it('invites a member whose new-year Blueprint was already built, not pending', () => {
-    assert.deepEqual(thresholdInvitation({ ...base, hasCurrentYearBlueprint: true }), { planYear: 2027, priorYear: 2026, pending: false })
+    assert.deepEqual(thresholdInvitation({ ...base, hasCurrentYearBlueprint: true }), { planYear: 2027, priorYear: 2026, pending: false, access: 'covered' })
   })
 
   it('stops inviting a member with a Blueprint after January', () => {
@@ -50,8 +53,19 @@ describe('thresholdInvitation', () => {
     assert.equal(thresholdInvitation({ ...base, hadPriorYearBlueprint: false }), null)
   })
 
-  it('does not invite a member without access to the new year', () => {
+  it('does not invite a member who never had planner access', () => {
     assert.equal(thresholdInvitation({ ...base, hasAccessToCurrentYear: false }), null)
+  })
+
+  it('invites a lapsed member to look back, through January only', () => {
+    const lapsed = { ...base, hasAccessToCurrentYear: false, lapsed: true }
+    assert.equal(thresholdInvitation(lapsed)?.access, 'lapsed')
+    assert.equal(thresholdInvitation({ ...lapsed, todayET: '2027-01-31' })?.access, 'lapsed')
+    assert.equal(thresholdInvitation({ ...lapsed, todayET: '2027-02-01' }), null)
+  })
+
+  it('marks a covered member whose access ends before the new year as ending', () => {
+    assert.equal(thresholdInvitation({ ...base, renewalOffered: true })?.access, 'ending')
   })
 })
 
@@ -62,6 +76,11 @@ describe('shouldSendToThreshold', () => {
 
   it('sends a pending member to the threshold once the calendar year turns', () => {
     assert.equal(shouldSendToThreshold(thresholdInvitation(base), '2027-01-01'), true)
+  })
+
+  it('never sends a lapsed member', () => {
+    const invitation = thresholdInvitation({ ...base, hasAccessToCurrentYear: false, lapsed: true, todayET: '2027-01-05' })
+    assert.equal(shouldSendToThreshold(invitation, '2027-01-05'), false)
   })
 
   it('never sends a member whose Blueprint exists', () => {
@@ -96,5 +115,23 @@ describe('invitation phases', () => {
     assert.equal(inCrossingSeason(2027, '2027-01-31'), true)
     assert.equal(inCrossingSeason(2027, '2027-02-01'), false)
     assert.equal(inCrossingSeason(2027, '2027-07-15'), false)
+  })
+})
+
+describe('remind me later', () => {
+  it('stays quiet for seven days, then lets the invitation back', () => {
+    const now = Date.UTC(2026, 11, 1)
+    const until = quietUntil(now)
+    assert.equal(stillQuiet(until, now + 6 * 86_400_000), true)
+    assert.equal(stillQuiet(until, now + 7 * 86_400_000), false)
+    assert.equal(stillQuiet(null, now), false)
+    assert.equal(stillQuiet('1', now), false)
+  })
+
+  it('uses new keys from Jan 1, so a December snooze ends with the year', () => {
+    const dec = thresholdStorageKeys('p', 2027, 'closing')
+    const jan = thresholdStorageKeys('p', 2027, 'open')
+    assert.notEqual(dec.pop, jan.pop)
+    assert.notEqual(dec.hide, jan.hide)
   })
 })

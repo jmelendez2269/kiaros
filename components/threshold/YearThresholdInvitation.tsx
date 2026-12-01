@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Frame, K, Kicker } from '@/components/almanac'
+import { quietUntil, SNOOZE_DAYS, stillQuiet, type ThresholdAccess } from '@/lib/threshold/state'
 
 interface Props {
   planYear: number
@@ -11,11 +12,9 @@ interface Props {
   pending: boolean
   /** December (the closing year is still being lived) or from Jan 1 (it has closed). */
   phase: 'closing' | 'open'
-  /**
-   * localStorage key, per member, year and phase, recording that the
-   * invitation popped up. It pops once in December and once more from Jan 1.
-   */
-  storageKey: string
+  access: ThresholdAccess
+  /** Device storage keys for this member, year and phase (thresholdStorageKeys). */
+  storageKeys: { pop: string; hide: string }
   /**
    * Other auto-opening things on Today (the period review). Rendered only on
    * visits where this invitation does not pop up, so two dialogs never stack.
@@ -23,77 +22,100 @@ interface Props {
   children?: ReactNode
 }
 
-function readSeen(key: string): boolean {
-  try { return window.localStorage.getItem(key) === '1' } catch { return true }
+type Mode = 'checking' | 'open' | 'card' | 'hidden'
+
+function read(key: string): string | null {
+  try { return window.localStorage.getItem(key) } catch { return null }
 }
-function markSeen(key: string) {
-  try { window.localStorage.setItem(key, '1') } catch { /* private mode: it may pop up again, which is harmless */ }
+function write(key: string, value: string) {
+  try { window.localStorage.setItem(key, value) } catch { /* private mode: it may come back sooner, which is harmless */ }
 }
 
 /**
- * The invitation to cross into the new planner year. Pops up once per device
- * in December and once more from Jan 1, when the closing year is whole and
- * its full Unwrapped can open; otherwise it waits as a card on Today until the
- * member has crossed. It never builds anything: Begin opens /threshold.
+ * The invitation to cross into the new planner year. It pops up at most once
+ * a week, waits as a card on Today, and "Remind me later" quiets both for a
+ * week. Jan 1 starts fresh, since the closing year is then whole. The sidebar
+ * keeps the way in open throughout. It never builds anything: Begin opens /threshold.
  */
-export function YearThresholdInvitation({ planYear, priorYear, pending, phase, storageKey, children }: Props) {
-  const [mode, setMode] = useState<'checking' | 'open' | 'closed'>('checking')
+export function YearThresholdInvitation({ planYear, priorYear, pending, phase, access, storageKeys, children }: Props) {
+  const [mode, setMode] = useState<Mode>('checking')
+  const [poppedThisVisit, setPoppedThisVisit] = useState(false)
   const beginRef = useRef<HTMLAnchorElement>(null)
   const cardLinkRef = useRef<HTMLAnchorElement>(null)
-  const [poppedThisVisit, setPoppedThisVisit] = useState(false)
 
   useEffect(() => {
+    const now = Date.now()
+    if (stillQuiet(read(storageKeys.hide), now)) { setMode('hidden'); return }
     // A re-run after this visit's pop-up opened (React's dev double effects)
     // finds the mark it just wrote: keep the pop-up open rather than close it.
-    if (readSeen(storageKey)) { setMode((m) => (m === 'open' ? m : 'closed')); return }
-    markSeen(storageKey)
+    if (stillQuiet(read(storageKeys.pop), now)) { setMode((m) => (m === 'open' ? m : 'card')); return }
+    write(storageKeys.pop, quietUntil(now))
     setPoppedThisVisit(true)
     setMode('open')
-  }, [storageKey])
+  }, [storageKeys.hide, storageKeys.pop])
 
   useEffect(() => {
     if (mode !== 'open') return
     beginRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      setMode('closed')
+      setMode('card')
       cardLinkRef.current?.focus()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [mode])
 
-  function close() {
-    setMode('closed')
+  function closeToCard() {
+    setMode('card')
     cardLinkRef.current?.focus()
   }
 
+  function remindLater() {
+    const until = quietUntil(Date.now())
+    write(storageKeys.hide, until)
+    write(storageKeys.pop, until)
+    setMode('hidden')
+  }
+
   const closed = phase === 'open'
-  const line = pending
-    ? closed
-      ? `${priorYear} has closed. Look back at the whole of it, then set the intentions ${planYear} will be built around.`
-      : `Before ${planYear} is mapped, look back at the year you lived and set the intentions it will be built around.`
-    : closed
-      ? `${priorYear} has closed, and the whole year is there to look back on. Your ${planYear} Blueprint was shaped around your ${priorYear} intentions; set new ones in your own words.`
-      : `Your ${planYear} Blueprint was shaped around your ${priorYear} intentions. Look back, and set new ones in your own words.`
-  const title = closed ? `${planYear} is here` : pending ? `Your ${priorYear} is closing` : `Cross into ${planYear}`
+  const lapsed = access === 'lapsed'
+  const line = lapsed
+    ? `Look back at the year you lived. It stays yours to read, and ${planYear} opens whenever you choose a plan.`
+    : pending
+      ? closed
+        ? `${priorYear} has closed. Look back at the whole of it, then set the intentions ${planYear} will be built around.`
+        : `Before ${planYear} is mapped, look back at the year you lived and set the intentions it will be built around.`
+      : closed
+        ? `${priorYear} has closed, and the whole year is there to look back on. Your ${planYear} Blueprint was shaped around your ${priorYear} intentions; set new ones in your own words.`
+        : `Your ${planYear} Blueprint was shaped around your ${priorYear} intentions. Look back, and set new ones in your own words.`
+  const title = lapsed
+    ? closed ? `${priorYear} has closed` : `Your ${priorYear} is closing`
+    : closed ? `${planYear} is here` : pending ? `Your ${priorYear} is closing` : `Cross into ${planYear}`
+  const cta = lapsed ? `Look back at ${priorYear} →` : pending ? `Cross into ${planYear} →` : 'Set my intentions →'
+  const remindLabel = `Remind me in ${SNOOZE_DAYS === 7 ? 'a week' : `${SNOOZE_DAYS} days`}`
 
   return (
     <>
-      <Frame tone="umber" padding={18}>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-xl">
-            <Kicker>{priorYear} → {planYear}</Kicker>
-            <p style={{ fontFamily: K.fDisplay, fontSize: 22, color: K.ink, margin: '6px 0 4px' }}>
-              {title}
-            </p>
-            <p style={{ color: K.inkDim, fontSize: 14, lineHeight: 1.55, margin: 0 }}>{line}</p>
+      {mode === 'card' || mode === 'open' ? (
+        <Frame tone="umber" padding={18}>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <Kicker>{priorYear} → {planYear}</Kicker>
+              <p style={{ fontFamily: K.fDisplay, fontSize: 22, color: K.ink, margin: '6px 0 4px' }}>{title}</p>
+              <p style={{ color: K.inkDim, fontSize: 14, lineHeight: 1.55, margin: 0 }}>{line}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={remindLater} className="rounded-full px-3 py-2 text-sm hover:bg-white/5" style={{ color: K.inkDim }}>
+                {remindLabel}
+              </button>
+              <Link ref={cardLinkRef} href="/threshold" className="rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/10" style={{ color: K.ink }}>
+                {cta}
+              </Link>
+            </div>
           </div>
-          <Link ref={cardLinkRef} href="/threshold" className="rounded-full border border-white/20 px-4 py-2 text-sm hover:bg-white/10" style={{ color: K.ink }}>
-            {pending ? `Cross into ${planYear} →` : 'Set my intentions →'}
-          </Link>
-        </div>
-      </Frame>
+        </Frame>
+      ) : null}
 
       {mode === 'open' && (
         <div
@@ -102,30 +124,30 @@ export function YearThresholdInvitation({ planYear, priorYear, pending, phase, s
           aria-labelledby="threshold-invite-title"
           className="fixed inset-0 z-[95] flex items-center justify-center p-4"
           style={{ background: 'rgba(8,10,17,0.86)' }}
-          onClick={(e) => { if (e.target === e.currentTarget) close() }}
+          onClick={(e) => { if (e.target === e.currentTarget) closeToCard() }}
         >
           <div className="shell-panel w-full max-w-md space-y-5 px-7 py-9 text-center">
             <p className="shell-kicker">{priorYear} → {planYear}</p>
             <h2 id="threshold-invite-title" className="font-serif text-3xl text-bone">
-              {closed || !pending ? `${planYear} is here` : `Your ${priorYear} is closing`}
+              {lapsed ? title : closed || !pending ? `${planYear} is here` : `Your ${priorYear} is closing`}
             </h2>
             <p className="leading-relaxed text-bone-muted">
-              {line} It takes a few minutes, and nothing is built until you say so.
+              {line} {lapsed ? 'It takes a few minutes.' : 'It takes a few minutes, and nothing is built until you say so.'}
             </p>
             <div className="flex flex-col items-center gap-3 pt-1 sm:flex-row sm:justify-center">
               <Link ref={beginRef} href="/threshold" className="rounded-2xl border border-leather-400/50 bg-leather-500/35 px-6 py-3 font-medium text-bone shadow-glow hover:bg-leather-500/45">
                 Begin
               </Link>
-              <button type="button" onClick={close} className="rounded-2xl border border-white/15 px-5 py-3 text-sm text-bone-muted hover:text-bone">
-                Later
+              <button type="button" onClick={remindLater} className="rounded-2xl border border-white/15 px-5 py-3 text-sm text-bone-muted hover:text-bone">
+                {remindLabel}
               </button>
             </div>
-            <p className="text-xs text-bone-muted/70">It will wait for you on Today.</p>
+            <p className="text-xs text-bone-muted/70">Whenever you&apos;re ready sooner, it&apos;s in the sidebar.</p>
           </div>
         </div>
       )}
 
-      {mode === 'closed' && !poppedThisVisit ? children : null}
+      {mode !== 'checking' && !poppedThisVisit ? children : null}
     </>
   )
 }
