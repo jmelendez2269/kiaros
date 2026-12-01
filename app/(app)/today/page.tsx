@@ -49,6 +49,9 @@ import { SeasonBand } from '@/components/look-ahead/SeasonBand'
 import { loadLookAheadBand } from '@/lib/look-ahead/load'
 import { turnsHeadline } from '@/lib/sky-cycles/turns'
 import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodReviewAutoOpenManager'
+import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
+import { loadThresholdInvitation } from '@/lib/threshold/load'
+import { invitationPhase, todayInNewYork } from '@/lib/threshold/state'
 import { isCalendarDayEnabled } from '@/lib/feature-flags'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import type { YearEphemeris } from '@/types/blueprint'
@@ -197,6 +200,14 @@ export default async function TodayPage({
   ) ?? null
   const calendarDayEnabled = isCalendarDayEnabled()
 
+  const thresholdInvite = await loadThresholdInvitation(supabaseUserId)
+  const thresholdPhase = thresholdInvite
+    ? invitationPhase(thresholdInvite.planYear, todayInNewYork())
+    : 'closing'
+  const periodReviewAutoOpen = periodReviewPublicFlagEnabled() ? (
+    <PeriodReviewAutoOpenManager todayDate={todayDate} allowTestParams={mockAllowed} />
+  ) : null
+
   const moonDayPhase = getMoonDayPhaseForLocalDate(todayDate, timeZone)
   const moonDayNudge = moonDayPhase
     ? {
@@ -226,9 +237,19 @@ export default async function TodayPage({
 
       {/* Look backs show only for a few days after a period closes, so they lead while they are here. */}
       <PeriodReviewTodayCards todayDate={todayDate} />
-      {periodReviewPublicFlagEnabled() ? (
-        <PeriodReviewAutoOpenManager todayDate={todayDate} allowTestParams={mockAllowed} />
-      ) : null}
+      {thresholdInvite ? (
+        <YearThresholdInvitation
+          planYear={thresholdInvite.planYear}
+          priorYear={thresholdInvite.priorYear}
+          pending={thresholdInvite.pending}
+          phase={thresholdPhase}
+          storageKey={`kairos:threshold-invite:${supabaseUserId}:${thresholdInvite.planYear}${thresholdPhase === 'open' ? ':open' : ''}`}
+        >
+          {periodReviewAutoOpen}
+        </YearThresholdInvitation>
+      ) : (
+        periodReviewAutoOpen
+      )}
 
       <PageHints page="today" />
 
