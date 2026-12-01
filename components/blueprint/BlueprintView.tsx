@@ -30,6 +30,8 @@ interface BlueprintViewProps {
   /** ACCESS-02 server-enforced scope. Null/'full' renders unchanged. */
   capability?: BlueprintYearCapability | null
   calendarDayEnabled?: boolean
+  /** The year's turning points (profection year and eclipses), rendered on the server. */
+  turningPoints?: React.ReactNode
 }
 
 type Mode = 'layered' | 'list'
@@ -59,6 +61,7 @@ export function BlueprintView({
   accessState = null,
   capability = null,
   calendarDayEnabled = false,
+  turningPoints = null,
 }: BlueprintViewProps) {
   const currentMonth = new Date().getMonth() + 1
   const currentQuarter = Math.ceil(currentMonth / 3)
@@ -135,6 +138,8 @@ export function BlueprintView({
       ) : null}
 
       <YearOverview blueprint={blueprint} />
+
+      {turningPoints}
 
       {planYear === new Date().getFullYear() ? (
         <BlueprintYearStrip weeks={blueprint.weeks} planYear={planYear} today={new Date().toISOString().slice(0, 10)} />

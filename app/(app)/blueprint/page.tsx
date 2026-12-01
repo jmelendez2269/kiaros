@@ -16,6 +16,9 @@ import { isCalendarDayEnabled } from '@/lib/feature-flags'
 import { lookAheadWindowAt } from '@/lib/look-ahead/window'
 import { TurnOfYearCards } from '@/components/season/TurnOfYearCards'
 import { loadSeason } from '@/lib/season/load'
+import { blueprintYearAnchors } from '@/lib/blueprint/year-anchors'
+import { YearTurningPoints } from '@/components/blueprint/YearTurningPoints'
+import type { NatalChart } from '@/types/blueprint'
 
 const TRADITION_LABELS: Record<Tradition, string> = {
   evolutionary: 'Evolutionary Astrology',
@@ -57,7 +60,7 @@ export default async function BlueprintPage({
     appProfileUserId ? getAccessWindow(appProfileUserId) : Promise.resolve(null),
     supabase
       .from('user_profiles')
-      .select('tradition, house_system')
+      .select('tradition, house_system, natal_chart, birth_date')
       .maybeSingle(),
   ])
 
@@ -86,6 +89,18 @@ export default async function BlueprintPage({
     )
 
   const currentTradition = profile?.tradition as Tradition | null
+  // The year's eclipses and profection year, calculated from the member's chart, so existing
+  // Blueprints show them too. Year-level content, so only with full access to this year.
+  const natalChart = profile?.natal_chart && typeof profile.natal_chart === 'object' ? (profile.natal_chart as unknown as NatalChart) : null
+  const fullAccess = !loaded?.access || loaded.access.access === 'full'
+  const turningPoints = loaded && natalChart && fullAccess ? (() => {
+    try {
+      return <YearTurningPoints anchors={blueprintYearAnchors(natalChart, (profile?.birth_date as string | null) ?? null, loaded.planYear)} planYear={loaded.planYear} today={new Date().toISOString().slice(0, 10)} />
+    } catch (error) {
+      console.error('[blueprint] turning points unavailable:', error)
+      return null
+    }
+  })() : null
   const calendarDayEnabled = isCalendarDayEnabled()
 
   if (!loaded) {
@@ -191,6 +206,7 @@ export default async function BlueprintPage({
         </div>
       ) : null}
       <BlueprintView
+        turningPoints={turningPoints}
         blueprint={loaded.blueprint}
         planYear={loaded.planYear}
         accessEndsAt={accessWindow?.endsAt ?? null}

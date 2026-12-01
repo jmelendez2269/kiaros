@@ -902,6 +902,7 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 .bp-quarter { transition: box-shadow 0.4s ease, border-color 0.4s ease; }
 .bp-quarter:hover { box-shadow: 0 20px 70px -40px hsl(var(--leather-400) / 0.7); }
 .bp-current { box-shadow: 0 0 0 1px hsl(var(--leather-300) / 0.35), 0 24px 80px -44px hsl(var(--leather-400) / 0.8); }
+.bp-turn { animation: mm-fade 0.6s ease-out backwards; }
 .bp-chip { transition: box-shadow 0.25s ease; }
 .bp-chip:hover { box-shadow: 0 0 14px currentColor; }
 
@@ -1067,6 +1068,7 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
   }
 
   .bp-page > *,
+  .bp-turn,
   .bp-strip .bp-bar,
   .bp-strip .bp-now {
     animation: none !important;
