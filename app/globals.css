@@ -874,6 +874,19 @@ html[data-theme="dawn"] ::selection {
 
 .plan-howdid { animation: mm-fade 0.5s ease-out both; }
 
+/* Calendar (components/year/*): sections under the header fade in (opacity
+   only), month cells arrive across the month and light up on hover, today's
+   cell glows, the moon marks breathe and the "you wrote" mark glows. */
+div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s backwards; }
+.cal-grid .cal-cell { animation: mm-fade 0.5s ease-out backwards; transition: box-shadow 0.3s ease, background 0.3s ease; }
+.cal-grid .cal-cell:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cal-glow) 45%, transparent), inset 0 -30px 50px -40px var(--cal-glow); z-index: 1; }
+.cal-grid .cal-today { animation: mm-fade 0.5s ease-out backwards, cal-today 4s ease-in-out 0.6s infinite; z-index: 2; }
+@keyframes cal-today { 0%, 100% { box-shadow: 0 0 0 1px var(--cal-glow), 0 0 14px -4px var(--cal-glow); } 50% { box-shadow: 0 0 0 1px var(--cal-glow), 0 0 26px -2px var(--cal-glow); } }
+.cal-grid .cal-moon { animation: td-moon 6s ease-in-out infinite; }
+.cal-grid .cal-wrote { text-shadow: 0 0 8px rgba(227, 226, 237, 0.55); }
+.cal-grid .cal-wrote:hover { text-shadow: 0 0 12px rgba(227, 226, 237, 0.9); }
+.cal-view:not([aria-pressed='true']):hover { color: var(--almanac-ink, #e3e2ed) !important; background: rgb(var(--feature-rgb) / 0.12) !important; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1022,6 +1035,17 @@ html[data-theme="dawn"] ::selection {
 
   .jr-entry:hover {
     transform: none;
+  }
+
+  div:has(> .cal-head) > :not(.cal-head),
+  .cal-grid .cal-cell,
+  .cal-grid .cal-today,
+  .cal-grid .cal-moon {
+    animation: none !important;
+  }
+
+  .cal-grid .cal-today {
+    box-shadow: 0 0 0 1px var(--cal-glow);
   }
 
   .rv-river .rv-pulse,

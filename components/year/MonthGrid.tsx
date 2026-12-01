@@ -64,7 +64,7 @@ export function MonthGrid({
   const eventByDay = new Map(events.map((e) => [e.day, e]))
 
   return (
-    <div>
+    <div className="cal-grid">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 1, marginBottom: 4 }}>
         {DOW.map((d, i) => (
           <div
@@ -122,10 +122,12 @@ export function MonthGrid({
           return (
             <div
               key={i}
-              className="flex min-h-[96px] flex-col lg:min-h-[170px]"
+              className={`cal-cell flex min-h-[96px] flex-col lg:min-h-[170px]${isToday ? ' cal-today' : ''}`}
               style={{
                 ...cellStyle,
                 color: 'inherit',
+                animationDelay: `${(i * 0.012).toFixed(3)}s`,
+                ['--cal-glow' as string]: ACCENT.base,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -168,7 +170,7 @@ export function MonthGrid({
                       </span>
                     </span>
                   ) : null}
-                  {showMoon ? <MoonGlyph phase={phase} size={11} color={ACCENT.hi} /> : null}
+                  {showMoon ? <span className="cal-moon" style={{ display: 'inline-flex' }}><MoonGlyph phase={phase} size={11} color={ACCENT.hi} /></span> : null}
                 </div>
               </div>
               {event ? (
@@ -196,7 +198,7 @@ export function MonthGrid({
                 <span
                   title="Checked in"
                   aria-label="Checked in this day"
-                  style={{ position: "absolute", bottom: 10, right: 26, width: 7, height: 7, borderRadius: 999, background: ACCENT.base }}
+                  style={{ position: "absolute", bottom: 10, right: 26, width: 7, height: 7, borderRadius: 999, background: ACCENT.base, boxShadow: `0 0 8px ${ACCENT.base}` }}
                 />
               ) : null}
               {hasJournal ? (
@@ -204,7 +206,7 @@ export function MonthGrid({
                   href={`/journal?date=${iso}`}
                   title="Read what you wrote"
                   aria-label={`Read what you wrote on ${iso}`}
-                  className="grid place-items-center rounded-full transition-colors hover:bg-white/10"
+                  className="cal-wrote grid place-items-center rounded-full transition-colors hover:bg-white/10"
                   style={{
                     position: 'absolute',
                     bottom: 1,

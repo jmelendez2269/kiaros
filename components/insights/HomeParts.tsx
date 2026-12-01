@@ -136,12 +136,13 @@ export function BrightStar({ size = 46 }: { size?: number }) {
 }
 
 /** A ring that fills to a share, as the long sky band draws it. */
-export function ShareRing({ count, of, size = 56 }: { count: number; of: number; size?: number }) {
+export function ShareRing({ count, of, size = 56, feature = 'insights' }: { count: number; of: number; size?: number; /** Whose colour the ring wears. */ feature?: FeatureKey }) {
   const share = of > 0 ? Math.min(1, count / of) : 0
+  const accent = FEATURE_ACCENT[feature]
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden style={{ flex: 'none' }}>
       <circle cx={32} cy={32} r={26} fill="none" stroke={K.line} strokeWidth={2} />
-      <circle cx={32} cy={32} r={26} fill="none" stroke={ACCENT.base} strokeWidth={2.4} strokeLinecap="round" pathLength={100}
+      <circle cx={32} cy={32} r={26} fill="none" stroke={accent.base} strokeWidth={2.4} strokeLinecap="round" pathLength={100}
         strokeDasharray={`${(share * 100).toFixed(1)} 100`} transform="rotate(-90 32 32)" className="ih-fill"
         style={{ ['--lb-share' as string]: (share * 100).toFixed(1) }} />
       <text x={32} y={33} textAnchor="middle" dominantBaseline="middle" fontFamily={K.fSerif} fontSize={17} fill={K.ink}>{count}</text>
