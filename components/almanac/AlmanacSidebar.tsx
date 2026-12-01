@@ -539,7 +539,7 @@ function NavRow({
   )
 }
 
-type Crossing = { planYear: number; pending: boolean }
+type Crossing = { planYear: number; pending: boolean; lapsed: boolean }
 
 /**
  * The way into /threshold from every page while the member is invited, so a
@@ -556,7 +556,7 @@ function CrossingLink({
   pathname: string
   onNavigate?: () => void
 }) {
-  const label = `Cross into ${crossing.planYear}`
+  const label = crossing.lapsed ? `Look back at ${crossing.planYear - 1}` : `Cross into ${crossing.planYear}`
   const active = pathname.startsWith('/threshold')
   return (
     <Link
@@ -585,7 +585,11 @@ function CrossingLink({
         <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           <span style={{ fontSize: 14 }}>{label}</span>
           <span style={{ fontSize: 12, color: K.inkDim }}>
-            {crossing.pending ? 'look back, then build the year' : 'look back, set new intentions'}
+            {crossing.lapsed
+              ? `${crossing.planYear} opens when you're ready`
+              : crossing.pending
+                ? 'look back, then build the year'
+                : 'look back, set new intentions'}
           </span>
         </span>
       ) : null}

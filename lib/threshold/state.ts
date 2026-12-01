@@ -15,12 +15,27 @@ export interface ThresholdInvitation {
   priorYear: number
   /** True when no Blueprint row exists yet for planYear. */
   pending: boolean
+  /**
+   * What the member's access means for crossing:
+   * - covered: access reaches planYear; they can set intentions and build.
+   * - ending: access reaches planYear but ends before it begins and won't
+   *   renew by itself; they can build, and are offered an early renewal.
+   * - lapsed: access no longer reaches planYear; they can look back at the
+   *   closing year and are pointed to a plan for the new one.
+   */
+  access: ThresholdAccess
 }
+
+export type ThresholdAccess = 'covered' | 'ending' | 'lapsed'
 
 export interface ThresholdStateInput {
   currentPlannerYear: number
   /** Planner access covers currentPlannerYear. */
   hasAccessToCurrentYear: boolean
+  /** No access to currentPlannerYear, but the member has had planner access (it ended). */
+  lapsed?: boolean
+  /** An early renewal is on offer: access ends before currentPlannerYear begins and won't renew by itself. */
+  renewalOffered?: boolean
   /** The member finished the threshold for currentPlannerYear. */
   thresholdCompleted: boolean
   /** A ready Blueprint exists for currentPlannerYear - 1. */
@@ -41,14 +56,19 @@ export function inviteWindowEnds(planYear: number): string {
 
 export function thresholdInvitation(input: ThresholdStateInput): ThresholdInvitation | null {
   const planYear = input.currentPlannerYear
-  if (!input.hasAccessToCurrentYear) return null
   if (input.thresholdCompleted) return null
   // A new member onboarded straight into this year: nothing to cross from.
   if (!input.hadPriorYearBlueprint) return null
 
   const pending = !input.hasCurrentYearBlueprint
+  if (!input.hasAccessToCurrentYear) {
+    // Access that ended still earns the look back at the year they lived,
+    // through the crossing season only; after that the lapsed banner speaks.
+    if (!input.lapsed || input.todayET > inviteWindowEnds(planYear)) return null
+    return { planYear, priorYear: planYear - 1, pending, access: 'lapsed' }
+  }
   if (!pending && input.todayET > inviteWindowEnds(planYear)) return null
-  return { planYear, priorYear: planYear - 1, pending }
+  return { planYear, priorYear: planYear - 1, pending, access: input.renewalOffered ? 'ending' : 'covered' }
 }
 
 /**
@@ -58,7 +78,32 @@ export function thresholdInvitation(input: ThresholdStateInput): ThresholdInvita
  * still in progress, so they stay where they are and are only invited.
  */
 export function shouldSendToThreshold(invitation: ThresholdInvitation | null, todayET: string): boolean {
-  return Boolean(invitation?.pending) && Number(todayET.slice(0, 4)) >= (invitation?.planYear ?? Infinity)
+  if (!invitation?.pending || invitation.access === 'lapsed') return false
+  return Number(todayET.slice(0, 4)) >= invitation.planYear
+}
+
+/** How long "Remind me later" quiets the invitation, and how often the pop-up returns. */
+export const SNOOZE_DAYS = 7
+
+/**
+ * Device storage keys for one member, year and phase. A new phase (Jan 1)
+ * means new keys, so a December snooze never outlasts the year's close.
+ * - pop: until when the pop-up stays quiet (set each time it opens)
+ * - hide: until when the Today card stays hidden ("Remind me later")
+ */
+export function thresholdStorageKeys(profileId: string, planYear: number, phase: InvitationPhase) {
+  const base = `${profileId}:${planYear}:${phase}`
+  return { pop: `kairos:threshold-pop:${base}`, hide: `kairos:threshold-hide:${base}` }
+}
+
+/** Whether a stored "quiet until" timestamp (ms, as text) is still in the future. */
+export function stillQuiet(stored: string | null, nowMs: number): boolean {
+  const until = Number(stored)
+  return Number.isFinite(until) && until > nowMs
+}
+
+export function quietUntil(nowMs: number, days = SNOOZE_DAYS): string {
+  return String(nowMs + days * 86_400_000)
 }
 
 /**

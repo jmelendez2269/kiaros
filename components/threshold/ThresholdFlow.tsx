@@ -22,6 +22,12 @@ interface Intentions {
 
 type CarryKey = keyof Intentions
 
+/** What the member's access means for this crossing (see ThresholdAccess). */
+export type ThresholdFlowAccess =
+  | { kind: 'covered' }
+  | { kind: 'ending'; currentEndsOn: string; newStartsOn: string; newEndsOn: string; priceCents: number }
+  | { kind: 'lapsed' }
+
 interface Props {
   planYear: number
   priorYear: number
@@ -31,11 +37,14 @@ interface Props {
   saved: Intentions | null
   astroWord: { word: string; rationale: string } | null
   lookBack: ThresholdLookBack
+  access: ThresholdFlowAccess
   blueprint: { status: 'none' | 'generating' | 'ready' | 'error'; canRebuild: boolean }
 }
 
 const STEPS = ['open', 'look-back', 'carry', 'intend', 'build'] as const
-type Step = (typeof STEPS)[number]
+/** A lapsed member looks back, then is pointed to a plan: nothing to build or save yet. */
+const LAPSED_STEPS = ['open', 'look-back', 'renew'] as const
+type Step = (typeof STEPS)[number] | (typeof LAPSED_STEPS)[number]
 
 const primary =
   'rounded-2xl border border-leather-400/50 bg-leather-500/35 px-6 py-3 font-medium text-bone shadow-glow hover:bg-leather-500/45 disabled:cursor-not-allowed disabled:opacity-50'
@@ -50,11 +59,17 @@ const CARRY_LABELS: Record<CarryKey, string> = {
   release: 'What you were releasing',
 }
 
-function longDate(date: string): string {
-  return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+function longDate(date: string, withYear = false): string {
+  return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' }).format(
+    new Date(`${date}T12:00:00Z`)
+  )
 }
 
-export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, astroWord, lookBack, blueprint }: Props) {
+function usd(cents: number): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100)
+}
+
+export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, astroWord, lookBack, access, blueprint }: Props) {
   const router = useRouter()
   const ids = { word: useId(), vision: useId(), release: useId() }
   const [step, setStep] = useState<Step>('open')
@@ -63,8 +78,10 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
 
+  const lapsed = access.kind === 'lapsed'
+  const steps: readonly Step[] = lapsed ? LAPSED_STEPS : STEPS
   const priorItems = (Object.keys(CARRY_LABELS) as CarryKey[]).filter((k) => prior[k])
-  const stepIndex = STEPS.indexOf(step)
+  const stepIndex = steps.indexOf(step)
   const go = (next: Step) => {
     setError('')
     setStep(next)
@@ -88,6 +105,25 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
       })
     }
     go('intend')
+  }
+
+  /** Early renewal: Stripe Checkout for a year that starts the day the current one ends. */
+  async function renew() {
+    setBusy('renew')
+    setError('')
+    try {
+      const res = await fetch('/api/billing/renew', { method: 'POST' })
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      if (!res.ok || !data.url) {
+        setError(data.error ?? "Checkout couldn't start right now. Please try again.")
+        setBusy(null)
+        return
+      }
+      window.location.assign(data.url)
+    } catch {
+      setError("Couldn't reach the server. Check your connection and try again.")
+      setBusy(null)
+    }
   }
 
   async function submit(action: 'generate' | 'rebuild' | 'keep', withIntentions: boolean) {
@@ -126,8 +162,8 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
     <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:py-14">
       <header className="flex items-center justify-between gap-4">
         <p className="shell-kicker">{priorYear} → {planYear}</p>
-        <ol className="flex items-center gap-1.5" aria-label={`Step ${stepIndex + 1} of ${STEPS.length}`}>
-          {STEPS.map((s, i) => (
+        <ol className="flex items-center gap-1.5" aria-label={`Step ${stepIndex + 1} of ${steps.length}`}>
+          {steps.map((s, i) => (
             <li key={s} aria-hidden className={`h-1.5 rounded-full transition-all duration-300 ${i === stepIndex ? 'w-5 bg-leather-400' : i < stepIndex ? 'w-1.5 bg-leather-400/60' : 'w-1.5 bg-stone-600'}`} />
           ))}
         </ol>
@@ -139,19 +175,20 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
             {displayName ? `${displayName}, your` : 'Your'} {priorYear} is closing
           </h1>
           <p className="mx-auto max-w-lg leading-relaxed text-bone-muted">
-            Before {planYear} is mapped, take a few minutes with the year you lived. Look back at it, choose what comes with you,
-            and set the intentions your {planYear} Blueprint will be shaped around.
+            {lapsed
+              ? `Take a few minutes with the year you lived. Everything from ${priorYear} stays yours to read, and ${planYear} is here whenever you're ready for it.`
+              : `Before ${planYear} is mapped, take a few minutes with the year you lived. Look back at it, choose what comes with you, and set the intentions your ${planYear} Blueprint will be shaped around.`}
           </p>
           <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row sm:justify-center">
             <button type="button" className={primary} onClick={() => go('look-back')}>Begin</button>
-            {blueprint.status === 'none' && (
+            {!lapsed && blueprint.status === 'none' && (
               <button type="button" className={secondary} disabled={busy !== null} onClick={() => submit('generate', false)}>
                 {busy === 'generate-as-is' ? 'Starting…' : `Build ${planYear} with my ${priorYear} intentions`}
               </button>
             )}
             <Link href="/today" className={secondary}>Not now</Link>
           </div>
-          {blueprint.status === 'none' && (
+          {!lapsed && blueprint.status === 'none' && (
             <p className="text-xs text-bone-muted/70">Nothing is built until you choose to. Everything from {priorYear} stays where it is.</p>
           )}
           {error && <p role="alert" className="rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{error}</p>}
@@ -194,7 +231,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
           )}
           <nav className="flex justify-between gap-3">
             <button type="button" className={secondary} onClick={() => go('open')}>← Back</button>
-            <button type="button" className={primary} onClick={() => go('carry')}>Continue</button>
+            <button type="button" className={primary} onClick={() => go(lapsed ? 'renew' : 'carry')}>Continue</button>
           </nav>
         </section>
       )}
@@ -289,6 +326,32 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
         </section>
       )}
 
+      {step === 'renew' && (
+        <section className="space-y-6">
+          <div className="shell-panel space-y-5 px-6 py-8 sm:px-10">
+            <div>
+              <p className="shell-kicker">When you&apos;re ready</p>
+              <h2 className="mt-2 font-serif text-3xl text-bone">Into {planYear}</h2>
+            </div>
+            <p className="leading-relaxed text-bone-muted">
+              Your access has ended, so {planYear} isn&apos;t open yet. Your {priorYear} stays yours to read: your journal, your
+              patterns and your saved conversations, all where you left them.
+            </p>
+            <p className="leading-relaxed text-bone-muted">
+              Choosing a plan opens {planYear}. Then come back here to choose what you carry, set your intentions, and build your{' '}
+              {planYear} Blueprint around them.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/pricing" className={primary}>See plans for {planYear} →</Link>
+              <Link href="/today" className={secondary}>Back to Today</Link>
+            </div>
+          </div>
+          <nav className="flex justify-start">
+            <button type="button" className={secondary} onClick={() => go('look-back')}>← Back</button>
+          </nav>
+        </section>
+      )}
+
       {step === 'build' && (
         <section className="space-y-6">
           <div className="shell-panel space-y-6 px-6 py-8 sm:px-10">
@@ -325,6 +388,20 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
                   ? `You can build a new version from the intentions above${blueprint.status === 'ready' ? '; the current one stays in place until the new one is ready' : ''}. You can rebuild once a year.`
                   : `It has already been rebuilt once this year, so your intentions will be saved and read by Stelloquy and your month briefs.`}
               </p>
+            )}
+
+            {access.kind === 'ending' && (
+              <div className="space-y-3 rounded-2xl border border-white/10 bg-stone-950/40 p-5">
+                <p className="text-[11px] uppercase tracking-[0.18em] text-bone-muted/70">Your access</p>
+                <p className="leading-relaxed text-bone-muted">
+                  Your access ends {longDate(access.currentEndsOn, true)}, before {planYear} begins. Anything you build now is yours
+                  to read for as long as it runs. Renewing costs you no days: your new year starts{' '}
+                  {longDate(access.newStartsOn, true)} and runs to {longDate(access.newEndsOn, true)}, {usd(access.priceCents)} for the year.
+                </p>
+                <button type="button" className={secondary} disabled={busy !== null} onClick={renew}>
+                  {busy === 'renew' ? 'Opening checkout…' : `Renew for ${planYear} →`}
+                </button>
+              </div>
             )}
 
             {error && <p role="alert" className="rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{error}</p>}
