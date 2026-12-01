@@ -6,6 +6,10 @@ import type { HomeSkyPattern } from '@/lib/insights/home'
 import { firstPatternProgress, layoutNewMemberSky } from '@/lib/insights/new-member-sky'
 import { patternGlyph, patternTitle } from '@/lib/insights/pattern-sky'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
 const mono = { fontFamily: K.fMono, fontSize: 12, letterSpacing: 1.5 } as const
@@ -59,13 +63,13 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
           <polyline points="560,120 610,80 665,110 705,70" fill="none" stroke={K.ink} strokeOpacity={0.16} strokeDasharray="2 5" />
           <polyline points="760,230 815,265 875,225 925,260" fill="none" stroke={K.ink} strokeOpacity={0.16} strokeDasharray="2 5" />
           {first ? (
-            <polyline points={[...layout.shared, ...layout.ghosts].map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={K.copper} strokeOpacity={0.45} strokeDasharray="2 5" />
+            <polyline points={[...layout.shared, ...layout.ghosts].map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={ACCENT.base} strokeOpacity={0.45} strokeDasharray="2 5" />
           ) : null}
-          {layout.ghosts.map((p, i) => <circle key={`g${i}`} cx={p.x} cy={p.y} r={3} fill="none" stroke={K.copper} strokeOpacity={0.6} />)}
+          {layout.ghosts.map((p, i) => <circle key={`g${i}`} cx={p.x} cy={p.y} r={3} fill="none" stroke={ACCENT.base} strokeOpacity={0.6} />)}
           {layout.shared.map((p, i) => (
             <g key={`s${i}`}>
-              {i === 0 ? <circle cx={p.x} cy={p.y} r={60} fill={K.copper} opacity={0.1} /> : null}
-              {i === layout.shared.length - 1 ? <circle cx={p.x} cy={p.y} r={10} fill="none" stroke={K.copperHi} strokeOpacity={0.6} /> : null}
+              {i === 0 ? <circle cx={p.x} cy={p.y} r={60} fill={ACCENT.base} opacity={0.1} /> : null}
+              {i === layout.shared.length - 1 ? <circle cx={p.x} cy={p.y} r={10} fill="none" stroke={ACCENT.hi} strokeOpacity={0.6} /> : null}
               <circle cx={p.x} cy={p.y} r={4.6} fill={K.ink} />
             </g>
           ))}
@@ -82,7 +86,7 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
       <div className="grid gap-4 md:grid-cols-3">
         {items.map((item) => (
           <section key={item.kicker} className="flex flex-col gap-2 rounded-2xl p-5" style={card}>
-            <Kicker color={K.violetDim}>{item.kicker}</Kicker>
+            <Kicker color={ACCENT.hi}>{item.kicker}</Kicker>
             <p style={{ ...serif, margin: 0, fontSize: 21, lineHeight: 1.3 }}>{item.title}</p>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>{item.body}</p>
             {item.progress ? (
@@ -96,7 +100,7 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
               </div>
             ) : null}
             {'href' in item ? (
-              <Link href={item.href as string} className="mt-1 self-start text-sm underline underline-offset-4" style={{ color: K.copperHi }}>{item.cta} →</Link>
+              <Link href={item.href as string} className="mt-1 self-start text-sm underline underline-offset-4" style={{ color: ACCENT.hi }}>{item.cta} →</Link>
             ) : null}
           </section>
         ))}

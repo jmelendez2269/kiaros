@@ -2,6 +2,10 @@ import Link from 'next/link'
 import { K } from '@/components/almanac'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { checkInRhythms, phaseOverview, type CheckInRow } from '@/lib/insights/check-in-rhythms'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
 
@@ -49,7 +53,7 @@ export async function CheckInRhythms() {
               {p.energy === null ? (
                 <div style={{ width: '100%', height: 2, borderTop: `1px dashed ${K.inkSoft}` }} />
               ) : (
-                <div style={{ width: '45%', height: `${(p.energy / 5) * 100}%`, borderRadius: '3px 3px 0 0', background: K.copper }} />
+                <div style={{ width: '45%', height: `${(p.energy / 5) * 100}%`, borderRadius: '3px 3px 0 0', background: ACCENT.base }} />
               )}
             </div>
             <span style={{ fontSize: 13.5 }}>{p.phase}</span>
@@ -61,7 +65,7 @@ export async function CheckInRhythms() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-1.5" style={{ ...mono, fontSize: 11, color: K.ink }}>
-          <span aria-hidden style={{ width: 10, height: 10, background: K.copper }} />Energy · a phase fills in after a few check-ins
+          <span aria-hidden style={{ width: 10, height: 10, background: ACCENT.base }} />Energy · a phase fills in after a few check-ins
         </span>
         <Link href="/today" style={{ ...mono, color: K.stelloBlueSoft, textDecoration: 'none' }}>Check in on today →</Link>
       </div>

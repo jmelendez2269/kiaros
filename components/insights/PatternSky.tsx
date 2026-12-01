@@ -7,6 +7,10 @@ import {
   TYPE_COLOR,
   yearFraction,
 } from '@/lib/insights/pattern-sky'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export interface SkyPattern {
   id: string
@@ -51,7 +55,7 @@ export function PatternConstellations({ patterns, hrefBase = '' }: { patterns: S
         {starfield(W, H, 110).map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={K.ink} opacity={s.o} />)}
         {shown.map(p => {
           const { stars } = layout[p.id]
-          const color = TYPE_COLOR[p.type] ?? K.copper
+          const color = TYPE_COLOR[p.type] ?? ACCENT.base
           const dated = [...p.dates].sort().slice(-stars.length)
           const minX = Math.min(...stars.map(s => s.x)), minY = Math.min(...stars.map(s => s.y))
           const labelX = Math.max(8, Math.min(minX - 6, W - 230)), labelY = Math.max(22, minY - 30)
@@ -134,7 +138,7 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
   return (
     <div className="space-y-2">
       <div className="hidden grid-cols-[minmax(0,220px)_1fr_40px] items-end gap-4 sm:grid">
-        <StripLegend color={K.copper} />
+        <StripLegend color={ACCENT.base} />
         <div className="grid grid-cols-12" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', color: K.inkDim }}>
           {MONTHS.map(m => <span key={m}>{m.toUpperCase()}</span>)}
         </div>
@@ -142,7 +146,7 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
       </div>
       <ul className="divide-y" style={{ listStyle: 'none', padding: 0, margin: 0, borderColor: K.line }}>
         {patterns.map(p => {
-          const color = TYPE_COLOR[p.type] ?? K.copper
+          const color = TYPE_COLOR[p.type] ?? ACCENT.base
           return (
             <li key={p.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,220px)_1fr_40px] sm:items-center sm:gap-4" style={{ borderColor: K.line }}>
               <a href={`#pattern-${p.id}`} className="flex min-w-0 items-center gap-3" style={{ color: K.ink }}>

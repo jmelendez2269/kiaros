@@ -17,6 +17,10 @@ import {
   type ChartNode,
   type PlacedStar,
 } from '@/lib/insights/star-chart'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 type Range = '30d' | 'quarter' | 'year'
 type MapData = { nodes: ChartNode[]; edges: ChartEdge[]; captureCount: number; excerpts?: Record<string, { date: string; whose: 'member' | 'stelloquy'; text: string }> }
@@ -140,7 +144,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
           {selected ? (
             <aside className="flex flex-col gap-4 p-6 lg:border-l" style={{ borderColor: K.line, background: K.bg2 }} aria-live="polite">
               <div>
-                <Kicker color={K.violetDim}>{selected.id === brightest?.id ? 'Brightest star' : KIND_META[selected.kind].label}</Kicker>
+                <Kicker color={ACCENT.hi}>{selected.id === brightest?.id ? 'Brightest star' : KIND_META[selected.kind].label}</Kicker>
                 <h2 style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontSize: 32, fontWeight: 500, lineHeight: 1.1 }}>{selected.label}</h2>
                 <p style={{ margin: '6px 0 0', fontSize: 13.5, color: K.inkDim }}>Magnitude {selected.magnitude} · in {selected.count} of {data.captureCount} captures</p>
               </div>
@@ -201,7 +205,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                 )
               })()}
               <div className="mt-auto grid gap-2">
-                <button type="button" className="rounded-full px-5 py-2.5 text-sm" style={{ background: `${K.copper}26`, border: `1px solid ${K.copper}66`, color: K.ink }}
+                <button type="button" className="rounded-full px-5 py-2.5 text-sm" style={{ background: `${ACCENT.base}26`, border: `1px solid ${ACCENT.base}66`, color: K.ink }}
                   onClick={() => openWith(`In my saved Stelloquy conversations, "${selected.label}" (${KIND_META[selected.kind].label.toLowerCase()}) comes up in ${selected.count} of ${data.captureCount}${lines.length ? `, most often alongside ${lines.slice(0, 3).map(l => byId.get(l.other)!.label).join(', ')}` : ''}. What do you notice about it?`)}>
                   Ask Stelloquy about {selected.label} →
                 </button>

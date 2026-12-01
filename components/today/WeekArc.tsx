@@ -2,6 +2,10 @@ import Link from 'next/link'
 import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { weekArcHref } from '@/lib/calendar/calendar-day-routes'
 import type { EnergyType, WeekBlueprint } from '@/types/blueprint'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 interface Props {
   weeks: WeekBlueprint[]
@@ -13,7 +17,7 @@ interface Props {
 const RADIUS = 3
 
 const ENERGY_TONE: Record<EnergyType, string> = {
-  push: K.copper,
+  push: ACCENT.base,
   initiate: K.ember,
   reflect: K.plum,
   rest: K.sage,

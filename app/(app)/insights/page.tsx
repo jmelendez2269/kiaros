@@ -36,6 +36,10 @@ import {
 } from '@/lib/today/mock-today-date'
 import { BRAND } from '@/lib/brand'
 import { PageHints } from '@/components/tour/PageHints'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Insights — ${BRAND.product}`,
@@ -184,7 +188,7 @@ export default async function InsightsHomePage({
                 <ul className="grid gap-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                   {home.overhead.map((p) => (
                     <li key={p.label} className="flex items-baseline gap-3">
-                      <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 18, width: 34, textAlign: 'center', color: K.violetDim, flex: 'none' }}>{p.glyph}</span>
+                      <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 18, width: 34, textAlign: 'center', color: ACCENT.hi, flex: 'none' }}>{p.glyph}</span>
                       <span style={{ ...serif, fontSize: 19 }}>{p.label}</span>
                       <span style={{ fontSize: 13, color: K.inkDim }}>{timesWritten(p.entries)}</span>
                     </li>

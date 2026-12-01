@@ -4,6 +4,10 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { K } from "@/components/almanac/tokens";
 import { BRAND } from "@/lib/brand";
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.self
 
 const STEPS = [
   { key: 'analyzing', label: 'Analyzing your prompt' },
@@ -239,7 +243,7 @@ export default function CurriculumSetupPage() {
               fontSize: 11,
               letterSpacing: "0.22em",
               textTransform: "uppercase",
-              color: K.copper,
+              color: ACCENT.base,
               marginBottom: 10,
             }}
           >
@@ -299,7 +303,7 @@ export default function CurriculumSetupPage() {
                 fontSize: 10,
                 letterSpacing: "0.18em",
                 textTransform: "uppercase",
-                color: K.copper,
+                color: ACCENT.base,
                 marginBottom: 2,
               }}
             >
@@ -319,8 +323,8 @@ export default function CurriculumSetupPage() {
                         width: 10,
                         height: 10,
                         borderRadius: "50%",
-                        background: isDone || isActive ? K.copper : "transparent",
-                        border: `2px solid ${isDone || isActive ? K.copper : K.line}`,
+                        background: isDone || isActive ? ACCENT.base : "transparent",
+                        border: `2px solid ${isDone || isActive ? ACCENT.base : K.line}`,
                         opacity: isPending ? 0.35 : 1,
                         animation: isActive ? "kiaros-dot-pulse 1.4s ease-in-out infinite" : "none",
                       }}
@@ -363,8 +367,8 @@ export default function CurriculumSetupPage() {
             style={{
               padding: "13px 20px",
               borderRadius: 14,
-              border: `1px solid ${K.copper}88`,
-              background: `${K.copper}22`,
+              border: `1px solid ${ACCENT.base}88`,
+              background: `${ACCENT.base}22`,
               color: K.ink,
               fontFamily: K.fBody,
               fontSize: 15,

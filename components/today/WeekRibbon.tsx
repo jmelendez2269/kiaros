@@ -1,5 +1,9 @@
 import { FEATURE_TONE, K, Kicker, MoonGlyph } from '@/components/almanac'
 import type { TodayContext } from '@/lib/today/get-today-context'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 interface Props {
   week: TodayContext['week']
@@ -66,9 +70,9 @@ export function WeekRibbon({ week }: Props) {
             <div
               key={day.date}
               style={{
-                border: `1px solid ${day.isToday ? K.copper : K.line}`,
+                border: `1px solid ${day.isToday ? ACCENT.base : K.line}`,
                 background: day.isToday
-                  ? `linear-gradient(180deg, ${K.copper}28, ${K.bg3})`
+                  ? `linear-gradient(180deg, ${ACCENT.base}28, ${K.bg3})`
                   : K.bg3,
                 borderRadius: 10,
                 padding: '10px 8px',
@@ -102,13 +106,13 @@ export function WeekRibbon({ week }: Props) {
               <MoonGlyph
                 phase={day.moonIllumination}
                 size={16}
-                color={hot ? K.copperHi : K.inkDim}
+                color={hot ? ACCENT.hi : K.inkDim}
               />
               <div
                 style={{
                   fontFamily: K.fBody,
                   fontSize: 12,
-                  color: day.isToday ? K.copperHi : K.inkDim,
+                  color: day.isToday ? ACCENT.hi : K.inkDim,
                   fontStyle: 'italic',
                 }}
               >

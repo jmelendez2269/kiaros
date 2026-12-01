@@ -11,6 +11,10 @@ import { AskStelloquyButton } from './AskStelloquyButton'
 import { PatternBackdrop } from './PatternBackdrop'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { monthLabel, monthReviewHref } from '@/lib/insights/star-chart'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export type PatternRow = Pick<
   Tables<'user_pattern_insights'>,
@@ -196,7 +200,7 @@ function FeaturedPattern({
   return (
     <article id={`pattern-${pattern.id}`} className="flex scroll-mt-24 flex-wrap gap-7 rounded-2xl p-6" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
       <div className="grid min-w-0 flex-[3_1_380px] content-start gap-3">
-        <p className="channel-kicker" style={{ color: K.copperHi }}>{TYPE_LABEL[pattern.pattern_type as PatternType] ?? 'Pattern'}</p>
+        <p className="channel-kicker" style={{ color: ACCENT.hi }}>{TYPE_LABEL[pattern.pattern_type as PatternType] ?? 'Pattern'}</p>
         <h3 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 30, lineHeight: 1.12 }}>
           {patternGlyph(pattern.pattern_type, pattern.pattern_key)} {title}
         </h3>
@@ -339,7 +343,7 @@ export function PatternInsights({
         </p>
         {backdrop.length > 0 ? <div className="mx-auto mt-8 max-w-xl text-left"><PatternBackdrop backdrop={backdrop} /></div> : null}
         <section aria-label={`Every pattern across ${strip.year}`} className="mx-auto mt-8 max-w-xl rounded-2xl p-5 text-left" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
-          <p className="channel-kicker mb-2" style={{ color: K.violetDim }}>Every pattern across {strip.year}</p>
+          <p className="channel-kicker mb-2" style={{ color: ACCENT.hi }}>Every pattern across {strip.year}</p>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
             Each pattern will get its own row here: a soft band for when that sky is overhead, and a bright mark for each day you wrote under it.
           </p>
@@ -410,7 +414,7 @@ export function PatternInsights({
       ) : null}
 
       <section aria-label={`Every pattern across ${strip.year}`} className="rounded-2xl p-6" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
-        <p className="channel-kicker mb-3" style={{ color: K.violetDim }}>Every pattern across {strip.year}</p>
+        <p className="channel-kicker mb-3" style={{ color: ACCENT.hi }}>Every pattern across {strip.year}</p>
         <PatternYearStrips patterns={skyPatterns} year={strip.year} today={strip.today} skyDaysByPatternId={skyDaysByPatternId} />
       </section>
     </div>

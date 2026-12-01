@@ -5,6 +5,10 @@ import { addDays } from '@/lib/reflections/periods'
 import { reflectionLine } from '@/lib/reflections/report-line'
 import { hasReflectionAccess, memberSince } from '@/lib/reflections/service'
 import { firstSentence, lastWeekOnToday, weekRangeLabel, weekReflectionHref } from '@/lib/reviews/year-timeline'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 /**
  * Today: a quiet pointer to last week's reflection at the start of a new
@@ -55,7 +59,7 @@ export async function LastWeekTodayCard({ todayDate, profileId }: { todayDate: s
       <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 22, lineHeight: 1.3 }}>
         {line ? firstSentence(line, 180) : 'A look back at the sky you moved through, with whatever you shared woven in.'}
       </span>
-      <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.copperHi }}>
+      <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: ACCENT.hi }}>
         {line ? 'Read last week →' : 'Look back on last week →'}
       </span>
     </Link>

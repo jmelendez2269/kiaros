@@ -6,6 +6,8 @@ import { createAdminSupabase } from '@/lib/supabase/admin'
 import { MobileNavOpenProvider } from '@/components/app/MobileNavOpenContext'
 import { AlmanacSidebar } from '@/components/almanac/AlmanacSidebar'
 import { FeatureToneScope } from '@/components/almanac/FeatureToneScope'
+import { featureAccentVars } from '@/components/almanac/feature-tones'
+import type { CSSProperties } from 'react'
 import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
 import { TourOverlay } from '@/components/tour/TourOverlay'
@@ -260,13 +262,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </FeatureToneScope>
           </div>
         </div>
-        <StelloquyShell
-          today={new Date().toLocaleDateString('en-US', {
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-          })}
-        />
+        {/* The Stelloquy panel floats over every page in its own blue. */}
+        <div style={{ display: 'contents', ...(featureAccentVars('stelloquy') as CSSProperties) }}>
+          <StelloquyShell
+            today={new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          />
+        </div>
         <TourOverlay />
         {!iaOverlaysEnabled && showPatternDiscovery ? (
           <PatternDiscoveryNotifier scope={profile.id} initialPatternIds={initialPatternIds} />

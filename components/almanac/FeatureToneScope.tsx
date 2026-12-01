@@ -2,12 +2,12 @@
 
 import type { CSSProperties, ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
-import { FEATURE_TONE, featureForPath, hexToRgbTriple } from './feature-tones'
+import { FEATURE_TONE, featureAccentVars, featureForPath } from './feature-tones'
 
 /**
  * The app's <main>. Sets the current section's feature colour as
- * --feature-tone / --feature-rgb (Tailwind: text-feature, border-feature/40)
- * and lays a soft wash of it across the top of the page, so each part of
+ * --feature-tone / --feature-rgb (Tailwind: text-feature, border-feature/40),
+ * recolours the shared accent to match, and lays a soft wash of it across the top of the page, so each part of
  * Kiaros reads as its own place.
  */
 export function FeatureToneScope({
@@ -25,9 +25,9 @@ export function FeatureToneScope({
   const feature = featureForPath(pathname, { calendarDayEnabled, goalsIaEnabled })
   const tone = feature ? FEATURE_TONE[feature] : null
 
-  const style = tone
-    ? ({ '--feature-tone': tone, '--feature-rgb': hexToRgbTriple(tone) } as CSSProperties)
-    : undefined
+  // Re-points the violet accent (Tailwind leather-*, accent, ring and the
+  // almanac copper/brick/violet vars) at this section's hue.
+  const style = feature ? (featureAccentVars(feature) as CSSProperties) : undefined
 
   return (
     <main className={className} data-feature={feature ?? undefined} style={{ position: 'relative', ...style }}>

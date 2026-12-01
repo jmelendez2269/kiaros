@@ -2,6 +2,10 @@
 
 import { useState, type ReactNode } from 'react'
 import { K } from '@/components/almanac'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 type TabKey = 'patterns' | 'map' | 'journal' | 'captures'
 
@@ -46,7 +50,7 @@ export function InsightsTabs({ counts, patterns, map, journal, captures }: Insig
               aria-selected={on}
               aria-controls={`insights-panel-${tab.key}`}
               onClick={() => setActive(tab.key)}
-              style={{ minHeight: 44, padding: '0 18px', borderRadius: 999, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? `${K.copper}66` : 'transparent'}`, background: on ? `${K.copper}1a` : 'transparent', color: on ? K.ink : K.inkDim }}
+              style={{ minHeight: 44, padding: '0 18px', borderRadius: 999, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? `${ACCENT.base}66` : 'transparent'}`, background: on ? `${ACCENT.base}1a` : 'transparent', color: on ? K.ink : K.inkDim }}
             >
               {tab.label}
               {typeof count === 'number' && count > 0 ? <span style={{ marginLeft: 6, opacity: 0.7 }}>· {count}</span> : null}

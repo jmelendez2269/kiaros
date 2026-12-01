@@ -9,5 +9,6 @@ export { EphemerisWheel } from "./EphemerisWheel";
 export type { Aspect, PlanetMap } from "./EphemerisWheel";
 export { K, GLYPH } from "./tokens";
 export type { GlyphKey, AspectKind } from "./tokens";
-export { FEATURE_TONE, featureForPath, isInsightsPath } from "./feature-tones";
+export { FEATURE_ACCENT, FEATURE_TONE, featureForPath, isInsightsPath } from "./feature-tones";
+export type { FeatureAccent } from "./feature-tones";
 export type { FeatureKey } from "./feature-tones";

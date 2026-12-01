@@ -3,6 +3,10 @@ import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { ContinueWithJournal } from '@/components/today/ContinueWithJournal'
 import { ContinueWithStelloquy } from '@/components/today/ContinueWithStelloquy'
 import type { TodayIntentionResult } from '@/lib/today/get-today-intention'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.blueprint
 
 interface Props {
   result: TodayIntentionResult
@@ -40,7 +44,7 @@ export function TodayIntention({ result }: Props) {
             marginTop: 12,
             fontFamily: K.fMono,
             fontSize: 11.5,
-            color: K.copperHi,
+            color: ACCENT.hi,
             letterSpacing: '0.16em',
             textTransform: 'uppercase',
             textDecoration: 'none',
@@ -114,7 +118,7 @@ export function TodayIntention({ result }: Props) {
             lineHeight: 1.55,
           }}
         >
-          <span style={{ color: K.copperHi, fontStyle: 'italic' }}>Theme — </span>
+          <span style={{ color: ACCENT.hi, fontStyle: 'italic' }}>Theme — </span>
           {theme}
         </div>
       ) : null}
