@@ -33,7 +33,7 @@ equal(knownCalculation.placements.length, 9, "production calculation contains al
 ok(knownCalculation.angles.ascendantSign, "known-time production calculation includes an Ascendant");
 ok(knownCalculation.angles.midheavenSign, "known-time production calculation includes a Midheaven");
 ok(knownCalculation.aspects.length > 0, "production calculation derives natal aspects");
-ok(knownCalculation.provenance.chartFingerprint.startsWith("sha256:"), "production calculation records a chart fingerprint");
+ok(/^[a-f0-9]{64}$/.test(knownCalculation.provenance.chartFingerprint), "production calculation records a bare-hex chart fingerprint");
 ok(knownCalculation.placements.some((placement) => placement.retrograde), "production calculation derives natal retrogrades");
 
 const unknownCalculation = buildProductionAnchorCalculation({ ...knownBirth, time: null, timeUnknown: true });
