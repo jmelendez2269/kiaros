@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse, after } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { runBlueprintGeneration } from "@/lib/ai/blueprint-generator";
+import { validTimezone } from "@/lib/reflections/periods";
 import { requireActivePlannerAccess } from "@/lib/commerce/access";
 import { 
   resolveUserAccess, 
@@ -40,8 +41,14 @@ export async function POST(request: Request) {
 
     // Parse optional planYear from request body
     let requestedYear: number | undefined;
+    // The browser's timezone, from onboarding. Only seeds reflections; an
+    // unrecognised value is dropped rather than failing generation.
+    let localTimezone: string | undefined;
     try {
       const body = await request.json();
+      if (typeof body.localTimezone === "string" && validTimezone(body.localTimezone)) {
+        localTimezone = body.localTimezone;
+      }
       if (body.planYear !== undefined) {
         // Validate that planYear is an integer
         const parsed = Number(body.planYear);
@@ -161,6 +168,7 @@ export async function POST(request: Request) {
         blueprintId: blueprint.id,
         userId: profile.id,
         planYear: plan_year,
+        localTimezone,
       })
     );
 

@@ -42,22 +42,22 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-interface NominatimResult {
-  place_id: number;
-  display_name: string;
-  lat: string;
-  lon: string;
-  address: {
-    city?: string;
-    town?: string;
-    village?: string;
-    municipality?: string;
-    state?: string;
-    province?: string;
-    region?: string;
-    country?: string;
-  };
+interface PlaceResult {
+  id: number;
+  city: string;
+  state: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  /** The birthplace's own IANA timezone, from the place search. */
+  timezone: string;
 }
+
+/**
+ * Saved drafts from before birth_tz came from the birthplace hold the browser's
+ * timezone. Only drafts carrying this marker have their place restored.
+ */
+const PLACE_TZ_MARKER = "birth_tz_from_place";
 
 const BASE_INPUT_CLASS =
   "w-full rounded-xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone placeholder:text-bone-muted/45";
@@ -67,8 +67,8 @@ export default function OnboardingBirthPage() {
   const router = useRouter();
   const ia5 = iaOnboarding5FlagEnabled(process.env.NEXT_PUBLIC_IA_ONBOARDING5);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<NominatimResult[]>([]);
-  const [selected, setSelected] = useState<NominatimResult | null>(null);
+  const [results, setResults] = useState<PlaceResult[]>([]);
+  const [selected, setSelected] = useState<PlaceResult | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -118,15 +118,25 @@ export default function OnboardingBirthPage() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return;
     try {
-      const data = JSON.parse(saved) as Partial<FormValues>;
+      const data = JSON.parse(saved) as Partial<FormValues> & { [PLACE_TZ_MARKER]?: boolean };
+      const placeFields: Array<keyof FormValues> = [
+        "birth_city",
+        "birth_state",
+        "birth_country",
+        "birth_lat",
+        "birth_lng",
+        "birth_tz",
+      ];
+      const placeTrusted = data[PLACE_TZ_MARKER] === true && Boolean(data.birth_tz);
       (Object.keys(data) as Array<keyof FormValues>).forEach((k) => {
-        if (data[k] !== undefined) setValue(k, data[k] as never);
+        if (!placeTrusted && placeFields.includes(k)) return;
+        if (k in schema.shape && data[k] !== undefined) setValue(k, data[k] as never);
       });
-      if (data.birth_city) {
+      if (placeTrusted && data.birth_city) {
         setQuery(
           `${data.birth_city}${data.birth_state ? `, ${data.birth_state}` : ""}, ${data.birth_country ?? ""}`
         );
-        setSelected({} as NominatimResult);
+        setSelected({} as PlaceResult);
       }
     } catch {}
   }, [setValue]);
@@ -143,14 +153,11 @@ export default function OnboardingBirthPage() {
         setSearchError(false);
         const res = await fetch(`/api/geocode?q=${encodeURIComponent(value)}`);
         if (!res.ok) throw new Error("Search failed");
-        const data: NominatimResult[] = await res.json();
-        const filtered = data.filter(
-          (r) => r.address.city || r.address.town || r.address.village || r.address.municipality
-        );
-        setResults(filtered);
-        if (filtered.length === 0 && data.length > 0) {
-          setResults(data.slice(0, 6));
-        }
+        const data = (await res.json()) as
+          | { success: true; places: PlaceResult[] }
+          | { success: false; error: string };
+        if (!data.success) throw new Error(data.error);
+        setResults(data.places);
       } catch {
         setResults([]);
         setSearchError(true);
@@ -160,22 +167,16 @@ export default function OnboardingBirthPage() {
     }, 350);
   }, []);
 
-  const handleSelect = (result: NominatimResult) => {
-    const city =
-      result.address.city ||
-      result.address.town ||
-      result.address.village ||
-      result.address.municipality ||
-      "";
-    const state = result.address.state || result.address.province || result.address.region || "";
-    const country = result.address.country || "";
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const handleSelect = (result: PlaceResult) => {
+    const { city, state, country } = result;
     setValue("birth_city", city, { shouldValidate: true });
     setValue("birth_state", state);
     setValue("birth_country", country, { shouldValidate: true });
-    setValue("birth_lat", parseFloat(result.lat), { shouldValidate: true });
-    setValue("birth_lng", parseFloat(result.lon), { shouldValidate: true });
-    setValue("birth_tz", tz);
+    setValue("birth_lat", result.latitude, { shouldValidate: true });
+    setValue("birth_lng", result.longitude, { shouldValidate: true });
+    // The birthplace's timezone, never the browser's: someone born in Lagos
+    // who now lives in London needs Africa/Lagos for their houses and angles.
+    setValue("birth_tz", result.timezone);
     setSelected(result);
     setQuery(`${city}${state ? `, ${state}` : ""}, ${country}`);
     setResults([]);
@@ -190,11 +191,12 @@ export default function OnboardingBirthPage() {
     setValue("birth_country", "");
     setValue("birth_lat", undefined as unknown as number);
     setValue("birth_lng", undefined as unknown as number);
+    setValue("birth_tz", undefined);
   };
 
   const onSubmit = async (values: FormValues) => {
     if (values.birth_time_unknown) values.birth_time = undefined;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...values, [PLACE_TZ_MARKER]: true }));
 
     const res = await fetch("/api/profile", {
       method: "PATCH",
@@ -390,16 +392,9 @@ export default function OnboardingBirthPage() {
             {results.length > 0 && (
               <ul className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-border/80 bg-stone-900 shadow-panel">
                 {results.map((result) => {
-                  const city =
-                    result.address.city ||
-                    result.address.town ||
-                    result.address.village ||
-                    result.address.municipality ||
-                    "";
-                  const state = result.address.state || result.address.province || result.address.region || "";
-                  const country = result.address.country || "";
+                  const { city, state, country } = result;
                   return (
-                    <li key={result.place_id}>
+                    <li key={result.id}>
                       <button
                         type="button"
                         onClick={() => handleSelect(result)}

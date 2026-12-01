@@ -257,7 +257,19 @@ export default function OnboardingGeneratingPage() {
 
   async function startGeneration() {
     try {
-      const generateRes = await fetch("/api/blueprint/generate", { method: "POST" });
+      // Where the member lives now, for their reflections schedule. Their
+      // birth timezone comes from the birthplace and is kept for the chart.
+      let localTimezone: string | undefined;
+      try {
+        localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      } catch {
+        localTimezone = undefined;
+      }
+      const generateRes = await fetch("/api/blueprint/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ localTimezone }),
+      });
       if (!generateRes.ok) {
         console.error("[generating] Blueprint generation request failed:", generateRes.status);
         setErrorDetail("The generation request failed to start. Please try again.");
