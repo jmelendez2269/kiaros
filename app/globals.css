@@ -712,6 +712,37 @@ html[data-theme="dawn"] ::selection {
 .pcompact[open] { background: rgba(227, 226, 237, 0.02); box-shadow: inset 0 0 0 1px var(--pcard-glow); }
 .pcompact[open] .pcompact-body { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
+/* Mind map star chart (components/insights/StarChart.tsx): stars light in,
+   lines fade up after them, the selected star's lines flow, the outer ring
+   turns very slowly, and the detail panel eases in on each new star. */
+@keyframes mm-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes mm-flow { to { stroke-dashoffset: -18; } }
+@keyframes mm-fade { from { opacity: 0; } to { opacity: 1; } }
+.mm-chart .mm-spin,
+.mm-chart .mm-orbit { transform-box: view-box; transform-origin: 366px 350px; }
+.mm-chart .mm-spin { animation: mm-spin 360s linear infinite; }
+.mm-chart .mm-orbit { animation: mm-spin 240s linear infinite; }
+.mm-chart .mm-twinkle { animation: pc-twinkle 5s ease-in-out infinite; }
+.mm-chart .mm-core { animation: lb-breathe 9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.mm-chart .mm-rim { animation: ys-glow 8s ease-in-out infinite; }
+.mm-chart .mm-heart { animation: ys-glow 4s ease-in-out infinite; }
+.mm-chart .mm-star { opacity: 0; animation: pc-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; transform-box: fill-box; transform-origin: center; }
+.mm-chart .mm-star .mm-dim { transition: opacity 0.4s ease; }
+.mm-chart .mm-star .mm-glow { transition: opacity 0.3s ease; }
+.mm-chart .mm-star:hover .mm-glow,
+.mm-chart .mm-star:focus-visible .mm-glow { opacity: 0.95; }
+.mm-chart .mm-star:hover .mm-dim,
+.mm-chart .mm-star:focus-visible .mm-dim { opacity: 1; }
+.mm-chart .mm-star:focus-visible text { text-decoration: underline; }
+.mm-chart .mm-core-star { animation: pc-twinkle-soft 5s ease-in-out infinite; }
+.mm-chart .mm-edges { opacity: 0; animation: mm-fade 1.2s ease-out forwards; }
+.mm-chart .mm-lit { animation: mm-fade 0.5s ease-out both; }
+.mm-chart .mm-flow { animation: mm-flow 1.4s linear infinite; }
+.mm-chart .mm-ring { transform-box: fill-box; transform-origin: center; animation: mm-spin 24s linear infinite; }
+.mm-chart .mm-pulse { transform-box: fill-box; transform-origin: center; animation: pc-breathe 3s ease-in-out infinite; }
+.mm-chart .mm-swap { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.mm-loading { animation: ys-glow 2.4s ease-in-out infinite; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -771,6 +802,33 @@ html[data-theme="dawn"] ::selection {
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+
+  .mm-chart .mm-spin,
+  .mm-chart .mm-orbit,
+  .mm-chart .mm-twinkle,
+  .mm-chart .mm-core,
+  .mm-chart .mm-rim,
+  .mm-chart .mm-heart,
+  .mm-chart .mm-core-star,
+  .mm-chart .mm-flow,
+  .mm-chart .mm-ring,
+  .mm-loading {
+    animation: none !important;
+  }
+
+  .mm-chart .mm-star,
+  .mm-chart .mm-edges,
+  .mm-chart .mm-lit,
+  .mm-chart .mm-swap {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .mm-chart .mm-pulse {
+    animation: none !important;
+    opacity: 0;
   }
 
   .pc-sky .pc-pulse,
