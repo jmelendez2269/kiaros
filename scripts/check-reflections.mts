@@ -3,6 +3,7 @@ import { periodFor, latestClosed, assertClosed, localBoundary, localDate, period
 import { analyzePeriod } from '../lib/reflections/analyze-period.ts'
 import { reportSchema, validateReport, isLived, type Evidence } from '../lib/reflections/report-schema.ts'
 import { reflectionShareCard } from '../lib/reflections/share-card.ts'
+import { chooseReflectionTimezone } from '../lib/reflections/default-timezone.ts'
 const tz='America/New_York'
 assert.equal(periodFor('month',2024,2,tz).end,'2024-03-01')
 // Weeks run Monday to Sunday, numbered as ISO weeks.
@@ -80,4 +81,10 @@ assert.equal(quietMonth.counts.task,2)
 const svg=reflectionShareCard('My year','<script>alert("secret")</script>')
 assert.ok(!svg.includes('<script>'))
 assert.ok(svg.includes('&lt;script&gt;'))
-console.log('Reflection period, DST, coverage, lived traces, deduplication, recurrence, source ownership, feedback, goal-balance and share-card checks passed.')
+// Reflections timezone: where the member lives, never moved once set.
+assert.equal(chooseReflectionTimezone({existing:'Europe/London',plannerTz:'Asia/Tokyo',localTz:'America/New_York',birthTz:'America/Los_Angeles'}),'Europe/London')
+assert.equal(chooseReflectionTimezone({plannerTz:'Asia/Tokyo',localTz:'America/New_York',birthTz:'America/Los_Angeles'}),'Asia/Tokyo')
+assert.equal(chooseReflectionTimezone({existing:null,plannerTz:null,localTz:'America/New_York',birthTz:'America/Los_Angeles'}),'America/New_York')
+assert.equal(chooseReflectionTimezone({localTz:'Not/AZone',birthTz:'America/Los_Angeles'}),'America/Los_Angeles')
+assert.equal(chooseReflectionTimezone({localTz:'',birthTz:null}),null)
+console.log('Reflection period, DST, coverage, lived traces, deduplication, recurrence, source ownership, feedback, goal-balance, share-card and default-timezone checks passed.')

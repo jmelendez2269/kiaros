@@ -32,6 +32,7 @@ import {
 } from './blueprint-system-prompt'
 import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/types/blueprint'
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
+import { chooseReflectionTimezone } from '@/lib/reflections/default-timezone'
 
 const GOAL_YEAR_CHOICES = ['carry', 'reshape', 'release'] as const
 
@@ -41,6 +42,12 @@ interface GenerateBlueprintOptions {
   blueprintId: string
   userId: string       // Supabase user UUID (not Clerk ID)
   planYear: number
+  /**
+   * The browser's IANA timezone, sent by onboarding. Used only to seed the
+   * reflections timezone for a member who has none yet; birth_tz is the
+   * birthplace's zone, not where the member lives.
+   */
+  localTimezone?: string
 }
 
 function derivePlanYearStart(planYear: number): string {
@@ -104,7 +111,7 @@ function validateFullYearBlueprint(blueprint: BlueprintOutput, planYear: number)
 // ─── Main ─────────────────────────────────────────────────────────────────
 
 export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Promise<void> {
-  const { blueprintId, userId, planYear } = opts
+  const { blueprintId, userId, planYear, localTimezone } = opts
   const admin = createAdminSupabase()
   const t0 = Date.now()
   const log = (msg: string) =>
@@ -116,7 +123,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
     const { data: profile, error: profileError } = await admin
       .from('user_profiles')
       .select(
-        'display_name, birth_date, birth_time, birth_time_unknown, birth_tz, birth_lat, birth_lng, natal_chart, human_design, year_vision, word_of_year, what_to_release, study_focus, tradition, house_system'
+        'display_name, birth_date, birth_time, birth_time_unknown, birth_tz, planner_tz, birth_lat, birth_lng, natal_chart, human_design, year_vision, word_of_year, what_to_release, study_focus, tradition, house_system'
       )
       .eq('id', userId)
       .single()
@@ -348,12 +355,26 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       console.error('[blueprint-generator] Failed to set onboarding_completed_at:', completionError)
     }
 
-    // Turn reflections on by default using the timezone already captured at
-    // onboarding — no separate opt-in screen. A user who later sets a planner
-    // location override in Settings can still change this from Reflections.
+    // Turn reflections on by default — no separate opt-in screen. The
+    // timezone is where the member lives, not where they were born: one they
+    // already have is kept (so rollovers and regenerations never move it),
+    // then their planner timezone, then the browser's from onboarding, and
+    // only then the birthplace's.
+    const { data: existingPrefs } = await admin
+      .from('reflection_preferences')
+      .select('timezone')
+      .eq('user_id', userId)
+      .maybeSingle()
+    const reflectionTimezone =
+      chooseReflectionTimezone({
+        existing: existingPrefs?.timezone ?? null,
+        plannerTz: profile.planner_tz,
+        localTz: localTimezone ?? null,
+        birthTz: profile.birth_tz,
+      }) ?? FALLBACK_TZ
     const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
       p_user_id: userId,
-      p_timezone: profile.birth_tz ?? FALLBACK_TZ,
+      p_timezone: reflectionTimezone,
       p_automatic: true,
       p_include_goals: true,
     })
