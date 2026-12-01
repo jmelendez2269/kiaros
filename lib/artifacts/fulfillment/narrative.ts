@@ -13,24 +13,81 @@ import {
 import { buildAnchorNarrativeFacts } from "../anchor-print/production.ts";
 
 export const ANCHOR_NARRATIVE_MODEL = "claude-sonnet-4-6" as const;
-export const ANCHOR_NARRATIVE_PROMPT_VERSION = "natal-report.production.v2" as const;
+export const ANCHOR_NARRATIVE_PROMPT_VERSION = "natal-report.production.v3" as const;
 
+// Character limits the printed report enforces (lib/artifacts/anchor-print/generator.ts).
+const LIMITS = {
+  eyebrow: [3, 50],
+  title: [8, 90],
+  summary: [90, 300],
+  paragraph: [260, 1_250],
+  keyPoint: [30, 220],
+  openingParagraph: [220, 1_200],
+  reflectionPrompt: [30, 260],
+} as const satisfies Record<string, readonly [number, number]>;
+
+// The model can't count characters, so the schema it fills checks only shape.
+// Lengths are checked after parsing, and a retry is told exactly which fields
+// missed and by how much, instead of a generic "did not match" that the model
+// can't act on. Any single overlong paragraph used to sink the whole batch.
 const SectionSchema = z.object({
   id: z.enum(ANCHOR_REPORT_SECTION_IDS),
-  eyebrow: z.string().min(3).max(50),
-  title: z.string().min(8).max(90),
-  summary: z.string().min(90).max(300),
-  paragraphs: z.array(z.string().min(260).max(1_250)).length(2),
-  keyPoints: z.array(z.string().min(30).max(220)).length(3),
-  sourceFactIds: z.array(z.string().min(1)).min(1),
+  eyebrow: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  paragraphs: z.array(z.string()),
+  keyPoints: z.array(z.string()),
+  sourceFactIds: z.array(z.string().min(1)),
 });
 
 type SectionDraft = z.infer<typeof SectionSchema>;
 
 const FrameSchema = z.object({
-  openingLetter: z.array(z.string().min(220).max(1_200)).length(2),
-  reflectionPrompts: z.array(z.string().min(30).max(260)).length(8),
+  openingLetter: z.array(z.string()),
+  reflectionPrompts: z.array(z.string()),
 });
+
+type FrameDraft = z.infer<typeof FrameSchema>;
+
+const LENGTH_GUIDE = `LENGTH LIMITS (characters, enforced; the targets in words sit safely inside them)
+- eyebrow: 1 to 4 words (3-50 characters)
+- title: 3 to 10 words (8-90 characters)
+- summary: one or two sentences, 25 to 40 words (90-300 characters)
+- each section paragraph: 100 to 150 words (260-1250 characters); never exceed 180 words
+- each key point: one sentence, 10 to 25 words (30-220 characters)
+- each opening-letter paragraph: 90 to 140 words (220-1200 characters)
+- each reflection prompt: one question, 10 to 30 words (30-260 characters)`;
+
+/** Mirrors the generator's check: the minimum is measured trimmed, the maximum untrimmed. */
+function lengthIssue(value: string, label: string, [minimum, maximum]: readonly [number, number]): string | null {
+  if (value.trim().length < minimum) {
+    return `${label} is ${value.trim().length} characters; it must be at least ${minimum}. Lengthen it.`;
+  }
+  if (value.length > maximum) {
+    return `${label} is ${value.length} characters; it must be at most ${maximum}. Shorten it.`;
+  }
+  return null;
+}
+
+function countIssue(values: readonly unknown[], label: string, expected: number): string | null {
+  return values.length === expected ? null : `${label} has ${values.length} items; it must have exactly ${expected}.`;
+}
+
+/** Thrown for a response that parsed but broke a limit; the message is fed back on retry. */
+class NarrativeValidationError extends Error {
+  readonly issues: readonly string[];
+
+  constructor(issues: readonly string[]) {
+    super(issues.join(" "));
+    this.issues = issues;
+    this.name = "NarrativeValidationError";
+  }
+}
+
+function throwIfIssues(issues: readonly (string | null)[]): void {
+  const found = issues.filter((issue): issue is string => issue !== null);
+  if (found.length > 0) throw new NarrativeValidationError(found);
+}
 
 // The full report is ~50k characters. Written in one call it takes 3-4 minutes,
 // and one retry pushes the request past the route's 300s limit (a platform 504).
@@ -88,6 +145,8 @@ Use only the supplied CHART FACTS. Never invent or alter a sign, degree, house, 
 SAFETY
 Do not predict events or timing. Do not guarantee love, wealth, career, healing, pregnancy, health, legal, or spiritual outcomes. Do not diagnose mental health, attachment style, trauma, illness, or personality disorders. Do not claim access to family history or private experiences. Never tell the reader to surrender authority to astrology.
 
+${LENGTH_GUIDE}
+
 DEPTH AND SHAPE
 The report has fourteen chapters plus an opening letter and reflection questions. Each request asks for only part of it; return exactly the parts requested. Each section has a concise eyebrow, an inviting title, a specific summary, exactly two developed paragraphs, exactly three practical anchors, and grounded citations. Each paragraph must materially interpret this chart. Other chapters are written separately, so keep every chapter on its own subject and do not repeat material that belongs to another chapter.
 
@@ -132,6 +191,12 @@ function buildFramePrompt(calculation: AnchorCalculation, timeUnknown: boolean, 
 }
 
 function describeError(error: unknown): string {
+  if (error instanceof NarrativeValidationError) {
+    // Cap the list so a badly broken response can't flood the retry prompt.
+    const shown = error.issues.slice(0, 12).join("\n- ");
+    const more = error.issues.length > 12 ? `\n- and ${error.issues.length - 12} more` : "";
+    return `These fields broke the limits:\n- ${shown}${more}`;
+  }
   if (NoObjectGeneratedError.isInstance(error)) return "The model response did not match the required report structure.";
   if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
     return "The model took too long to respond.";
@@ -155,7 +220,8 @@ async function withRetry<T>(
       return await run(correction);
     } catch (error) {
       lastError = describeError(error);
-      correction = `\nYour prior attempt was rejected: ${lastError}\nReturn a corrected complete response.`;
+      console.warn(`[anchor-narrative] ${label} attempt ${attempt} rejected: ${lastError}`);
+      correction = `\nYour prior attempt was rejected. ${lastError}\nReturn a corrected complete response that keeps every field inside the LENGTH LIMITS.`;
     }
   }
   throw new AnchorPrintContractError(`Personalized narrative generation failed closed (${label}): ${lastError}`);
@@ -166,17 +232,34 @@ function validateBatch(
   ids: readonly AnchorReportSectionId[],
   allowedFacts: ReadonlySet<string>,
 ): AnchorNarrativeSection[] {
+  throwIfIssues([
+    countIssue(sections, "sections", ids.length),
+    ...sections.flatMap((section) => [
+      lengthIssue(section.eyebrow, `${section.id} eyebrow`, LIMITS.eyebrow),
+      lengthIssue(section.title, `${section.id} title`, LIMITS.title),
+      lengthIssue(section.summary, `${section.id} summary`, LIMITS.summary),
+      countIssue(section.paragraphs, `${section.id} paragraphs`, 2),
+      ...section.paragraphs.map((paragraph, index) =>
+        lengthIssue(paragraph, `${section.id} paragraph ${index + 1}`, LIMITS.paragraph),
+      ),
+      countIssue(section.keyPoints, `${section.id} keyPoints`, 3),
+      ...section.keyPoints.map((point, index) =>
+        lengthIssue(point, `${section.id} key point ${index + 1}`, LIMITS.keyPoint),
+      ),
+      section.sourceFactIds.length > 0 ? null : `${section.id} sourceFactIds is empty; cite at least one fact id.`,
+    ]),
+  ]);
   const byId = new Map<AnchorReportSectionId, AnchorNarrativeSection>();
   for (const section of sections) {
     if (!ids.includes(section.id)) {
-      throw new AnchorPrintContractError(`returned a chapter that was not requested: ${section.id}`);
+      throw new NarrativeValidationError([`returned a chapter that was not requested: ${section.id}`]);
     }
     if (byId.has(section.id)) {
-      throw new AnchorPrintContractError(`duplicate narrative section: ${section.id}`);
+      throw new NarrativeValidationError([`duplicate chapter: ${section.id}`]);
     }
     for (const factId of section.sourceFactIds) {
       if (!allowedFacts.has(factId)) {
-        throw new AnchorPrintContractError(`${section.id} cites unavailable fact: ${factId}`);
+        throw new NarrativeValidationError([`${section.id} cites a fact id that is not in CHART FACTS: ${factId}`]);
       }
     }
     byId.set(section.id, {
@@ -187,9 +270,23 @@ function validateBatch(
   }
   return ids.map((id) => {
     const section = byId.get(id);
-    if (!section) throw new AnchorPrintContractError(`missing narrative section: ${id}`);
+    if (!section) throw new NarrativeValidationError([`missing chapter: ${id}`]);
     return section;
   });
+}
+
+function validateFrame(frame: FrameDraft): FrameDraft {
+  throwIfIssues([
+    countIssue(frame.openingLetter, "openingLetter", 2),
+    ...frame.openingLetter.map((paragraph, index) =>
+      lengthIssue(paragraph, `opening letter paragraph ${index + 1}`, LIMITS.openingParagraph),
+    ),
+    countIssue(frame.reflectionPrompts, "reflectionPrompts", 8),
+    ...frame.reflectionPrompts.map((prompt, index) =>
+      lengthIssue(prompt, `reflection prompt ${index + 1}`, LIMITS.reflectionPrompt),
+    ),
+  ]);
+  return frame;
 }
 
 function usageOf(usage: { inputTokens?: number; outputTokens?: number }): Usage {
@@ -212,14 +309,14 @@ export async function generateProductionAnchorNarrative(
       maxRetries: 1,
       abortSignal: AbortSignal.timeout(CALL_TIMEOUT_MS),
     });
-    return { value: response.object, usage: usageOf(response.usage) };
+    return { value: validateFrame(response.object), usage: usageOf(response.usage) };
   });
 
   const batchPromises = SECTION_BATCHES.map((ids) =>
     withRetry(ids.join(", "), async (correction) => {
       const response = await generateObject({
         model: anthropic(ANCHOR_NARRATIVE_MODEL),
-        schema: z.object({ sections: z.array(SectionSchema).length(ids.length) }),
+        schema: z.object({ sections: z.array(SectionSchema) }),
         system: SYSTEM,
         prompt: buildSectionPrompt(calculation, timeUnknown, ids, correction),
         maxOutputTokens: 8_000,
