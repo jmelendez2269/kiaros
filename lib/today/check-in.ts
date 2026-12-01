@@ -47,6 +47,9 @@ export async function saveCheckIn(checkIn: CheckIn): Promise<CheckInResult> {
     { onConflict: 'user_id,log_date' },
   )
   if (error) return { success: false, error: 'Could not save your check-in.' }
+  // The day's entries carry the day's mood, so a check-in made after writing still reaches them.
+  // Best effort: the check-in is saved either way.
+  await supabase.from('journal_entries').update({ mood_tag: checkIn.mood }).eq('user_id', profile.id).eq('entry_date', date)
   return { success: true, data: checkIn }
 }
 

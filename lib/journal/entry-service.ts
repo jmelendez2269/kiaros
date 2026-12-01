@@ -196,6 +196,9 @@ export async function createJournalEntry(
     }
   }
 
+  // The day's check-in mood, when the member checked in that day (saveCheckIn keeps it current afterwards).
+  const { data: dayLog } = await supabase.from('daily_logs').select('mood_tag').eq('log_date', input.entryDate).maybeSingle()
+
   const baseInsert: TablesInsert<'journal_entries'> = {
     user_id: profile.id,
     title: input.title?.trim() || null,
@@ -206,6 +209,7 @@ export async function createJournalEntry(
     lunar_sign: ephemerisDay?.moon.sign ?? null,
     cycle_phase: cyclePhase,
     transit_context: transitContext,
+    mood_tag: dayLog?.mood_tag ?? null,
   }
 
   const entryInsert: TablesInsert<'journal_entries'> | JournalEntryV2Insert = consent.persistV2Fields

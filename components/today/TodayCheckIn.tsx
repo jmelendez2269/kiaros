@@ -4,7 +4,15 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { saveTodayCheckIn } from '@/app/(app)/today/actions'
-import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, type CheckIn } from '@/lib/today/check-in-options'
+import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, energyLabel, type CheckIn } from '@/lib/today/check-in-options'
+
+/** A gentle opening line for the journal from today's check-in. Nothing to explain or fix. */
+function checkInPrompt(checkIn: CheckIn): string {
+  const energy = energyLabel(checkIn.energy)?.toLowerCase()
+  if (checkIn.mood && energy) return `Today feels ${checkIn.mood}, with ${energy} energy. What is sitting underneath it?`
+  if (checkIn.mood) return `Today feels ${checkIn.mood}. What is sitting underneath it?`
+  return `Energy feels ${energy} today. What is it asking for?`
+}
 
 const label = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim } as const
 
@@ -95,6 +103,13 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
           </div>
         </div>
       </div>
+
+      {summary ? (
+        <Link href={`/journal?${new URLSearchParams({ prompt: checkInPrompt(checkIn) }).toString()}`}
+          className="td-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 14, fontFamily: K.fBody, fontSize: 13, color: K.ink, textDecoration: 'none', padding: '6px 12px', borderRadius: 999, border: `1px solid ${FEATURE_TONE.journal}66`, background: `${FEATURE_TONE.journal}14` }}>
+          Write a line about it <span aria-hidden>→</span>
+        </Link>
+      ) : null}
 
       {rhythm && summary ? (
         <p style={{ margin: '14px 0 0', paddingTop: 12, borderTop: `1px solid ${K.line}`, fontFamily: K.fSerif, fontSize: 15.5, lineHeight: 1.5, color: K.ink }}>

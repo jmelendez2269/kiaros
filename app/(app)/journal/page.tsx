@@ -12,6 +12,7 @@ import { resolveMoonRitualPromptForJournal } from '@/lib/journal/resolve-moon-ri
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { JournalSkyStamp } from '@/components/journal/JournalSkyStamp'
 import { loadSkyStamp } from '@/lib/journal/load-sky-stamp'
+import { checkInFromRow, checkInSummary } from '@/lib/today/check-in-options'
 import { recentEntryRow, type RecentEntrySource } from '@/lib/journal/recent-entries'
 import { isMockTodayDateAllowed, MOCK_TODAY_QUERY_PARAM, parseMockTodayDateParam, resolveTodayDateISO } from '@/lib/today/mock-today-date'
 
@@ -100,7 +101,12 @@ export default async function JournalPage({
   const rawMock = params[MOCK_TODAY_QUERY_PARAM]
   const mockToday = isMockTodayDateAllowed() ? parseMockTodayDateParam(Array.isArray(rawMock) ? rawMock[0] : rawMock) : null
   const skyStampDate = selectedEntryRes.data?.entry_date ?? resolveTodayDateISO({ timeZone: stampTz, mockToday })
-  const skyStamp = await loadSkyStamp(supabase, profileRes.data?.id, skyStampDate).catch(() => null)
+  const [skyStamp, dayLogRes] = await Promise.all([
+    loadSkyStamp(supabase, profileRes.data?.id, skyStampDate).catch(() => null),
+    supabase.from('daily_logs').select('energy_level, mood_tag').eq('log_date', skyStampDate).maybeSingle(),
+  ])
+  const dayCheckIn = checkInSummary(checkInFromRow(dayLogRes.data))
+  const stampIsToday = skyStampDate === resolveTodayDateISO({ timeZone: stampTz, mockToday })
   const skyStampLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${skyStampDate}T12:00:00Z`))
 
   return (
@@ -108,7 +114,7 @@ export default async function JournalPage({
       key={selectedEntryRes.data?.id ?? 'new-entry'}
       iaJournalShell={iaJournalShell}
       skyStampDate={skyStampDate}
-      skyStampSlot={skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} /> : null}
+      skyStampSlot={skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} /> : null}
       initialEntry={selectedEntryRes.data}
       entryLoadError={
         selectedEntryId && (selectedEntryRes.error || !selectedEntryRes.data)
