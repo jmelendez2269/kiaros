@@ -281,8 +281,8 @@ export function QuarterReviewPanel({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Kicker>Your review</Kicker>
         {completedLabel ? (
-          <div style={{ fontFamily: K.fMono, fontSize: 9.5, color: K.sage, letterSpacing: '0.14em' }}>
-            COMPLETED · {completedLabel.toUpperCase()}
+          <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10.5, color: K.sage, letterSpacing: '0.01em' }}>
+            Completed · {completedLabel}
           </div>
         ) : null}
       </div>
@@ -332,7 +332,7 @@ export function QuarterReviewPanel({
       </Section>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', color: status === 'error' ? K.brick : K.inkDim }}>
+        <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: status === 'error' ? K.brick : K.inkDim }}>
           {status === 'synthesizing'
             ? 'SAVING…'
             : status === 'streaming'
@@ -401,7 +401,7 @@ export function QuarterReviewPanel({
         </div>
       ) : aiSummary || status === 'streaming' ? (
         <div style={{ marginTop: 8 }}>
-          <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.16em', color: K.copperHi, marginBottom: 10 }}>
+          <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.copperHi, marginBottom: 10 }}>
             REFLECTION
           </div>
           <div
@@ -421,7 +421,7 @@ export function QuarterReviewPanel({
       {/* Stats snapshot */}
       {statsSnapshot ? (
         <div style={{ marginTop: 8 }}>
-          <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.16em', color: K.copperHi, marginBottom: 10 }}>
+          <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.copperHi, marginBottom: 10 }}>
             ACTIVITY THIS QUARTER
           </div>
           <div
@@ -459,8 +459,8 @@ export function QuarterReviewPanel({
                     borderRadius: 8,
                   }}
                 >
-                  <div style={{ fontFamily: K.fMono, fontSize: 9, letterSpacing: '0.14em', color: K.inkDim }}>
-                    {label.toUpperCase()}
+                  <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10, letterSpacing: '0.01em', color: K.inkDim }}>
+                    {label}
                   </div>
                   <div style={{ fontFamily: K.fSerif, fontSize: 22, color: K.ink, marginTop: 2 }}>
                     {value}
@@ -469,13 +469,14 @@ export function QuarterReviewPanel({
                     <div
                       style={{
                         fontFamily: K.fMono,
-                        fontSize: 9,
-                        letterSpacing: '0.12em',
+                        fontVariantNumeric: 'tabular-nums',
+                        fontSize: 10,
+                        letterSpacing: '0.01em',
                         color: deltaTone,
                         marginTop: 4,
                       }}
                     >
-                      {deltaLabel.toUpperCase()}
+                      {deltaLabel}
                     </div>
                   ) : null}
                 </div>
@@ -491,8 +492,8 @@ export function QuarterReviewPanel({
 function Section({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.16em', color: K.copperHi }}>
-        {label.toUpperCase()}
+      <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.copperHi }}>
+        {label}
       </div>
       <div style={{ fontFamily: K.fBody, fontSize: 12, color: K.inkDim, lineHeight: 1.5, marginBottom: 2 }}>
         {hint}
@@ -519,8 +520,9 @@ const textareaStyle: React.CSSProperties = {
 function primaryButtonStyle(disabled: boolean): React.CSSProperties {
   return {
     fontFamily: K.fMono,
-    fontSize: 11,
-    letterSpacing: '0.16em',
+    fontVariantNumeric: 'tabular-nums',
+    fontSize: 12,
+    letterSpacing: '0.01em',
     padding: '10px 18px',
     background: disabled ? K.bg2 : `linear-gradient(180deg, ${K.copper}, ${K.brick})`,
     color: disabled ? K.inkDim : K.bg,
@@ -534,8 +536,9 @@ function primaryButtonStyle(disabled: boolean): React.CSSProperties {
 function secondaryButtonStyle(disabled: boolean): React.CSSProperties {
   return {
     fontFamily: K.fMono,
-    fontSize: 11,
-    letterSpacing: '0.16em',
+    fontVariantNumeric: 'tabular-nums',
+    fontSize: 12,
+    letterSpacing: '0.01em',
     padding: '10px 14px',
     background: 'transparent',
     color: disabled ? K.inkDim : K.inkDim,

@@ -78,7 +78,7 @@ export default async function ReviewsPage({
       <header>
         <Kicker color={K.violetDim}>Insights</Kicker>
         <h1
-          style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 32, lineHeight: 1.15 }}
+          style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontSize: 32, lineHeight: 1.15 }}
         >
           Reviews
         </h1>

@@ -70,7 +70,7 @@ export function PatternBackdrop({ backdrop }: { backdrop: BackdropSky[] }) {
 
       <div className="relative">
         <p className="channel-kicker mb-2" style={{ color: K.violetDim }}>The long sky behind your entries</p>
-        <h3 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 24, lineHeight: 1.2, color: K.ink }}>
+        <h3 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 24, lineHeight: 1.2, color: K.ink }}>
           The weather of this whole stretch
         </h3>
         <p className="mt-2 max-w-2xl" style={{ fontSize: 14, lineHeight: 1.7, color: K.inkDim }}>
@@ -88,14 +88,14 @@ export function PatternBackdrop({ backdrop }: { backdrop: BackdropSky[] }) {
                 style={{ animationDelay: `${delay}s`, background: `${K.bg3}cc`, border: `1px solid ${K.line}` }}>
                 <BackdropOrb sky={sky} delay={delay} />
                 <div className="min-w-0">
-                  <p style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 17, lineHeight: 1.25, color: K.ink }}>
+                  <p style={{ margin: 0, fontFamily: K.fSerif, fontSize: 17, lineHeight: 1.25, color: K.ink }}>
                     {patternTitle(sky.type, sky.key)}
                   </p>
-                  <p style={{ margin: '4px 0 0', fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+                  <p style={{ margin: '4px 0 0', fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
                     {shareLine(sky)}
                   </p>
                   {near ? (
-                    <p style={{ margin: '2px 0 0', fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim, opacity: 0.8 }}>
+                    <p style={{ margin: '2px 0 0', fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, opacity: 0.8 }}>
                       {near}
                     </p>
                   ) : null}

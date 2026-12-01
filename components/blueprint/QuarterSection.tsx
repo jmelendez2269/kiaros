@@ -191,7 +191,7 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
                 {quarter.pushPeriods.length > 0 ? (
                   quarter.pushPeriods.map((period, index) => (
                     <div key={index} className="rounded-2xl border border-leather-400/15 bg-black/20 p-3">
-                      <p className="text-xs font-mono uppercase text-bone-muted/60">
+                      <p className="text-xs font-mono text-bone-muted/60 font-semibold">
                         {period.startDate} - {period.endDate}
                       </p>
                       <p className="mt-1 text-sm leading-7 text-bone-muted">
@@ -213,7 +213,7 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
                 {quarter.restPeriods.length > 0 ? (
                   quarter.restPeriods.map((period, index) => (
                     <div key={index} className="rounded-2xl border border-moss-500/15 bg-black/20 p-3">
-                      <p className="text-xs font-mono uppercase text-bone-muted/60">
+                      <p className="text-xs font-mono text-bone-muted/60 font-semibold">
                         {period.startDate} - {period.endDate}
                       </p>
                       <p className="mt-1 text-sm leading-7 text-bone-muted">

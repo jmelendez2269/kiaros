@@ -643,7 +643,7 @@ export function StarOriginWorkflowConsole({
                       <header className="max-w-4xl border-l-[6px] border-[#a9683c] bg-[#342452] px-5 py-5 text-[#fffaf0] md:px-7 md:py-6">
                         <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#f0bb86]">{section.id.replace(/_/g, " ")}</p>
                         <h3 className="mt-3 font-display text-3xl font-bold md:text-4xl">{section.title}</h3>
-                        {section.subtitle ? <p className="mt-2 font-display text-lg font-semibold italic text-[#eadff2]">{section.subtitle}</p> : null}
+                        {section.subtitle ? <p className="mt-2 font-display text-lg font-semibold text-[#eadff2]">{section.subtitle}</p> : null}
                       </header>
                       <div className="mt-6 max-w-[72ch] space-y-4 text-[15px] leading-7">
                         {section.paragraphs.map((paragraph, index) => <p key={`${section.id}-${index}`}>{paragraph}</p>)}

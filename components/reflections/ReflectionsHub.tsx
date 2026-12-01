@@ -327,7 +327,7 @@ export function ReflectionsHub({
           </ol></nav> : null}
           <div className={kind === 'year' ? 'max-w-[700px] space-y-10' : 'space-y-7'}>
           <section id="reflection-opening" className="scroll-mt-6">{kind === 'year'
-            ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-2xl italic leading-relaxed">{content.opening.text}</p><EvidenceView ids={content.opening.sources} report={report} /></div>
+            ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-2xl leading-relaxed">{content.opening.text}</p><EvidenceView ids={content.opening.sources} report={report} /></div>
             : <PassageView passage={content.opening} report={report} />}</section>
           {kind === 'year' && report.analysis ? <section id="reflection-chapters" className="scroll-mt-6 space-y-4"><h3 className="font-display text-2xl">Chapters of your year</h3>
             <p className="text-sm text-bone-muted">Recorded days show the shape of what you shared, not a score for your year.</p>
@@ -354,7 +354,7 @@ export function ReflectionsHub({
           {content.letter && <section id="reflection-letter" className={kind === 'year' ? 'scroll-mt-6 space-y-4 rounded-[18px] border border-white/15 p-7 sm:p-9' : 'space-y-3 border-t border-white/10 pt-6'}
             style={kind === 'year' ? { background: 'linear-gradient(170deg,#21243a,#11131e)' } : undefined}>
             {kind === 'year' ? <p className="text-sm tracking-wide text-violet-300/90">A letter to carry with you</p> : <h3 className="font-display text-2xl">A letter to carry with you</h3>}
-            {kind === 'year' ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-xl italic leading-relaxed">{content.letter.text}</p><EvidenceView ids={content.letter.sources} report={report} /></div> : <PassageView passage={content.letter} report={report} />}
+            {kind === 'year' ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-xl leading-relaxed">{content.letter.text}</p><EvidenceView ids={content.letter.sources} report={report} /></div> : <PassageView passage={content.letter} report={report} />}
           </section>}
           {kind === 'year' && <section id="reflection-share" className="scroll-mt-6 space-y-4">
             <Link href={reflectionsHomeHref} className="inline-block underline underline-offset-4">Visit your monthly and quarterly reflections</Link>

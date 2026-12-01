@@ -199,11 +199,7 @@ export function VoicePanel() {
               key={key}
               type="button"
               onClick={() => setSelection(key)}
-              className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${
-                active
-                  ? 'border-leather-400/60 bg-leather-500/8'
-                  : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35'
-              }`}
+              className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ active ? 'border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
             >
               <span className="channel-kicker">{active ? 'Selected' : 'Voice'}</span>
               <span className="text-[1.05rem] font-semibold text-bone">{meta.label}</span>
@@ -214,11 +210,7 @@ export function VoicePanel() {
         <button
           type="button"
           onClick={() => setSelection('custom')}
-          className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${
-            selection === 'custom'
-              ? 'border-leather-400/60 bg-leather-500/8'
-              : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35'
-          }`}
+          className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ selection === 'custom' ? 'border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
         >
           <span className="channel-kicker">{selection === 'custom' ? 'Selected' : 'Voice'}</span>
           <span className="text-[1.05rem] font-semibold text-bone">Custom</span>

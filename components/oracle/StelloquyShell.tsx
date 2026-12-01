@@ -129,9 +129,10 @@ export function StelloquyShell({ today }: Props) {
             <div
               style={{
                 fontFamily: K.fMono,
-                fontSize: 8.5,
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 9.5,
                 color: K.inkDim,
-                letterSpacing: '0.18em',
+                letterSpacing: '0.01em',
                 marginTop: 5,
               }}
             >
@@ -202,13 +203,14 @@ export function StelloquyShell({ today }: Props) {
                   <div
                     style={{
                       fontFamily: K.fMono,
-                      fontSize: 9,
+                      fontVariantNumeric: 'tabular-nums',
+                      fontSize: 10,
                       color: K.inkDim,
-                      letterSpacing: '0.16em',
+                      letterSpacing: '0.01em',
                       marginTop: 3,
                     }}
                   >
-                    {today.toUpperCase()}
+                    {today}
                   </div>
                 </div>
               </div>

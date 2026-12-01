@@ -222,9 +222,9 @@ function FeaturedPattern({
         <p className="channel-kicker" style={{ color: K.copperHi, margin: 0 }}>{TYPE_LABEL[pattern.pattern_type as PatternType] ?? 'Pattern'}</p>
         <div className="flex items-center gap-4">
           <GlyphRing pattern={pattern} size={52} />
-          <h3 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 'clamp(24px, 4.6vw, 30px)', lineHeight: 1.12 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 'clamp(24px, 4.6vw, 30px)', lineHeight: 1.12 }}>{title}</h3>
         </div>
-        <div className="flex flex-wrap gap-2" style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+        <div className="flex flex-wrap gap-2" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
           <span className="rounded-full px-3 py-1" style={{ border: `1px solid ${color}55`, color: K.ink, background: `${color}14` }}>
             {pattern.sample_size} {pattern.sample_size === 1 ? 'entry' : 'entries'}
           </span>
@@ -281,13 +281,13 @@ function CompactPattern({
     <details id={`pattern-${pattern.id}`} className="pcompact group scroll-mt-24 rounded-xl" style={{ ['--pcard-glow' as string]: `${color}44` }}>
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors">
         <GlyphRing pattern={pattern} size={32} />
-        <span className="min-w-0 flex-1 truncate" style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 16, color: K.ink }}>
+        <span className="min-w-0 flex-1 truncate" style={{ fontFamily: K.fSerif, fontSize: 16, color: K.ink }}>
           {patternTitle(pattern.pattern_type, pattern.pattern_key)}
         </span>
         <span className="hidden w-48 shrink-0 md:block">
           <PatternStrip pattern={pattern} strip={strip} />
         </span>
-        <span className="shrink-0 rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: K.inkDim, border: `1px solid ${K.line}` }}>
+        <span className="shrink-0 rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
           {pattern.sample_size} {pattern.sample_size === 1 ? 'entry' : 'entries'}
         </span>
         <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open:rotate-90">›</span>

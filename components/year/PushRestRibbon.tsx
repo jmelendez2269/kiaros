@@ -51,9 +51,10 @@ export function PushRestRibbon({ periods, todayPct }: Props) {
               alignItems: 'center',
               paddingLeft: 8,
               fontFamily: K.fMono,
-              fontSize: 8.5,
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 9.5,
               color: tone,
-              letterSpacing: '0.14em',
+              letterSpacing: '0.01em',
               overflow: 'hidden',
               whiteSpace: 'nowrap',
             }}

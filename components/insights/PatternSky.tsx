@@ -225,7 +225,7 @@ export function YearStrip({ year, entryDates, skyDates, color, today, height = 2
 
 export function StripLegend({ color }: { color: string }) {
   return (
-    <span className="flex flex-wrap items-center gap-4" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+    <span className="flex flex-wrap items-center gap-4" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
       <span className="inline-flex items-center gap-1.5">
         <span aria-hidden className="inline-block rounded-full" style={{ width: 7, height: 7, background: K.ink, boxShadow: `0 0 0 1.5px ${color}, 0 0 7px ${color}` }} />You wrote
       </span>
@@ -252,15 +252,15 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
       <StripLegend color={K.copper} />
       <div className="hidden grid-cols-[minmax(0,220px)_1fr_48px] items-end gap-4 px-2 sm:grid">
         <span />
-        <div className="grid grid-cols-12" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', color: K.inkDim }}>
+        <div className="grid grid-cols-12" style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10.5, letterSpacing: '0.01em', color: K.inkDim }}>
           {MONTHS.map((m, i) => (
             <span key={m} style={i === thisMonth ? { color: K.copperHi } : undefined}>
-              {m.toUpperCase()}
+              {m}
               {i === thisMonth ? <span aria-hidden className="ys-now ml-1 inline-block rounded-full align-middle" style={{ width: 4, height: 4, background: K.copperHi }} /> : null}
             </span>
           ))}
         </div>
-        <span style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', color: K.inkDim, textAlign: 'right' }}>ENTRIES</span>
+        <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10.5, letterSpacing: '0.01em', color: K.inkDim, textAlign: 'right' }}>ENTRIES</span>
       </div>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {patterns.map((p, i) => {
@@ -275,8 +275,8 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
                   {patternGlyph(p.type, p.key)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate" style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 16 }}>{patternTitle(p.type, p.key)}</span>
-                  {p.forming ? <span style={{ fontFamily: K.fMono, fontSize: 9, letterSpacing: '0.14em', color: K.inkDim }}>FORMING</span> : null}
+                  <span className="block truncate" style={{ fontFamily: K.fSerif, fontSize: 16 }}>{patternTitle(p.type, p.key)}</span>
+                  {p.forming ? <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10, letterSpacing: '0.01em', color: K.inkDim }}>FORMING</span> : null}
                 </span>
               </a>
               <YearStrip year={year} entryDates={p.dates} skyDates={skyDaysByPatternId[p.id] ?? []} color={color} today={today} height={26} label={patternTitle(p.type, p.key)} delay={delay} />

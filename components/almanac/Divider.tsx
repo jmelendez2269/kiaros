@@ -15,7 +15,7 @@ export function Divider({ glyph = "·" }: Props) {
           background: `linear-gradient(to right, transparent, ${K.line} 30%, ${K.line} 70%, transparent)`,
         }}
       />
-      <span style={{ color: K.copper, fontFamily: K.fSerif, fontSize: 14, fontStyle: "italic" }}>
+      <span style={{ color: K.copper, fontFamily: K.fSerif, fontSize: 14 }}>
         {glyph}
       </span>
       <div

@@ -65,12 +65,13 @@ export function WeekArc({ weeks, currentWeekNumber, calendarDayEnabled = false }
         <div
           style={{
             fontFamily: K.fMono,
-            fontSize: 11.5,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.01em',
           }}
         >
-          {rangeLabel(window[0], window[window.length - 1]).toUpperCase()}
+          {rangeLabel(window[0], window[window.length - 1])}
         </div>
       </div>
 
@@ -104,8 +105,9 @@ export function WeekArc({ weeks, currentWeekNumber, calendarDayEnabled = false }
               <span
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 10,
-                  letterSpacing: '0.1em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 11,
+                  letterSpacing: '0.01em',
                   color: isCurrent ? K.ink : K.inkDim,
                 }}
               >
@@ -125,9 +127,9 @@ export function WeekArc({ weeks, currentWeekNumber, calendarDayEnabled = false }
               alignItems: 'center',
               gap: 6,
               fontFamily: K.fMono,
-              fontSize: 10,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
+              fontWeight: 600,
+              fontSize: 12,
+              letterSpacing: '0.01em',
               color: K.inkDim,
             }}
           >
@@ -151,7 +153,6 @@ export function WeekArc({ weeks, currentWeekNumber, calendarDayEnabled = false }
             paddingTop: 14,
             borderTop: `1px solid ${K.line}`,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 14.5,
             lineHeight: 1.6,
             color: K.starlight,

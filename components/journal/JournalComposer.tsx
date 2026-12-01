@@ -450,11 +450,7 @@ export function JournalComposer({
 
           <div className="flex flex-wrap gap-2">
             <label
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${
-                isRitual
-                  ? 'border-moss-400/45 bg-moss-500/12 text-moss-200'
-                  : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone'
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${ isRitual ? 'border-moss-400/45 bg-moss-500/12 text-moss-200' : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone' }`}
               title="Ritual or intentional grounding entry"
             >
               <input
@@ -468,11 +464,7 @@ export function JournalComposer({
 
             {!consentV2Enabled ? (
               <label
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${
-                  legacyOracleMemory
-                    ? 'border-plum-400/50 bg-plum-400/14 text-plum-200'
-                    : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone'
-                }`}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${ legacyOracleMemory ? 'border-plum-400/50 bg-plum-400/14 text-plum-200' : 'border-border/70 bg-stone-950/60 text-bone-muted hover:text-bone' }`}
                 title="Future Stelloquy conversations can draw from this entry"
               >
                 <input

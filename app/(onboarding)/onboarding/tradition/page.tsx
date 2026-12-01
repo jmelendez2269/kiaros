@@ -115,18 +115,14 @@ export default function OnboardingTraditionPage() {
         <button
           type="button"
           onClick={() => setMode("tradition")}
-          className={`flex-1 rounded-full px-4 py-2 transition-colors ${
-            mode === "tradition" ? "bg-leather-500/35 text-bone" : "text-bone-muted hover:text-bone"
-          }`}
+          className={`flex-1 rounded-full px-4 py-2 transition-colors ${ mode === "tradition" ? "bg-leather-500/35 text-bone" : "text-bone-muted hover:text-bone" }`}
         >
           Choose by tradition
         </button>
         <button
           type="button"
           onClick={() => setMode("house_system")}
-          className={`flex-1 rounded-full px-4 py-2 transition-colors ${
-            mode === "house_system" ? "bg-leather-500/35 text-bone" : "text-bone-muted hover:text-bone"
-          }`}
+          className={`flex-1 rounded-full px-4 py-2 transition-colors ${ mode === "house_system" ? "bg-leather-500/35 text-bone" : "text-bone-muted hover:text-bone" }`}
         >
           I already know my house system
         </button>
@@ -139,11 +135,7 @@ export default function OnboardingTraditionPage() {
               key={t.id}
               type="button"
               onClick={() => setSelectedTradition(t.id)}
-              className={`w-full rounded-xl border px-5 py-4 text-left transition-colors ${
-                selectedTradition === t.id
-                  ? "border-leather-400/60 bg-leather-500/15 text-bone"
-                  : "border-border/70 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone"
-              }`}
+              className={`w-full rounded-xl border px-5 py-4 text-left transition-colors ${ selectedTradition === t.id ? "border-leather-400/60 bg-leather-500/15 text-bone" : "border-border/70 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone" }`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -168,11 +160,7 @@ export default function OnboardingTraditionPage() {
               key={h.id}
               type="button"
               onClick={() => setSelectedHouseSystem(h.id)}
-              className={`w-full rounded-xl border px-5 py-4 text-left transition-colors ${
-                selectedHouseSystem === h.id
-                  ? "border-leather-400/60 bg-leather-500/15 text-bone"
-                  : "border-border/70 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone"
-              }`}
+              className={`w-full rounded-xl border px-5 py-4 text-left transition-colors ${ selectedHouseSystem === h.id ? "border-leather-400/60 bg-leather-500/15 text-bone" : "border-border/70 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone" }`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

@@ -22,7 +22,6 @@ export function Seal({ children, color = K.copper, size = 28 }: Props) {
         color,
         fontFamily: K.fSerif,
         fontSize: size * 0.45,
-        fontStyle: "italic",
         background: `radial-gradient(circle, ${K.bg3} 0%, ${K.bg} 100%)`,
         boxShadow: `inset 0 0 0 1px ${K.bg2}, 0 1px 0 rgba(255,255,255,0.04)`,
       }}

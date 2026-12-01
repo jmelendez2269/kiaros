@@ -63,11 +63,7 @@ export function OracleChat({ today, userTradition, aside = null }: Props) {
               key={t.id}
               type="button"
               onClick={() => handleTabClick(t.id)}
-              className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                active === t.id
-                  ? 'bg-leather-500/30 text-bone border border-leather-400/50'
-                  : 'text-bone-muted border border-border/50 hover:text-bone hover:border-border'
-              }`}
+              className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${ active === t.id ? 'bg-leather-500/30 text-bone border border-leather-400/50' : 'text-bone-muted border border-border/50 hover:text-bone hover:border-border' }`}
             >
               {t.label}
             </button>

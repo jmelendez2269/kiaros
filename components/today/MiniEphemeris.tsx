@@ -40,9 +40,10 @@ export function MiniEphemeris({ transit, natal }: Props) {
         <div
           style={{
             fontFamily: K.fMono,
-            fontSize: 9,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 10,
             color: K.inkDim,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.01em',
           }}
         >
           {natal ? 'NATAL · TRANSIT' : 'TRANSIT'}
@@ -57,9 +58,10 @@ export function MiniEphemeris({ transit, natal }: Props) {
           justifyContent: 'space-between',
           marginTop: 10,
           fontFamily: K.fMono,
-          fontSize: 9,
+          fontVariantNumeric: 'tabular-nums',
+          fontSize: 10,
           color: K.inkDim,
-          letterSpacing: '0.14em',
+          letterSpacing: '0.01em',
         }}
       >
         {natal ? <span style={{ color: K.copperHi }}>◯ NATAL</span> : <span />}

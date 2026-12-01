@@ -200,9 +200,7 @@ export default function RenewingPage() {
               <button
                 key={i}
                 onClick={() => setSlideIndex(i)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === slideIndex ? "w-5 bg-leather-400" : "w-1.5 bg-stone-600 hover:bg-stone-500"
-                }`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${ i === slideIndex ? "w-5 bg-leather-400" : "w-1.5 bg-stone-600 hover:bg-stone-500" }`}
                 aria-label={`Slide ${i + 1}`}
               />
             ))}

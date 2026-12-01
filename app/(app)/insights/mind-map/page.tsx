@@ -25,7 +25,7 @@ export default async function MindMapPage() {
     <div className="mx-auto grid max-w-6xl gap-5 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
       <header>
         <Kicker color={K.violetDim}>Insights · Mind map</Kicker>
-        <h1 style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 34, lineHeight: 1.15 }}>Your inner sky, charted</h1>
+        <h1 style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontSize: 34, lineHeight: 1.15 }}>Your inner sky, charted</h1>
         <p style={{ marginTop: 8, fontSize: 15, lineHeight: 1.65, color: K.inkDim, maxWidth: 640 }}>
           Your themes sit near the centre as named stars. The outer band holds the four other kinds of tag Stelloquy notices:
           natal aspects, transit aspects, Human Design and moods. Brighter stars come up more often, and lines join things that

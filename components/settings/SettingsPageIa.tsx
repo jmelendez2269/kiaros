@@ -537,11 +537,7 @@ export default function SettingsPageIa() {
                     type="button"
                     onClick={() => jumpToSection(group.id)}
                     aria-current={isActive ? "true" : undefined}
-                    className={`flex h-9 w-full items-center rounded-r-md border-l-2 px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${
-                      isActive
-                        ? "border-[#A98AEF] bg-[#A98AEF]/16 text-[#E3E2ED]"
-                        : "border-transparent text-[#A4A3B1] hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED]"
-                    }`}
+                    className={`flex h-9 w-full items-center rounded-r-md border-l-2 px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${ isActive ? "border-[#A98AEF] bg-[#A98AEF]/16 text-[#E3E2ED]" : "border-transparent text-[#A4A3B1] hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED]" }`}
                   >
                     {group.label}
                   </button>

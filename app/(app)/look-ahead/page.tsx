@@ -19,7 +19,7 @@ export const metadata = {
   description: 'The sky of next year over your chart, and the goals you carry, reshape or release.',
 }
 
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const dim = { fontSize: 15.5, lineHeight: 1.65, color: K.inkDim } as const
 
 function Closed({ title, body, href, cta }: { title: string; body: string; href: string; cta: string }) {
@@ -141,8 +141,8 @@ export default async function LookAheadPage({
                 const here = todayISO >= t.date && (i === turns.length - 1 || todayISO < turns[i + 1].date)
                 return (
                   <div key={t.date} className="flex items-baseline gap-3.5 py-3" style={{ borderBottom: i < turns.length - 1 ? `1px solid ${K.line}` : 'none' }}>
-                    <span style={{ flex: 'none', width: 58, fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.12em', color: here ? K.copperHi : K.inkDim }}>
-                      {shortDate(t.date).toUpperCase()}
+                    <span style={{ flex: 'none', width: 58, fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, letterSpacing: '0.01em', color: here ? K.copperHi : K.inkDim }}>
+                      {shortDate(t.date)}
                     </span>
                     <span style={{ fontSize: 14.5, lineHeight: 1.5 }}>{t.line}{here ? ' You are here.' : ''}</span>
                   </div>

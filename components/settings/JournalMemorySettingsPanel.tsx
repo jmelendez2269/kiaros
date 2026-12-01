@@ -117,11 +117,7 @@ export function JournalMemorySettingsPanel() {
           type="button"
           disabled={saving}
           onClick={() => selectPreset('use_entries')}
-          className={`rounded-xl border p-4 text-left transition-colors disabled:opacity-50 ${
-            preset === 'use_entries'
-              ? 'border-moss-400/45 bg-moss-500/10'
-              : 'border-border/70 bg-stone-950/55 hover:border-moss-400/35'
-          }`}
+          className={`rounded-xl border p-4 text-left transition-colors disabled:opacity-50 ${ preset === 'use_entries' ? 'border-moss-400/45 bg-moss-500/10' : 'border-border/70 bg-stone-950/55 hover:border-moss-400/35' }`}
         >
           <span className="block text-sm font-medium text-bone">
             {journalMemoryCopy.prompt.optionUseEntries.label}
@@ -134,11 +130,7 @@ export function JournalMemorySettingsPanel() {
           type="button"
           disabled={saving}
           onClick={() => selectPreset('choose_each')}
-          className={`rounded-xl border p-4 text-left transition-colors disabled:opacity-50 ${
-            preset === 'choose_each'
-              ? 'border-moss-400/45 bg-moss-500/10'
-              : 'border-border/70 bg-stone-950/55 hover:border-moss-400/35'
-          }`}
+          className={`rounded-xl border p-4 text-left transition-colors disabled:opacity-50 ${ preset === 'choose_each' ? 'border-moss-400/45 bg-moss-500/10' : 'border-border/70 bg-stone-950/55 hover:border-moss-400/35' }`}
         >
           <span className="block text-sm font-medium text-bone">
             {journalMemoryCopy.prompt.optionChooseEach.label}

@@ -135,11 +135,7 @@ export function PlanImportModal() {
                   key={s}
                   type="button"
                   onClick={() => setSource(s)}
-                  className={`rounded-full border px-3 py-1 text-xs uppercase tracking-wider transition-colors ${
-                    source === s
-                      ? 'border-leather-400/60 bg-leather-500/25 text-bone'
-                      : 'border-bone-muted/20 text-bone-muted hover:text-bone'
-                  }`}
+                  className={`rounded-full border px-3 py-1 text-xs uppercase tracking-wider transition-colors ${ source === s ? 'border-leather-400/60 bg-leather-500/25 text-bone' : 'border-bone-muted/20 text-bone-muted hover:text-bone' }`}
                 >
                   {s === 'text' ? 'Paste text' : s === 'url' ? 'Paste URL' : 'Upload PDF'}
                 </button>

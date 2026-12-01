@@ -15,8 +15,9 @@ const STELLOQUY_LABEL: Record<SkyCyclePhase, string> = {
 
 const PILL = {
   fontFamily: K.fMono,
-  fontSize: 11,
-  letterSpacing: '0.08em',
+  fontVariantNumeric: 'tabular-nums',
+  fontSize: 12,
+  letterSpacing: '0.01em',
   padding: '8px 14px',
   borderRadius: 999,
   border: '1px solid #A98AEF',

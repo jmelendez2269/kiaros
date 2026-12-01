@@ -411,11 +411,7 @@ export default function SettingsPageLegacy() {
               key={t}
               type="button"
               onClick={() => handleTraditionChange(t)}
-              className={`rounded-xl border px-4 py-3 text-left transition-colors ${
-                form.tradition === t
-                  ? "border-leather-400/60 bg-leather-500/20 text-bone"
-                  : "border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone"
-              }`}
+              className={`rounded-xl border px-4 py-3 text-left transition-colors ${ form.tradition === t ? "border-leather-400/60 bg-leather-500/20 text-bone" : "border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone" }`}
             >
               <p className="text-sm font-medium">{TRADITION_LABELS[t]}</p>
               <p className="mt-1 text-xs leading-5 text-bone-muted">{TRADITION_DESCRIPTIONS[t]}</p>
@@ -434,11 +430,7 @@ export default function SettingsPageLegacy() {
                 key={hs}
                 type="button"
                 onClick={() => { setField("house_system", hs); setSaved(false); }}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  form.house_system === hs
-                    ? "border-leather-400/60 bg-leather-500/20 text-bone"
-                    : "border-border/60 bg-stone-950/50 text-bone-muted hover:text-bone"
-                }`}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${ form.house_system === hs ? "border-leather-400/60 bg-leather-500/20 text-bone" : "border-border/60 bg-stone-950/50 text-bone-muted hover:text-bone" }`}
               >
                 {HOUSE_SYSTEM_LABELS[hs]}
               </button>

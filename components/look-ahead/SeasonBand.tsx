@@ -45,10 +45,10 @@ export function SeasonBand({ year, mockToday }: { year: number; mockToday?: stri
         <Seal color={K.ember} size={56}>{short}</Seal>
       </div>
       <div className="relative flex min-w-0 flex-1 flex-col gap-1.5" style={{ flexBasis: 320 }}>
-        <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+        <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim }}>
           Looking ahead · open until December 1
         </span>
-        <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 28, lineHeight: 1.15 }}>{year} is open to look into.</span>
+        <span style={{ fontFamily: K.fSerif, fontWeight: 500, fontSize: 28, lineHeight: 1.15 }}>{year} is open to look into.</span>
         <span style={{ fontSize: 14.5, lineHeight: 1.5, color: K.inkDim }}>
           The sky of next year, already over your chart. Your {year - 1} stays exactly where it is.
         </span>

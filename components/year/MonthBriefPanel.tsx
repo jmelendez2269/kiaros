@@ -186,8 +186,8 @@ export function MonthBriefPanel({
         <Kicker color={K.violetDim} opacity={1}>This month&apos;s brief · {monthName}</Kicker>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {stampLabel && status === 'ready' && !editing ? (
-            <span style={{ fontFamily: K.fMono, fontSize: 10, color: stampColor, letterSpacing: '0.14em' }}>
-              {stampPrefix} {stampLabel.toUpperCase()}
+            <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, color: stampColor, letterSpacing: '0.01em' }}>
+              {stampPrefix} {stampLabel}
             </span>
           ) : null}
           {status === 'ready' && brief && !editing ? (
@@ -200,6 +200,7 @@ export function MonthBriefPanel({
               title={pinned ? 'Pinned — click to unpin' : 'Pin to lock this brief'}
               style={{
                 fontFamily: K.fMono,
+                fontVariantNumeric: 'tabular-nums',
                 fontSize: 12,
                 lineHeight: 1,
                 color: pinned ? K.copperHi : K.inkDim,
@@ -221,8 +222,9 @@ export function MonthBriefPanel({
               aria-label="Edit this brief in your own words"
               style={{
                 fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.14em',
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
+                letterSpacing: '0.01em',
                 color: K.copperHi,
                 background: 'transparent',
                 border: `1px solid ${K.copperHi}55`,
@@ -240,8 +242,9 @@ export function MonthBriefPanel({
               onClick={() => loadBrief(true)}
               style={{
                 fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.14em',
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
+                letterSpacing: '0.01em',
                 color: K.copperHi,
                 background: 'transparent',
                 border: `1px solid ${K.copperHi}55`,
@@ -310,7 +313,7 @@ export function MonthBriefPanel({
               }}
             />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: K.fMono, fontSize: 10, color: K.inkDim, letterSpacing: '0.14em' }}>
+              <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, color: K.inkDim, letterSpacing: '0.01em' }}>
                 {draft.trim().length}/{MAX_BRIEF_TEXT_LENGTH}
               </span>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -320,8 +323,9 @@ export function MonthBriefPanel({
                   disabled={editBusy}
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 10,
-                    letterSpacing: '0.14em',
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 11,
+                    letterSpacing: '0.01em',
                     color: K.inkDim,
                     background: 'transparent',
                     border: `1px solid ${K.line}`,
@@ -339,8 +343,9 @@ export function MonthBriefPanel({
                   disabled={editBusy || !draft.trim()}
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 10,
-                    letterSpacing: '0.14em',
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 11,
+                    letterSpacing: '0.01em',
                     color: K.ink,
                     background: `${K.copperHi}22`,
                     border: `1px solid ${K.copperHi}`,
@@ -399,7 +404,7 @@ function BriefSkeleton() {
           }}
         />
       ))}
-      <div style={{ fontFamily: K.fMono, fontSize: 10, color: K.inkDim, letterSpacing: '0.14em', marginTop: 6 }}>
+      <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, color: K.inkDim, letterSpacing: '0.01em', marginTop: 6 }}>
         WRITING YOUR BRIEF…
       </div>
     </div>

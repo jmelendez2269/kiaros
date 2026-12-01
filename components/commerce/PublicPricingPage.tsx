@@ -565,11 +565,7 @@ export function PublicPricingPage({
               {DEMO_WEEK_PULSE.map((day) => (
                 <div
                   key={day.date}
-                  className={`rounded-[1.1rem] border px-3 py-4 ${
-                    "isToday" in day && day.isToday
-                      ? "border-leather-400/50 bg-leather-500/15"
-                      : "border-border/70 bg-stone-950/60"
-                  }`}
+                  className={`rounded-[1.1rem] border px-3 py-4 ${ "isToday" in day && day.isToday ? "border-leather-400/50 bg-leather-500/15" : "border-border/70 bg-stone-950/60" }`}
                 >
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bone-muted">{day.day}</p>
                   <p className="mt-2 text-2xl font-semibold text-bone">{day.date}</p>

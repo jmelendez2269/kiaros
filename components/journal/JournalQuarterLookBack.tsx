@@ -166,7 +166,6 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
           <div
             style={{
               fontFamily: K.fSerif,
-              fontStyle: 'italic',
               fontSize: 32,
               color: K.ink,
               lineHeight: 1.1,
@@ -194,8 +193,9 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
           <div
             style={{
               fontFamily: K.fMono,
-              fontSize: 10,
-              letterSpacing: '0.18em',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 11,
+              letterSpacing: '0.01em',
               color: selectedStatusMeta.tone,
             }}
           >
@@ -205,13 +205,14 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
             <div
               style={{
                 fontFamily: K.fMono,
-                fontSize: 9.5,
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 10.5,
                 color: K.inkDim,
                 marginTop: 4,
-                letterSpacing: '0.14em',
+                letterSpacing: '0.01em',
               }}
             >
-              {completedDateLabel.toUpperCase()}
+              {completedDateLabel}
             </div>
           ) : null}
         </div>
@@ -236,8 +237,9 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
             <span
               style={{
                 fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.16em',
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
+                letterSpacing: '0.01em',
                 color: K.copperHi,
               }}
             >
@@ -250,8 +252,9 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
           <span
             style={{
               fontFamily: K.fMono,
-              fontSize: 10,
-              letterSpacing: '0.16em',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 11,
+              letterSpacing: '0.01em',
               color: K.copperHi,
             }}
           >
@@ -285,8 +288,9 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
               <div
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 11,
-                  letterSpacing: '0.16em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12,
+                  letterSpacing: '0.01em',
                   color: active ? K.copperHi : K.inkDim,
                 }}
               >
@@ -295,8 +299,9 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
               <div
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 9,
-                  letterSpacing: '0.14em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 10,
+                  letterSpacing: '0.01em',
                   color: meta.tone,
                 }}
               >

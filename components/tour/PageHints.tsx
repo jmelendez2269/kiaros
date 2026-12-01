@@ -43,7 +43,7 @@ export function PageHints({ page }: { page: HintPage }) {
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-        <span style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: K.copper }}>
+        <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.copper }}>
           New here{total > 1 ? ` · ${position} of ${total}` : ''}
         </span>
         {!last ? (
@@ -57,7 +57,7 @@ export function PageHints({ page }: { page: HintPage }) {
         ) : null}
       </div>
       <div role="status">
-        <div style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 19, lineHeight: 1.25 }}>{hint.title}</div>
+        <div style={{ fontFamily: K.fSerif, fontSize: 19, lineHeight: 1.25 }}>{hint.title}</div>
         <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.6, color: K.inkDim, maxWidth: 640 }}>{hint.body}</p>
       </div>
       <button

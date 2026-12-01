@@ -83,11 +83,7 @@ export default function DraftsPage() {
               <button
                 key={card.id}
                 onClick={() => setSelectedCard(card)}
-                className={`w-full text-left rounded-md px-4 py-3 transition-colors border ${
-                  selectedCard?.id === card.id
-                    ? "border-accent bg-accent/10"
-                    : "border-border hover:border-accent/50"
-                }`}
+                className={`w-full text-left rounded-md px-4 py-3 transition-colors border ${ selectedCard?.id === card.id ? "border-accent bg-accent/10" : "border-border hover:border-accent/50" }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">

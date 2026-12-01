@@ -3,7 +3,7 @@ import { K } from '@/components/almanac'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { checkInRhythms, phaseOverview, type CheckInRow } from '@/lib/insights/check-in-rhythms'
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em' } as const
 
 /**
  * Patterns: how the member's daily check-ins have sat under each moon phase.
@@ -33,7 +33,7 @@ export async function CheckInRhythms() {
     <section aria-labelledby="check-in-rhythms" className="grid gap-4 rounded-2xl p-6" style={{ background: K.bg2, border: `1px solid ${K.sage}44` }}>
       <header className="grid gap-1.5">
         <span style={{ ...mono, color: K.stelloBlueSoft }}>From your check-ins</span>
-        <h2 id="check-in-rhythms" style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 28 }}>Under each moon</h2>
+        <h2 id="check-in-rhythms" style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 28 }}>Under each moon</h2>
         <p style={{ margin: 0, maxWidth: 620, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
           {rhythms.toGo > 0
             ? `${rhythms.total} ${rhythms.total === 1 ? 'check-in' : 'check-ins'} so far. After about ${rhythms.toGo} more, this begins to show how your energy and mood have sat in each phase.`
@@ -53,7 +53,7 @@ export async function CheckInRhythms() {
               )}
             </div>
             <span style={{ fontSize: 13.5 }}>{p.phase}</span>
-            {p.mood ? <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 15 }}>{p.mood}</span> : null}
+            {p.mood ? <span style={{ fontFamily: K.fSerif, fontSize: 15 }}>{p.mood}</span> : null}
             <span style={{ ...mono, fontSize: 11, color: K.ink }}>{p.verb} · {p.checkIns} {p.checkIns === 1 ? 'check-in' : 'check-ins'}</span>
           </li>
         ))}

@@ -6,8 +6,8 @@ import { rememberedEntriesLine, topThemes } from '@/lib/oracle/holding'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import type { createServerSupabase } from '@/lib/supabase/server'
 
-const label = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' as const, color: K.inkDim }
-const linkStyle = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' as const, color: K.copperHi, textDecoration: 'none' }
+const label = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }
+const linkStyle = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.copperHi, textDecoration: 'none' }
 
 /** What this conversation can draw on: the sky, remembered entries, the Blueprint week, and the themes that keep returning. Read-only; Stelloquy members only. */
 export async function OracleHoldingPanel({ supabase, profileId, today }: { supabase: Awaited<ReturnType<typeof createServerSupabase>>; profileId: string; today: string }) {

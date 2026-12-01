@@ -4,7 +4,7 @@ import { K } from '@/components/almanac'
 import { usePeriodReview } from '@/components/period-review/PeriodReviewProvider'
 import type { QuarterCard } from '@/lib/reviews/quarter-cards'
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em' } as const
 
 /** The year's four quarters above the timeline. A closed quarter opens its review. */
 export function QuarterCards({ cards, year }: { cards: QuarterCard[]; year: number }) {

@@ -263,7 +263,6 @@ function ChromeMark({ collapsed = false }: { collapsed?: boolean }) {
           <div
             style={{
               fontFamily: K.fSerif,
-              fontStyle: 'italic',
               fontSize: 24,
               color: K.ink,
               lineHeight: 1,
@@ -274,9 +273,9 @@ function ChromeMark({ collapsed = false }: { collapsed?: boolean }) {
           <div
             style={{
               fontFamily: K.fMono,
-              fontSize: 10.5,
-              letterSpacing: '0.24em',
-              textTransform: 'uppercase',
+              fontWeight: 600,
+              fontSize: 12.5,
+              letterSpacing: '0.01em',
               marginTop: 4,
             }}
           >
@@ -413,8 +412,9 @@ function NavRow({
                 <div
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 10.5,
-                    letterSpacing: '0.08em',
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 11.5,
+                    letterSpacing: '0.01em',
                     color: K.inkDim,
                     marginTop: 2,
                   }}
@@ -521,8 +521,9 @@ function NavRow({
                     <span
                       style={{
                         fontFamily: K.fMono,
-                        fontSize: 10,
-                        letterSpacing: '0.08em',
+                        fontVariantNumeric: 'tabular-nums',
+                        fontSize: 11,
+                        letterSpacing: '0.01em',
                         color: K.inkDim,
                       }}
                     >
@@ -611,9 +612,9 @@ function SidebarBody({
               background: 'transparent',
               color: K.inkDim,
               fontFamily: K.fMono,
-              fontSize: 11,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
+              fontWeight: 600,
+              fontSize: 13,
+              letterSpacing: '0.01em',
               cursor: 'pointer',
             }}
           >
@@ -688,10 +689,10 @@ function SidebarBody({
                 <div
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 13,
+                    fontWeight: 600,
+                    fontSize: 15,
                     color: K.inkDim,
-                    letterSpacing: '0.16em',
-                    textTransform: 'uppercase',
+                    letterSpacing: '0.01em',
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -773,10 +774,10 @@ function SidebarBody({
                 <div
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 13,
+                    fontWeight: 600,
+                    fontSize: 15,
                     color: K.inkDim,
-                    letterSpacing: '0.16em',
-                    textTransform: 'uppercase',
+                    letterSpacing: '0.01em',
                   }}
                 >
                   Your chart
@@ -815,9 +816,9 @@ function SidebarBody({
                   padding: collapsed ? 0 : '0 8px',
                   justifyContent: 'center',
                   fontFamily: K.fMono,
-                  fontSize: 12,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
+                  fontWeight: 600,
+                  fontSize: 14,
+                  letterSpacing: '0.01em',
                   color: K.inkDim,
                 }}
               >

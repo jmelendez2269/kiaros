@@ -24,7 +24,6 @@ export function TodayIntention({ result }: Props) {
           style={{
             marginTop: 10,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 16.5,
             color: K.inkDim,
             lineHeight: 1.5,
@@ -39,10 +38,10 @@ export function TodayIntention({ result }: Props) {
             display: 'inline-block',
             marginTop: 12,
             fontFamily: K.fMono,
-            fontSize: 11.5,
+            fontWeight: 600,
+            fontSize: 13.5,
             color: K.copperHi,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
             textDecoration: 'none',
           }}
         >
@@ -81,10 +80,10 @@ export function TodayIntention({ result }: Props) {
         <span
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontWeight: 600,
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           {SOURCE_LABEL[source]}
@@ -94,7 +93,6 @@ export function TodayIntention({ result }: Props) {
       <div
         style={{
           fontFamily: K.fSerif,
-          fontStyle: 'italic',
           fontSize: 29,
           color: K.ink,
           lineHeight: 1.25,
@@ -138,10 +136,10 @@ export function TodayIntention({ result }: Props) {
           <div
             style={{
               fontFamily: K.fMono,
-              fontSize: 11,
+              fontWeight: 600,
+              fontSize: 13,
               color: K.inkDim,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
+              letterSpacing: '0.01em',
             }}
           >
             {breadcrumb}

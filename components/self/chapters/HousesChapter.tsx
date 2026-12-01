@@ -19,7 +19,7 @@ export function HousesChapter({ natalChart, birthTimeKnown }: Props) {
     <section id="houses" className="scroll-mt-10 space-y-6">
       <div>
         <p className="shell-kicker mb-2">Chapter II</p>
-        <h2 className="font-serif text-3xl italic text-bone">Houses</h2>
+        <h2 className="font-serif text-3xl text-bone">Houses</h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-bone-muted">
           The twelve rooms of the chart — where each planet&apos;s energy plays out.
         </p>
@@ -47,7 +47,7 @@ export function HousesChapter({ natalChart, birthTimeKnown }: Props) {
         <>
           <div id="ascendant" className="scroll-mt-10 rounded-xl border border-border/50 bg-stone-950/50 px-5 py-4">
             <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/60">Rising · Ascendant</p>
-            <p className="mt-1.5 font-serif text-xl italic text-bone">{natalChart.rising} rising</p>
+            <p className="mt-1.5 font-serif text-xl text-bone">{natalChart.rising} rising</p>
             <p className="mt-1 text-sm leading-6 text-bone-muted">
               How you show up — your body, your style, the way you enter a room.
             </p>
@@ -64,7 +64,7 @@ export function HousesChapter({ natalChart, birthTimeKnown }: Props) {
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="font-serif text-base text-bone">House {house}</p>
                     {occupants.length > 0 ? (
-                      <span className="font-mono text-xs text-leather-200">{occupants.join(', ')}</span>
+                      <span className="font-mono text-xs text-leather-200 tabular-nums">{occupants.join(', ')}</span>
                     ) : null}
                   </div>
                   <p className="mt-1 text-xs leading-5 text-bone-muted">{meaning.long}</p>

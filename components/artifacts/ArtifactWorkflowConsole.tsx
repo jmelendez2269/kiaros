@@ -302,11 +302,7 @@ export function ArtifactWorkflowConsole({
                 return (
                   <button
                     aria-pressed={active}
-                    className={`w-full rounded-[1rem] border p-4 text-left transition-colors ${
-                      active
-                        ? "border-violet-400/40 bg-violet-500/10"
-                        : "border-border/70 bg-stone-950/30 hover:bg-muted/60"
-                    }`}
+                    className={`w-full rounded-[1rem] border p-4 text-left transition-colors ${ active ? "border-violet-400/40 bg-violet-500/10" : "border-border/70 bg-stone-950/30 hover:bg-muted/60" }`}
                     key={order.orderId}
                     onClick={() => {
                       setSelectedId(order.orderId);
@@ -347,7 +343,7 @@ export function ArtifactWorkflowConsole({
                   <h2 className="mt-3 text-2xl font-semibold text-bone">
                     {selected.displayName ?? "Anchor Print"}
                   </h2>
-                  <p className="mt-2 break-all font-mono text-xs leading-5 text-bone-muted">
+                  <p className="mt-2 break-all font-mono text-xs leading-5 text-bone-muted tabular-nums">
                     {selected.fulfillmentUnitKey}
                   </p>
                 </div>

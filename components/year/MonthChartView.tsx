@@ -160,7 +160,6 @@ export async function MonthChartView({
             <div
               style={{
                 fontFamily: K.fSerif,
-                fontStyle: 'italic',
                 fontSize: 32,
                 color: K.ink,
                 lineHeight: 1.1,
@@ -242,8 +241,9 @@ export async function MonthChartView({
               <span
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 10,
-                  letterSpacing: '0.16em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 11,
+                  letterSpacing: '0.01em',
                   color: K.copperHi,
                 }}
               >
@@ -252,7 +252,6 @@ export async function MonthChartView({
               <span
                 style={{
                   fontFamily: K.fSerif,
-                  fontStyle: 'italic',
                   fontSize: 16,
                   color: K.ink,
                   lineHeight: 1.2,
@@ -266,8 +265,9 @@ export async function MonthChartView({
                 display: 'flex',
                 gap: 18,
                 fontFamily: K.fMono,
-                fontSize: 11,
-                letterSpacing: '0.14em',
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 12,
+                letterSpacing: '0.01em',
                 color: K.inkDim,
               }}
             >
@@ -295,8 +295,8 @@ export async function MonthChartView({
               href={`/reviews?year=${closedMonth.planYear}&month=${closedMonth.index}`}
               style={{ textDecoration: "none", color: K.ink, borderRadius: 16, border: `1px solid ${K.violetDim}66`, background: `linear-gradient(to right, ${K.violetDim}1a, transparent 70%), ${K.bg2}`, padding: 20, display: "flex", flexDirection: "column", gap: 6 }}
             >
-              <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: K.violetDim }}>From Insights</span>
-              <span style={{ fontFamily: K.fSerif, fontStyle: "italic", fontSize: 20, lineHeight: 1.3 }}>Read the look back for {periodLabel(closedMonth)} →</span>
+              <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: "0.01em", color: K.violetDim }}>From Insights</span>
+              <span style={{ fontFamily: K.fSerif, fontSize: 20, lineHeight: 1.3 }}>Read the look back for {periodLabel(closedMonth)} →</span>
             </Link>
           ) : null}
 
@@ -334,7 +334,6 @@ export async function MonthChartView({
                       key={intention}
                       style={{
                         fontFamily: K.fSerif,
-                        fontStyle: 'italic',
                         fontSize: 17,
                         color: K.ink,
                         lineHeight: 1.4,
@@ -413,7 +412,6 @@ export async function MonthChartView({
                   <div
                     style={{
                       fontFamily: K.fSerif,
-                      fontStyle: 'italic',
                       fontSize: 17,
                       color: K.ink,
                       marginTop: 10,
@@ -438,14 +436,15 @@ export async function MonthChartView({
                   <div
                     style={{
                       fontFamily: K.fMono,
-                      fontSize: 10,
+                      fontVariantNumeric: 'tabular-nums',
+                      fontSize: 11,
                       color: K.inkDim,
-                      letterSpacing: '0.14em',
+                      letterSpacing: '0.01em',
                       marginTop: 10,
                     }}
                   >
-                    SUN · {sabian.position.toUpperCase()}
-                    {sabianDateLabel ? ` · ${sabianDateLabel.toUpperCase()}` : ''}
+                    Sun · {sabian.position}
+                    {sabianDateLabel ? ` · ${sabianDateLabel}` : ''}
                   </div>
                 </>
               ) : (
@@ -484,7 +483,7 @@ export async function MonthChartView({
                       <span style={{ fontFamily: K.fBody, fontSize: 14, color: K.ink, flex: 1, lineHeight: 1.3 }}>
                         {session.title}
                       </span>
-                      <span style={{ fontFamily: K.fMono, fontSize: 10.5, color: K.inkDim }}>
+                      <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11.5, color: K.inkDim }}>
                         {session.estimated_minutes}m
                       </span>
                     </div>
@@ -508,9 +507,10 @@ export async function MonthChartView({
                 style={{
                   display: 'block',
                   fontFamily: K.fMono,
-                  fontSize: 10,
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 11,
                   color: K.copperHi,
-                  letterSpacing: '0.14em',
+                  letterSpacing: '0.01em',
                   marginTop: 12,
                   textAlign: 'right',
                   textDecoration: 'none',
@@ -530,15 +530,16 @@ export async function MonthChartView({
                 marginBottom: 14,
               }}
             >
-              <div style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 28, color: K.ink }}>
+              <div style={{ fontFamily: K.fSerif, fontSize: 28, color: K.ink }}>
                 {MONTH_NAMES[selected.month]}
               </div>
               <div
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 11,
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12,
                   color: K.inkDim,
-                  letterSpacing: '0.14em',
+                  letterSpacing: '0.01em',
                 }}
               >
                 WK {weekNumber} — WK {weekNumber + 4}
@@ -572,9 +573,10 @@ export async function MonthChartView({
             <div
               style={{
                 fontFamily: K.fMono,
-                fontSize: 9.5,
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 10.5,
                 color: K.inkDim,
-                letterSpacing: '0.14em',
+                letterSpacing: '0.01em',
               }}
             >
               JAN — DEC

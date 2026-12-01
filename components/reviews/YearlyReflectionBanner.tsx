@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { K, StarField } from '@/components/almanac'
 import { shortDay, type TimelineUnwrapped } from '@/lib/reviews/year-timeline'
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim } as const
 
 /** The yearly reflection at the end of Reviews: waiting while the year runs, then ready to read. */
 export function YearlyReflectionBanner({ year, unwrapped }: { year: number; unwrapped: TimelineUnwrapped }) {
@@ -13,7 +13,7 @@ export function YearlyReflectionBanner({ year, unwrapped }: { year: number; unwr
       <StarField count={28} seed={3} opacity={0.55} />
       <div className="relative grid max-w-xl gap-2 rounded-2xl p-5" style={{ background: '#080a11b3' }}>
         <span style={mono}>Yearly reflection · {year}</span>
-        <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 32, lineHeight: 1.15 }}>
+        <span style={{ fontFamily: K.fSerif, fontWeight: 500, fontSize: 32, lineHeight: 1.15 }}>
           {waiting ? 'the whole year, told once it has closed.' : `your ${year}, told once.`}
         </span>
         <span style={{ fontSize: 14, lineHeight: 1.6, color: K.inkDim }}>

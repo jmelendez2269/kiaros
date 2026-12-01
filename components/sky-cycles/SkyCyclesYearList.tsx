@@ -69,7 +69,7 @@ export async function SkyCyclesYearList({ profileId, today }: { profileId: strin
       {emailsOn !== null ? <SkyCycleEmailToggle initialEnabled={emailsOn} /> : null}
       {now.length > 0 ? (
         <>
-          <h3 style={{ margin: '18px 0 10px', fontSize: 13, fontFamily: K.fMono, letterSpacing: '0.12em', textTransform: 'uppercase', color: K.inkDim }}>
+          <h3 style={{ margin: '18px 0 10px', fontSize: 15, fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em', color: K.inkDim }}>
             Now and coming up
           </h3>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 14 }}>
@@ -81,7 +81,7 @@ export async function SkyCyclesYearList({ profileId, today }: { profileId: strin
       ) : null}
       {past.length > 0 ? (
         <>
-          <h3 style={{ margin: '22px 0 10px', fontSize: 13, fontFamily: K.fMono, letterSpacing: '0.12em', textTransform: 'uppercase', color: K.inkDim }}>
+          <h3 style={{ margin: '22px 0 10px', fontSize: 15, fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em', color: K.inkDim }}>
             Earlier this year
           </h3>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 16 }}>

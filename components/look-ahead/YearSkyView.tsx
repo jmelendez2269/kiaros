@@ -10,8 +10,8 @@ const TONE: Record<SkyTone, { color: string; label: string }> = {
 }
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-const mono = { fontFamily: K.fMono, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em' } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 
 /** The sky of a planner year over the member's chart. Every date comes from the ephemeris tables. */
 export function YearSkyView({ sky }: { sky: YearSky }) {
@@ -23,7 +23,7 @@ export function YearSkyView({ sky }: { sky: YearSky }) {
         style={{ background: `radial-gradient(ellipse at top right, ${K.brick}55, transparent 60%), linear-gradient(160deg, ${K.bg3}, ${K.midnight})` }}
       >
         <StarField count={28} seed={9} opacity={0.55} />
-        <div className="relative flex flex-wrap justify-between gap-3" style={{ ...mono, fontSize: 10.5, letterSpacing: '0.18em', color: K.starlight }}>
+        <div className="relative flex flex-wrap justify-between gap-3" style={{ ...mono, fontSize: 12, letterSpacing: '0.01em', color: K.starlight }}>
           <span>Looking ahead</span>
           <span>Open since Nov 1</span>
         </div>
@@ -42,7 +42,7 @@ export function YearSkyView({ sky }: { sky: YearSky }) {
         <Kicker color={K.plum}>The year at a glance</Kicker>
         <div style={{ overflowX: 'auto' }}>
           <div className="flex flex-col" style={{ minWidth: 640 }}>
-            <div className="grid gap-4 pb-1.5" style={{ gridTemplateColumns: '210px minmax(0, 1fr)', ...mono, fontSize: 10, letterSpacing: '0.12em', color: K.inkDim }}>
+            <div className="grid gap-4 pb-1.5" style={{ gridTemplateColumns: '210px minmax(0, 1fr)', ...mono, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
               <span />
               <div className="grid" style={{ gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}>
                 {MONTHS.map((m) => <span key={m}>{m}</span>)}

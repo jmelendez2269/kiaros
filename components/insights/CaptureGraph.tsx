@@ -362,11 +362,7 @@ export function CaptureGraph() {
               key={kind}
               type="button"
               onClick={() => toggleKind(kind)}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors ${
-                enabled
-                  ? 'border-border bg-stone-900/80 text-bone'
-                  : 'border-border/40 bg-stone-950/40 text-bone-muted/60'
-              }`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors ${ enabled ? 'border-border bg-stone-900/80 text-bone' : 'border-border/40 bg-stone-950/40 text-bone-muted/60' }`}
             >
               <span
                 className="h-2.5 w-2.5 rounded-full"

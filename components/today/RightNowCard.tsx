@@ -60,9 +60,10 @@ export function RightNowCard({ windows }: Props) {
           href="/planner"
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 11.5,
             color: K.inkDim,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.01em',
             textDecoration: 'none',
           }}
         >
@@ -86,7 +87,7 @@ export function RightNowCard({ windows }: Props) {
           />
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 27, color: K.ink, lineHeight: 1 }}>
+              <span style={{ fontFamily: K.fSerif, fontSize: 27, color: K.ink, lineHeight: 1 }}>
                 {clock}
               </span>
               {current && (

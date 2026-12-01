@@ -43,7 +43,7 @@ export const metadata = {
 }
 
 const card = { background: K.bg2, border: `1px solid ${K.line}`, color: K.ink } as const
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const dim = { fontSize: 14, lineHeight: 1.65, color: K.inkDim } as const
 
 function Card({ kicker, children, href, cta }: { kicker: string; children: ReactNode; href: string; cta: string }) {
@@ -61,7 +61,7 @@ function Card({ kicker, children, href, cta }: { kicker: string; children: React
 function LookBackRow({ title, row }: { title: string; row: NonNullable<InsightsHome['week']> }) {
   return (
     <div>
-      <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+      <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
         {title} · {row.label}
       </div>
       <p style={{ ...serif, margin: '6px 0 0', fontSize: 20, lineHeight: 1.35 }}>

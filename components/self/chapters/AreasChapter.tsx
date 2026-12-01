@@ -11,7 +11,7 @@ export function AreasChapter({ previews }: Props) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="shell-kicker mb-2">Chapter VI</p>
-          <h2 className="font-serif text-3xl italic text-bone">Areas</h2>
+          <h2 className="font-serif text-3xl text-bone">Areas</h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-bone-muted">
             The rooms of your life you&apos;re actively building, mapped to your chart.
           </p>
@@ -37,7 +37,7 @@ export function AreasChapter({ previews }: Props) {
                   <h3 className="font-serif text-lg text-bone">{preview.name}</h3>
                 </div>
                 {preview.goalTitle ? (
-                  <p className="mt-2 font-serif text-lg italic leading-snug text-bone">“{preview.goalTitle}”</p>
+                  <p className="mt-2 font-serif text-lg leading-snug text-bone">“{preview.goalTitle}”</p>
                 ) : null}
                 <p className="mt-2 text-xs leading-5 text-bone-muted">{preview.summary}</p>
                 {preview.houseDetails.length > 0 ? (

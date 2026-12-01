@@ -7,8 +7,8 @@ import { saveLineForToday, saveTodayCheckIn } from '@/app/(app)/today/actions'
 import { PATTERN_DISCOVERY_CHECK_EVENT } from '@/lib/journal/pattern-discoveries'
 import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, type CheckIn } from '@/lib/today/check-in-options'
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim } as const
-const prompt = { fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 22, lineHeight: 1.25, color: K.ink } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim } as const
+const prompt = { fontFamily: K.fSerif, fontSize: 22, lineHeight: 1.25, color: K.ink } as const
 
 /**
  * Insights home, "Add to today's sky": the check-in and a line for today side
@@ -69,7 +69,7 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
   const dot = (active: boolean) => ({
     width: 44, height: 44, borderRadius: 999, cursor: 'pointer',
     border: `1px solid ${active ? K.copper : K.borderStrong}`, background: active ? K.copper : 'transparent', color: active ? K.bg : K.ink,
-    fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 18,
+    fontFamily: K.fSerif, fontSize: 18,
   }) as const
   const pill = (active: boolean) => ({
     fontFamily: K.fBody, fontSize: 13.5, padding: '10px 14px', minHeight: 44, borderRadius: 999, cursor: 'pointer',
@@ -112,7 +112,7 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
             </div>
           </div>
           {rhythm && summary ? (
-            <p style={{ margin: 0, paddingTop: 10, borderTop: `1px solid ${K.line}`, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 15.5, lineHeight: 1.5, color: K.ink }}>
+            <p style={{ margin: 0, paddingTop: 10, borderTop: `1px solid ${K.line}`, fontFamily: K.fSerif, fontSize: 15.5, lineHeight: 1.5, color: K.ink }}>
               {rhythm}{' '}
               <Link href="/insights/map" style={{ fontFamily: K.fBody, fontStyle: 'normal', fontSize: 12.5, color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}>Under each moon →</Link>
             </p>

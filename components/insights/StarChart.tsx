@@ -83,7 +83,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
         <p role="status" style={{ color: K.inkDim }}>Charting your sky…</p>
       ) : !stars.length ? (
         <div className="rounded-2xl p-8" style={{ border: `1px dashed ${K.lineHi}` }}>
-          <h2 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 26 }}>Nothing to chart yet</h2>
+          <h2 style={{ margin: 0, fontFamily: K.fSerif, fontSize: 26 }}>Nothing to chart yet</h2>
           <p style={{ marginTop: 10, color: K.inkDim, lineHeight: 1.6 }}>
             {range === 'year'
               ? 'As you save Stelloquy conversations, the themes, aspects, Human Design elements and moods in them appear here as stars.'
@@ -119,7 +119,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                 <g key={kind}>
                   <line x1={CX + Math.cos(b) * (R - 26)} y1={CY + Math.sin(b) * (R - 26)} x2={CX + Math.cos(b) * R} y2={CY + Math.sin(b) * R} stroke="rgba(227,226,237,0.3)" />
                   <text fill={KIND_META[kind].color} fontSize={10} letterSpacing={3} fontFamily={K.fMono}>
-                    <textPath href={`#chart-arc-${i}`} startOffset="50%" textAnchor="middle">{KIND_META[kind].plural.toUpperCase()}</textPath>
+                    <textPath href={`#chart-arc-${i}`} startOffset="50%" textAnchor="middle">{KIND_META[kind].plural}</textPath>
                   </text>
                 </g>
               )
@@ -149,7 +149,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               </p>
               {lines.length ? (
                 <div>
-                  <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim, marginBottom: 4 }}>Lines from {selected.label}</div>
+                  <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, marginBottom: 4 }}>Lines from {selected.label}</div>
                   <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                     {lines.map((l, i) => {
                       const other = byId.get(l.other)!
@@ -158,7 +158,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                           <button type="button" onClick={() => setSelectedId(other.id)} className="flex w-full items-center gap-3 py-2 text-left" style={{ fontSize: 14, color: K.ink }}>
                             <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: KIND_META[other.kind].color, flex: 'none' }} />
                             <span className="flex-1">{other.label}</span>
-                            <span style={{ fontFamily: K.fMono, fontSize: 11, color: K.inkDim }} aria-label={`together in ${l.weight} conversations`}>{l.weight}</span>
+                            <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, color: K.inkDim }} aria-label={`together in ${l.weight} conversations`}>{l.weight}</span>
                           </button>
                         </li>
                       )
@@ -168,12 +168,12 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               ) : null}
               {selected.months?.length ? (
                 <div>
-                  <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim, marginBottom: 8 }}>Brightest in</div>
+                  <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, marginBottom: 8 }}>Brightest in</div>
                   <ul className="flex flex-wrap gap-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                     {selected.months.map(m => (
                       <li key={m.month}>
                         <Link href={monthReviewHref(m.month)} aria-label={`${monthLabel(m.month)}, in ${m.count} saved conversations. Open that month in Reviews.`}
-                          className="inline-block rounded-full px-3 py-1" style={{ fontFamily: K.fMono, fontSize: 11, border: `1px solid ${K.lineHi}`, color: K.ink }}>
+                          className="inline-block rounded-full px-3 py-1" style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, border: `1px solid ${K.lineHi}`, color: K.ink }}>
                           {monthLabel(m.month)} · {m.count}
                         </Link>
                       </li>
@@ -186,12 +186,12 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                 if (!behind.length) return null
                 return (
                   <div className="rounded-xl p-4" style={{ background: K.bg3, border: `1px solid ${K.plum}44` }}>
-                    <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#cdb4ec', marginBottom: 4 }}>From your saved conversations</div>
+                    <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: '#cdb4ec', marginBottom: 4 }}>From your saved conversations</div>
                     <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                       {behind.map((c, i) => (
                         <li key={c.id} className="py-2" style={{ borderTop: i ? `1px solid ${K.line}` : 'none' }}>
-                          <p style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 17, lineHeight: 1.45, color: K.ink }}>{c.text}</p>
-                          <p style={{ margin: '4px 0 0', fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.08em', color: K.inkDim }}>
+                          <p style={{ margin: 0, fontFamily: K.fSerif, fontSize: 17, lineHeight: 1.45, color: K.ink }}>{c.text}</p>
+                          <p style={{ margin: '4px 0 0', fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: K.inkDim }}>
                             {new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${c.date}T12:00:00Z`))} · {c.whose === 'member' ? 'your words' : 'Stelloquy, saved by you'}
                           </p>
                         </li>
@@ -215,12 +215,12 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
       {data && stars.length ? (
         <div className="flex flex-wrap items-center justify-between gap-3" style={{ fontSize: 12, color: K.inkDim }}>
           <span className="flex flex-wrap items-center gap-4">
-            <span style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Magnitude</span>
+            <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em' }}>Magnitude</span>
             {([[10, '10+'], [7, '5 to 9'], [4, '1 to 4']] as const).map(([size, label]) => (
               <span key={label} className="flex items-center gap-1.5"><span aria-hidden style={{ width: size, height: size, borderRadius: 999, background: K.ink, opacity: size === 10 ? 1 : size === 7 ? 0.8 : 0.6 }} />{label}</span>
             ))}
           </span>
-          <span style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{data.captureCount} {data.captureCount === 1 ? 'capture' : 'captures'}</span>
+          <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em' }}>{data.captureCount} {data.captureCount === 1 ? 'capture' : 'captures'}</span>
         </div>
       ) : null}
     </div>
