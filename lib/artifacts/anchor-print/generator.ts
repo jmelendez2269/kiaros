@@ -267,8 +267,9 @@ function validateProvenance(input: AnchorPrintInput): void {
   assertLength(provenance.ephemerisProvider, "ephemeris provider");
   assertLength(provenance.ephemerisVersion, "ephemeris version");
   assertLength(provenance.timezoneProvenance, "timezone provenance");
-  if (!/^sha256:[a-f0-9]{64}$/.test(provenance.chartFingerprint)) {
-    fail("chart fingerprint must be a lowercase SHA-256 identifier");
+  // Bare 64-char lowercase hex, the form artifact_create_manual_order (migration 0046) stores.
+  if (!/^[a-f0-9]{64}$/.test(provenance.chartFingerprint)) {
+    fail("chart fingerprint must be a lowercase SHA-256 hex digest");
   }
 }
 
