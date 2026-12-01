@@ -12,6 +12,7 @@ import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
 import { TourOverlay } from '@/components/tour/TourOverlay'
 import { FeedbackButton } from '@/components/feedback/FeedbackButton'
+import { FloatingNoticeStack } from '@/components/overlays/FloatingNotices'
 import { ReflectionNotification } from '@/components/reflections/ReflectionNotification'
 import { PatternDiscoveryNotifier } from '@/components/insights/PatternDiscoveryNotifier'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
@@ -277,6 +278,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <PatternDiscoveryNotifier scope={profile.id} initialPatternIds={initialPatternIds} />
         ) : null}
         {!iaOverlaysEnabled ? <FeedbackButton /> : null}
+        <FloatingNoticeStack />
       </div>
       </PeriodReviewGate>
       </MobileNavOpenProvider>
