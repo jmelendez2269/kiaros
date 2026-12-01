@@ -53,6 +53,7 @@ const manualSchema = z.object({
   birthTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).nullable(),
   birthTimeUnknown: z.boolean(),
   birthCity: z.string().trim().min(1).max(120),
+  birthState: z.string().trim().max(36).optional().default(""),
   birthCountry: z.string().trim().min(1).max(120),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
@@ -137,7 +138,9 @@ export async function POST(request: Request) {
         date: data.birthDate,
         time: data.birthTimeUnknown ? null : data.birthTime,
         timeUnknown: data.birthTimeUnknown,
-        city: data.birthCity,
+        // State / province is folded into the place label ("Portland, Oregon")
+        // so same-named cities stay distinguishable on the printed report.
+        city: data.birthState ? `${data.birthCity}, ${data.birthState}` : data.birthCity,
         country: data.birthCountry,
         timezone: data.timezone,
         latitude: data.latitude,

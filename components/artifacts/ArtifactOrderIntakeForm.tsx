@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, ChevronUp, ClipboardList, Loader2 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { ChevronDown, ChevronUp, ClipboardList, Loader2, MapPin } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import type { ArtifactOrderView } from "@/lib/artifacts/fulfillment/contract";
+import type { PlaceSearchResult } from "@/lib/artifacts/fulfillment/place-search";
 import type { ArtifactPersistenceMode } from "@/lib/artifacts/fulfillment/repository";
 
 const INPUT_CLASS =
@@ -22,6 +23,7 @@ interface IntakeFormState {
   birthTime: string;
   birthTimeUnknown: boolean;
   birthCity: string;
+  birthState: string;
   birthCountry: string;
   latitude: string;
   longitude: string;
@@ -44,6 +46,7 @@ function initialState(): IntakeFormState {
     birthTime: "",
     birthTimeUnknown: false,
     birthCity: "",
+    birthState: "",
     birthCountry: "",
     latitude: "",
     longitude: "",
@@ -51,6 +54,38 @@ function initialState(): IntakeFormState {
     detailsConfirmed: false,
     aiDisclosureConfirmed: false,
   };
+}
+
+function placeLabel(place: PlaceSearchResult): string {
+  return [place.city, place.state, place.country].filter(Boolean).join(", ");
+}
+
+/** Reads a response body that may not be JSON (a timeout page, a crash page, an auth redirect). */
+async function readIntakeResponse(
+  response: Response,
+): Promise<{ success: true; orders: readonly ArtifactOrderView[] } | { success: false; error: string }> {
+  const text = await response.text();
+  try {
+    const payload = JSON.parse(text) as
+      | { success: true; orders: readonly ArtifactOrderView[] }
+      | { success: false; error: string };
+    if (!response.ok && payload.success) return { success: false, error: `Order intake failed (HTTP ${response.status}).` };
+    return payload;
+  } catch {
+    if (response.status === 504 || response.status === 408) {
+      return {
+        success: false,
+        error: "The server timed out while calculating the chart and writing the report. Check the order list before retrying, then try again.",
+      };
+    }
+    if (response.status === 401 || response.status === 403) {
+      return { success: false, error: "Your admin session has expired. Refresh the page, sign in again, and resubmit." };
+    }
+    return {
+      success: false,
+      error: `The server returned an unexpected response (HTTP ${response.status}). Check the order list before retrying.`,
+    };
+  }
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -76,6 +111,70 @@ export function ArtifactOrderIntakeForm({
   const [form, setForm] = useState<IntakeFormState>(initialState);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [placeResults, setPlaceResults] = useState<readonly PlaceSearchResult[]>([]);
+  const [placeSearching, setPlaceSearching] = useState(false);
+  const [placeError, setPlaceError] = useState<string | null>(null);
+  const [placeMenuOpen, setPlaceMenuOpen] = useState(false);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchSeq = useRef(0);
+
+  useEffect(() => () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+  }, []);
+
+  function searchPlaces(query: string) {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    const seq = ++searchSeq.current;
+    if (query.trim().length < 2) {
+      setPlaceResults([]);
+      setPlaceSearching(false);
+      setPlaceError(null);
+      return;
+    }
+    searchTimer.current = setTimeout(async () => {
+      setPlaceSearching(true);
+      setPlaceError(null);
+      try {
+        const response = await fetch(`/api/admin/artifacts/places?q=${encodeURIComponent(query)}`);
+        const payload = (await response.json()) as
+          | { success: true; places: PlaceSearchResult[] }
+          | { success: false; error: string };
+        if (seq !== searchSeq.current) return;
+        if (!payload.success) {
+          setPlaceResults([]);
+          setPlaceError(payload.error);
+          return;
+        }
+        setPlaceResults(payload.places);
+        setPlaceMenuOpen(true);
+        if (payload.places.length === 0) setPlaceError("No matching places. Enter the coordinates and timezone by hand.");
+      } catch {
+        if (seq !== searchSeq.current) return;
+        setPlaceResults([]);
+        setPlaceError("Place search is unavailable. Enter the coordinates and timezone by hand.");
+      } finally {
+        if (seq === searchSeq.current) setPlaceSearching(false);
+      }
+    }, 350);
+  }
+
+  function selectPlace(place: PlaceSearchResult) {
+    searchSeq.current += 1;
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    setForm((current) => ({
+      ...current,
+      birthCity: place.city,
+      birthState: place.state.slice(0, 36),
+      birthCountry: place.country,
+      latitude: place.latitude.toFixed(4),
+      longitude: place.longitude.toFixed(4),
+      timezone: place.timezone,
+    }));
+    setPlaceResults([]);
+    setPlaceMenuOpen(false);
+    setPlaceSearching(false);
+    setPlaceError(null);
+  }
 
   if (!enabled) {
     return (
@@ -110,6 +209,7 @@ export function ArtifactOrderIntakeForm({
           birthTime: form.birthTimeUnknown ? null : form.birthTime || null,
           birthTimeUnknown: form.birthTimeUnknown,
           birthCity: form.birthCity,
+          birthState: form.birthState,
           birthCountry: form.birthCountry,
           latitude: Number(form.latitude),
           longitude: Number(form.longitude),
@@ -118,18 +218,16 @@ export function ArtifactOrderIntakeForm({
           aiDisclosureConfirmed: form.aiDisclosureConfirmed,
         }),
       });
-      const payload = (await response.json()) as
-        | { success: true; orders: readonly ArtifactOrderView[] }
-        | { success: false; error: string };
-      if (!response.ok || !payload.success) {
-        setError(payload.success ? "Order intake failed." : payload.error);
+      const payload = await readIntakeResponse(response);
+      if (!payload.success) {
+        setError(payload.error);
         return;
       }
       onCreated(payload.orders);
       setForm(initialState());
       setOpen(false);
     } catch {
-      setError("The order could not be prepared. No order was saved; check the fields and try again.");
+      setError("The server could not be reached. Check your connection and the order list, then try again.");
     } finally {
       setSubmitting(false);
     }
@@ -204,8 +302,63 @@ export function ArtifactOrderIntakeForm({
             <Field label="Birth time">
               <input className={INPUT_CLASS} disabled={form.birthTimeUnknown} required={!form.birthTimeUnknown} type="time" value={form.birthTime} onChange={(event) => setForm({ ...form, birthTime: event.target.value })} />
             </Field>
-            <Field label="Birth city">
-              <input className={INPUT_CLASS} required value={form.birthCity} onChange={(event) => setForm({ ...form, birthCity: event.target.value })} />
+            <div className="relative">
+              <Field label="Birth city" hint="Type to search, e.g. Portland, Oregon. Picking a place fills the state, country, coordinates and timezone.">
+                <span className="relative block">
+                  <input
+                    aria-autocomplete="list"
+                    aria-controls="artifact-birthplace-results"
+                    aria-expanded={placeMenuOpen && placeResults.length > 0}
+                    autoComplete="off"
+                    className={INPUT_CLASS}
+                    onBlur={() => setTimeout(() => setPlaceMenuOpen(false), 150)}
+                    onChange={(event) => {
+                      setForm({ ...form, birthCity: event.target.value });
+                      searchPlaces(event.target.value);
+                    }}
+                    onFocus={() => setPlaceMenuOpen(placeResults.length > 0)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setPlaceMenuOpen(false);
+                    }}
+                    required
+                    role="combobox"
+                    value={form.birthCity}
+                  />
+                  {placeSearching ? (
+                    <Loader2 aria-hidden className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-bone-muted" size={16} />
+                  ) : null}
+                </span>
+              </Field>
+              {placeMenuOpen && placeResults.length > 0 ? (
+                <ul
+                  className="absolute left-0 right-0 top-[4.6rem] z-20 max-h-72 overflow-y-auto rounded-xl border border-border bg-stone-950 p-1 shadow-xl"
+                  id="artifact-birthplace-results"
+                  role="listbox"
+                >
+                  {placeResults.map((place) => (
+                    <li key={place.id} role="option" aria-selected={false}>
+                      <button
+                        className="flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left text-sm text-bone hover:bg-violet-500/15 focus:bg-violet-500/15 focus:outline-none"
+                        onClick={() => selectPlace(place)}
+                        onMouseDown={(event) => event.preventDefault()}
+                        type="button"
+                      >
+                        <MapPin aria-hidden className="mt-0.5 shrink-0 text-violet-300" size={15} />
+                        <span>
+                          <span className="block">{placeLabel(place)}</span>
+                          <span className="block text-xs text-bone-muted">
+                            {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)} · {place.timezone}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {placeError ? <p className="mt-1 text-xs leading-5 text-amber-200">{placeError}</p> : null}
+            </div>
+            <Field label="State / province" hint="Optional. Printed with the city.">
+              <input className={INPUT_CLASS} maxLength={36} value={form.birthState} onChange={(event) => setForm({ ...form, birthState: event.target.value })} />
             </Field>
             <Field label="Birth country">
               <input className={INPUT_CLASS} required value={form.birthCountry} onChange={(event) => setForm({ ...form, birthCountry: event.target.value })} />
