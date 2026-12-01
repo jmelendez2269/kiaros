@@ -98,7 +98,7 @@ export function GiftRedeemPanel({ code, isSignedIn, redeemable }: Props) {
         <label className="grid gap-2 text-sm text-bone-muted">
           <span className="font-medium text-bone">Gift code</span>
           <input
-            className="rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 font-mono uppercase tracking-[0.1em] text-bone outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-bone-muted/45"
+            className="rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 font-mono tracking-normal text-bone outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-bone-muted/45 font-semibold"
             placeholder="KAIROS-XXXX-XXXX-XXXX"
             value={typedCode}
             onChange={(event) => setTypedCode(event.target.value)}

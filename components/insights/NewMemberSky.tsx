@@ -6,9 +6,13 @@ import type { HomeSkyPattern } from '@/lib/insights/home'
 import { firstPatternProgress, layoutNewMemberSky } from '@/lib/insights/new-member-sky'
 import { patternGlyph, patternTitle } from '@/lib/insights/pattern-sky'
 import { createServerSupabase } from '@/lib/supabase/server'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
-const mono = { fontFamily: K.fMono, fontSize: 12, letterSpacing: 1.5 } as const
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
+
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
+const mono = { fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, letterSpacing: 0.2 } as const
 const card = { background: K.bg2, border: `1px solid ${K.line}`, color: K.ink } as const
 
 /** Entries the member's patterns are built from: one star each. Read under their own access. */
@@ -53,36 +57,36 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
 
   return (
     <>
-      <section aria-label="Your sky so far" className="relative overflow-hidden rounded-2xl" style={{ border: `1px solid ${K.line}`, background: `radial-gradient(70% 110% at 32% 45%, #5a3eba33, transparent 60%), ${K.midnight}` }}>
+      <section aria-label="Your sky so far" className="relative overflow-hidden rounded-2xl" style={{ border: `1px solid ${K.line}`, background: `radial-gradient(70% 110% at 32% 45%, ${ACCENT.deeper}33, transparent 60%), ${K.midnight}` }}>
         <StarField count={90} seed={7} opacity={0.4} />
         <svg viewBox="0 0 1000 340" role="img" aria-label={alt} style={{ position: 'relative', display: 'block', width: '100%', height: 'auto' }}>
           <polyline points="560,120 610,80 665,110 705,70" fill="none" stroke={K.ink} strokeOpacity={0.16} strokeDasharray="2 5" />
           <polyline points="760,230 815,265 875,225 925,260" fill="none" stroke={K.ink} strokeOpacity={0.16} strokeDasharray="2 5" />
           {first ? (
-            <polyline points={[...layout.shared, ...layout.ghosts].map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={K.copper} strokeOpacity={0.45} strokeDasharray="2 5" />
+            <polyline points={[...layout.shared, ...layout.ghosts].map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={ACCENT.base} strokeOpacity={0.45} strokeDasharray="2 5" />
           ) : null}
-          {layout.ghosts.map((p, i) => <circle key={`g${i}`} cx={p.x} cy={p.y} r={3} fill="none" stroke={K.copper} strokeOpacity={0.6} />)}
+          {layout.ghosts.map((p, i) => <circle key={`g${i}`} cx={p.x} cy={p.y} r={3} fill="none" stroke={ACCENT.base} strokeOpacity={0.6} />)}
           {layout.shared.map((p, i) => (
             <g key={`s${i}`}>
-              {i === 0 ? <circle cx={p.x} cy={p.y} r={60} fill={K.copper} opacity={0.1} /> : null}
-              {i === layout.shared.length - 1 ? <circle cx={p.x} cy={p.y} r={10} fill="none" stroke={K.copperHi} strokeOpacity={0.6} /> : null}
+              {i === 0 ? <circle cx={p.x} cy={p.y} r={60} fill={ACCENT.base} opacity={0.1} /> : null}
+              {i === layout.shared.length - 1 ? <circle cx={p.x} cy={p.y} r={10} fill="none" stroke={ACCENT.hi} strokeOpacity={0.6} /> : null}
               <circle cx={p.x} cy={p.y} r={4.6} fill={K.ink} />
             </g>
           ))}
           {layout.loose.map((p, i) => <circle key={`l${i}`} cx={p.x} cy={p.y} r={3.4} fill={K.ink} opacity={0.85} />)}
-          <text x={120} y={118} fill={K.ink} fontSize={20} fontFamily={K.fSerif} fontStyle="italic">{label}</text>
+          <text x={120} y={118} fill={K.ink} fontSize={20} fontFamily={K.fSerif}>{label}</text>
           {strongest && progress.have > 0 ? (
-            <text x={120} y={136} fill={K.ink} fillOpacity={0.85} style={mono}>{`${patternGlyph(strongest.type, strongest.key)} ${patternTitle(strongest.type, strongest.key)}`.toUpperCase()}</text>
+            <text x={120} y={136} fill={K.ink} fillOpacity={0.85} style={mono}>{`${patternGlyph(strongest.type, strongest.key)} ${patternTitle(strongest.type, strongest.key)}`}</text>
           ) : null}
-          {first ? <text x={452} y={150} fill={K.ink} fillOpacity={0.85} style={mono}>{sentence(progress.have, progress.of, entries > 0).toUpperCase()}</text> : null}
-          <text x={560} y={52} fill={K.ink} fillOpacity={0.85} style={mono}>ROOM FOR A SKY NOT YET WRITTEN UNDER</text>
+          {first ? <text x={452} y={150} fill={K.ink} fillOpacity={0.85} style={mono}>{sentence(progress.have, progress.of, entries > 0)}</text> : null}
+          <text x={560} y={52} fill={K.ink} fillOpacity={0.85} style={mono}>Room for a sky not yet written under</text>
         </svg>
       </section>
 
       <div className="grid gap-4 md:grid-cols-3">
         {items.map((item) => (
           <section key={item.kicker} className="flex flex-col gap-2 rounded-2xl p-5" style={card}>
-            <Kicker color={K.violetDim}>{item.kicker}</Kicker>
+            <Kicker color={ACCENT.hi}>{item.kicker}</Kicker>
             <p style={{ ...serif, margin: 0, fontSize: 21, lineHeight: 1.3 }}>{item.title}</p>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>{item.body}</p>
             {item.progress ? (
@@ -92,11 +96,11 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
                     <span key={i} aria-hidden style={{ width: 10, height: 10, boxSizing: 'border-box', borderRadius: 999, background: i < progress.have ? K.ink : 'transparent', border: i < progress.have ? 'none' : `1px solid ${K.inkDim}` }} />
                   ))}
                 </span>
-                <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>{progress.have} of {progress.of} entries</span>
+                <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim }}>{progress.have} of {progress.of} entries</span>
               </div>
             ) : null}
             {'href' in item ? (
-              <Link href={item.href as string} className="mt-1 self-start text-sm underline underline-offset-4" style={{ color: K.copperHi }}>{item.cta} →</Link>
+              <Link href={item.href as string} className="mt-1 self-start text-sm underline underline-offset-4" style={{ color: ACCENT.hi }}>{item.cta} →</Link>
             ) : null}
           </section>
         ))}

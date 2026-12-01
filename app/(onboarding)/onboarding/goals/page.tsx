@@ -136,11 +136,7 @@ export default function OnboardingGoalsPage() {
               key={name}
               type="button"
               onClick={() => toggleCategory(name)}
-              className={`rounded-full border px-3 py-2 text-sm transition-colors ${
-                isSelectedName(name)
-                  ? "border-leather-400/50 bg-leather-500/25 text-bone"
-                  : "border-border/80 bg-stone-950/70 text-bone-muted hover:bg-stone-850"
-              } ${ia5 ? ONBOARDING_IA5_FOCUS_RING : ""}`}
+              className={`rounded-full border px-3 py-2 text-sm transition-colors ${ isSelectedName(name) ? "border-leather-400/50 bg-leather-500/25 text-bone" : "border-border/80 bg-stone-950/70 text-bone-muted hover:bg-stone-850" } ${ia5 ? ONBOARDING_IA5_FOCUS_RING : ""}`}
             >
               {name}
             </button>

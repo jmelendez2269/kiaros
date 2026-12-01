@@ -1,4 +1,8 @@
 import { K } from '@/components/almanac/tokens'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 export type ArcKind = 'push' | 'rest' | 'edit'
 
@@ -11,9 +15,9 @@ export interface ArcPeriod {
 }
 
 const KIND_TONE: Record<ArcKind, string> = {
-  push: K.copper,
+  push: ACCENT.base,
   rest: K.sage,
-  edit: K.brickHi,
+  edit: ACCENT.deep,
 }
 
 interface Props {
@@ -51,9 +55,10 @@ export function PushRestRibbon({ periods, todayPct }: Props) {
               alignItems: 'center',
               paddingLeft: 8,
               fontFamily: K.fMono,
-              fontSize: 8.5,
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 9.5,
               color: tone,
-              letterSpacing: '0.14em',
+              letterSpacing: '0.01em',
               overflow: 'hidden',
               whiteSpace: 'nowrap',
             }}

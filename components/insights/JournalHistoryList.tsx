@@ -117,7 +117,7 @@ function JournalHistoryCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-bone">{entry.title || 'Untitled entry'}</p>
-          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-bone-muted/55">{entry.entry_date}</p>
+          <p className="mt-2 text-[0.8125rem] text-bone-muted/55 font-semibold">{entry.entry_date}</p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {skyLabel ? <span className="channel-sky channel-pill">{skyLabel}</span> : null}

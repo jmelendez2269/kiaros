@@ -6,6 +6,10 @@ import { K } from '@/components/almanac'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import type { SkyCyclePhase } from '@/lib/sky-cycles/types'
 import { SkyCycleReviewModal } from './SkyCycleReviewModal'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 const STELLOQUY_LABEL: Record<SkyCyclePhase, string> = {
   upcoming: 'Prepare with Stelloquy',
@@ -15,8 +19,9 @@ const STELLOQUY_LABEL: Record<SkyCyclePhase, string> = {
 
 const PILL = {
   fontFamily: K.fMono,
-  fontSize: 11,
-  letterSpacing: '0.08em',
+  fontVariantNumeric: 'tabular-nums',
+  fontSize: 12,
+  letterSpacing: '0.01em',
   padding: '8px 14px',
   borderRadius: 999,
   border: '1px solid #A98AEF',
@@ -69,7 +74,7 @@ export function SkyCycleActions({
           {STELLOQUY_LABEL[phase]} →
         </button>
       )}
-      <Link href={journalHref} data-sky-close style={{ fontSize: 13, color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+      <Link href={journalHref} data-sky-close style={{ fontSize: 13, color: ACCENT.hi, textDecoration: 'underline', textUnderlineOffset: 3 }}>
         Write about it
       </Link>
       {reviewOpen ? (

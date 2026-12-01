@@ -297,7 +297,7 @@ export function MetricsView({ metrics, fieldNotesSignups, dateRange }: MetricsVi
             <strong className="text-foreground">Data source:</strong>{" "}
             <span className="text-muted-foreground">
               All metrics are calculated from the{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums">
                 first_party_funnel_events
               </code>{" "}
               table. Date ranges are inclusive and use UTC time.
@@ -323,7 +323,7 @@ export function MetricsView({ metrics, fieldNotesSignups, dateRange }: MetricsVi
             <span className="text-muted-foreground">
               All calculations use standard SQL aggregations on the funnel events table. The calculation
               logic is available in{" "}
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums">
                 lib/analytics/metrics.ts
               </code>
               .

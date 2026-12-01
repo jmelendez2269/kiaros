@@ -9,7 +9,7 @@ export function LifeArcChapter({ lifeArc }: Props) {
     <section id="life-arc" className="scroll-mt-10 space-y-6">
       <div>
         <p className="shell-kicker mb-2">Chapter V</p>
-        <h2 className="font-serif text-3xl italic text-bone">Life Arc</h2>
+        <h2 className="font-serif text-3xl text-bone">Life Arc</h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-bone-muted">
           The multi-year currents moving through your chart right now — the slowest planets, the
           ones that shape an era rather than a week.
@@ -28,7 +28,7 @@ export function LifeArcChapter({ lifeArc }: Props) {
         </p>
       ) : (
         <>
-          <p className="font-serif text-xl italic text-bone">{lifeArc.headline}</p>
+          <p className="font-serif text-xl text-bone">{lifeArc.headline}</p>
           <p className="text-sm leading-7 text-bone-muted">{lifeArc.cachedRead ?? lifeArc.fallback}</p>
 
           <ul className="grid gap-2 md:grid-cols-2">
@@ -39,7 +39,7 @@ export function LifeArcChapter({ lifeArc }: Props) {
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-medium text-bone">{h.technical}</span>
-                  <span className="font-mono text-xs text-bone-muted">{h.rarityLabel}</span>
+                  <span className="font-mono text-xs text-bone-muted tabular-nums">{h.rarityLabel}</span>
                 </div>
                 <p className="mt-1 text-xs leading-5 text-bone-muted">
                   {h.periodLabel} · ends in {h.daysFromTodayToEnd} days
@@ -50,7 +50,7 @@ export function LifeArcChapter({ lifeArc }: Props) {
 
           {lifeArc.hd ? (
             <div className="rounded-xl border border-border/50 bg-stone-950/50 px-5 py-4">
-              <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/60">
+              <p className="text-[0.8125rem] text-bone-muted/60 font-semibold">
                 Held alongside your design
               </p>
               <p className="mt-1.5 text-sm text-bone">

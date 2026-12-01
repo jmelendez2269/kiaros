@@ -68,7 +68,7 @@ export function EtsyImportForm() {
       <label className="grid gap-2 text-sm text-bone-muted">
         <span className="font-medium text-bone">CSV export</span>
         <textarea
-          className="min-h-64 rounded-[1.15rem] border border-border/80 bg-stone-950/70 px-4 py-3 font-mono text-sm text-bone outline-none placeholder:text-bone-muted/45"
+          className="min-h-64 rounded-[1.15rem] border border-border/80 bg-stone-950/70 px-4 py-3 font-mono text-sm text-bone outline-none placeholder:text-bone-muted/45 tabular-nums"
           onChange={(event) => setCsvText(event.target.value)}
           placeholder="Paste the Etsy CSV export here..."
           value={csvText}

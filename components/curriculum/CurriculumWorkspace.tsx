@@ -79,7 +79,7 @@ function CourseCard({
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-[1.12rem] leading-snug text-bone">{plan.title}</h3>
         <span
-          className={`shrink-0 rounded-full border px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] ${statusTone(plan.status)}`}
+          className={`shrink-0 rounded-full border px-2 py-0.5 text-[0.75rem] font-semibold ${statusTone(plan.status)}`}
         >
           {plan.status}
         </span>
@@ -120,7 +120,7 @@ function ShelfRow({ plan }: { plan: CurriculumPlanRow }) {
     >
       <span className="channel-sky channel-dot" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate text-sm text-bone-muted">{plan.title}</span>
-      <span className="shrink-0 text-xs uppercase tracking-[0.14em] text-bone-muted/55">{plan.status}</span>
+      <span className="shrink-0 text-[0.8125rem] text-bone-muted/55 font-semibold">{plan.status}</span>
       <span className="shrink-0 text-xs text-bone-muted/55">{relativeTime(plan.created_at)}</span>
     </Link>
   )

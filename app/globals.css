@@ -91,6 +91,13 @@
     --almanac-kairos-lo: #5a3eba;
     --almanac-prism: #4ee7fd;
     --almanac-chronos: #df9b3f;
+    --almanac-rose: #e88fb4;
+    --almanac-mint: #7dd6a0;
+    --almanac-coral: #f0907a;
+
+    /* Current page's feature colour; FeatureToneScope overrides it per section. */
+    --feature-tone: #a98aef;
+    --feature-rgb: 169 138 239;
   }
 
   html {
@@ -583,6 +590,219 @@ html[data-theme="dawn"] ::selection {
   outline: none !important;
 }
 
+/* Pattern constellations (components/insights/PatternSky.tsx): lines draw in,
+   stars light one by one, the newest star breathes, the odd meteor crosses. */
+@keyframes pc-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes pc-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes pc-pop {
+  0%   { opacity: 0; transform: scale(0.2); }
+  70%  { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pc-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pc-halo {
+  0%   { opacity: 0; transform: scale(0.7); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes pc-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0; transform: scale(2.1); }
+}
+@keyframes pc-twinkle {
+  0%, 100% { opacity: 0.12; }
+  50%      { opacity: 0.7; }
+}
+@keyframes pc-twinkle-soft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.7; }
+}
+@keyframes pc-meteor {
+  0%, 92% { opacity: 0; transform: translate(0, 0); }
+  94%     { opacity: 1; }
+  100%    { opacity: 0; transform: translate(220px, 66px); }
+}
+.pc-sky .pc-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: pc-draw 1.4s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+.pc-sky .pc-fade { opacity: 0; animation: pc-fade 1.2s ease-out forwards; }
+.pc-sky .pc-star,
+.pc-sky .pc-halo,
+.pc-sky .pc-pulse,
+.pc-sky .pc-label {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pc-sky .pc-star { opacity: 0; animation: pc-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.pc-sky .pc-halo { opacity: 0; animation: pc-halo 1.6s ease-out forwards; transition: filter 0.4s ease; }
+.pc-sky .pc-label { opacity: 0; animation: pc-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.pc-sky .pc-pulse { opacity: 0; animation: pc-breathe 3.2s ease-in-out infinite; }
+.pc-sky .pc-twinkle { animation: pc-twinkle 5s ease-in-out infinite; }
+.pc-sky .pc-twinkle-soft { animation: pc-twinkle-soft 4s ease-in-out infinite; }
+.pc-sky .pc-meteor { opacity: 0; animation: pc-meteor 13s linear infinite; }
+.pc-sky .pc-constellation { cursor: pointer; outline: none; }
+.pc-sky .pc-constellation polyline { transition: stroke-opacity 0.3s ease, stroke-width 0.3s ease; }
+.pc-sky .pc-constellation:hover polyline,
+.pc-sky .pc-constellation:focus-visible polyline { stroke-opacity: 1; stroke-width: 2.2; }
+.pc-sky .pc-constellation:hover .pc-halo,
+.pc-sky .pc-constellation:focus-visible .pc-halo { filter: brightness(1.8); }
+.pc-sky .pc-constellation:focus-visible text { text-decoration: underline; }
+
+/* The long sky band (components/insights/PatternBackdrop.tsx): cards rise in,
+   each ring fills to its share, motes circle slowly, the horizon glows. */
+@keyframes lb-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes lb-fill {
+  from { stroke-dashoffset: var(--lb-share); }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes lb-orbit {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes lb-breathe {
+  0%, 100% { opacity: 0.1; transform: scale(0.92); }
+  50%      { opacity: 0.24; transform: scale(1.06); }
+}
+@keyframes lb-horizon {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.lb-band .lb-card { opacity: 0; animation: lb-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: border-color 0.3s ease, background 0.3s ease; }
+.lb-band .lb-card:hover { border-color: rgba(227, 226, 237, 0.22) !important; }
+.lb-band .lb-fill { animation: lb-fill 1.6s cubic-bezier(0.45, 0, 0.2, 1) both; }
+.lb-band .lb-orbit,
+.lb-band .lb-breathe { transform-box: view-box; transform-origin: 32px 32px; }
+.lb-band .lb-orbit { animation: lb-orbit 48s linear infinite; }
+.lb-band .lb-breathe { animation: lb-breathe 6s ease-in-out infinite; }
+.lb-band .lb-twinkle { animation: pc-twinkle 6s ease-in-out infinite; }
+.lb-band .lb-horizon { animation: lb-horizon 9s ease-in-out infinite; }
+
+/* Year strips (components/insights/PatternSky.tsx): rows rise in, sky bands
+   unfurl left to right, the days you wrote light up, today glows. */
+@keyframes ys-unfurl {
+  from { opacity: 0; transform: scaleX(0); }
+  to   { opacity: 1; transform: scaleX(1); }
+}
+@keyframes ys-glow {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.ys-strip .ys-band { transform-origin: left center; opacity: 0; animation: ys-unfurl 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: filter 0.3s ease; }
+.ys-strip .ys-mark { opacity: 0; animation: pc-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.ys-strip .ys-today { animation: ys-glow 3.6s ease-in-out infinite; }
+.ys-list .ys-row { opacity: 0; animation: lb-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: background 0.3s ease; }
+.ys-list .ys-row:hover { background: rgba(227, 226, 237, 0.03); }
+.ys-list .ys-row:hover .ys-band { filter: brightness(1.5); }
+.ys-list .ys-now { animation: ys-glow 2.4s ease-in-out infinite; }
+
+/* Pattern cards (components/insights/PatternInsights.tsx): featured cards rise
+   in and glow in their type's colour on hover; compact rows open softly. */
+.pcard { opacity: 0; animation: lb-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: border-color 0.4s ease, box-shadow 0.4s ease; }
+.pcard:hover,
+.pcard:focus-within { border-color: var(--pcard-glow) !important; box-shadow: 0 0 0 1px var(--pcard-glow), 0 18px 60px -30px var(--pcard-glow); }
+.pcompact { transition: background 0.3s ease, box-shadow 0.3s ease; }
+.pcompact > summary::-webkit-details-marker { display: none; }
+.pcompact > summary:hover { background: rgba(227, 226, 237, 0.035); }
+.pcompact[open] { background: rgba(227, 226, 237, 0.02); box-shadow: inset 0 0 0 1px var(--pcard-glow); }
+.pcompact[open] .pcompact-body { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Mind map star chart (components/insights/StarChart.tsx): stars light in,
+   lines fade up after them, the selected star's lines flow, the outer ring
+   turns very slowly, and the detail panel eases in on each new star. */
+@keyframes mm-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes mm-flow { to { stroke-dashoffset: -18; } }
+@keyframes mm-fade { from { opacity: 0; } to { opacity: 1; } }
+.mm-chart .mm-spin,
+.mm-chart .mm-orbit { transform-box: view-box; transform-origin: 366px 350px; }
+.mm-chart .mm-spin { animation: mm-spin 360s linear infinite; }
+.mm-chart .mm-orbit { animation: mm-spin 240s linear infinite; }
+.mm-chart .mm-twinkle { animation: pc-twinkle 5s ease-in-out infinite; }
+.mm-chart .mm-core { animation: lb-breathe 9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.mm-chart .mm-rim { animation: ys-glow 8s ease-in-out infinite; }
+.mm-chart .mm-heart { animation: ys-glow 4s ease-in-out infinite; }
+.mm-chart .mm-star { opacity: 0; animation: pc-pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; transform-box: fill-box; transform-origin: center; }
+.mm-chart .mm-star .mm-dim { transition: opacity 0.4s ease; }
+.mm-chart .mm-star .mm-glow { transition: opacity 0.3s ease; }
+.mm-chart .mm-star:hover .mm-glow,
+.mm-chart .mm-star:focus-visible .mm-glow { opacity: 0.95; }
+.mm-chart .mm-star:hover .mm-dim,
+.mm-chart .mm-star:focus-visible .mm-dim { opacity: 1; }
+.mm-chart .mm-star:focus-visible text { text-decoration: underline; }
+.mm-chart .mm-core-star { animation: pc-twinkle-soft 5s ease-in-out infinite; }
+.mm-chart .mm-edges { opacity: 0; animation: mm-fade 1.2s ease-out forwards; }
+.mm-chart .mm-lit { animation: mm-fade 0.5s ease-out both; }
+.mm-chart .mm-flow { animation: mm-flow 1.4s linear infinite; }
+.mm-chart .mm-ring { transform-box: fill-box; transform-origin: center; animation: mm-spin 24s linear infinite; }
+.mm-chart .mm-pulse { transform-box: fill-box; transform-origin: center; animation: pc-breathe 3s ease-in-out infinite; }
+.mm-chart .mm-swap { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.mm-loading { animation: ys-glow 2.4s ease-in-out infinite; }
+
+/* Insights home (components/insights/HomeParts.tsx): the hero and cards rise
+   in one after another, faint stars twinkle, the moon and star breathe, and
+   links nudge their arrow on hover. */
+/* Sections only fade: any transform on one would pull a fixed overlay inside
+   it (the sky turn moment) off the screen while it played. */
+.ih-page > * { animation: mm-fade 0.8s ease-out backwards; }
+.ih-page > *:nth-child(2) { animation-delay: 0.08s; }
+.ih-page > *:nth-child(3) { animation-delay: 0.16s; }
+.ih-page > *:nth-child(4) { animation-delay: 0.24s; }
+.ih-page > *:nth-child(5) { animation-delay: 0.32s; }
+.ih-page > *:nth-child(6) { animation-delay: 0.4s; }
+.ih-page > *:nth-child(n + 7) { animation-delay: 0.48s; }
+.ih-card { animation: lb-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; transition: border-color 0.4s ease, box-shadow 0.4s ease; }
+.ih-card:hover,
+.ih-card:focus-within { border-color: var(--ih-glow) !important; box-shadow: 0 0 0 1px var(--ih-glow), 0 18px 60px -30px var(--ih-glow); }
+.ih-item { animation: lb-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ih-twinkle { animation: pc-twinkle 6s ease-in-out infinite; }
+.ih-breathe { animation: lb-breathe 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ih-spikes { animation: pc-twinkle-soft 4s ease-in-out infinite; }
+.ih-horizon { animation: lb-horizon 9s ease-in-out infinite; }
+.ih-fill { animation: lb-fill 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.5s both; }
+.ih-arrow { display: inline-block; transition: transform 0.25s ease; }
+.ih-cta { transition: background 0.25s ease, border-color 0.25s ease; }
+.ih-cta:hover,
+.ih-cta:focus-visible { background: rgb(var(--feature-rgb) / 0.16) !important; }
+.ih-cta:hover .ih-arrow,
+.ih-cta:focus-visible .ih-arrow,
+.ih-link:hover .ih-arrow,
+.ih-link:focus-visible .ih-arrow { transform: translateX(3px); }
+.ih-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Reviews (components/reviews/*): sky bars unfurl along the year, days you
+   wrote light up, ready months pulse, today glows, the Unwrapped ring turns,
+   and the selected month eases in when it changes. */
+@keyframes rv-unfurl { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes rv-flow { to { stroke-dashoffset: -12; } }
+@keyframes rv-dot { 0%, 100% { box-shadow: 0 0 6px var(--rv-dot, rgb(var(--feature-rgb))); } 50% { box-shadow: 0 0 16px var(--rv-dot, rgb(var(--feature-rgb))); } }
+.rv-river .rv-unfurl { transform-box: fill-box; transform-origin: left center; opacity: 0; animation: rv-unfurl 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.rv-river .rv-day { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pc-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.rv-river .rv-pulse { transform-box: fill-box; transform-origin: center; animation: pc-breathe 3s ease-in-out infinite; }
+.rv-river .rv-today { animation: ys-glow 3.6s ease-in-out infinite; }
+.rv-river .rv-spin { transform-box: fill-box; transform-origin: center; animation: mm-spin 30s linear infinite; }
+.rv-river .rv-flow { animation: rv-flow 1.6s linear infinite; }
+.rv-swap { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rv-row { transition: background 0.25s ease, border-color 0.25s ease; }
+.rv-row:hover { background: rgba(227, 226, 237, 0.04) !important; border-color: rgba(227, 226, 237, 0.16) !important; }
+.rv-pulse-dot { animation: rv-dot 2.8s ease-in-out infinite; }
+.rv-bar { transform-origin: left center; animation: rv-unfurl 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rv-quarter { transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease; }
+.rv-month { transition: border-color 0.3s ease, background 0.3s ease; }
+.rv-month:not(:disabled):hover { border-color: rgb(var(--feature-rgb) / 0.55) !important; }
+.rv-link:hover { border-color: rgb(var(--feature-rgb) / 0.45) !important; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -598,8 +818,173 @@ html[data-theme="dawn"] ::selection {
     animation: none !important;
   }
 
+  .pc-sky .pc-draw,
+  .pc-sky .pc-fade,
+  .pc-sky .pc-star,
+  .pc-sky .pc-halo,
+  .pc-sky .pc-label {
+    animation: none !important;
+    opacity: 1;
+    stroke-dashoffset: 0;
+    transform: none;
+  }
+
+  .pc-sky .pc-twinkle,
+  .pc-sky .pc-twinkle-soft {
+    animation: none !important;
+  }
+
+  .lb-band .lb-card,
+  .lb-band .lb-fill,
+  .lb-band .lb-orbit,
+  .lb-band .lb-breathe,
+  .lb-band .lb-twinkle,
+  .lb-band .lb-horizon {
+    animation: none !important;
+  }
+
+  .lb-band .lb-card {
+    opacity: 1;
+  }
+
+  .ys-strip .ys-band,
+  .ys-strip .ys-mark,
+  .ys-strip .ys-today,
+  .ys-list .ys-row,
+  .ys-list .ys-now {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .pcard,
+  .pcompact[open] .pcompact-body {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .mm-chart .mm-spin,
+  .mm-chart .mm-orbit,
+  .mm-chart .mm-twinkle,
+  .mm-chart .mm-core,
+  .mm-chart .mm-rim,
+  .mm-chart .mm-heart,
+  .mm-chart .mm-core-star,
+  .mm-chart .mm-flow,
+  .mm-chart .mm-ring,
+  .mm-loading {
+    animation: none !important;
+  }
+
+  .mm-chart .mm-star,
+  .mm-chart .mm-edges,
+  .mm-chart .mm-lit,
+  .mm-chart .mm-swap {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .mm-chart .mm-pulse {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .ih-page > *,
+  .ih-card,
+  .ih-item,
+  .ih-twinkle,
+  .ih-breathe,
+  .ih-spikes,
+  .ih-horizon,
+  .ih-fill {
+    animation: none !important;
+  }
+
+  .ih-arrow {
+    transition: none;
+  }
+
+  .rv-river .rv-unfurl,
+  .rv-river .rv-day,
+  .rv-swap,
+  .rv-bar {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .rv-river .rv-pulse,
+  .rv-river .rv-today,
+  .rv-river .rv-spin,
+  .rv-river .rv-flow,
+  .rv-pulse-dot {
+    animation: none !important;
+  }
+
+  .ih-cta:hover .ih-arrow,
+  .ih-cta:focus-visible .ih-arrow,
+  .ih-link:hover .ih-arrow,
+  .ih-link:focus-visible .ih-arrow {
+    transform: none;
+  }
+
+  .pc-sky .pc-pulse,
+  .pc-sky .pc-meteor {
+    animation: none !important;
+    opacity: 0;
+  }
+
   .kairos-rise {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Sidebar top-level items: tinted in their own tone at rest, brighter on hover.
+   Colours come from per-item custom properties set in AlmanacSidebar. */
+.kiaros-nav-top {
+  background: var(--nav-bg);
+  border: 1px solid var(--nav-border);
+  box-shadow: var(--nav-glow);
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+.kiaros-nav-top:not([data-active]):hover,
+.kiaros-nav-top:not([data-active]):focus-visible {
+  background: var(--nav-bg-hover);
+  border-color: var(--nav-border-hover);
+  box-shadow: var(--nav-glow-hover);
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiaros-nav-top:hover,
+  .kiaros-nav-top:focus-visible {
+    transform: none;
+  }
+}
+
+/* Floating notices (FloatingNotices.tsx): bottom left, above the feedback
+   button, clear of the Stelloquy dock on the right. */
+.kiaros-floating-notices {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 4.75rem + var(--kiaros-settings-sticky-save-offset, 0px));
+  width: min(380px, calc(100vw - 2rem));
+  max-height: calc(100vh - 7.5rem);
+  overflow-y: auto;
+}
+.kiaros-floating-notices:empty {
+  display: none;
+}
+.kiaros-floating-notice > * {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+}
+.kiaros-floating-notice {
+  animation: kiaros-notice-in 260ms ease-out both;
+}
+@keyframes kiaros-notice-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiaros-floating-notice { animation: none; }
 }

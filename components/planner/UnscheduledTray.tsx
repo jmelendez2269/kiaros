@@ -34,7 +34,7 @@ export function UnscheduledTray({ items, isPlacing, placeError, onSchedule, onAd
             type="button"
             onClick={onSuggest}
             disabled={isPlacing}
-            className="rounded-full border border-leather-400/50 bg-leather-500/15 px-2.5 py-1 text-[10px] uppercase tracking-wider text-leather-100 transition-colors hover:bg-leather-500/25 disabled:opacity-50"
+            className="rounded-full border border-leather-400/50 bg-leather-500/15 px-2.5 py-1 text-xs text-leather-100 transition-colors hover:bg-leather-500/25 disabled:opacity-50 font-semibold"
           >
             {isPlacing ? 'Reading the day…' : '✦ Suggest times'}
           </button>

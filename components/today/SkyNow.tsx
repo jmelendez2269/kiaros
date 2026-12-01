@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { K, Kicker, Frame } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker, Frame } from '@/components/almanac'
 import type { AspectType, Planet, ZodiacSign } from '@/types/blueprint'
 import type { PlanetKey, SkyNowAspect, SkyNowData } from '@/lib/today/get-sky-now'
 
@@ -499,16 +499,17 @@ export function SkyNow({ data }: Props) {
   return (
     <Frame tone="cocoa" padding={20} stars>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-        <Kicker color={K.violetDim} opacity={1}>Sky now</Kicker>
+        <Kicker color={FEATURE_TONE.today} opacity={1}>Sky now</Kicker>
         <span
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 11.5,
             color: K.inkDim,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.01em',
           }}
         >
-          NATAL · TRANSIT
+          Natal · transit
         </span>
       </div>
 
@@ -567,9 +568,10 @@ export function SkyNow({ data }: Props) {
                 alignItems: 'center',
                 gap: 5,
                 fontFamily: K.fMono,
-                fontSize: 10,
+                fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
                 color: K.inkDim,
-                letterSpacing: '0.08em',
+                letterSpacing: '0.01em',
               }}
             >
               <span

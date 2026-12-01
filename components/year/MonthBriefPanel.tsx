@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { K, Kicker } from '@/components/almanac'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 interface MonthBriefPanelProps {
   year: number
@@ -170,8 +174,8 @@ export function MonthBriefPanel({
   const stampLabel = stampDate
     ? new Date(stampDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
     : null
-  const stampPrefix = editedAt ? 'EDITED' : 'GENERATED'
-  const stampColor = editedAt ? K.copperHi : K.inkDim
+  const stampPrefix = editedAt ? 'Edited' : 'Generated'
+  const stampColor = editedAt ? ACCENT.hi : K.inkDim
 
   return (
     <div
@@ -183,11 +187,11 @@ export function MonthBriefPanel({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <Kicker color={K.violetDim} opacity={1}>This month&apos;s brief · {monthName}</Kicker>
+        <Kicker color={ACCENT.hi} opacity={1}>This month&apos;s brief · {monthName}</Kicker>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {stampLabel && status === 'ready' && !editing ? (
-            <span style={{ fontFamily: K.fMono, fontSize: 10, color: stampColor, letterSpacing: '0.14em' }}>
-              {stampPrefix} {stampLabel.toUpperCase()}
+            <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, color: stampColor, letterSpacing: '0.01em' }}>
+              {stampPrefix} {stampLabel}
             </span>
           ) : null}
           {status === 'ready' && brief && !editing ? (
@@ -199,19 +203,19 @@ export function MonthBriefPanel({
               aria-label={pinned ? 'Unpin this brief' : 'Pin this brief'}
               title={pinned ? 'Pinned — click to unpin' : 'Pin to lock this brief'}
               style={{
-                fontFamily: K.fMono,
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                 fontSize: 12,
                 lineHeight: 1,
-                color: pinned ? K.copperHi : K.inkDim,
+                color: pinned ? ACCENT.hi : K.inkDim,
                 background: 'transparent',
-                border: `1px solid ${pinned ? K.copperHi : K.line}`,
+                border: `1px solid ${pinned ? ACCENT.hi : K.line}`,
                 borderRadius: 6,
                 padding: '4px 8px',
                 cursor: pinBusy ? 'wait' : 'pointer',
                 opacity: pinBusy ? 0.6 : 1,
               }}
             >
-              {pinned ? '★ PINNED' : '☆ PIN'}
+              {pinned ? '★ Pinned' : '☆ Pin'}
             </button>
           ) : null}
           {status === 'ready' && brief && !editing ? (
@@ -220,18 +224,18 @@ export function MonthBriefPanel({
               onClick={startEditing}
               aria-label="Edit this brief in your own words"
               style={{
-                fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.14em',
-                color: K.copperHi,
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
+                letterSpacing: '0.01em',
+                color: ACCENT.hi,
                 background: 'transparent',
-                border: `1px solid ${K.copperHi}55`,
+                border: `1px solid ${ACCENT.hi}55`,
                 borderRadius: 6,
                 padding: '4px 10px',
                 cursor: 'pointer',
               }}
             >
-              EDIT
+              Edit
             </button>
           ) : null}
           {status === 'ready' && !pinned && !editing ? (
@@ -239,18 +243,18 @@ export function MonthBriefPanel({
               type="button"
               onClick={() => loadBrief(true)}
               style={{
-                fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.14em',
-                color: K.copperHi,
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
+                letterSpacing: '0.01em',
+                color: ACCENT.hi,
                 background: 'transparent',
-                border: `1px solid ${K.copperHi}55`,
+                border: `1px solid ${ACCENT.hi}55`,
                 borderRadius: 6,
                 padding: '4px 10px',
                 cursor: 'pointer',
               }}
             >
-              REGENERATE
+              Regenerate
             </button>
           ) : null}
         </div>
@@ -260,7 +264,7 @@ export function MonthBriefPanel({
         {status === 'loading' ? <BriefSkeleton /> : null}
 
         {status === 'error' ? (
-          <div style={{ fontFamily: K.fBody, fontSize: 14, color: K.brickHi, lineHeight: 1.6 }}>
+          <div style={{ fontFamily: K.fBody, fontSize: 14, color: ACCENT.deep, lineHeight: 1.6 }}>
             Couldn't generate the brief: {error}.{' '}
             <button
               type="button"
@@ -268,7 +272,7 @@ export function MonthBriefPanel({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: K.copperHi,
+                color: ACCENT.hi,
                 cursor: 'pointer',
                 padding: 0,
                 textDecoration: 'underline',
@@ -310,7 +314,7 @@ export function MonthBriefPanel({
               }}
             />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span style={{ fontFamily: K.fMono, fontSize: 10, color: K.inkDim, letterSpacing: '0.14em' }}>
+              <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, color: K.inkDim, letterSpacing: '0.01em' }}>
                 {draft.trim().length}/{MAX_BRIEF_TEXT_LENGTH}
               </span>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -319,9 +323,9 @@ export function MonthBriefPanel({
                   onClick={cancelEditing}
                   disabled={editBusy}
                   style={{
-                    fontFamily: K.fMono,
-                    fontSize: 10,
-                    letterSpacing: '0.14em',
+                    fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+                    fontSize: 11,
+                    letterSpacing: '0.01em',
                     color: K.inkDim,
                     background: 'transparent',
                     border: `1px solid ${K.line}`,
@@ -331,26 +335,26 @@ export function MonthBriefPanel({
                     opacity: editBusy ? 0.6 : 1,
                   }}
                 >
-                  CANCEL
+                  Cancel
                 </button>
                 <button
                   type="button"
                   onClick={saveEdit}
                   disabled={editBusy || !draft.trim()}
                   style={{
-                    fontFamily: K.fMono,
-                    fontSize: 10,
-                    letterSpacing: '0.14em',
+                    fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+                    fontSize: 11,
+                    letterSpacing: '0.01em',
                     color: K.ink,
-                    background: `${K.copperHi}22`,
-                    border: `1px solid ${K.copperHi}`,
+                    background: `${ACCENT.hi}22`,
+                    border: `1px solid ${ACCENT.hi}`,
                     borderRadius: 6,
                     padding: '6px 14px',
                     cursor: editBusy || !draft.trim() ? 'not-allowed' : 'pointer',
                     opacity: editBusy ? 0.6 : 1,
                   }}
                 >
-                  {editBusy ? 'SAVING…' : 'SAVE'}
+                  {editBusy ? 'SAVING…' : 'Save'}
                 </button>
               </div>
             </div>
@@ -399,8 +403,8 @@ function BriefSkeleton() {
           }}
         />
       ))}
-      <div style={{ fontFamily: K.fMono, fontSize: 10, color: K.inkDim, letterSpacing: '0.14em', marginTop: 6 }}>
-        WRITING YOUR BRIEF…
+      <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, color: K.inkDim, letterSpacing: '0.01em', marginTop: 6 }}>
+        Writing your brief…
       </div>
     </div>
   )

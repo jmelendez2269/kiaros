@@ -1,17 +1,21 @@
 import { K, Kicker, StarField } from '@/components/almanac'
 import type { SkyTone, YearSky } from '@/lib/look-ahead/sky'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 const TONE: Record<SkyTone, { color: string; label: string }> = {
   plum: { color: K.plum, label: K.plum },
   ember: { color: K.ember, label: K.ember },
   starlight: { color: K.starlight, label: K.starlight },
   sage: { color: K.sage, label: K.stelloBlueSoft },
-  violet: { color: K.copper, label: K.copperHi },
+  violet: { color: ACCENT.base, label: ACCENT.hi },
 }
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-const mono = { fontFamily: K.fMono, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em' } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 
 /** The sky of a planner year over the member's chart. Every date comes from the ephemeris tables. */
 export function YearSkyView({ sky }: { sky: YearSky }) {
@@ -20,10 +24,10 @@ export function YearSkyView({ sky }: { sky: YearSky }) {
       <section
         aria-label={String(sky.year)}
         className="relative flex min-h-[220px] flex-col justify-between gap-5 overflow-hidden rounded-[14px] p-6 sm:p-7"
-        style={{ background: `radial-gradient(ellipse at top right, ${K.brick}55, transparent 60%), linear-gradient(160deg, ${K.bg3}, ${K.midnight})` }}
+        style={{ background: `radial-gradient(ellipse at top right, ${ACCENT.deeper}55, transparent 60%), linear-gradient(160deg, ${K.bg3}, ${K.midnight})` }}
       >
         <StarField count={28} seed={9} opacity={0.55} />
-        <div className="relative flex flex-wrap justify-between gap-3" style={{ ...mono, fontSize: 10.5, letterSpacing: '0.18em', color: K.starlight }}>
+        <div className="relative flex flex-wrap justify-between gap-3" style={{ ...mono, fontSize: 12, letterSpacing: '0.01em', color: K.starlight }}>
           <span>Looking ahead</span>
           <span>Open since Nov 1</span>
         </div>
@@ -42,7 +46,7 @@ export function YearSkyView({ sky }: { sky: YearSky }) {
         <Kicker color={K.plum}>The year at a glance</Kicker>
         <div style={{ overflowX: 'auto' }}>
           <div className="flex flex-col" style={{ minWidth: 640 }}>
-            <div className="grid gap-4 pb-1.5" style={{ gridTemplateColumns: '210px minmax(0, 1fr)', ...mono, fontSize: 10, letterSpacing: '0.12em', color: K.inkDim }}>
+            <div className="grid gap-4 pb-1.5" style={{ gridTemplateColumns: '210px minmax(0, 1fr)', ...mono, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
               <span />
               <div className="grid" style={{ gridTemplateColumns: 'repeat(12, minmax(0, 1fr))' }}>
                 {MONTHS.map((m) => <span key={m}>{m}</span>)}
@@ -78,7 +82,7 @@ export function YearSkyView({ sky }: { sky: YearSky }) {
 
       {sky.meetings.length ? (
         <section aria-label={`Where ${sky.year} meets your chart`} className="grid gap-3.5">
-          <Kicker color={K.violetDim}>Where {sky.year} meets your chart</Kicker>
+          <Kicker color={ACCENT.hi}>Where {sky.year} meets your chart</Kicker>
           <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))' }}>
             {sky.meetings.map((m) => {
               const tone = TONE[m.tone]

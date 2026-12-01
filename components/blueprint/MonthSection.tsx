@@ -61,7 +61,7 @@ export function MonthSection({ month, quarter }: MonthSectionProps) {
         </div>
         <span
           className={cn(
-            'rounded-full border px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em]',
+            'rounded-full border px-3 py-1 text-[0.8rem] font-bold',
             tone.badge
           )}
         >

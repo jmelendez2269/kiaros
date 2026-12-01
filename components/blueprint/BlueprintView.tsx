@@ -268,7 +268,7 @@ function InvitationStrip({
               className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.72rem]', chip)}
               title={p.reason}
             >
-              <span className="font-mono text-[0.7rem]">
+              <span className="font-mono text-[0.7rem] tabular-nums">
                 {shortDate(p.startDate)}–{shortDate(p.endDate)}
               </span>
             </span>

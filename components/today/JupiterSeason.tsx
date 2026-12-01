@@ -78,10 +78,10 @@ export function JupiterSeason({ data }: Props) {
         <span
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontWeight: 600,
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           Changes with Jupiter · ~once a year
@@ -104,7 +104,6 @@ export function JupiterSeason({ data }: Props) {
           style={{
             margin: 0,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 25,
             lineHeight: 1.18,
             color: K.ink,
@@ -116,11 +115,11 @@ export function JupiterSeason({ data }: Props) {
               style={{
                 marginLeft: 8,
                 fontFamily: K.fMono,
-                fontSize: 10,
+                fontWeight: 600,
+                fontSize: 12,
                 fontStyle: 'normal',
                 color: K.inkDim,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
+                letterSpacing: '0.01em',
                 verticalAlign: 'middle',
               }}
             >
@@ -135,7 +134,6 @@ export function JupiterSeason({ data }: Props) {
           <p
             style={{
               fontFamily: K.fSerif,
-              fontStyle: 'italic',
               fontSize: 16,
               color: K.inkDim,
               lineHeight: 1.55,
@@ -172,10 +170,10 @@ export function JupiterSeason({ data }: Props) {
           <span
             style={{
               fontFamily: K.fMono,
-              fontSize: 10,
+              fontWeight: 600,
+              fontSize: 12,
               color: K.inkDim,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
+              letterSpacing: '0.01em',
               marginBottom: 6,
             }}
           >
@@ -217,7 +215,8 @@ export function JupiterSeason({ data }: Props) {
               <span
                 style={{
                   fontFamily: K.fMono,
-                  fontSize: 11,
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12,
                   color: K.inkDim,
                   whiteSpace: 'nowrap',
                 }}

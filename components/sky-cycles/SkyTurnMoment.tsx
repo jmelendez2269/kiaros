@@ -7,11 +7,15 @@ import { useUser } from '@clerk/nextjs'
 import { K } from '@/components/almanac'
 import { isSkyTurnOff, isSkyTurnSeen, markSkyTurnSeen, SKY_TURN_OPEN_EVENT, turnSkyTurnOff } from '@/lib/sky-cycles/turn-storage'
 import type { SkyTurn } from '@/lib/sky-cycles/turns'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
+
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em' } as const
 const primary = {
   display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 20px', borderRadius: 999, border: 'none',
-  background: K.copperHi, color: K.bg, fontFamily: K.fBody, fontSize: 14.5, fontWeight: 500, cursor: 'pointer', textDecoration: 'none',
+  background: ACCENT.hi, color: K.bg, fontFamily: K.fBody, fontSize: 14.5, fontWeight: 500, cursor: 'pointer', textDecoration: 'none',
 } as const
 const quiet = {
   minHeight: 44, padding: '0 16px', borderRadius: 999, border: `1px solid ${K.borderStrong}`, background: 'transparent',
@@ -85,13 +89,13 @@ export function SkyTurnMoment({ turns, headline, today, dateLabel, onToday = fal
       <div role="dialog" aria-modal="true" aria-labelledby={titleId}
         style={{
           position: 'relative', margin: 'auto', width: '100%', maxWidth: 540, maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto',
-          background: `radial-gradient(90% 60% at 50% 0%, ${K.brick}40, transparent 70%), ${K.bg2}`,
+          background: `radial-gradient(90% 60% at 50% 0%, ${ACCENT.deeper}40, transparent 70%), ${K.bg2}`,
           border: `1px solid ${K.lineHi}`, borderRadius: 20, padding: '28px 26px 22px', color: K.ink, fontFamily: K.fBody,
           boxShadow: `0 20px 80px ${K.stelloBlueDeep}66`,
         }}>
         <div style={{ ...mono, color: K.starlight }}>{dateLabel} · the sky turned</div>
         <h2 id={titleId} ref={titleRef} tabIndex={-1}
-          style={{ margin: '12px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 32, lineHeight: 1.12, outline: 'none' }}>
+          style={{ margin: '12px 0 0', fontFamily: K.fSerif, fontWeight: 500, fontSize: 32, lineHeight: 1.12, outline: 'none' }}>
           {headline}
         </h2>
 
@@ -120,7 +124,7 @@ export function SkyTurnMoment({ turns, headline, today, dateLabel, onToday = fal
         <p style={{ margin: '16px 0 0', fontSize: 12.5, lineHeight: 1.5, color: K.inkDim }}>
           Shown once, only on days the sky turns.{' '}
           <button type="button" onClick={switchOff}
-            style={{ background: 'none', border: 'none', padding: '6px 0', color: K.copperHi, fontFamily: K.fBody, fontSize: 12.5, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
+            style={{ background: 'none', border: 'none', padding: '6px 0', color: ACCENT.hi, fontFamily: K.fBody, fontSize: 12.5, textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
             Stop showing these on this device
           </button>
         </p>

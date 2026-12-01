@@ -123,7 +123,7 @@ export function CosmicCalendar({ yearEphemeris, weeks, curriculumSessions }: Cos
               onClick={handleTodayClick}
               disabled={!todayInYear}
               className={cn(
-                'inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-semibold uppercase tracking-[0.16em] transition-colors',
+                'inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-[0.8125rem] font-semibold transition-colors',
                 todayInYear
                   ? 'border-leather-400/35 bg-leather-500/15 text-leather-200 hover:bg-leather-500/22'
                   : 'cursor-not-allowed border-border/55 bg-stone-950/45 text-bone-muted/40'
@@ -138,7 +138,7 @@ export function CosmicCalendar({ yearEphemeris, weeks, curriculumSessions }: Cos
               onClick={() => setShowLegend((value) => !value)}
               aria-pressed={showLegend}
               className={cn(
-                'inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-xs font-semibold uppercase tracking-[0.16em] transition-colors',
+                'inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-[0.8125rem] font-semibold transition-colors',
                 showLegend
                   ? 'border-plum-400/35 bg-plum-400/15 text-plum-300'
                   : 'border-border/70 bg-stone-950/55 text-bone-muted hover:text-bone'

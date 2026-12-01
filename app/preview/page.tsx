@@ -62,7 +62,7 @@ export default async function PreviewPage() {
             KAIROS
           </Link>
           <div className="text-right">
-            <p className="font-almanac-mono text-[0.62rem] uppercase tracking-[0.16em] text-almanac-ink-dim">
+            <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
               Personalized Birth-Chart Week Reading
             </p>
             <p className="mt-1 text-sm text-almanac-ink-dim">
@@ -74,10 +74,10 @@ export default async function PreviewPage() {
 
       <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
         <section className="max-w-3xl">
-          <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.24em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
             {preview.start_date} — {preview.end_date}
           </p>
-          <h1 className="mt-5 font-almanac-serif text-4xl italic leading-tight text-almanac-ink md:text-6xl">
+          <h1 className="mt-5 font-almanac-serif text-4xl leading-tight text-almanac-ink md:text-6xl">
             {content.weekTheme}
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-almanac-ink-dim">
@@ -91,13 +91,13 @@ export default async function PreviewPage() {
               key={day.date}
               className="min-h-[230px] rounded-2xl border border-almanac-line-hi bg-almanac-bg2/70 p-4"
             >
-              <p className="font-almanac-mono text-[0.62rem] uppercase tracking-[0.15em] text-almanac-copper-hi">
+              <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-copper-hi font-semibold">
                 {day.dayName}
               </p>
-              <p className="mt-4 font-almanac-serif text-xl italic text-almanac-ink">{day.title}</p>
+              <p className="mt-4 font-almanac-serif text-xl text-almanac-ink">{day.title}</p>
               <p className="mt-3 text-sm leading-6 text-almanac-ink-dim">{day.invitation}</p>
               <div className="mt-5 border-t border-almanac-line pt-4">
-                <p className="font-almanac-mono text-[0.6rem] uppercase tracking-[0.12em] text-almanac-ink-dim">
+                <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim font-semibold">
                   {ENERGY_LABELS[day.energyType]}
                 </p>
                 <p className="mt-2 text-xs leading-5 text-almanac-ink-dim">{day.skyNote}</p>
@@ -108,7 +108,7 @@ export default async function PreviewPage() {
 
         <section className="mt-8 grid gap-5 md:grid-cols-2">
           <article className="rounded-2xl border border-almanac-line-hi bg-almanac-bg2/50 p-6">
-            <p className="font-almanac-mono text-[0.65rem] uppercase tracking-[0.16em] text-almanac-copper-hi">
+            <p className="font-almanac-mono text-[0.77rem] tracking-normal text-almanac-copper-hi font-semibold">
               Invitations for the week
             </p>
             <ul className="mt-5 space-y-3">
@@ -121,10 +121,10 @@ export default async function PreviewPage() {
             </ul>
           </article>
           <article className="rounded-2xl border border-almanac-line-hi bg-[rgba(112,75,210,0.1)] p-6">
-            <p className="font-almanac-mono text-[0.65rem] uppercase tracking-[0.16em] text-almanac-copper-hi">
+            <p className="font-almanac-mono text-[0.77rem] tracking-normal text-almanac-copper-hi font-semibold">
               A question to carry
             </p>
-            <p className="mt-5 font-almanac-serif text-2xl italic leading-9 text-almanac-ink">
+            <p className="mt-5 font-almanac-serif text-2xl leading-9 text-almanac-ink">
               {content.reflectionPrompt}
             </p>
           </article>
@@ -132,10 +132,10 @@ export default async function PreviewPage() {
 
         <section className="mt-16 border-t border-almanac-line pt-12">
           <div className="max-w-3xl">
-            <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.24em] text-almanac-copper-hi">
+            <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
               This reading is a beginning
             </p>
-            <h2 className="mt-4 font-almanac-serif text-4xl italic text-almanac-ink md:text-5xl">
+            <h2 className="mt-4 font-almanac-serif text-4xl text-almanac-ink md:text-5xl">
               The full year reveals the larger pattern.
             </h2>
             <p className="mt-5 text-base leading-7 text-almanac-ink-dim">
@@ -152,13 +152,9 @@ export default async function PreviewPage() {
             {COMMERCE_TIERS.map((tier) => (
               <article
                 key={tier.key}
-                className={`rounded-2xl border p-6 ${
-                  tier.oracleEnabled
-                    ? "border-almanac-copper/50 bg-[rgba(112,75,210,0.12)]"
-                    : "border-almanac-line-hi bg-almanac-bg2/60"
-                }`}
+                className={`rounded-2xl border p-6 ${ tier.oracleEnabled ? "border-almanac-copper/50 bg-[rgba(112,75,210,0.12)]" : "border-almanac-line-hi bg-almanac-bg2/60" }`}
               >
-                <p className="font-almanac-mono text-[0.65rem] uppercase tracking-[0.14em] text-almanac-copper-hi">
+                <p className="font-almanac-mono text-[0.77rem] tracking-normal text-almanac-copper-hi font-semibold">
                   {tier.oracleEnabled ? "Complete Kairos experience" : "The complete planner"}
                 </p>
                 <h3 className="mt-3 font-almanac-serif text-2xl text-almanac-ink">{tier.name}</h3>

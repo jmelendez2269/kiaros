@@ -38,7 +38,7 @@ export function CaptureHistoryList({
           return (
             <div key={capture.id} className="channel-card px-4 py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/55">
+                <p className="text-[0.8125rem] text-bone-muted/55 font-semibold">
                   {new Date(capture.created_at).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',

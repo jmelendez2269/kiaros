@@ -145,7 +145,7 @@ function CentersPanel({
 function CenterList({ label, centers, tone }: { label: string; centers: string[]; tone: 'leather' | 'muted' }) {
   return (
     <div>
-      <p className={`mb-2 text-xs font-medium uppercase tracking-[0.16em] ${tone === 'leather' ? 'text-leather-200' : 'text-bone-muted/80'}`}>
+      <p className={`mb-2 text-[0.8125rem] font-medium ${tone === 'leather' ? 'text-leather-200' : 'text-bone-muted/80'}`}>
         {label} ({centers.length})
       </p>
       {centers.length === 0 ? (
@@ -155,11 +155,7 @@ function CenterList({ label, centers, tone }: { label: string; centers: string[]
           {centers.map((c) => (
             <li
               key={c}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
-                tone === 'leather'
-                  ? 'border-leather-400/30 bg-leather-500/8 text-bone'
-                  : 'border-border/60 bg-stone-950/50 text-bone-muted'
-              }`}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${ tone === 'leather' ? 'border-leather-400/30 bg-leather-500/8 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted' }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${tone === 'leather' ? 'bg-leather-300' : 'bg-bone-muted/40'}`} />
               {centerLabel(c)}
@@ -192,7 +188,7 @@ function ChannelsPanel({ channels }: { channels: { gates: [number, number]; name
               className="flex items-center justify-between rounded-2xl border border-border/60 bg-stone-950/55 px-4 py-3"
             >
               <span className="text-sm font-medium text-bone">{ch.name}</span>
-              <span className="font-mono text-xs text-bone-muted">
+              <span className="font-mono text-xs text-bone-muted tabular-nums">
                 {ch.gates[0]}–{ch.gates[1]}
               </span>
             </li>
@@ -224,7 +220,7 @@ function PrimeGiftsPanel({ sequence }: { sequence: HumanDesignChart['activationS
           >
             <div className="flex items-baseline justify-between">
               <p className="font-serif text-base text-bone">{g.label}</p>
-              <span className="font-mono text-xs text-bone-muted">
+              <span className="font-mono text-xs text-bone-muted tabular-nums">
                 {g.geneKey}.{g.line}
               </span>
             </div>
@@ -244,7 +240,7 @@ function PrimeGiftsPanel({ sequence }: { sequence: HumanDesignChart['activationS
 function SpectrumRow({ label, value, tone }: { label: string; value: string; tone: AccentTone }) {
   return (
     <div className="flex items-center gap-2">
-      <dt className={`w-14 text-[10px] font-semibold uppercase tracking-[0.14em] ${ACCENT_KICKER[tone]}`}>{label}</dt>
+      <dt className={`w-14 text-xs font-semibold ${ACCENT_KICKER[tone]}`}>{label}</dt>
       <dd className="text-bone">{value}</dd>
     </div>
   )
@@ -276,7 +272,7 @@ function EdgeCaseBanner({ edgeCases }: { edgeCases: HumanDesignChart['edgeCases'
             </a>{' '}
             before, it&apos;s worth a cross-check.
           </p>
-          <ul className="space-y-1 pt-1 font-mono text-xs text-bone-muted">
+          <ul className="space-y-1 pt-1 font-mono text-xs text-bone-muted tabular-nums">
             {edgeCases.map((edge) => (
               <li key={`${edge.side}-${edge.key}`}>· {describeEdgeCase(edge)}</li>
             ))}

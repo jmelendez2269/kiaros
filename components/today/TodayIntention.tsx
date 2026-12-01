@@ -1,8 +1,12 @@
 import Link from 'next/link'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { ContinueWithJournal } from '@/components/today/ContinueWithJournal'
 import { ContinueWithStelloquy } from '@/components/today/ContinueWithStelloquy'
 import type { TodayIntentionResult } from '@/lib/today/get-today-intention'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.blueprint
 
 interface Props {
   result: TodayIntentionResult
@@ -18,13 +22,12 @@ const SOURCE_LABEL: Record<'week' | 'month' | 'quarter' | 'year', string> = {
 export function TodayIntention({ result }: Props) {
   if (result.status === 'no-blueprint') {
     return (
-      <Frame tone="umber" padding={22}>
-        <Kicker color={K.violetDim} opacity={1}>Today&rsquo;s intention</Kicker>
+      <Frame tone="umber" padding={22} feature="blueprint">
+        <Kicker color={FEATURE_TONE.blueprint} opacity={1}>Today&rsquo;s intention</Kicker>
         <p
           style={{
             marginTop: 10,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 16.5,
             color: K.inkDim,
             lineHeight: 1.5,
@@ -38,11 +41,10 @@ export function TodayIntention({ result }: Props) {
           style={{
             display: 'inline-block',
             marginTop: 12,
-            fontFamily: K.fMono,
-            fontSize: 11.5,
-            color: K.copperHi,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            fontFamily: K.fMono, fontWeight: 600,
+            fontSize: 13.5,
+            color: ACCENT.hi,
+            letterSpacing: '0.01em',
             textDecoration: 'none',
           }}
         >
@@ -68,7 +70,7 @@ export function TodayIntention({ result }: Props) {
   ].filter(Boolean).join('\n\n')
 
   return (
-    <Frame tone="umber" padding={22}>
+    <Frame tone="umber" padding={22} feature="blueprint">
       <div
         style={{
           display: 'flex',
@@ -77,14 +79,13 @@ export function TodayIntention({ result }: Props) {
           marginBottom: 8,
         }}
       >
-        <Kicker color={K.violetDim} opacity={1}>Today&rsquo;s intention</Kicker>
+        <Kicker color={FEATURE_TONE.blueprint} opacity={1}>Today&rsquo;s intention</Kicker>
         <span
           style={{
-            fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontFamily: K.fMono, fontWeight: 600,
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           {SOURCE_LABEL[source]}
@@ -94,7 +95,6 @@ export function TodayIntention({ result }: Props) {
       <div
         style={{
           fontFamily: K.fSerif,
-          fontStyle: 'italic',
           fontSize: 29,
           color: K.ink,
           lineHeight: 1.25,
@@ -114,7 +114,7 @@ export function TodayIntention({ result }: Props) {
             lineHeight: 1.55,
           }}
         >
-          <span style={{ color: K.copperHi, fontStyle: 'italic' }}>Theme — </span>
+          <span style={{ color: ACCENT.hi, fontStyle: 'italic' }}>Theme — </span>
           {theme}
         </div>
       ) : null}
@@ -137,11 +137,10 @@ export function TodayIntention({ result }: Props) {
         {breadcrumb ? (
           <div
             style={{
-              fontFamily: K.fMono,
-              fontSize: 11,
+              fontFamily: K.fMono, fontWeight: 600,
+              fontSize: 13,
               color: K.inkDim,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
+              letterSpacing: '0.01em',
             }}
           >
             {breadcrumb}

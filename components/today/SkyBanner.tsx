@@ -113,10 +113,10 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
           <div
             style={{
               fontFamily: K.fMono,
-              fontSize: 11.5,
+              fontWeight: 600,
+              fontSize: 13.5,
               color: K.ink,
-              letterSpacing: '0.22em',
-              textTransform: 'uppercase',
+              letterSpacing: '0.01em',
               opacity: 0.92,
             }}
           >
@@ -125,7 +125,6 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
           <div
             style={{
               fontFamily: K.fSerif,
-              fontStyle: 'italic',
               fontSize: 42,
               color: K.ink,
               lineHeight: 1.08,
@@ -155,14 +154,15 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
             flexDirection: 'column',
             gap: 6,
             fontFamily: K.fMono,
-            fontSize: 11.5,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.16em',
+            letterSpacing: '0.01em',
             flexShrink: 0,
           }}
         >
           <div>
-            WEEK {String(meta.isoWeek).padStart(2, '0')} · DAY {String(meta.dayOfYear).padStart(3, '0')}
+            Week {String(meta.isoWeek).padStart(2, '0')} · day {String(meta.dayOfYear).padStart(3, '0')}
           </div>
           <AskOracleButton
             prompt={sunPrompt}
@@ -188,9 +188,9 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
             style={{
               cursor: 'pointer',
               fontFamily: K.fMono,
-              fontSize: 13,
-              letterSpacing: '0.14em',
-              textTransform: 'uppercase',
+              fontWeight: 600,
+              fontSize: 15,
+              letterSpacing: '0.01em',
               color: K.kairosHi,
               lineHeight: 1.5,
               borderRadius: 10,
@@ -233,8 +233,9 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
                 style={{
                   cursor: 'pointer',
                   fontFamily: K.fMono,
-                  fontSize: 11.5,
-                  letterSpacing: '0.06em',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12.5,
+                  letterSpacing: '0.01em',
                   color: K.inkDim,
                 }}
               >
@@ -319,9 +320,9 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
                     className="whitespace-nowrap transition-colors group-hover:text-white"
                     style={{
                       fontFamily: K.fMono,
-                      fontSize: 13,
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
+                      fontWeight: 600,
+                      fontSize: 15,
+                      letterSpacing: '0.01em',
                       color: K.kairosHi,
                     }}
                   >
@@ -336,9 +337,9 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
                 style={{
                   cursor: 'pointer',
                   fontFamily: K.fMono,
-                  fontSize: 12.5,
-                  letterSpacing: '0.11em',
-                  textTransform: 'uppercase',
+                  fontWeight: 600,
+                  fontSize: 14.5,
+                  letterSpacing: '0.01em',
                   color: K.inkDim,
                 }}
               >
@@ -379,9 +380,9 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
                 <div
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 11.5,
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
+                    fontWeight: 600,
+                    fontSize: 13.5,
+                    letterSpacing: '0.01em',
                     color: K.inkDim,
                   }}
                 >
@@ -418,9 +419,9 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
                   style={{
                     cursor: 'pointer',
                     fontFamily: K.fMono,
-                    fontSize: 11.5,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
+                    fontWeight: 600,
+                    fontSize: 13.5,
+                    letterSpacing: '0.01em',
                     color: K.inkDim,
                   }}
                 >
