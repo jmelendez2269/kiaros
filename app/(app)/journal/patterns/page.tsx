@@ -4,11 +4,13 @@ import { PatternsUpgradeState } from '@/components/insights/PatternsUpgradeState
 import { PatternInsights } from '@/components/insights/PatternInsights'
 import { CaptureHistoryList } from '@/components/insights/CaptureHistoryList'
 import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
+import { CheckInRhythms } from '@/components/insights/CheckInRhythms'
 import { InsightsPollingShell } from '@/components/journal/InsightsPollingShell'
 import { loadPatternsPageData } from '@/lib/journal/load-patterns-page-data'
 import { resolvePatternsSubView } from '@/lib/journal/ia-journal-routes'
 import { isIaJournalEnabled } from '@/lib/feature-flags'
 import { BRAND } from '@/lib/brand'
+import { PageHints } from '@/components/tour/PageHints'
 
 export const metadata = {
   title: `Patterns — ${BRAND.product}`,
@@ -33,7 +35,8 @@ export default async function JournalPatternsPage({
   const data = await loadPatternsPageData()
 
   if (!data.hasOracleAccess) {
-    return <PatternsUpgradeState />
+    // Names and counts only: the readings and the entries behind them stay with Stelloquy access.
+    return <PatternsUpgradeState patterns={data.showEmptyState ? [] : data.patterns} />
   }
 
   const patternsBody =
@@ -47,6 +50,7 @@ export default async function JournalPatternsPage({
         voiceLabel={data.savedVoiceLabel}
         skyYear={data.skyYear}
         skyDaysByPatternId={data.skyDaysByPatternId}
+        backdrop={data.backdrop}
       />
     )
 
@@ -84,7 +88,9 @@ export default async function JournalPatternsPage({
             ← Write
           </Link>
         </header>
+        {subView === 'patterns' ? <PageHints page="patterns" /> : null}
         {content}
+        {subView === 'patterns' ? <CheckInRhythms /> : null}
       </InsightsPollingShell>
     </div>
   )

@@ -16,7 +16,7 @@ import { writeIa5OnboardingPath } from "@/lib/onboarding/ia-onboarding-routes";
 function WeekReadingProgressBar() {
   return (
     <div className="mt-6 space-y-2">
-      <div className="flex justify-between text-xs uppercase tracking-[0.18em] text-bone-muted/70">
+      <div className="flex justify-between text-[0.8125rem] text-bone-muted/70 font-semibold">
         <span>Week reading</span>
         <span>Ready</span>
       </div>
@@ -39,7 +39,7 @@ function NumericProgressBar({
   const progressPercent = (stepNumber / total) * 100;
   return (
     <div className="mt-6 space-y-2">
-      <div className="flex justify-between text-xs uppercase tracking-[0.18em] text-bone-muted/70">
+      <div className="flex justify-between text-[0.8125rem] text-bone-muted/70 font-semibold">
         <span>{title}</span>
         <span>
           {stepNumber} of {total}
@@ -58,7 +58,7 @@ function NumericProgressBar({
 function NeutralProgressBar({ title }: { title: string }) {
   return (
     <div className="mt-6 space-y-2">
-      <div className="text-xs uppercase tracking-[0.18em] text-bone-muted/70">
+      <div className="text-[0.8125rem] text-bone-muted/70 font-semibold">
         <span>{title}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-stone-800">

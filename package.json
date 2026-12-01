@@ -26,6 +26,7 @@
     "test:ia-settings": "npx tsx scripts/test-ia-settings-flag.mts",
     "test:ia-onboarding5": "npx tsx scripts/test-ia-onboarding5-flag.mts",
     "test:period-review": "npx tsx scripts/test-period-review.mts",
+    "test:reflection-sky": "npx tsx scripts/test-reflection-sky.mts",
     "test:onboarding-cycle-fields": "npx tsx scripts/test-onboarding-cycle-fields.mts",
     "test:moon-day-nudge": "npx tsx scripts/test-moon-day-nudge.mts",
     "test:consent": "npx tsx scripts/test-journal-consent-v2.mts",
@@ -37,6 +38,7 @@
     "test:checkout-attribution": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types scripts/check-checkout-attribution.mts",
     "test:marketing-og": "KIAROS_GUIDE_SOURCE=disk npx tsx scripts/check-marketing-og-metadata.mts && KIAROS_GUIDE_SOURCE=disk npx tsx scripts/check-marketing-og-typography.mts",
     "test:guides": "KIAROS_GUIDE_SOURCE=disk npx tsx scripts/check-guide-copy-verbatim.mts",
+    "test:gift": "npx tsx scripts/test-gift.mts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

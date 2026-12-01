@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
+import { isIaGoalsEnabled } from '@/lib/feature-flags'
 import type { TodayCurriculumResult, TodayCurriculumSession } from '@/lib/today/get-today-curriculum'
 import { BRAND } from '@/lib/brand'
 
@@ -37,15 +38,16 @@ function dayLabel(daysAway: number): string {
 }
 
 export function TodayCurriculum({ result }: Props) {
+  // Curriculum sits under Self, or under Goals and study when that section is on.
+  const feature = isIaGoalsEnabled() ? 'goalsStudy' : 'self'
   if (result.status === 'none') {
     return (
-      <Frame tone="umber" padding={22}>
-        <Kicker color={K.violetDim} opacity={1}>Next study</Kicker>
+      <Frame tone="umber" padding={22} feature={feature}>
+        <Kicker color={FEATURE_TONE[feature]} opacity={1}>Next study</Kicker>
         <p
           style={{
             marginTop: 10,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 16.5,
             color: K.inkDim,
             lineHeight: 1.5,
@@ -60,10 +62,10 @@ export function TodayCurriculum({ result }: Props) {
             display: 'inline-block',
             marginTop: 12,
             fontFamily: K.fMono,
-            fontSize: 11.5,
+            fontWeight: 600,
+            fontSize: 13.5,
             color: K.copperHi,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
             textDecoration: 'none',
           }}
         >
@@ -74,7 +76,7 @@ export function TodayCurriculum({ result }: Props) {
   }
 
   return (
-    <Frame tone="umber" padding={22}>
+    <Frame tone="umber" padding={22} feature={feature}>
       <div
         style={{
           display: 'flex',
@@ -83,15 +85,15 @@ export function TodayCurriculum({ result }: Props) {
           marginBottom: 12,
         }}
       >
-        <Kicker color={K.violetDim} opacity={1}>Next study</Kicker>
+        <Kicker color={FEATURE_TONE[feature]} opacity={1}>Next study</Kicker>
         <Link
           href="/curriculum"
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontWeight: 600,
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
             textDecoration: 'none',
           }}
         >
@@ -131,22 +133,21 @@ function SessionCard({ session }: { session: TodayCurriculumSession }) {
         <span
           style={{
             fontFamily: K.fMono,
-            fontSize: 12,
+            fontWeight: 600,
+            fontSize: 14,
             color: typeTone,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           {SESSION_TYPE_LABEL[session.sessionType]}
         </span>
-        <span style={{ fontFamily: K.fMono, fontSize: 12, color: K.line }}>·</span>
+        <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, color: K.line }}>·</span>
         <span
           style={{
-            fontFamily: K.fMono,
-            fontSize: 12,
+            fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+            fontSize: 14,
             color: session.isToday ? K.copperHi : K.inkDim,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
             fontWeight: session.isToday ? 600 : 400,
           }}
         >
@@ -156,10 +157,10 @@ function SessionCard({ session }: { session: TodayCurriculumSession }) {
           style={{
             marginLeft: 'auto',
             fontFamily: K.fMono,
-            fontSize: 12,
+            fontWeight: 600,
+            fontSize: 14,
             color: statusTone,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           {session.status}
@@ -171,7 +172,6 @@ function SessionCard({ session }: { session: TodayCurriculumSession }) {
         style={{
           marginTop: 8,
           fontFamily: K.fSerif,
-          fontStyle: 'italic',
           fontSize: 22,
           color: K.ink,
           lineHeight: 1.25,
@@ -202,9 +202,10 @@ function SessionCard({ session }: { session: TodayCurriculumSession }) {
         <span
           style={{
             fontFamily: K.fMono,
+            fontVariantNumeric: 'tabular-nums',
             fontSize: 12,
             color: K.inkDim,
-            letterSpacing: '0.1em',
+            letterSpacing: '0.01em',
           }}
         >
           Wk {session.weekNumber} · {session.estimatedMinutes} min

@@ -3,6 +3,11 @@ import Stripe from "stripe";
 
 import { recordVerifiedCheckoutCompleted } from "@/lib/analytics/checkout-events";
 import {
+  fulfillGiftCheckout,
+  handleGiftChargeRefunded,
+  isGiftCheckoutSession,
+} from "@/lib/commerce/gift-server";
+import {
   fulfillCheckoutSession,
   getStripeClient,
   syncInvoiceSubscription,
@@ -44,6 +49,13 @@ export async function POST(request: Request) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (isGiftCheckoutSession(session)) {
+          // Async payment methods complete later; only fulfill once paid.
+          if (session.payment_status === "paid") {
+            await fulfillGiftCheckout(session.id);
+          }
+          break;
+        }
         const fulfillment = await fulfillCheckoutSession({ sessionId: session.id });
         try {
           await recordVerifiedCheckoutCompleted({
@@ -73,6 +85,13 @@ export async function POST(request: Request) {
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
         await syncSubscriptionEntitlement(subscription);
+        break;
+      }
+
+      case "charge.refunded": {
+        // Only gift purchases react to refunds; anything else is a no-op.
+        const charge = event.data.object as Stripe.Charge;
+        await handleGiftChargeRefunded(charge);
         break;
       }
 

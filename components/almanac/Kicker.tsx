@@ -13,9 +13,9 @@ export function Kicker({ children, color = K.copperHi, opacity = 0.85 }: Props) 
     <div
       style={{
         fontFamily: K.fMono,
+        fontWeight: 600,
         fontSize: 15,
-        letterSpacing: "0.22em",
-        textTransform: "uppercase",
+        letterSpacing: "0.01em",
         color,
         opacity,
       }}

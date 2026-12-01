@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import type { EnergyWindow } from '@/lib/planetary/energy-windows'
 import type { EnergyType } from '@/types/blueprint'
 
@@ -55,18 +55,19 @@ export function RightNowCard({ windows }: Props) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-        <Kicker>Right now</Kicker>
+        <Kicker color={FEATURE_TONE.today}>Right now</Kicker>
         <Link
           href="/planner"
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 11.5,
             color: K.inkDim,
-            letterSpacing: '0.14em',
+            letterSpacing: '0.01em',
             textDecoration: 'none',
           }}
         >
-          OPEN PLANNER →
+          Open planner →
         </Link>
       </div>
 
@@ -86,7 +87,7 @@ export function RightNowCard({ windows }: Props) {
           />
           <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 27, color: K.ink, lineHeight: 1 }}>
+              <span style={{ fontFamily: K.fSerif, fontSize: 27, color: K.ink, lineHeight: 1 }}>
                 {clock}
               </span>
               {current && (

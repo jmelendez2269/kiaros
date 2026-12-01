@@ -5,6 +5,8 @@ import { EphemerisWheel } from '@/components/almanac/EphemerisWheel'
 import type { GlyphKey } from '@/components/almanac/tokens'
 import { useActiveAnchor } from './use-active-anchor'
 import { ChapterQuarterFooter } from './ChapterQuarterFooter'
+import Link from 'next/link'
+import { BigThreeSeals } from './BigThreeSeals'
 import { IdentityChapter } from './chapters/IdentityChapter'
 import { HousesChapter } from './chapters/HousesChapter'
 import { AspectsChapter } from './chapters/AspectsChapter'
@@ -26,6 +28,8 @@ export interface AreaPreview {
   energyMode: AreaDefinition['energyMode']
   currentWindow: WeekBlueprint | null
   houseDetails: { house: number; sign: string | null }[]
+  /** The member's first active goal in this area, in their words. */
+  goalTitle?: string | null
 }
 
 interface Props {
@@ -137,9 +141,7 @@ export function SelfView({
                 <a
                   key={c.id}
                   href={`#${c.id}`}
-                  className={`rounded-lg px-3 py-2 text-sm transition-colors ${
-                    isActive ? 'bg-leather-500/15 font-medium text-bone' : 'text-bone-muted hover:text-bone'
-                  }`}
+                  className={`rounded-lg px-3 py-2 text-sm transition-colors ${ isActive ? 'bg-leather-500/15 font-medium text-bone' : 'text-bone-muted hover:text-bone' }`}
                 >
                   {c.label}
                 </a>
@@ -163,6 +165,8 @@ export function SelfView({
             ) : null}
           </p>
         </header>
+
+        <BigThreeSeals natalChart={natalChart} birthTimeKnown={birthTimeKnown} />
 
         <div>
           <IdentityChapter natalChart={natalChart} birthTimeKnown={birthTimeKnown} />
@@ -188,6 +192,9 @@ export function SelfView({
           <AreasChapter previews={areaPreviews} />
           <ChapterQuarterFooter quarter={currentQuarter} />
         </div>
+        <Link href="/insights" className="inline-block text-sm text-leather-200 underline underline-offset-2">
+          Back to Insights →
+        </Link>
       </div>
     </div>
   )

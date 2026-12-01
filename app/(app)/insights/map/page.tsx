@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { currentUser } from '@clerk/nextjs/server'
 import { PatternsUpgradeState } from '@/components/insights/PatternsUpgradeState'
 import {
@@ -20,11 +19,19 @@ import { InsightsTabs } from '@/components/insights/InsightsTabs'
 import { InsightsPollingShell } from '@/components/journal/InsightsPollingShell'
 import { DEFAULT_VOICE_KEY, VOICE_PRESETS } from '@/lib/ai/journal-insight-synthesis'
 import { BRAND } from '@/lib/brand'
+import { PageHints } from '@/components/tour/PageHints'
 import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
 import { redirect } from 'next/navigation'
 import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
+import { CheckInRhythms } from '@/components/insights/CheckInRhythms'
 import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
+import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { todayISO } from '@/lib/today/get-today-context'
+import { K, Kicker } from '@/components/almanac'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Patterns — ${BRAND.product}`,
@@ -67,7 +74,13 @@ export default async function PatternsPage() {
   const isAppAdmin = clerkUser?.publicMetadata?.isAdmin === true
 
   if (!isAppAdmin && !access.hasOracleAccess) {
-    return <PatternsUpgradeState />
+    // Names and counts only: the readings and the entries behind them stay with Stelloquy access.
+    const { data: teaser } = await supabase
+      .from('user_pattern_insights')
+      .select('id, pattern_type, pattern_key, sample_size, last_seen')
+      .order('sample_size', { ascending: false })
+    const { patterns: teaserPatterns } = await separateBackdrop(supabase, profile?.id, teaser ?? [])
+    return <PatternsUpgradeState patterns={teaserPatterns.slice(0, 24)} />
   }
 
   let includedEntriesCountQuery = supabase
@@ -93,7 +106,7 @@ export default async function PatternsPage() {
       .maybeSingle(),
     supabase
       .from('journal_entries')
-      .select('id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context')
+      .select('id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context, mood_tag')
       .order('entry_date', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(12),
@@ -104,7 +117,7 @@ export default async function PatternsPage() {
       .limit(12),
   ])
 
-  const patterns = (patternsRes.data ?? []) as PatternRow[]
+  const { patterns, backdrop } = await separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[])
   const settingsRow = settingsRes.data
   const journalEntriesCount = entryCountRes.error ? 0 : entryCountRes.count ?? 0
   const includedEntriesCount = includedCountRes.error ? 0 : includedCountRes.count ?? 0
@@ -137,29 +150,27 @@ export default async function PatternsPage() {
   const savedVoiceLabel = settingsRow?.journal_insight_voice_label ?? VOICE_PRESETS[DEFAULT_VOICE_KEY].label
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
       <InsightsPollingShell initialInFlight={inFlightCount}>
-        <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-          <div className="max-w-2xl">
-            <p className="channel-ai channel-kicker mb-2.5">Patterns</p>
-            <h1 className="shell-hero-title">Everything {BRAND.product} has noticed</h1>
-            <p className="mt-4 shell-prose">
-              Observed personal evidence drawn from your entries and captures — not a fixed rule.
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div className="grid max-w-2xl gap-2">
+            <Kicker color={ACCENT.hi}>Insights · patterns</Kicker>
+            <h1 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 42, lineHeight: 1.08 }}>Everything {BRAND.product} has noticed</h1>
+            <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: K.inkDim }}>
+              Observed personal evidence drawn from your entries and captures, not a fixed rule.
             </p>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="channel-mine">
-              <p className="channel-kicker">Entries on file</p>
-              <p className="mt-1 font-display text-[1.75rem] leading-none text-bone">{journalEntriesCount}</p>
-            </div>
-            <Link
-              href="/journal"
-              className="inline-flex items-center gap-2 self-end rounded-full border border-border/70 bg-stone-950/60 px-4 py-2 text-sm font-medium text-bone transition-colors hover:border-moss-400/40 hover:bg-moss-500/8"
-            >
-              ← Journal
-            </Link>
+          <div className="flex gap-7">
+            {[['Entries on file', journalEntriesCount], ['Patterns', patterns.length]].map(([label, value]) => (
+              <div key={label} className="grid gap-1">
+                <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: K.ink, opacity: 0.8 }}>{label}</span>
+                <span style={{ fontFamily: K.fSerif, fontSize: 26, lineHeight: 1 }}>{value}</span>
+              </div>
+            ))}
           </div>
         </header>
+
+        <PageHints page="patterns" />
 
         <InsightsTabs
           counts={{
@@ -178,6 +189,7 @@ export default async function PatternsPage() {
                 voiceLabel={savedVoiceLabel}
                 skyYear={skyYear}
                 skyDaysByPatternId={skyDaysByPatternId}
+                backdrop={backdrop}
               />
             )
           }
@@ -213,6 +225,7 @@ export default async function PatternsPage() {
             </section>
           }
         />
+        <CheckInRhythms />
       </InsightsPollingShell>
     </div>
   )

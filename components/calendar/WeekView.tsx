@@ -245,12 +245,12 @@ export function WeekView({
       {weekBlueprint ? (
         <div className="shell-panel space-y-5 px-7 py-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-medium uppercase tracking-[0.22em] text-bone-muted/70">
+            <span className="text-[0.8125rem] font-medium text-bone-muted/70">
               Week {weekBlueprint.weekNumber}
             </span>
             <span
               className={cn(
-                'rounded-full border px-3 py-1 text-xs font-medium uppercase tracking-wider',
+                'rounded-full border px-3 py-1 text-[0.8125rem] font-medium',
                 ENERGY_STYLES[weekBlueprint.energyType] ?? 'border-border bg-muted text-muted-foreground'
               )}
             >
@@ -275,7 +275,7 @@ export function WeekView({
               {weekBlueprint.goalCategoryFocus.map((area) => (
                 <span
                   key={area}
-                  className="rounded-full bg-leather-500/15 px-3 py-1 text-xs uppercase tracking-wider text-leather-200"
+                  className="rounded-full bg-leather-500/15 px-3 py-1 text-[0.8125rem] text-leather-200 font-semibold"
                   style={{ border: '1px solid var(--almanac-violet-outline)' }}
                 >
                   {area}
@@ -286,7 +286,7 @@ export function WeekView({
 
           {areaGoals.length > 0 && (
             <div className="border-t border-border/60 pt-4">
-              <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">
+              <p className="mb-2 text-[0.8125rem] font-medium text-bone-muted/60">
                 From your goals
               </p>
               <div className="flex flex-wrap gap-2">
@@ -344,14 +344,14 @@ export function WeekView({
                   aria-label={`Open day planner for ${date}`}
                   className="mb-1 block rounded-lg py-1 text-center transition-colors hover:bg-leather-500/10"
                 >
-                  <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-bone-muted/65">
+                  <div className="text-xs font-medium text-bone-muted/65">
                     {SHORT_DAY_NAMES[i]}
                   </div>
                   <div className={cn('text-2xl font-semibold leading-tight', isToday ? 'text-leather-200' : 'text-bone')}>
                     {dayNum}
                   </div>
                   {showMonth && <div className="text-[11px] text-bone-muted/60">{date.slice(5, 7)}/{date.slice(8)}</div>}
-                  <span className="mt-1 block text-[9px] uppercase tracking-[0.14em] text-bone-muted/45">Day plan</span>
+                  <span className="mt-1 block text-xs text-bone-muted/45 font-semibold">Day plan</span>
                 </Link>
 
                 {day ? (
@@ -370,7 +370,7 @@ export function WeekView({
                     {character ? (
                       <div
                         title={character.reason}
-                        className="flex items-center justify-center gap-1.5 text-[10px] uppercase tracking-wider text-bone-muted/70"
+                        className="flex items-center justify-center gap-1.5 text-xs text-bone-muted/70 font-semibold"
                       >
                         <span
                           className={cn(
@@ -429,7 +429,7 @@ export function WeekView({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {planetEvents.length > 0 && (
             <div className="shell-panel space-y-3 px-6 py-6">
-              <span className="text-xs font-medium uppercase tracking-[0.2em] text-bone-muted/65">Planet events</span>
+              <span className="text-[0.8125rem] font-medium text-bone-muted/65">Planet events</span>
               <ul className="space-y-3">
                 {planetEvents.map((evt, i) => {
                   let icon: React.ReactNode
@@ -507,14 +507,14 @@ export function WeekView({
 
           {weekSessions.length > 0 && (
             <div className="shell-panel space-y-3 px-6 py-6">
-              <span className="text-xs font-medium uppercase tracking-[0.2em] text-bone-muted/65">Curriculum sessions</span>
+              <span className="text-[0.8125rem] font-medium text-bone-muted/65">Curriculum sessions</span>
               <ul className="space-y-3">
                 {weekSessions.map((session) => (
                   <li key={session.id} className="rounded-xl border border-leather-400/25 bg-leather-500/10 px-4 py-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-base font-semibold text-bone">{session.title}</p>
-                        <p className="mt-1 text-xs uppercase tracking-[0.18em] text-leather-200">
+                        <p className="mt-1 text-[0.8125rem] text-leather-200 font-semibold">
                           {session.curriculum_title}
                         </p>
                       </div>

@@ -9,7 +9,7 @@ import { SamplerCheckoutButton } from "@/components/commerce/SamplerCheckoutButt
 import { BrandMark } from "@/components/shared/BrandMark";
 import { MoonPhaseIcon } from "@/components/shared/MoonPhaseIcon";
 import { COMMERCE_TIERS, formatUsd } from "@/lib/commerce/config";
-import { getPlannerYearWithOverride } from "@/lib/commerce/planner-year";
+import { getSalesYearCopy } from "@/lib/commerce/planner-year";
 
 interface Props {
   isSignedIn: boolean;
@@ -170,7 +170,8 @@ export function PublicPricingPage({
   showCanceledMessage = false,
   canceledCheckoutAttemptId,
 }: Props) {
-  const currentPlannerYear = getPlannerYearWithOverride();
+  const salesCopy = getSalesYearCopy();
+  const sellingYear = salesCopy.sellingYear;
   const isFullPage = mode === "pricing";
 
   const navLinks: { href: string; label: string }[] = [
@@ -243,14 +244,22 @@ export function PublicPricingPage({
         <section className="shell-panel-hero px-7 py-10 md:px-10 md:py-12">
           <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
             <div>
-              <p className="shell-kicker mb-4">{currentPlannerYear} Planner</p>
+              <p className="shell-kicker mb-4">{sellingYear} Planner</p>
               <h1 className="shell-hero-title max-w-4xl">
                 The planets move on their own schedule. Your year should too.
               </h1>
               <p className="shell-prose-lead mt-5">
-                Your personalized {currentPlannerYear} blueprint, built from your natal chart
-                and this year&apos;s real planetary transits.
+                Your personalized {sellingYear} Blueprint, built from your natal chart
+                and the real planetary transits of {sellingYear}.
               </p>
+              {salesCopy.hook ? (
+                <div className="mt-5 max-w-3xl rounded-[1.1rem] border border-leather-300/45 bg-leather-300/12 px-5 py-4">
+                  <p className="text-base font-semibold leading-7 text-bone">{salesCopy.hook}</p>
+                  {salesCopy.detail ? (
+                    <p className="mt-1 text-sm leading-6 text-leather-200">{salesCopy.detail}</p>
+                  ) : null}
+                </div>
+              ) : null}
               <p className="mt-4 max-w-3xl text-base leading-7 text-bone-muted">
                 I built Kairos because it genuinely changed how I moved through a year — and I
                 wanted to share it. I made it for myself first, and then realized it was too
@@ -273,6 +282,12 @@ export function PublicPricingPage({
                   className="inline-flex items-center rounded-full border border-border/80 px-5 py-3 text-sm font-semibold text-bone"
                 >
                   Get your planner
+                </Link>
+                <Link
+                  href="/gift"
+                  className="inline-flex items-center rounded-full border border-border/80 px-5 py-3 text-sm font-semibold text-bone"
+                >
+                  Give it as a gift
                 </Link>
               </div>
             </div>
@@ -462,11 +477,11 @@ export function PublicPricingPage({
                   <span className="h-2 w-2 rounded-full bg-stone-700" />
                   <span className="h-2 w-2 rounded-full bg-stone-700" />
                 </div>
-                <p className="text-[0.62rem] font-medium uppercase tracking-[0.22em] text-bone-muted/30">
+                <p className="text-[0.75rem] font-medium text-bone-muted/30">
                   Kairos · Your Dashboard
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-leather-400/25 bg-leather-500/10 px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.15em] text-leather-200/70">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-leather-400/25 bg-leather-500/10 px-2.5 py-0.5 text-[0.75rem] font-semibold text-leather-200/70">
                 <span className="h-1 w-1 animate-pulse rounded-full bg-leather-300/80" />
                 Demo preview
               </span>
@@ -550,13 +565,9 @@ export function PublicPricingPage({
               {DEMO_WEEK_PULSE.map((day) => (
                 <div
                   key={day.date}
-                  className={`rounded-[1.1rem] border px-3 py-4 ${
-                    "isToday" in day && day.isToday
-                      ? "border-leather-400/50 bg-leather-500/15"
-                      : "border-border/70 bg-stone-950/60"
-                  }`}
+                  className={`rounded-[1.1rem] border px-3 py-4 ${ "isToday" in day && day.isToday ? "border-leather-400/50 bg-leather-500/15" : "border-border/70 bg-stone-950/60" }`}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bone-muted">{day.day}</p>
+                  <p className="text-[0.8125rem] font-semibold text-bone-muted">{day.day}</p>
                   <p className="mt-2 text-2xl font-semibold text-bone">{day.date}</p>
                   <p className="text-sm text-bone-muted">{day.month}</p>
                   <div className="mt-4 flex items-center gap-2 text-sm text-bone">
@@ -610,7 +621,7 @@ export function PublicPricingPage({
             <div className="px-6 py-5">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <span className="shell-kicker text-leather-200">Q2 · Apr–Jun</span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-leather-400/40 bg-leather-500/20 px-2.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-leather-200">
+                <span className="inline-flex items-center gap-1 rounded-full border border-leather-400/40 bg-leather-500/20 px-2.5 py-0.5 text-[0.75rem] font-semibold text-leather-200">
                   <span className="h-1 w-1 rounded-full bg-leather-300" />
                   Now
                 </span>
@@ -669,7 +680,7 @@ export function PublicPricingPage({
           {/* Demo: Focused areas with journal prompts */}
           <div className="mt-4">
             <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <p className="text-xs font-medium uppercase tracking-[0.16em] text-bone-muted/55">
+              <p className="text-[0.8125rem] font-medium text-bone-muted/55">
                 Top life areas activated this week
               </p>
               <p className="text-xs text-bone-muted/60">
@@ -682,7 +693,7 @@ export function PublicPricingPage({
                   key={area.name}
                   className="group rounded-[1rem] border border-border/70 bg-stone-950/60 px-4 py-4"
                 >
-                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-leather-200/85">
+                  <p className="text-[0.75rem] font-semibold text-leather-200/85">
                     {area.kicker}
                   </p>
                   <div className="mt-3 flex items-start justify-between gap-3">
@@ -773,13 +784,13 @@ export function PublicPricingPage({
                   key={jp.source}
                   className="group rounded-[1rem] border border-border/70 bg-stone-950/60 px-4 py-4 transition-all hover:border-leather-400/35 hover:bg-leather-500/8"
                 >
-                  <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-leather-300/70">
+                  <p className="text-[0.75rem] font-semibold text-leather-300/70">
                     {jp.source}
                   </p>
                   <p className="mt-2 text-sm leading-6 text-bone-muted italic">
                     &ldquo;{jp.prompt}&rdquo;
                   </p>
-                  <p className="mt-3 text-[0.68rem] font-medium text-leather-300/60 uppercase tracking-[0.14em]">
+                  <p className="mt-3 text-[0.78rem] font-medium text-leather-300/60">
                     Opens journal with this prompt →
                   </p>
                 </div>
@@ -864,7 +875,7 @@ export function PublicPricingPage({
                 {/* Oracle response */}
                 <div className="flex justify-start">
                   <div className="max-w-[92%] space-y-3 rounded-[1rem] rounded-tl-sm border border-border/60 bg-stone-900/80 px-4 py-4">
-                    <p className="text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-leather-300/70">
+                    <p className="text-[0.75rem] font-semibold text-leather-300/70">
                       Oracle · grounded in your chart, your goals, and your memory
                     </p>
                     <p className="text-sm leading-7 text-bone-muted">
@@ -1073,7 +1084,7 @@ export function PublicPricingPage({
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:items-stretch">
                   <div className="py-3">
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">
+                    <p className="text-[0.78rem] font-semibold text-bone-muted/70">
                       Monthly
                     </p>
                     <p className="text-3xl font-semibold text-bone">
@@ -1085,10 +1096,10 @@ export function PublicPricingPage({
                   </div>
                   <div className="rounded-[1rem] border border-leather-300/45 bg-leather-300/12 px-4 py-3 shadow-[0_0_24px_rgba(216,180,151,0.08)]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-leather-200">
+                      <p className="text-[0.78rem] font-semibold text-leather-200">
                         Annual direct
                       </p>
-                      <span className="rounded-full bg-leather-300 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-stone-950">
+                      <span className="rounded-full bg-leather-300 px-2 py-0.5 text-[0.75rem] font-bold text-stone-950">
                         Best value
                       </span>
                     </div>
@@ -1105,13 +1116,13 @@ export function PublicPricingPage({
                     <p className="text-xs leading-5 text-leather-200/80">
                       Renews yearly on your purchase date. Cancel anytime.
                     </p>
-                    {/* COPY: voice-approved 2026-09-30, swap (b) on Dec 1, pull (a) on Jan 1 */}
-                    <p className="text-xs leading-5 text-leather-200/80">
-                      Join now and you get the rest of 2026, plus all of 2027.
-                    </p>
-                    <p className="text-xs leading-5 text-leather-200/80">
-                      Your 2027 Blueprint opens Dec 1, and we'll invite you to generate it then.
-                    </p>
+                    {/* COPY: voice-approved 2026-09-30. Swaps on Dec 1 and goes quiet on Jan 1 (getSalesYearCopy). */}
+                    {salesCopy.hook ? (
+                      <p className="text-xs leading-5 text-leather-200/80">{salesCopy.hook}</p>
+                    ) : null}
+                    {salesCopy.detail ? (
+                      <p className="text-xs leading-5 text-leather-200/80">{salesCopy.detail}</p>
+                    ) : null}
                   </div>
                 </div>
 
@@ -1148,7 +1159,7 @@ export function PublicPricingPage({
                       href="/sign-up?redirect_url=/pricing"
                       className="inline-flex items-center rounded-full bg-leather-300 px-5 py-3 text-sm font-semibold text-stone-950"
                     >
-                      Create account to choose checkout
+                      Start my {sellingYear} planner
                     </Link>
                   )}
                 </div>
@@ -1177,7 +1188,11 @@ export function PublicPricingPage({
               {
                 step: "3",
                 title: "Your blueprint generates",
-                body: "Kairos runs your natal chart and calculates your transits for the rest of 2026, then for 2027 when it opens Dec 1. Monthly shows the current Blueprint week plus the next four Blueprint weeks. Annual unlocks the full Blueprint.",
+                body: `Kairos runs your natal chart and calculates your transits for ${
+                  salesCopy.detail
+                    ? `the rest of ${sellingYear - 1}, then for ${sellingYear} when it opens Dec 1`
+                    : sellingYear
+                }. Monthly shows the current Blueprint week plus the next four Blueprint weeks. Annual unlocks the full Blueprint.`,
               },
             ].map(({ step, title, body }) => (
               <div key={step} className="flex gap-4">

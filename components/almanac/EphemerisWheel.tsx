@@ -21,7 +21,7 @@ interface Props {
   highlightKey?: GlyphKey | null;
 }
 
-// DM Sans (K.fBody) doesn't cover the zodiac-sign Unicode block (U+2648–2653)
+// Figtree (K.fBody) doesn't cover the zodiac-sign Unicode block (U+2648–2653)
 // as completely as the planet glyphs just below it, so those ticks render as
 // fallback tofu boxes without a symbol font in the stack.
 const SYMBOL_FONT_STACK = `${K.fBody}, "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif`;

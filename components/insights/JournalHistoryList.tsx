@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import { entryContext, entryContextLabel } from '@/lib/journal/entry-context'
 import { JournalConsentControls } from '@/components/journal/JournalConsentControls'
 import { journalConsentSaveMessage, type JournalConsentState } from '@/lib/journal/consent'
 
@@ -19,6 +20,8 @@ export type RecentJournalEntry = {
   lunar_sign: string | null
   transit_context: unknown
   created_at: string | null
+  /** The day's check-in mood, when the member checked in that day. */
+  mood_tag?: string | null
 }
 
 function truncate(value: string, max = 220) {
@@ -72,6 +75,7 @@ function JournalHistoryCard({
   const [error, setError] = useState<string | null>(null)
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
   const skyLabel = getSkyLabel(entry)
+  const contextLabel = entryContextLabel(entryContext(entry.transit_context))
   const hasChanges = !sameConsent(consent, savedConsent)
 
   function cancelEditing() {
@@ -117,10 +121,12 @@ function JournalHistoryCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-bone">{entry.title || 'Untitled entry'}</p>
-          <p className="mt-2 text-xs uppercase tracking-[0.16em] text-bone-muted/55">{entry.entry_date}</p>
+          <p className="mt-2 text-[0.8125rem] text-bone-muted/55 font-semibold">{entry.entry_date}</p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {skyLabel ? <span className="channel-sky channel-pill">{skyLabel}</span> : null}
+          {contextLabel ? <span className="channel-sky channel-pill">For {contextLabel}</span> : null}
+          {entry.mood_tag ? <span className="channel-pill">Felt {entry.mood_tag}</span> : null}
           {(consentV2Enabled ? savedConsent.include_in_insights : false) ? (
             <span className="channel-ai channel-pill">Included</span>
           ) : null}

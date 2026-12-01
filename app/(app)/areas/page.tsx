@@ -93,7 +93,7 @@ export default async function AreasPage() {
                   )}
 
                   <div className="mt-5 rounded-[1rem] border border-border/70 bg-stone-950/60 p-4">
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-bone-muted/60">Current timing</p>
+                    <p className="text-[0.8125rem] font-medium text-bone-muted/60">Current timing</p>
                     <p className="mt-3 text-sm font-semibold text-bone">
                       {currentWindow ? currentWindow.theme : 'No dedicated area window yet'}
                     </p>

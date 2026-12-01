@@ -118,9 +118,11 @@ export function layoutConstellations(
   patterns: Array<{ id: string; stars: number }>,
   width: number,
   height: number,
+  /** Columns to use; by default at most three across, so each constellation and its label have room. */
+  columns?: number,
 ): Record<string, ConstellationLayout> {
   const n = patterns.length
-  const cols = n <= 2 ? n : n <= 4 ? 2 : n <= 6 ? 3 : 4
+  const cols = columns ?? (n <= 3 ? n : n === 4 ? 2 : 3)
   const rows = Math.max(1, Math.ceil(n / Math.max(1, cols)))
   const cellW = width / Math.max(1, cols), cellH = height / rows
   const out: Record<string, ConstellationLayout> = {}
@@ -130,14 +132,14 @@ export function layoutConstellations(
     // Stagger alternate rows so the sky does not look like a grid.
     const cx = cellW * (col + 0.5) + (row % 2 ? cellW * 0.12 : -cellW * 0.06) + (rand() - 0.5) * cellW * 0.15
     const cy = cellH * (row + 0.55) + (rand() - 0.5) * cellH * 0.18
-    const radius = Math.min(cellW, cellH) * (0.22 + Math.min(p.stars, 14) * 0.016)
+    const radius = Math.min(cellW, cellH) * (0.3 + Math.min(p.stars, 14) * 0.018)
     const stars: Array<{ x: number; y: number }> = []
     let angle = rand() * Math.PI * 2
     let x = cx + (rand() - 0.5) * radius * 0.6, y = cy + (rand() - 0.5) * radius * 0.4
     for (let s = 0; s < Math.min(p.stars, 14); s++) {
       stars.push({ x, y })
       angle += (rand() - 0.35) * 1.9
-      const step = radius * (0.32 + rand() * 0.3)
+      const step = radius * (0.42 + rand() * 0.32)
       x = Math.min(cx + radius * 1.3, Math.max(cx - radius * 1.3, x + Math.cos(angle) * step))
       y = Math.min(cy + radius * 0.8, Math.max(cy - radius * 0.8, y + Math.sin(angle) * step * 0.7))
     }

@@ -1,9 +1,10 @@
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { getTodayContext } from '@/lib/today/get-today-context'
 import { getShapeOfToday } from '@/lib/today/shape-of-today'
 import { SkyBanner } from '@/components/today/SkyBanner'
@@ -16,6 +17,12 @@ import { ActiveTransits } from '@/components/today/ActiveTransits'
 import { LifeArcRead } from '@/components/today/LifeArcRead'
 import { JupiterSeason } from '@/components/today/JupiterSeason'
 import { TodayIntention } from '@/components/today/TodayIntention'
+import { TodayCheckIn } from '@/components/today/TodayCheckIn'
+import { PageHints } from '@/components/tour/PageHints'
+import { loadCheckIn, loadRhythmLine } from '@/lib/today/check-in'
+import { overheadMoonAndRetrogrades, writtenUnderTransitLinks } from '@/lib/insights/home'
+import { humanizeLunarPhase } from '@/lib/journal/intelligence'
+import { EMPTY_CHECK_IN } from '@/lib/today/check-in-options'
 import { TodayCurriculum } from '@/components/today/TodayCurriculum'
 import { WeekArc } from '@/components/today/WeekArc'
 import { PlanChecklist } from '@/components/plan/PlanChecklist'
@@ -33,8 +40,14 @@ import { getHumanDesignWeather } from '@/lib/today/get-human-design-weather'
 import { YearChartShell } from '@/components/year/YearChartShell'
 import { DeeperToday } from '@/components/today/DeeperToday'
 import { PeriodReviewTodayCards } from '@/components/period-review/PeriodReviewTodayCards'
+import { LastWeekTodayCard } from '@/components/reflections/LastWeekTodayCard'
 import { TodayJournalMemoryNotice } from '@/components/today/TodayJournalMemoryNotice'
 import { SkyCyclesTodayCard } from '@/components/sky-cycles/SkyCyclesTodayCard'
+import { SkyTurnMoment } from '@/components/sky-cycles/SkyTurnMoment'
+import { loadSkyTurns } from '@/lib/sky-cycles/load'
+import { SeasonBand } from '@/components/look-ahead/SeasonBand'
+import { loadLookAheadBand } from '@/lib/look-ahead/load'
+import { turnsHeadline } from '@/lib/sky-cycles/turns'
 import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodReviewAutoOpenManager'
 import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
@@ -112,6 +125,9 @@ export default async function TodayPage({
     moonSign: context.today.moon.sign,
   })
   const [
+    checkIn,
+    rhythmLine,
+    patternRowsRes,
     activeTransits,
     journalStreak,
     intention,
@@ -125,6 +141,11 @@ export default async function TodayPage({
     todayCurriculumSessions,
     ritualTodayRes,
   ] = await Promise.all([
+    // Optional: Today still loads if the check-in cannot be read.
+    loadCheckIn(todayDate).catch(() => EMPTY_CHECK_IN),
+    // Both optional: Today reads the same without them.
+    loadRhythmLine(humanizeLunarPhase(context.today.moonPhase)).catch(() => null),
+    admin.from('user_pattern_insights').select('id, pattern_type, pattern_key, sample_size').eq('user_id', supabaseUserId),
     getActiveTransits(todayDate, supabaseUserId),
     getJournalStreak(todayDate, supabaseUserId),
     getTodayIntention(todayDate, supabaseUserId),
@@ -148,7 +169,14 @@ export default async function TodayPage({
       .eq('entry_date', todayDate)
       .eq('is_ritual', true),
   ])
+  // Optional: a day the sky turns opens a short popup once; Today reads the same without it.
+  const skyTurns = await loadSkyTurns(supabaseUserId, todayDate, timeZone).catch(() => [])
+  // From Nov 1, a band leads into next year's look-ahead; Today reads the same without it.
+  const lookAhead = await loadLookAheadBand(supabaseUserId, mockToday).catch(() => null)
+  const skyTurnDateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${todayDate}T12:00:00Z`))
   const todayPlanItems = todayPlanItemsRes.data ?? []
+  // Slow and always-on skies are the backdrop, not something written under: same split as Patterns.
+  const { patterns: patternRows } = await separateBackdrop(admin, supabaseUserId, patternRowsRes.data ?? [])
 
   // Year-at-a-glance grid (same data the Year tab uses): the current
   // blueprint's weeks plus the cached year ephemeris.
@@ -163,6 +191,9 @@ export default async function TodayPage({
       .maybeSingle()
     yearEphemeris = (ephemerisRow?.data as YearEphemeris | null) ?? null
   }
+
+  // Today's stored sky, in the same form journal entries are stamped from.
+  const todaySky = yearEphemeris?.days?.find((d) => d.date === todayDate) ?? null
 
   const currentWeek = blueprintLoaded?.blueprint.weeks.find(
     (w) => w.weekNumber === context.meta.isoWeek
@@ -188,7 +219,7 @@ export default async function TodayPage({
 
   return (
     <div
-      className="grid gap-5 p-4 sm:p-6 md:p-7"
+      className="td-page grid gap-5 p-4 sm:p-6 md:p-7"
       style={{
         fontFamily: K.fBody,
         color: K.ink,
@@ -204,6 +235,8 @@ export default async function TodayPage({
         moonDayNudge={moonDayNudge}
       />
 
+      {/* Look backs show only for a few days after a period closes, so they lead while they are here. */}
+      <PeriodReviewTodayCards todayDate={todayDate} />
       {thresholdInvite ? (
         <YearThresholdInvitation
           planYear={thresholdInvite.planYear}
@@ -214,23 +247,30 @@ export default async function TodayPage({
         >
           {periodReviewAutoOpen}
         </YearThresholdInvitation>
-      ) : null}
+      ) : (
+        periodReviewAutoOpen
+      )}
+
+      <PageHints page="today" />
+
+      {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
 
       <TodayJournalMemoryNotice profileId={supabaseUserId} />
 
       <SkyCyclesTodayCard profileId={supabaseUserId} todayDate={todayDate} />
-
-      <Frame tone="umber" padding={18}>
-        <RightNowCard windows={nowEnergyWindows} />
-      </Frame>
+      <SkyTurnMoment turns={skyTurns} headline={turnsHeadline(skyTurns)} today={todayDate} dateLabel={skyTurnDateLabel} onToday />
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Left column — stacks naturally, no row-height coupling to SkyNow */}
-        <div className="flex flex-col gap-4 min-w-0">
+        <div className="td-col flex flex-col gap-4 min-w-0">
+          <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
           <TodayIntention result={intention} />
+          <Frame tone="umber" padding={18}>
+            <RightNowCard windows={nowEnergyWindows} />
+          </Frame>
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Kicker color={K.copper}>Today&rsquo;s plan</Kicker>
+              <Kicker color={FEATURE_TONE.today}>Today&rsquo;s plan</Kicker>
               <PlanImportModal />
             </div>
             <div style={{ marginTop: 12 }}>
@@ -247,26 +287,23 @@ export default async function TodayPage({
               shape={shape}
               isoWeek={context.meta.isoWeek}
               dayOfYear={context.meta.dayOfYear}
+              writtenUnder={overheadMoonAndRetrogrades(patternRows, todaySky)}
             />
           </Frame>
           <LineForToday streak={journalStreak} />
-          <Frame tone="umber" padding={20}>
-            <WeekRibbon week={context.week} />
-          </Frame>
         </div>
 
         {/* Right column */}
-        <div className="flex flex-col gap-4 min-w-0">
+        <div className="td-col td-col-right flex flex-col gap-4 min-w-0">
           {skyNow.status === 'ok' ? (
             <SkyNow data={skyNow.data} />
           ) : (
             <Frame tone="cocoa" padding={20} stars>
-              <Kicker color={K.copper}>Sky now</Kicker>
+              <Kicker color={FEATURE_TONE.today}>Sky now</Kicker>
               <p
                 style={{
                   marginTop: 10,
                   fontFamily: K.fSerif,
-                  fontStyle: 'italic',
                   fontSize: 16,
                   color: K.inkDim,
                   lineHeight: 1.5,
@@ -277,19 +314,20 @@ export default async function TodayPage({
               </p>
             </Frame>
           )}
-          <ActiveTransits data={activeTransits} />
+          <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} />
+          <Frame tone="umber" padding={20} feature="year">
+            <WeekRibbon week={context.week} />
+          </Frame>
+          <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
         </div>
       </div>
 
       <TodayCurriculum result={curriculum} />
 
-      <PeriodReviewTodayCards todayDate={todayDate} />
-      {thresholdInvite ? null : periodReviewAutoOpen}
-
       <DeeperToday defaultOpen={deeperOpenByDefault}>
         <div className="grid gap-5">
           {blueprintLoaded ? (
-            <Frame tone="umber" padding={20}>
+            <Frame tone="umber" padding={20} feature="year">
               <WeekArc
                 weeks={blueprintLoaded.blueprint.weeks}
                 currentWeekNumber={context.meta.isoWeek}
@@ -302,8 +340,8 @@ export default async function TodayPage({
           {jupiterSeason.status === 'ok' ? <JupiterSeason data={jupiterSeason} /> : null}
 
           {blueprintLoaded && yearEphemeris ? (
-            <Frame tone="umber" padding={20}>
-              <Kicker color={K.copper}>The year at a glance</Kicker>
+            <Frame tone="umber" padding={20} feature="year">
+              <Kicker color={FEATURE_TONE.year}>The year at a glance</Kicker>
               <div style={{ marginTop: 12 }}>
                 <YearChartShell yearEphemeris={yearEphemeris} weeks={blueprintLoaded.blueprint.weeks} />
               </div>

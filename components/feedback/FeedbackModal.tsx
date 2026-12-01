@@ -133,11 +133,7 @@ export function FeedbackModal({
                       setCategory(c.id)
                       setSubCategory(null)
                     }}
-                    className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${
-                      category === c.id
-                        ? 'border-leather-400/60 bg-leather-500/15 text-bone'
-                        : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone'
-                    }`}
+                    className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${ category === c.id ? 'border-leather-400/60 bg-leather-500/15 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone' }`}
                   >
                     {c.label}
                   </button>
@@ -152,11 +148,7 @@ export function FeedbackModal({
                       key={s.id}
                       type="button"
                       onClick={() => setSubCategory(s.id)}
-                      className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${
-                        subCategory === s.id
-                          ? 'border-leather-400/60 bg-leather-500/15 text-bone'
-                          : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone'
-                      }`}
+                      className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${ subCategory === s.id ? 'border-leather-400/60 bg-leather-500/15 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone' }`}
                     >
                       {s.label}
                     </button>

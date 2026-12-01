@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import type { Tables } from '@/types/database'
 import type { CurriculumSessionRow } from '@/types/curriculum'
@@ -22,6 +23,16 @@ interface Props {
   curriculumSessions: CurriculumSessionRow[]
   variant: 'compact' | 'full'
   className?: string
+}
+
+/** The journal, opened on what was just finished. A session is written under Study, so it joins that area's entries. */
+function howDidItGoHref(entry: PlanEntry): string {
+  const params = new URLSearchParams({ prompt: `Finished: ${entry.title}. How did it go?`.slice(0, 480) })
+  if (entry.kind === 'curriculum') {
+    params.set('area', 'Study')
+    params.set('theme', entry.title.slice(0, 200))
+  }
+  return `/journal?${params.toString()}`
 }
 
 function toEntries(manualItems: PlanItemRow[], curriculumSessions: CurriculumSessionRow[]): PlanEntry[] {
@@ -54,9 +65,12 @@ export function PlanChecklist({ date, manualItems, curriculumSessions, variant, 
   const [expanded, setExpanded] = useState(false)
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** The entry just ticked off here: it offers a line in the journal until something else is ticked. */
+  const [justDone, setJustDone] = useState<string | null>(null)
 
   async function toggleEntry(entry: PlanEntry) {
     const nextDone = !entry.done
+    setJustDone(nextDone ? entry.id : null)
     setEntries((prev) => prev.map((e) => (e.id === entry.id ? { ...e, done: nextDone } : e)))
     setError(null)
 
@@ -80,10 +94,12 @@ export function PlanChecklist({ date, manualItems, curriculumSessions, variant, 
         const body = await res.json().catch(() => ({}))
         setError(body.error ?? 'Update failed')
         setEntries((prev) => prev.map((e) => (e.id === entry.id ? { ...e, done: !nextDone } : e)))
+        setJustDone(null)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Update failed')
       setEntries((prev) => prev.map((e) => (e.id === entry.id ? { ...e, done: !nextDone } : e)))
+      setJustDone(null)
     }
   }
 
@@ -120,8 +136,8 @@ export function PlanChecklist({ date, manualItems, curriculumSessions, variant, 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {visibleEntries.map((entry) => (
+        <div key={entry.id} className="flex flex-col gap-1">
         <label
-          key={entry.id}
           className={cn(
             'flex cursor-pointer items-start gap-2 text-left',
             variant === 'compact' ? 'text-[10px] leading-tight' : 'text-sm leading-snug'
@@ -142,6 +158,12 @@ export function PlanChecklist({ date, manualItems, curriculumSessions, variant, 
             ) : null}
           </span>
         </label>
+        {variant === 'full' && justDone === entry.id && entry.done ? (
+          <Link href={howDidItGoHref(entry)} className="plan-howdid ml-6 w-fit text-xs text-almanac-copper-hi underline underline-offset-4 hover:text-bone">
+            How did it go? Write a line →
+          </Link>
+        ) : null}
+        </div>
       ))}
 
       {variant === 'compact' && hiddenCount > 0 && (

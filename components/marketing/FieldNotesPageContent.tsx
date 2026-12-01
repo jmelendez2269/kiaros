@@ -22,10 +22,10 @@ function FieldNotesMarketingHeader() {
         <Link href="/" className="flex items-center gap-2">
           <BrandMark size="header" />
           <span className="font-almanac-display text-lg tracking-[0.08em] text-almanac-ink">
-            {BRAND.product.toUpperCase()}
+            {BRAND.product}
           </span>
         </Link>
-        <nav className="flex items-center gap-4 font-almanac-mono text-[0.68rem] uppercase tracking-[0.14em] text-almanac-ink-dim sm:gap-6">
+        <nav className="flex items-center gap-4 font-almanac-mono text-[0.8rem] tracking-normal text-almanac-ink-dim sm:gap-6 font-semibold">
           <Link href="/stelloquy" className="transition-colors hover:text-almanac-ink">
             Stelloquy
           </Link>
@@ -51,10 +51,10 @@ function AlmanacMarketingFooter() {
         <Link href="/" className="flex min-h-11 items-center gap-2">
           <BrandMark size="footer" />
           <span className="font-almanac-display text-sm tracking-[0.08em] text-almanac-ink">
-            {BRAND.product.toUpperCase()}
+            {BRAND.product}
           </span>
         </Link>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.68rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.8rem] tracking-normal text-almanac-ink-dim font-semibold">
           <Link href="/field-notes" className="transition-colors hover:text-almanac-ink">
             Field Notes
           </Link>

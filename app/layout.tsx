@@ -2,14 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
-import {
-  Cinzel,
-  Cormorant_Garamond,
-  DM_Sans,
-  Figtree,
-  JetBrains_Mono,
-  Lora,
-} from "next/font/google";
+import { Cinzel, Figtree, Fraunces } from "next/font/google";
 import { cookies } from "next/headers";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import {
@@ -19,8 +12,14 @@ import {
 import { MARKETING_SITE_ORIGIN } from "@/lib/marketing/public-site";
 import "./globals.css";
 
-const lora = Lora({
+// Two typefaces for the whole product: Fraunces for headings and Figtree for
+// everything else (body, labels, buttons, numbers). Cinzel is kept only for
+// the STELLOQUY wordmark. The almanac font variables used across the app all
+// resolve to these two (see components/almanac/tokens.ts, tailwind.config.ts).
+const fraunces = Fraunces({
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
   variable: "--font-display",
   display: "swap",
 });
@@ -28,31 +27,6 @@ const lora = Lora({
 const figtree = Figtree({
   subsets: ["latin"],
   variable: "--font-body",
-  display: "swap",
-});
-
-// Warm Almanac type stack. Loaded at root so every screen can opt in via the
-// almanac.* color + font Tailwind utilities. Existing themes still read
-// --font-display / --font-body unchanged.
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-almanac-serif",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-almanac-body",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-almanac-mono",
   display: "swap",
 });
 
@@ -94,14 +68,14 @@ export default async function RootLayout({
     <ClerkProvider
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
-      signInFallbackRedirectUrl="/today"
+      signInFallbackRedirectUrl="/insights"
       signUpFallbackRedirectUrl="/onboarding"
     >
       <html
         lang="en"
         data-theme={theme}
         suppressHydrationWarning
-        className={`${lora.variable} ${figtree.variable} ${cormorant.variable} ${dmSans.variable} ${jetbrains.variable} ${cinzel.variable}`}
+        className={`${fraunces.variable} ${figtree.variable} ${cinzel.variable}`}
       >
         <head>
           <meta charSet="utf-8" />

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import type { UIMessage } from 'ai'
 import { MessagesSquare } from 'lucide-react'
 import { journalMemoryCopy } from '@/lib/copy/journal-memory'
@@ -15,6 +16,14 @@ export type OracleCaptureRow = {
   created_at: string
   thread_messages: unknown
   tradition: string | null
+}
+
+/** A journal draft from a saved moment: the words, and room to say what they stirred. Kept under the 500-character prompt cap. */
+function journalFromCaptureHref(capture: OracleCaptureRow): string {
+  const who = capture.source_role === 'user' ? 'I said to Stelloquy' : 'Stelloquy said'
+  const words = capture.captured_text.replace(/\s+/g, ' ').trim()
+  const quoted = words.length > 380 ? `${words.slice(0, 379).trimEnd()}…` : words
+  return `/journal?${new URLSearchParams({ prompt: `${who}: “${quoted}” What does it stir now?` }).toString()}`
 }
 
 function truncate(value: string, max = 220) {
@@ -38,7 +47,7 @@ export function CaptureHistoryList({
           return (
             <div key={capture.id} className="channel-card px-4 py-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/55">
+                <p className="text-[0.8125rem] text-bone-muted/55 font-semibold">
                   {new Date(capture.created_at).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',
@@ -64,16 +73,24 @@ export function CaptureHistoryList({
                 </div>
               </div>
               <p className="mt-3 text-sm leading-7 text-bone-muted">{truncate(capture.captured_text, 220)}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link
+                href={journalFromCaptureHref(capture)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-moss-400/30 bg-moss-500/10 px-3 py-1.5 text-[0.78rem] font-medium text-bone-muted transition-colors hover:border-moss-400/55 hover:text-bone"
+              >
+                Write about it in your journal →
+              </Link>
               {hasThread ? (
                 <button
                   type="button"
                   onClick={() => setViewing(capture)}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-stone-950/60 px-3 py-1.5 text-[0.78rem] font-medium text-bone-muted transition-colors hover:border-plum-400/45 hover:text-bone"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-stone-950/60 px-3 py-1.5 text-[0.78rem] font-medium text-bone-muted transition-colors hover:border-plum-400/45 hover:text-bone"
                 >
                   <MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />
                   View conversation
                 </button>
               ) : null}
+              </div>
             </div>
           )
         })

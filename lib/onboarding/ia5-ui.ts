@@ -18,7 +18,7 @@ export const ONBOARDING_IA5_INPUT =
   'w-full rounded-xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone placeholder:text-bone-muted/45'
 
 export const ONBOARDING_IA5_BUILDING_PROGRESS_LABEL =
-  'text-[11px] uppercase tracking-[0.18em] text-[#A4A3B1]'
+  'text-xs text-[#A4A3B1] font-semibold'
 
 type AccessWindowState = 'active' | 'read_only' | 'expired' | 'revoked'
 

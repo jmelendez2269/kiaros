@@ -2,7 +2,7 @@
 
 ## Sources of truth
 
-1. **[`PRODUCT_BIBLE.md`](./PRODUCT_BIBLE.md)** — product vision, all shipped features, AI architecture, schema reference. Updated 2026-06-02 from live code audit — this is the definitive feature list.
+1. **[`PRODUCT_BIBLE.md`](./PRODUCT_BIBLE.md)** — product vision, all shipped features, AI architecture, schema reference. Updated 2026-06-02 from live code audit, with a targeted update on 2026-11-10 for check-ins, look backs, reflections and Insights — this is the definitive feature list.
 2. **[`docs/architecture-v2.md`](./docs/architecture-v2.md)** — engineering phase plan and open decisions. Check before adding new features.
 3. This file — conventions, common mistakes, known gaps.
 
@@ -14,7 +14,7 @@ Anything in `docs/kiaros-*-v1.md` or the `phase2/phase3` handoffs is **archived*
 
 ## What Kiaros is
 
-Kiaros (formerly "Cosmic Life Planner") is a personalised yearly planning system built on a user's real natal chart, their goals, and the actual astronomical weather of their year. Real ephemeris calculations feed a Claude-generated blueprint structured across 52 weeks / 12 months / 4 quarters, surfaced through a cosmic calendar, a daily tracker, a moon-phase-aware journal, quarterly reviews, and the Oracle chat.
+Kiaros (formerly "Cosmic Life Planner") is a personalised yearly planning system built on a user's real natal chart, their goals, and the actual astronomical weather of their year. Real ephemeris calculations feed a Claude-generated blueprint structured across 52 weeks / 12 months / 4 quarters, surfaced through a cosmic calendar, a Today dashboard with a daily check-in, a moon-phase-aware journal, look backs and reviews, and the Oracle chat.
 
 ## Tech stack (don't change without a reason)
 
@@ -23,24 +23,26 @@ Kiaros (formerly "Cosmic Life Planner") is a personalised yearly planning system
 - Tailwind CSS (dark-mode first)
 - Clerk — auth
 - Supabase (Postgres, RLS) — data
-- Anthropic SDK (direct, no AI Gateway) — Claude Sonnet 4.6 and Haiku 4.5
+- Vercel AI SDK (`ai` with the `@ai-sdk/anthropic` provider), calling Anthropic directly — Claude Sonnet 4.6 and Haiku 4.5. Not routed through the Vercel AI Gateway, with one exception: the admin card generator (`lib/admin/card-generator.ts`) uses the Gateway when running on Vercel. `@anthropic-ai/sdk` is installed but nothing imports it
 - `astronomia` — ephemeris
 - shadcn/ui — components
 - Recharts — charts (Phase 7)
 - `@dnd-kit/sortable` — DnD (Phase 2)
 
-## Current state (2026-06-02)
+## Current state (2026-06-02, reflections and Insights re-checked 2026-11-10)
 
-Kiaros went live ~2026-05-01. Schema is at migration 0025. See [`PRODUCT_BIBLE.md`](./PRODUCT_BIBLE.md) for the full shipped feature inventory.
+Kiaros went live ~2026-05-01. Migration files run to 0056. See [`PRODUCT_BIBLE.md`](./PRODUCT_BIBLE.md) for the full shipped feature inventory.
 
 **All of the following are live in production:**
 - Auth (Clerk), DB (Supabase), RLS clients, Clerk webhook
 - Blueprint generation (Sonnet 4.6, `after()` async, `maxDuration = 300`)
 - Stelloquy / Oracle — streaming chat, 4-layer prompt caching, captures, topic extraction, capture network graph
 - Journal — transit-stamped entries, pattern insights, voice-customizable AI synthesis
+- Insights — home page at `/insights`; Reviews timeline (weeks, months, quarters); Patterns (with a preview for members without Stelloquy, and check-in rhythms by moon phase); Mind map star chart
+- Look backs and Reflections — month, quarter and sky-cycle look backs; weekly, monthly, quarterly and yearly reflections that always carry a sky reading, so a period with nothing recorded is never blank; Yearly Unwrapped
 - Cosmic Calendar — year / month / week / review tabs
-- Daily Tracker — 90-day consistency grid, lunar-stamped logs
-- Today Dashboard — sky now, active transits, season read, daily intention, curriculum session
+- Daily check-in — energy and mood on Today, one row per day in `daily_logs`, moon-stamped. The earlier Daily Tracker (90-day grid, `tracker_metrics`) is not in the code
+- Today Dashboard — sky now, active transits, season read, daily intention (taken from the Blueprint), check-in, last week's look back, curriculum session
 - Curriculum — AI plan generation, session detail, progress tracking
 - Areas + Goals — detail pages, natal house mappings, timing windows, `area_goals`
 - Quarterly Reviews — user fills wins/challenges/pivots, AI summary, delta vs prior quarter
@@ -54,7 +56,8 @@ Kiaros went live ~2026-05-01. Schema is at migration 0025. See [`PRODUCT_BIBLE.m
 
 **Gaps (priority order):**
 - **Quarterly Reviews Q2 polish** — Q2 ends 2026-06-30; see latest QR handoff
-- **Year Unwrapped** — not built. Q4 year-end retrospective: 8 sections + Recharts + AI year-end letter. `docs/architecture-v2.md` Phase 7.
+- **Year Unwrapped charts** — Yearly Unwrapped ships as the yearly reflection (story, full report, share card). The Recharts visualizations in `docs/architecture-v2.md` Phase 7 are not built.
+- **Consent for check-ins and plans** — no per-item "include" switch, unlike journal entries and saved conversations; reflections read them all
 - **Areas → Oracle / QR wiring** — `area_goals` not yet pulled into Oracle system prompt or QR activity stats
 - **Gene Keys deepening** — HD math validated; IQ/EQ/SQ/Core/Culture/Vocation paths not implemented
 - **Cycle onboarding step** — page exists but cycle data unused downstream
@@ -81,6 +84,14 @@ System prompts are assembled fresh per request in `lib/ai/*-system-prompt.ts`. D
 ### SQL
 Any new migration goes in `supabase/migrations/` with a numbered prefix. Never hand-edit an already-run migration — write a new one.
 
+### Feature colours
+Each feature has one colour, defined once in `components/almanac/feature-tones.ts` (`FEATURE_TONE`): Today amber, Insights cyan, Journal violet, Stelloquy blue, Calendar rose, Blueprint mint, Self coral (Goals and study, when its flag is on, pale steel). The sidebar, the page wash and the cards all read from it. To change a colour, change it there, never per component.
+- **Pages pick up their section's colour automatically.** `FeatureToneScope` (the app's `<main>`) re-points the violet accent at the section's hue: Tailwind `leather-*`, `accent`, `ring`, `almanac-copper`/`brick`/`violet-*` and `text-feature`. Inside a section, use those classes as normal. Journal keeps the theme's violet.
+- **Components using fixed `K` constants** can't be re-pointed by CSS. Use `const ACCENT = FEATURE_ACCENT.<feature>` (`base`, `hi`, `deep`, `deeper`) instead of `K.copper`, `K.copperHi`, `K.violetDim`, `K.brick` or `K.brickHi`.
+- **A card that belongs to another feature wears that feature's colour**, wherever it appears: `<Frame feature="blueprint">` plus a matching kicker colour. For example, the intention on Today is Blueprint mint and last week's look back is Insights cyan.
+- **Don't recolour colour that carries meaning**: pattern-type colours (`TYPE_COLOR`), transit aspect tones, the `.channel-*` hues, or pairs like push/initiate on Today, where violet stands against amber.
+- **New sections:** add the key to `FEATURE_TONE` and `featureForPath`, pick a hue clearly apart from the others, and keep solid fills at `leather-300`/`200` with dark text.
+
 ## Tone principles (product, not just UI)
 
 The product voice: warm, grounded, mystical-but-practical. Anti-hustle. Rest is strategy, not failure.
@@ -102,6 +113,9 @@ Always write:
 - Querying Supabase directly from client components (always through API routes)
 - Using the service-role client outside webhooks and system jobs
 - Assuming Claude knows the ephemeris — it doesn't, feed it real data
+- Treating a period with no journal entries as empty — reflections and look backs still read the sky; rest and unrecorded time are never explained or scored
+- Reaching for violet (`K.copper`, a raw `#a98aef`) in a new component — use the section's feature colour (see Feature colours)
+- Passing pattern readings or journal text from one period into another period's look back — only names, counts and dates cross periods (`lib/period-review/returning-threads.ts`)
 - Asking it to output markdown when we need JSON — we always want structured output for blueprint/review generation
 
 ## Definition of Done
@@ -122,4 +136,4 @@ A feature is done when:
 
 ---
 
-**Last updated:** 2026-06-02 — Full live code audit; PRODUCT_BIBLE.md created from scratch. Schema at 0025. maxDuration on blueprint/generate raised to 300. AI stack: direct Anthropic SDK (no Vercel AI Gateway).
+**Last updated:** 2026-12-01 — Added Feature colours (one colour per feature, `feature-tones.ts`). 2026-11-10 — Targeted update for the daily check-in, look backs, reflections and Insights; Daily Tracker noted as not in the code. Other sections date from the 2026-06-02 live code audit (PRODUCT_BIBLE.md created from scratch; maxDuration on blueprint/generate raised to 300; AI stack: Vercel AI SDK with the Anthropic provider, not the AI Gateway).

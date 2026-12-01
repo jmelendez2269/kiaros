@@ -192,7 +192,7 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/curriculum" className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-bone-muted hover:text-bone">
+        <Link href="/curriculum" className="inline-flex items-center gap-1.5 text-[0.8125rem] text-bone-muted hover:text-bone font-semibold">
           <ArrowLeft size={13} />
           All courses
         </Link>
@@ -202,7 +202,7 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className={`rounded-full border px-2.5 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.18em] ${statusTone(plan.status)}`}>
+              <span className={`rounded-full border px-2.5 py-0.5 text-[0.75rem] font-semibold ${statusTone(plan.status)}`}>
                 {plan.status}
               </span>
               <span className="shell-pill capitalize">{plan.intensity}</span>
@@ -214,7 +214,7 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
             {plan.summary ? <p className="mt-3 max-w-3xl text-sm leading-7 text-bone-muted">{plan.summary}</p> : null}
             {totalSessions > 0 ? (
               <div className="mt-5 max-w-md">
-                <div className="mb-1.5 flex items-baseline justify-between text-xs uppercase tracking-[0.16em] text-bone-muted">
+                <div className="mb-1.5 flex items-baseline justify-between text-[0.8125rem] text-bone-muted font-semibold">
                   <span>Progress</span>
                   <span className={progressPercent === 100 ? 'text-moss-200' : 'text-bone'}>
                     {completedSessions}/{totalSessions} · {progressPercent}%
@@ -222,9 +222,7 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-stone-950/70 ring-1 ring-inset ring-border/60">
                   <div
-                    className={`h-full rounded-full transition-[width] duration-500 ${
-                      progressPercent === 100 ? 'bg-moss-400/80' : 'bg-leather-400/70'
-                    }`}
+                    className={`h-full rounded-full transition-[width] duration-500 ${ progressPercent === 100 ? 'bg-moss-400/80' : 'bg-leather-400/70' }`}
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -367,14 +365,12 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
                   onClick={() => setOpenWeek(isOpen ? null : week.weekNumber)}
                   className="flex w-full items-center gap-4 px-5 py-3.5 text-left transition-colors hover:bg-stone-950/80"
                 >
-                  <span className="w-8 flex-shrink-0 text-xs font-semibold uppercase tracking-[0.16em] text-bone-muted">
+                  <span className="w-8 flex-shrink-0 text-[0.8125rem] font-semibold text-bone-muted">
                     W{week.weekNumber}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold text-bone">{week.theme}</span>
                   <span
-                    className={`hidden text-xs sm:inline ${
-                      allDone ? 'text-moss-200' : 'text-bone-muted'
-                    }`}
+                    className={`hidden text-xs sm:inline ${ allDone ? 'text-moss-200' : 'text-bone-muted' }`}
                   >
                     {completedInWeek}/{week.sessions.length} done
                   </span>
@@ -401,11 +397,7 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
                         return (
                           <div
                             key={`${week.weekNumber}-${index}`}
-                            className={`group flex items-start gap-3 rounded-xl border bg-black/10 px-4 py-3 transition-colors ${
-                              isComplete
-                                ? 'border-moss-500/35 bg-moss-500/8'
-                                : 'border-border/60 hover:border-leather-400/45 hover:bg-black/25'
-                            }`}
+                            className={`group flex items-start gap-3 rounded-xl border bg-black/10 px-4 py-3 transition-colors ${ isComplete ? 'border-moss-500/35 bg-moss-500/8' : 'border-border/60 hover:border-leather-400/45 hover:bg-black/25' }`}
                           >
                             <button
                               type="button"
@@ -416,11 +408,7 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
                               disabled={isToggling}
                               aria-label={isComplete ? 'Mark not done' : 'Mark done'}
                               aria-pressed={isComplete}
-                              className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border transition-colors ${
-                                isComplete
-                                  ? 'border-moss-500/60 bg-moss-500/30 text-moss-100'
-                                  : 'border-border/70 bg-stone-950/60 text-transparent hover:border-leather-400/60'
-                              } disabled:cursor-not-allowed disabled:opacity-50`}
+                              className={`mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border transition-colors ${ isComplete ? 'border-moss-500/60 bg-moss-500/30 text-moss-100' : 'border-border/70 bg-stone-950/60 text-transparent hover:border-leather-400/60' } disabled:cursor-not-allowed disabled:opacity-50`}
                             >
                               {isToggling ? <Loader2 size={11} className="animate-spin text-bone-muted" /> : <Check size={12} />}
                             </button>
@@ -430,13 +418,11 @@ export function CurriculumDetail({ initialPlan, initialProgress = [] }: Curricul
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p
-                                  className={`text-sm font-semibold ${
-                                    isComplete ? 'text-bone-muted line-through decoration-bone-muted/40' : 'text-bone'
-                                  }`}
+                                  className={`text-sm font-semibold ${ isComplete ? 'text-bone-muted line-through decoration-bone-muted/40' : 'text-bone' }`}
                                 >
                                   {session.title}
                                 </p>
-                                <div className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.16em] text-bone-muted">
+                                <div className="flex items-center gap-2 text-[0.75rem] text-bone-muted font-semibold">
                                   <span>{session.type}</span>
                                   <span>·</span>
                                   <span>{session.minutes} min</span>

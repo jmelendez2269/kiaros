@@ -4,7 +4,8 @@ import { EphemerisWheel } from "@/components/almanac/EphemerisWheel";
 import { Divider } from "@/components/almanac/Divider";
 import { FunnelAttributionCapture } from "@/components/analytics/FunnelAttributionCapture";
 import { COMMERCE_TIERS, formatUsd } from "@/lib/commerce/config";
-import { getPlannerYearWithOverride } from "@/lib/commerce/planner-year";
+import { getSalesYearCopy } from "@/lib/commerce/planner-year";
+import { buildLiveSkyTicker } from "@/lib/marketing/live-sky-ticker";
 import { FieldNotesFooterSignup } from "@/components/marketing/FieldNotesFooterSignup";
 import { FieldNotesHeroSignup } from "@/components/marketing/FieldNotesHeroSignup";
 import { BrandMark } from "@/components/shared/BrandMark";
@@ -44,15 +45,6 @@ const HERO_ASPECTS = [
   { a: 340, b: 128, kind: "sextile" as const },
 ];
 
-const TICKER_ITEMS = [
-  "☉ 10°42′ CANCER",
-  "☽ WANING GIBBOUS · 62%",
-  "LIVE HUMAN DESIGN · WEATHER × BODY",
-  "♄ STATIONARY RETROGRADE",
-  "NEXT FULL MOON · 6 DAYS",
-  "♃ 12° CAPRICORN · APPLYING TRINE",
-];
-
 const INSTRUMENTS: Array<{
   glyph: string;
   name: string;
@@ -75,11 +67,11 @@ const INSTRUMENTS: Array<{
   { glyph: "✳", name: "Insights Map", body: "The shape of what you keep circling back to, drawn from everything you've saved." },
 ];
 
-function TickerRow() {
-  const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS];
+function TickerRow({ items }: { items: string[] }) {
+  const doubled = [...items, ...items];
   return (
     <div className="relative overflow-hidden border-y border-almanac-line bg-almanac-bg2/60 py-3">
-      <div className="flex w-max gap-10 whitespace-nowrap font-almanac-mono text-[0.72rem] tracking-[0.18em] text-almanac-ink-dim kairos-ticker-track">
+      <div className="flex w-max gap-10 whitespace-nowrap font-almanac-mono text-[0.72rem] tracking-normal text-almanac-ink-dim kairos-ticker-track tabular-nums">
         {doubled.map((item, i) => (
           <span key={i} className="flex items-center gap-10">
             {item}
@@ -101,26 +93,27 @@ function NavBar() {
             <span className="font-almanac-display text-lg tracking-[0.08em] text-almanac-ink">
               {BRAND.product.toUpperCase()}
             </span>
-            <span className="hidden font-almanac-mono text-[0.68rem] font-bold uppercase tracking-[0.4em] text-almanac-ink sm:inline">
+            <span className="hidden font-almanac-mono text-[0.8rem] font-bold tracking-normal text-almanac-ink sm:inline">
               Planner
             </span>
           </span>
         </div>
-        <nav className="hidden items-center gap-7 font-almanac-mono text-[0.72rem] uppercase tracking-[0.16em] text-almanac-ink-dim md:flex">
+        <nav className="hidden items-center gap-7 font-almanac-mono text-[0.84rem] tracking-normal text-almanac-ink-dim md:flex font-semibold">
           <Link href="#instruments" className="transition-colors hover:text-almanac-ink">Instruments</Link>
           <Link href="/stelloquy" className="transition-colors hover:text-almanac-ink">Stelloquy</Link>
           <Link href="#pricing" className="transition-colors hover:text-almanac-ink">Pricing</Link>
+          <Link href="/gift" className="transition-colors hover:text-almanac-ink">Gift</Link>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/sign-in"
-            className="inline-flex min-h-11 items-center whitespace-nowrap font-almanac-mono text-[0.72rem] uppercase tracking-[0.16em] text-almanac-ink-dim transition-colors hover:text-almanac-ink"
+            className="inline-flex min-h-11 items-center whitespace-nowrap font-almanac-mono text-[0.84rem] tracking-normal text-almanac-ink-dim transition-colors hover:text-almanac-ink font-semibold"
           >
             Sign in
           </Link>
           <Link
             href="#pricing"
-            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.2)] px-3 font-almanac-mono text-[0.7rem] uppercase tracking-[0.14em] text-almanac-starlight transition-colors hover:bg-[rgba(112,75,210,0.35)] sm:px-4"
+            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.2)] px-3 font-almanac-mono text-[0.82rem] tracking-normal text-almanac-starlight transition-colors hover:bg-[rgba(112,75,210,0.35)] sm:px-4 font-semibold"
           >
             Get your year
           </Link>
@@ -131,6 +124,7 @@ function NavBar() {
 }
 
 function Hero() {
+  const salesCopy = getSalesYearCopy();
   return (
     <section className="relative overflow-hidden border-b border-almanac-line">
       <div className="pointer-events-none absolute inset-0">
@@ -146,20 +140,20 @@ function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.05fr_0.95fr] md:items-center md:px-8 md:py-24">
         <div className="min-w-0 kairos-rise" style={{ animationDelay: "0.05s" }}>
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.18)] px-3 py-1.5 font-almanac-mono text-[0.66rem] uppercase tracking-[0.16em] text-almanac-starlight">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.18)] px-3 py-1.5 font-almanac-mono text-[0.78rem] tracking-normal text-almanac-starlight font-semibold">
             <span className="h-1.5 w-1.5 rounded-full bg-almanac-kairos-hi shadow-[0_0_10px_rgba(169,138,239,0.9)]" />
             Now with Human Design included
           </div>
-          <p className="font-almanac-mono text-[0.72rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
             Your life has its own timing
           </p>
           <h1 className="mt-5 flex flex-wrap items-baseline gap-3 font-almanac-display leading-[0.98] tracking-[0.02em] text-almanac-ink">
             <span className="text-[clamp(2.6rem,7vw,5rem)]">{BRAND.product}</span>
-            <span className="font-almanac-mono text-[1rem] font-bold uppercase tracking-[0.5em] text-almanac-ink">
+            <span className="font-almanac-mono text-[1.12rem] font-bold tracking-normal text-almanac-ink">
               Planner
             </span>
           </h1>
-          <p className="mt-4 max-w-md font-almanac-serif text-2xl italic leading-snug text-almanac-starlight md:text-[1.7rem]">
+          <p className="mt-4 max-w-md font-almanac-serif text-2xl leading-snug text-almanac-starlight md:text-[1.7rem]">
             {BRAND.productTagline}
           </p>
           <p className="mt-6 max-w-md text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -182,6 +176,17 @@ function Hero() {
               Meet Stelloquy &rarr;
             </Link>
           </div>
+          {salesCopy.hook ? (
+            <p className="mt-5 max-w-md text-[0.92rem] leading-6 text-almanac-copper-hi">
+              {salesCopy.hook}{" "}
+              <Link
+                href="/gift"
+                className="whitespace-nowrap underline decoration-almanac-line-hi underline-offset-4 transition-colors hover:text-almanac-ink"
+              >
+                Or give someone their {salesCopy.sellingYear} &rarr;
+              </Link>
+            </p>
+          ) : null}
           <FieldNotesHeroSignup source="home_hero" />
         </div>
 
@@ -201,7 +206,7 @@ function Hero() {
         </div>
       </div>
 
-      <TickerRow />
+      <TickerRow items={buildLiveSkyTicker()} />
     </section>
   );
 }
@@ -211,10 +216,10 @@ function InstrumentPanel() {
     <section id="instruments" className="relative border-b border-almanac-line bg-almanac-bg2/40 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="max-w-2xl">
-          <p className="font-almanac-mono text-[0.72rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
             Nine instruments. One living system.
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl text-almanac-ink md:text-5xl">
             Everything reads from the same sky.
           </h2>
           <p className="mt-4 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -239,11 +244,11 @@ function InstrumentPanel() {
                 {item.glyph}
               </span>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <h3 className="font-almanac-mono text-[0.78rem] uppercase tracking-[0.12em] text-almanac-ink">
+                <h3 className="font-almanac-mono text-[0.9rem] tracking-normal text-almanac-ink font-semibold">
                   {item.name}
                 </h3>
                 {item.badge ? (
-                  <span className="rounded-full border border-almanac-kairos/45 bg-almanac-kairos/15 px-2 py-0.5 font-almanac-mono text-[0.56rem] uppercase tracking-[0.12em] text-almanac-starlight">
+                  <span className="rounded-full border border-almanac-kairos/45 bg-almanac-kairos/15 px-2 py-0.5 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-starlight font-semibold">
                     {item.badge}
                   </span>
                 ) : null}
@@ -277,10 +282,10 @@ function BlueprintDeepDive() {
     <section className="border-b border-almanac-line py-20 md:py-28">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-[0.9fr_1.1fr] md:px-8">
         <div>
-          <p className="font-almanac-mono text-[0.72rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
             The blueprint
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl text-almanac-ink md:text-5xl">
             52 weeks, shaped around you.
           </h2>
           <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -298,7 +303,7 @@ function BlueprintDeepDive() {
         </div>
 
         <div className="rounded-2xl border border-almanac-line-hi bg-almanac-bg2/70 p-6 md:p-8">
-          <p className="font-almanac-mono text-[0.68rem] uppercase tracking-[0.16em] text-almanac-ink-dim">
+          <p className="font-almanac-mono text-[0.8rem] tracking-normal text-almanac-ink-dim font-semibold">
             Quarter 2 &middot; sample week arc
           </p>
           <div className="mt-5 flex items-end gap-2">
@@ -308,11 +313,11 @@ function BlueprintDeepDive() {
                   className={`w-full rounded-t-md ${toneColor[w.tone]}`}
                   style={{ height: w.tone === "push" ? 92 : w.tone === "rest" ? 40 : 64 }}
                 />
-                <span className="font-almanac-mono text-[0.62rem] text-almanac-ink-dim">{w.label}</span>
+                <span className="font-almanac-mono text-[0.62rem] text-almanac-ink-dim tabular-nums">{w.label}</span>
               </div>
             ))}
           </div>
-          <div className="mt-5 flex flex-wrap gap-4 font-almanac-mono text-[0.65rem] uppercase tracking-[0.1em] text-almanac-ink-dim">
+          <div className="mt-5 flex flex-wrap gap-4 font-almanac-mono text-[0.77rem] tracking-normal text-almanac-ink-dim font-semibold">
             <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-almanac-kairos-hi" /> Push</span>
             <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[rgba(103,152,203,0.6)]" /> Steady</span>
             <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[rgba(223,155,63,0.7)]" /> Rest</span>
@@ -332,10 +337,10 @@ function OracleDeepDive() {
     <section id="oracle" className="scroll-mt-24 border-b border-almanac-line bg-almanac-bg2/40 py-20 md:py-28">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-[1fr_1.1fr] md:px-8 md:items-center">
         <div>
-          <p className="font-almanac-mono text-[0.72rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
             Stelloquy &middot; the Oracle
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl text-almanac-ink md:text-5xl">
             A conversation with your context.
           </h2>
           <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -357,7 +362,7 @@ function OracleDeepDive() {
         </div>
 
         <div className="rounded-2xl border border-almanac-line-hi bg-[rgba(10,12,20,0.8)] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] md:p-7">
-          <p className="font-almanac-mono text-[0.65rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+          <p className="font-almanac-mono text-[0.77rem] tracking-normal text-almanac-ink-dim font-semibold">
             Sample exchange
           </p>
           <div className="mt-4 space-y-4">
@@ -365,7 +370,7 @@ function OracleDeepDive() {
               I've been pulled in two directions about my creative work. Focus on one thing, or keep both going?
             </div>
             <div className="max-w-[92%] space-y-3 rounded-2xl rounded-tl-sm border border-almanac-line-hi bg-almanac-bg2/80 px-4 py-4">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[rgba(199,179,245,0.8)]">
+              <p className="text-[0.78rem] font-semibold text-[rgba(199,179,245,0.8)]">
                 Stelloquy &middot; grounded in your chart, your goals, your memory
               </p>
               <p className="text-sm leading-7 text-almanac-ink-dim">
@@ -399,10 +404,10 @@ function Manifesto() {
         <StarField count={50} seed={23} opacity={0.3} />
       </div>
       <div className="relative mx-auto max-w-3xl px-5 text-center md:px-8">
-        <p className="font-almanac-mono text-[0.7rem] uppercase tracking-[0.3em] text-almanac-copper-hi">
+        <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
           Anti-hustle, on principle
         </p>
-        <p className="mt-8 font-almanac-serif text-3xl italic leading-[1.35] text-almanac-ink md:text-4xl">
+        <p className="mt-8 font-almanac-serif text-3xl leading-[1.35] text-almanac-ink md:text-4xl">
           Rest belongs in the plan. Timing is data you can work with. {BRAND.product} helps you
           understand the season you're in and plan your year from there.
         </p>
@@ -417,10 +422,10 @@ function PricingTeaser({ isSignedIn }: { isSignedIn: boolean }) {
     <section id="pricing" className="scroll-mt-24 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="max-w-2xl">
-          <p className="font-almanac-mono text-[0.72rem] uppercase tracking-[0.28em] text-almanac-copper-hi">
+          <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
             Begin where you are
           </p>
-          <h2 className="mt-4 font-almanac-serif text-4xl italic text-almanac-ink md:text-5xl">
+          <h2 className="mt-4 font-almanac-serif text-4xl text-almanac-ink md:text-5xl">
             Choose your planning window—or begin with a personalized reading.
           </h2>
           <p className="mt-5 text-[0.98rem] leading-7 text-almanac-ink-dim">
@@ -433,7 +438,7 @@ function PricingTeaser({ isSignedIn }: { isSignedIn: boolean }) {
 
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
           <div className="flex flex-col rounded-2xl border border-almanac-line-hi bg-almanac-bg2/45 p-7 md:p-8">
-            <p className="font-almanac-mono text-[0.68rem] uppercase tracking-[0.14em] text-almanac-copper-hi">
+            <p className="font-almanac-mono text-[0.8rem] tracking-normal text-almanac-copper-hi font-semibold">
               Personalized Birth-Chart Week Reading
             </p>
             <h3 className="mt-2 font-almanac-serif text-2xl text-almanac-ink">A seven-day reading to keep</h3>
@@ -464,18 +469,14 @@ function PricingTeaser({ isSignedIn }: { isSignedIn: boolean }) {
           {COMMERCE_TIERS.map((tier) => (
             <div
               key={tier.key}
-              className={`relative flex flex-col rounded-2xl border p-7 md:p-8 ${
-                tier.oracleEnabled
-                  ? "border-almanac-copper/55 bg-[rgba(112,75,210,0.14)] shadow-[0_20px_60px_rgba(54,33,112,0.2)]"
-                  : "border-almanac-line-hi bg-almanac-bg2/60"
-              }`}
+              className={`relative flex flex-col rounded-2xl border p-7 md:p-8 ${ tier.oracleEnabled ? "border-almanac-copper/55 bg-[rgba(112,75,210,0.14)] shadow-[0_20px_60px_rgba(54,33,112,0.2)]" : "border-almanac-line-hi bg-almanac-bg2/60" }`}
             >
               {tier.oracleEnabled ? (
-                <span className="absolute right-5 top-5 rounded-full bg-almanac-kairos-hi px-3 py-1 font-almanac-mono text-[0.55rem] font-bold uppercase tracking-[0.12em] text-almanac-midnight">
+                <span className="absolute right-5 top-5 rounded-full bg-almanac-kairos-hi px-3 py-1 font-almanac-mono text-[0.75rem] font-bold tracking-normal text-almanac-midnight">
                   Complete experience
                 </span>
               ) : null}
-              <p className="font-almanac-mono text-[0.68rem] uppercase tracking-[0.14em] text-almanac-copper-hi">
+              <p className="font-almanac-mono text-[0.8rem] tracking-normal text-almanac-copper-hi font-semibold">
                 {tier.oracleEnabled ? "Planner + Stelloquy" : "Personalized planner"}
               </p>
               <h3 className="mt-2 font-almanac-serif text-2xl text-almanac-ink">{tier.name}</h3>
@@ -535,7 +536,7 @@ function PricingTeaser({ isSignedIn }: { isSignedIn: boolean }) {
 }
 
 function MarketingFooter() {
-  const currentPlannerYear = getPlannerYearWithOverride();
+  const copyrightYear = new Date().getFullYear();
   return (
     <footer className="border-t border-almanac-line py-10">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-8">
@@ -545,14 +546,15 @@ function MarketingFooter() {
             {BRAND.product.toUpperCase()}
           </span>
         </div>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.7rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.82rem] tracking-normal text-almanac-ink-dim font-semibold">
           <Link href="/stelloquy" className="transition-colors hover:text-almanac-ink">Stelloquy</Link>
+          <Link href="/gift" className="transition-colors hover:text-almanac-ink">Give a gift</Link>
           <Link href="/contact" className="transition-colors hover:text-almanac-ink">Contact</Link>
           <Link href="/privacy" className="transition-colors hover:text-almanac-ink">Privacy</Link>
           <Link href="/terms" className="transition-colors hover:text-almanac-ink">Terms</Link>
         </nav>
-        <p className="font-almanac-mono text-[0.68rem] uppercase tracking-[0.12em] text-[rgba(110,109,124,0.7)]">
-          &copy; {currentPlannerYear} {BRAND.product}
+        <p className="font-almanac-mono text-[0.8rem] tracking-normal text-[rgba(110,109,124,0.7)] font-semibold">
+          &copy; {copyrightYear} {BRAND.product}
         </p>
       </div>
     </footer>
@@ -560,7 +562,6 @@ function MarketingFooter() {
 }
 
 export function KairosHome({ isSignedIn }: Props) {
-  const currentPlannerYear = getPlannerYearWithOverride();
   return (
     <div className="bg-almanac-bg text-almanac-ink">
       <FunnelAttributionCapture />

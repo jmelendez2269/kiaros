@@ -15,6 +15,8 @@ import type { OracleCaptureRow } from '@/components/insights/CaptureHistoryList'
 import { DEFAULT_VOICE_KEY, VOICE_PRESETS } from '@/lib/ai/journal-insight-synthesis'
 import { isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
 import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
+import { separateBackdrop } from '@/lib/insights/load-backdrop'
+import type { BackdropSky } from '@/lib/insights/backdrop'
 import { todayISO } from '@/lib/today/get-today-context'
 
 export type PatternsPageData = {
@@ -23,6 +25,8 @@ export type PatternsPageData = {
   consentV2Enabled: boolean
   memoryDefaultsEnabled: boolean
   patterns: PatternRow[]
+  /** Slow and always-on skies, kept out of the patterns. */
+  backdrop: BackdropSky[]
   journalEntriesCount: number
   includedEntriesCount: number
   recentEntries: RecentJournalEntry[]
@@ -94,7 +98,7 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
       supabase
         .from('journal_entries')
         .select(
-          'id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context',
+          'id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context, mood_tag',
         )
         .order('entry_date', { ascending: false })
         .order('created_at', { ascending: false })
@@ -108,7 +112,7 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
         .limit(12),
     ])
 
-  const patterns = (patternsRes.data ?? []) as PatternRow[]
+  const { patterns, backdrop } = await separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[])
   const settingsRow = settingsRes.data
   const journalEntriesCount = entryCountRes.error ? 0 : entryCountRes.count ?? 0
   const includedEntriesCount = includedCountRes.error ? 0 : includedCountRes.count ?? 0
@@ -145,6 +149,7 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
     consentV2Enabled,
     memoryDefaultsEnabled,
     patterns,
+    backdrop,
     journalEntriesCount,
     includedEntriesCount,
     recentEntries,

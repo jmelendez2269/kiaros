@@ -13,9 +13,9 @@ export function Stat({ label, value, mono = true }: Props) {
       <div
         style={{
           fontFamily: K.fMono,
-          fontSize: 9,
-          letterSpacing: "0.18em",
-          textTransform: "uppercase",
+          fontWeight: 600,
+          fontSize: 12,
+          letterSpacing: "0.01em",
           color: K.inkDim,
         }}
       >

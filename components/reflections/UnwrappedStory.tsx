@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { StoryFrame } from '@/lib/reflections/story'
 
 const INK = '#e3e2ed', DIM = '#a4a3b1', VIOLET_HI = '#c7b3f5', EMBER = '#df9b3f'
-const SERIF = 'var(--font-almanac-serif), "EB Garamond", Georgia, serif'
-const MONO = 'var(--font-almanac-mono), "IBM Plex Mono", ui-monospace, monospace'
+const SERIF = 'var(--font-display), Georgia, serif'
+const MONO = 'var(--font-body), ui-sans-serif, system-ui, sans-serif'
 const STEP_MS = 6500
 
 function Stars({ seed, count }: { seed: number; count: number }) {
@@ -38,12 +38,12 @@ function FrameCard({ frame, index, total, large, onShare, active }: { frame: Sto
             {Array.from({ length: total }, (_, i) => <i key={i} className="h-0.5 flex-1 rounded" style={{ background: i <= active ? INK : '#e3e2ed44' }} />)}
           </div>
         ) : null}
-        <div style={{ fontFamily: MONO, fontSize: 10, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#e3e2edcc' }}>{index + 1} / {total} · {frame.kicker}</div>
+        <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: '#e3e2edcc' }}>{index + 1} / {total} · {frame.kicker}</div>
       </div>
       <div className="relative">
-        {frame.meta ? <div style={{ fontFamily: MONO, fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: EMBER, marginBottom: 10 }}>{frame.meta}</div> : null}
+        {frame.meta ? <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: EMBER, marginBottom: 10 }}>{frame.meta}</div> : null}
         <div style={{
-          fontFamily: SERIF, fontStyle: 'italic', fontWeight: 500, lineHeight: frame.numeric ? 1 : 1.12, color: frame.numeric ? VIOLET_HI : INK,
+          fontFamily: SERIF, fontWeight: 500, lineHeight: frame.numeric ? 1 : 1.12, color: frame.numeric ? VIOLET_HI : INK,
           fontSize: frame.numeric ? (large ? 112 : 84) : large ? 38 : frame.big.length > 90 ? 22 : frame.big.length > 50 ? 26 : 30,
         }}>{frame.big}</div>
         {frame.small ? <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.55, color: opening ? INK : DIM, maxWidth: 320 }}>{frame.small}</p> : null}
@@ -95,8 +95,8 @@ export function UnwrappedStory({ frames, title, lede, reportAnchor, onShare }: {
     <section aria-label={`${title}: the story in ${total} frames`} className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="text-xs uppercase tracking-[.24em] text-amber-200/70">Your lived year</p>
-          <h2 className="mt-2 font-display text-4xl italic">{title}</h2>
+          <p className="text-[0.8125rem] text-amber-200/70 font-semibold">Your lived year</p>
+          <h2 className="mt-2 font-display text-4xl">{title}</h2>
           <p className="mt-2 leading-relaxed text-bone-muted">{lede}</p>
         </div>
         <div className="flex flex-wrap gap-3">

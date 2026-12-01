@@ -78,9 +78,12 @@ const sidebarSource = readFileSync(join(root, 'components/almanac/AlmanacSidebar
 assert.ok(sidebarSource.includes("key: 'insights'"), 'Insights must be a top-level nav item')
 assert.ok(sidebarSource.includes("href: '/reviews'"), 'Insights must link to Reviews')
 assert.ok(sidebarSource.includes("href: '/insights/map'"), 'Patterns must sit under Insights')
+// The Insights path list is shared with the page colour wash, in feature-tones.ts.
+const featureTonesSource = readFileSync(join(root, 'components/almanac/feature-tones.ts'), 'utf8')
+assert.ok(sidebarSource.includes("import { FEATURE_TONE, isInsightsPath } from './feature-tones'"))
 assert.ok(
-  sidebarSource.includes("pathname.startsWith('/journal/patterns')") &&
-    sidebarSource.includes("pathname.startsWith('/journal/look-back')"),
+  featureTonesSource.includes("pathname.startsWith('/journal/patterns')") &&
+    featureTonesSource.includes("pathname.startsWith('/journal/look-back')"),
   'journal patterns and look back must highlight Insights',
 )
 assert.ok(
