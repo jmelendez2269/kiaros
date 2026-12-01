@@ -15,7 +15,8 @@ function faintStars(seed: number, count: number) {
   return Array.from({ length: count }, () => ({ x: rand() * 100, y: rand() * 100, r: rand() * 1.2 + 0.6, t: rand() }))
 }
 
-function Stars({ seed, count }: { seed: number; count: number }) {
+/** Faint twinkling stars behind a card or band. */
+export function Stars({ seed, count }: { seed: number; count: number }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {faintStars(seed, count).map((s, i) => (
@@ -159,8 +160,8 @@ export function GlyphBadge({ glyph }: { glyph: string }) {
   )
 }
 
-/** The page header: a wide band of sky with tonight's moon and the date. */
-export function HomeHero({ title, lede, moonPhase, moonLabel, dateLabel }: { title: string; lede: string; moonPhase: LunarPhase; moonLabel: string; dateLabel: string }) {
+/** A page header as a wide band of sky, with something of the moment on the right. */
+export function SkyHeader({ kicker = 'Insights', title, lede, aside }: { kicker?: string; title: string; lede: string; aside?: ReactNode }) {
   return (
     <header className="ih-hero relative overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-8"
       style={{ background: `radial-gradient(60% 120% at 100% 0%, ${ACCENT.base}1c, transparent 60%), radial-gradient(50% 90% at 0% 100%, ${ACCENT.deeper}18, transparent 70%), ${K.bg}`, border: `1px solid ${ACCENT.base}2a` }}>
@@ -168,18 +169,27 @@ export function HomeHero({ title, lede, moonPhase, moonLabel, dateLabel }: { tit
       <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${ACCENT.base}88, transparent)` }} />
       <div className="relative flex flex-wrap items-center justify-between gap-6">
         <div className="grid max-w-2xl gap-2">
-          <Kicker color={ACCENT.hi}>Insights</Kicker>
+          <Kicker color={ACCENT.hi}>{kicker}</Kicker>
           <h1 style={{ ...serif, margin: 0, fontSize: 'clamp(30px, 5vw, 42px)', lineHeight: 1.1 }}>{title}</h1>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.65, color: K.inkDim }}>{lede}</p>
         </div>
-        <div className="flex items-center gap-4">
-          <MoonDisc phase={moonPhase} size={72} />
-          <div className="grid gap-1" style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
-            <span style={{ color: K.ink }}>{moonLabel} moon</span>
-            <span>{dateLabel}</span>
-          </div>
-        </div>
+        {aside ? <div className="flex items-center gap-4">{aside}</div> : null}
       </div>
     </header>
   )
+}
+
+/** Small mono lines beside a header's emblem. */
+export function AsideLines({ top, bottom }: { top: string; bottom: string }) {
+  return (
+    <div className="grid gap-1" style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+      <span style={{ color: K.ink }}>{top}</span>
+      <span>{bottom}</span>
+    </div>
+  )
+}
+
+/** The Insights home header: the sky band with tonight's moon and the date. */
+export function HomeHero({ title, lede, moonPhase, moonLabel, dateLabel }: { title: string; lede: string; moonPhase: LunarPhase; moonLabel: string; dateLabel: string }) {
+  return <SkyHeader title={title} lede={lede} aside={<><MoonDisc phase={moonPhase} size={72} /><AsideLines top={`${moonLabel} moon`} bottom={dateLabel} /></>} />
 }

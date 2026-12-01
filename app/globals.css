@@ -781,6 +781,28 @@ html[data-theme="dawn"] ::selection {
 .ih-link:focus-visible .ih-arrow { transform: translateX(3px); }
 .ih-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+/* Reviews (components/reviews/*): sky bars unfurl along the year, days you
+   wrote light up, ready months pulse, today glows, the Unwrapped ring turns,
+   and the selected month eases in when it changes. */
+@keyframes rv-unfurl { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes rv-flow { to { stroke-dashoffset: -12; } }
+@keyframes rv-dot { 0%, 100% { box-shadow: 0 0 6px var(--rv-dot, rgb(var(--feature-rgb))); } 50% { box-shadow: 0 0 16px var(--rv-dot, rgb(var(--feature-rgb))); } }
+.rv-river .rv-unfurl { transform-box: fill-box; transform-origin: left center; opacity: 0; animation: rv-unfurl 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.rv-river .rv-day { transform-box: fill-box; transform-origin: center; opacity: 0; animation: pc-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.rv-river .rv-pulse { transform-box: fill-box; transform-origin: center; animation: pc-breathe 3s ease-in-out infinite; }
+.rv-river .rv-today { animation: ys-glow 3.6s ease-in-out infinite; }
+.rv-river .rv-spin { transform-box: fill-box; transform-origin: center; animation: mm-spin 30s linear infinite; }
+.rv-river .rv-flow { animation: rv-flow 1.6s linear infinite; }
+.rv-swap { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rv-row { transition: background 0.25s ease, border-color 0.25s ease; }
+.rv-row:hover { background: rgba(227, 226, 237, 0.04) !important; border-color: rgba(227, 226, 237, 0.16) !important; }
+.rv-pulse-dot { animation: rv-dot 2.8s ease-in-out infinite; }
+.rv-bar { transform-origin: left center; animation: rv-unfurl 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rv-quarter { transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease; }
+.rv-month { transition: border-color 0.3s ease, background 0.3s ease; }
+.rv-month:not(:disabled):hover { border-color: rgb(var(--feature-rgb) / 0.55) !important; }
+.rv-link:hover { border-color: rgb(var(--feature-rgb) / 0.45) !important; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -882,6 +904,23 @@ html[data-theme="dawn"] ::selection {
 
   .ih-arrow {
     transition: none;
+  }
+
+  .rv-river .rv-unfurl,
+  .rv-river .rv-day,
+  .rv-swap,
+  .rv-bar {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .rv-river .rv-pulse,
+  .rv-river .rv-today,
+  .rv-river .rv-spin,
+  .rv-river .rv-flow,
+  .rv-pulse-dot {
+    animation: none !important;
   }
 
   .ih-cta:hover .ih-arrow,
