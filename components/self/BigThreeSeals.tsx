@@ -5,7 +5,7 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.self
 
-const label = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' as const, color: K.inkDim }
+const label = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }
 const ordinal = (n: number) => `${n}${[, 'st', 'nd', 'rd'][n % 10 > 3 || Math.floor(n / 10) === 1 ? 0 : n % 10] ?? 'th'}`
 
 /** Sun, Moon and rising as seals. Rising needs a known birth time, so it is left out without one. */
@@ -22,7 +22,7 @@ export function BigThreeSeals({ natalChart, birthTimeKnown }: { natalChart: Nata
           <Seal color={i.color} size={52}>{i.glyph}</Seal>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={label}>{i.name}</span>
-            <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 25, color: K.ink }}>{i.value}</span>
+            <span style={{ fontFamily: K.fSerif, fontSize: 25, color: K.ink }}>{i.value}</span>
           </div>
         </div>
       ))}

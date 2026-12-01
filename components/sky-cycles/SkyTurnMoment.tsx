@@ -12,7 +12,7 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.insights
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em' } as const
 const primary = {
   display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 20px', borderRadius: 999, border: 'none',
   background: ACCENT.hi, color: K.bg, fontFamily: K.fBody, fontSize: 14.5, fontWeight: 500, cursor: 'pointer', textDecoration: 'none',
@@ -95,7 +95,7 @@ export function SkyTurnMoment({ turns, headline, today, dateLabel, onToday = fal
         }}>
         <div style={{ ...mono, color: K.starlight }}>{dateLabel} · the sky turned</div>
         <h2 id={titleId} ref={titleRef} tabIndex={-1}
-          style={{ margin: '12px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 32, lineHeight: 1.12, outline: 'none' }}>
+          style={{ margin: '12px 0 0', fontFamily: K.fSerif, fontWeight: 500, fontSize: 32, lineHeight: 1.12, outline: 'none' }}>
           {headline}
         </h2>
 

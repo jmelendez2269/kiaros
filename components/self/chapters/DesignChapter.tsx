@@ -16,7 +16,7 @@ export function DesignChapter({ chart, displayName, birthCity }: Props) {
     <section id="design" className="scroll-mt-10 space-y-6">
       <div>
         <p className="shell-kicker mb-2">Chapter IV</p>
-        <h2 className="font-serif text-3xl italic text-bone">Design</h2>
+        <h2 className="font-serif text-3xl text-bone">Design</h2>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-bone-muted">
           Human Design and Gene Keys — how you&apos;re wired to make decisions, recover energy,
           and meet the world.

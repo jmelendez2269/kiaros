@@ -75,8 +75,9 @@ export function SkyCyclesPopup({ summaries, children }: { summaries: SkyCycleSum
               padding: 0,
               cursor: 'pointer',
               fontFamily: K.fMono,
-              fontSize: 11,
-              letterSpacing: '0.08em',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 12,
+              letterSpacing: '0.01em',
               color: K.stelloBlueSoft,
             }}
           >
@@ -101,8 +102,8 @@ export function SkyCyclesPopup({ summaries, children }: { summaries: SkyCycleSum
                 textAlign: 'left',
               }}
             >
-              <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 15, color: K.ink }}>{s.title}</span>
-              <span style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: K.inkDim }}>
+              <span style={{ fontFamily: K.fSerif, fontSize: 15, color: K.ink }}>{s.title}</span>
+              <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
                 {s.kicker}
               </span>
             </button>
@@ -153,9 +154,9 @@ export function SkyCyclesPopup({ summaries, children }: { summaries: SkyCycleSum
                     style={{
                       margin: 0,
                       fontFamily: K.fMono,
-                      fontSize: 12,
-                      letterSpacing: '0.22em',
-                      textTransform: 'uppercase',
+                      fontWeight: 600,
+                      fontSize: 14,
+                      letterSpacing: '0.01em',
                       color: K.stelloBlueSoft,
                       outline: 'none',
                     }}

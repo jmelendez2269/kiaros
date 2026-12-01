@@ -153,7 +153,7 @@ export default async function AreaDetailPage({
               </p>
             </div>
             <div
-              className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full border px-4 py-2 text-[0.72rem] font-semibold uppercase tracking-[0.18em] ${statusTone(activeNow, activeWeeks.length)}`}
+              className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full border px-4 py-2 text-[0.82rem] font-semibold ${statusTone(activeNow, activeWeeks.length)}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${activeNow ? 'bg-leather-300' : 'bg-bone-muted/50'}`} />
               {statusLabel(activeNow, activeWeeks.length)}

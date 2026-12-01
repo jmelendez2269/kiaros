@@ -53,13 +53,13 @@ export async function LastWeekTodayCard({ todayDate, profileId }: { todayDate: s
         textDecoration: 'none',
       }}
     >
-      <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: FEATURE_TONE.insights }}>
+      <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: FEATURE_TONE.insights }}>
         From Insights &middot; last week&rsquo;s look back &middot; {weekRangeLabel(week)}
       </span>
-      <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 22, lineHeight: 1.3 }}>
+      <span style={{ fontFamily: K.fSerif, fontWeight: 500, fontSize: 22, lineHeight: 1.3 }}>
         {line ? firstSentence(line, 180) : 'A look back at the sky you moved through, with whatever you shared woven in.'}
       </span>
-      <span style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: ACCENT.hi }}>
+      <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: ACCENT.hi }}>
         {line ? 'Read last week →' : 'Look back on last week →'}
       </span>
     </Link>

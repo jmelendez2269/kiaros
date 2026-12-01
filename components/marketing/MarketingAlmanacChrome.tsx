@@ -31,7 +31,7 @@ export function MarketingAlmanacHeader() {
         </Link>
 
         <nav
-          className="hidden min-w-0 items-center gap-2 font-almanac-mono text-[0.62rem] uppercase tracking-[0.1em] text-almanac-ink-dim sm:flex sm:gap-3 sm:text-[0.68rem] sm:tracking-[0.14em] md:gap-5"
+          className="hidden min-w-0 items-center gap-2 font-almanac-mono text-[0.75rem] tracking-normal text-almanac-ink-dim sm:flex sm:gap-3 sm:text-[0.8rem] sm:tracking-normal md:gap-5 font-semibold"
           aria-label="Primary"
         >
           {HEADER_NAV_LINKS.map((item) => (
@@ -59,7 +59,7 @@ export function MarketingAlmanacHeader() {
       {menuOpen ? (
         <nav
           id="marketing-almanac-mobile-nav"
-          className="border-t border-almanac-line px-3 py-3 font-almanac-mono text-[0.68rem] uppercase tracking-[0.14em] text-almanac-ink-dim sm:hidden"
+          className="border-t border-almanac-line px-3 py-3 font-almanac-mono text-[0.8rem] tracking-normal text-almanac-ink-dim sm:hidden font-semibold"
           aria-label="Primary mobile"
         >
           <ul className="flex flex-col gap-1">
@@ -100,7 +100,7 @@ export function MarketingAlmanacFooter() {
             {BRAND.product.toUpperCase()}
           </span>
         </Link>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.68rem] uppercase tracking-[0.14em] text-almanac-ink-dim">
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 font-almanac-mono text-[0.8rem] tracking-normal text-almanac-ink-dim font-semibold">
           <Link href="/guides" className="transition-colors hover:text-almanac-ink">
             Guides
           </Link>

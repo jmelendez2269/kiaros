@@ -216,7 +216,7 @@ export function ReflectionsHub({
   return <div className={journalIaEmbed ? 'space-y-8 text-bone' : 'mx-auto max-w-5xl space-y-8 px-5 py-10 text-bone sm:px-8'}>
     {!journalIaEmbed ? (
       <header className="max-w-2xl space-y-3">
-        <p className="text-xs uppercase tracking-[.24em] text-amber-200/70">Your lived year</p>
+        <p className="text-[0.8125rem] text-amber-200/70 font-semibold">Your lived year</p>
         <h1 className="font-display text-4xl sm:text-5xl">{kind === 'year' ? 'Yearly Unwrapped' : 'A little space to look back'}</h1>
         {explainer}
       </header>
@@ -286,7 +286,7 @@ export function ReflectionsHub({
       {focusCard && (() => {
         const label = periodLabel({ kind, start: focusCard.start, end: focusCard.end, timezone: activeTimezone })
         return <section aria-label={`Prepare ${label}`} className="space-y-5 rounded-2xl border border-white/15 bg-white/[.025] p-6 sm:p-9">
-          <header><p className="text-xs uppercase tracking-widest text-amber-200/70">Ready to prepare</p><h2 className="mt-2 font-display text-3xl">{label}</h2>
+          <header><p className="text-[0.8125rem] text-amber-200/70 font-semibold">Ready to prepare</p><h2 className="mt-2 font-display text-3xl">{label}</h2>
             <p className="mt-3 text-bone-muted">This {unit} has ended. Kairos can read the sky you moved through and bring in whatever you chose to share from it.</p></header>
           {preview ? <LookBackPreview chips={preview} periodNoun={kind} /> : null}
           <button type="button" disabled={busy} className={buttonClass} onClick={() => prepare({ kind, ...focusCard })}>{busy && pendingStart === focusCard.start ? 'Preparing your reflection…' : `Reflect on ${label}`}</button>
@@ -298,7 +298,7 @@ export function ReflectionsHub({
         lede={`Written for you from the ${report.analysis?.observedDays ?? 0} days you recorded and the conversations you chose to include. Start with the story, or skip to the full report.`}
         reportAnchor="unwrapped-report" onShare={openShare} />}
       {report && <article id={kind === 'year' ? 'unwrapped-report' : undefined} className="scroll-mt-6 space-y-7 rounded-2xl border border-white/15 bg-white/[.025] p-6 sm:p-9" aria-label={title}>
-        <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-widest text-amber-200/70">{kind === 'year' ? 'The full report' : report.status === 'empty' && sky ? 'A look back, read from the sky' : 'A reflection, in perspective'}</p><h2 className="mt-2 font-display text-3xl">{title}</h2>
+        <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[0.8125rem] text-amber-200/70 font-semibold">{kind === 'year' ? 'The full report' : report.status === 'empty' && sky ? 'A look back, read from the sky' : 'A reflection, in perspective'}</p><h2 className="mt-2 font-display text-3xl">{title}</h2>
           {report.analysis && <p className="mt-3 text-sm text-bone-muted">{report.analysis.observedDays === 0 && sky
             ? `Nothing of yours is on record for these ${report.analysis.totalDays} days, so this reads the sky and your chart.`
             : `Based on ${report.analysis.observedDays} recorded days across ${report.analysis.totalDays} calendar days. Unrecorded days are unknown.`}</p>}
@@ -327,7 +327,7 @@ export function ReflectionsHub({
           </ol></nav> : null}
           <div className={kind === 'year' ? 'max-w-[700px] space-y-10' : 'space-y-7'}>
           <section id="reflection-opening" className="scroll-mt-6">{kind === 'year'
-            ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-2xl italic leading-relaxed">{content.opening.text}</p><EvidenceView ids={content.opening.sources} report={report} /></div>
+            ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-2xl leading-relaxed">{content.opening.text}</p><EvidenceView ids={content.opening.sources} report={report} /></div>
             : <PassageView passage={content.opening} report={report} />}</section>
           {kind === 'year' && report.analysis ? <section id="reflection-chapters" className="scroll-mt-6 space-y-4"><h3 className="font-display text-2xl">Chapters of your year</h3>
             <p className="text-sm text-bone-muted">Recorded days show the shape of what you shared, not a score for your year.</p>
@@ -337,7 +337,7 @@ export function ReflectionsHub({
           {sky && <SkyReadingView reading={sky} unit={kind} quiet={false} />}
           {content.rhythms && <section id="reflection-rhythms" className="scroll-mt-6 space-y-3"><h3 className="font-display text-2xl">Rhythms and rest</h3><PassageView passage={content.rhythms} report={report} /></section>}
           {!!content.observations.length && <section id="reflection-showed-up" className="scroll-mt-6 space-y-5"><h3 className="font-display text-2xl">What showed up</h3>{content.observations.map(o => <div key={o.key} className="space-y-3 border-l border-amber-200/30 pl-4">
-            <p className="text-xs uppercase tracking-widest text-bone-muted">{o.kind.replace(/_/g,' ')}</p><PassageView passage={{ text: o.text, sources: [...new Set([...o.sources, ...o.contradictingSources])] }} report={report} />
+            <p className="text-[0.8125rem] text-bone-muted font-semibold">{o.kind.replace(/_/g,' ')}</p><PassageView passage={{ text: o.text, sources: [...new Set([...o.sources, ...o.contradictingSources])] }} report={report} />
             <ObservationFeedback claim={o.key} existing={data.feedback.find(f => f.report_id === report.id && f.claim_key === o.key)} busy={busy}
               onSave={(verdict, note) => action({ action: 'feedback', report_id: report.id, claim_key: o.key, verdict, note },
                 verdict === 'confirmed' ? 'Thank you. That’s noted.' : 'Your perspective is saved. Refresh the reflection to include it.')} />
@@ -354,7 +354,7 @@ export function ReflectionsHub({
           {content.letter && <section id="reflection-letter" className={kind === 'year' ? 'scroll-mt-6 space-y-4 rounded-[18px] border border-white/15 p-7 sm:p-9' : 'space-y-3 border-t border-white/10 pt-6'}
             style={kind === 'year' ? { background: 'linear-gradient(170deg,#21243a,#11131e)' } : undefined}>
             {kind === 'year' ? <p className="text-sm tracking-wide text-violet-300/90">A letter to carry with you</p> : <h3 className="font-display text-2xl">A letter to carry with you</h3>}
-            {kind === 'year' ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-xl italic leading-relaxed">{content.letter.text}</p><EvidenceView ids={content.letter.sources} report={report} /></div> : <PassageView passage={content.letter} report={report} />}
+            {kind === 'year' ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-xl leading-relaxed">{content.letter.text}</p><EvidenceView ids={content.letter.sources} report={report} /></div> : <PassageView passage={content.letter} report={report} />}
           </section>}
           {kind === 'year' && <section id="reflection-share" className="scroll-mt-6 space-y-4">
             <Link href={reflectionsHomeHref} className="inline-block underline underline-offset-4">Visit your monthly and quarterly reflections</Link>
@@ -419,7 +419,7 @@ function ChapterBars({ months }: { months: { month: string; days: number }[] }) 
     {months.map(m => <li key={m.month} className="flex h-full flex-col items-center justify-end gap-1.5" title={`${m.days} days`}>
       <span className="text-[11px] text-bone-muted">{m.days}</span>
       <b className="block w-full rounded-t-md" style={{ height: `${Math.max(4, (m.days / most) * 100)}%`, background: 'linear-gradient(to top,#5a3eba,#a98aef)', opacity: m.days ? 1 : 0.25 }} />
-      <span className="text-[10px] uppercase tracking-wider text-bone-muted">{CHAPTER_MONTHS[Number(m.month.slice(5, 7)) - 1] ?? m.month}</span>
+      <span className="text-xs text-bone-muted font-semibold">{CHAPTER_MONTHS[Number(m.month.slice(5, 7)) - 1] ?? m.month}</span>
     </li>)}
   </ol>
 }

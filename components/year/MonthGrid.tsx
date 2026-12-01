@@ -71,9 +71,10 @@ export function MonthGrid({
             key={i}
             style={{
               fontFamily: K.fMono,
-              fontSize: 9.5,
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 10.5,
               color: K.inkDim,
-              letterSpacing: '0.16em',
+              letterSpacing: '0.01em',
               textAlign: 'center',
               padding: '4px 0',
             }}
@@ -135,7 +136,6 @@ export function MonthGrid({
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors hover:bg-leather-500/15"
                   style={{
                     fontFamily: K.fSerif,
-                    fontStyle: 'italic',
                     fontSize: 16,
                     color: isToday ? K.ink : K.inkDim,
                     lineHeight: 1,
@@ -162,7 +162,7 @@ export function MonthGrid({
                       />
                       <span
                         className="hidden xl:inline"
-                        style={{ fontFamily: K.fMono, fontSize: 8, color: K.inkDim }}
+                        style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 9, color: K.inkDim }}
                       >
                         {character.label}
                       </span>
@@ -176,7 +176,8 @@ export function MonthGrid({
                   style={{
                     marginTop: 6,
                     fontFamily: K.fMono,
-                    fontSize: 8.5,
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 9.5,
                     color: event.tone,
                     letterSpacing: '0.04em',
                     borderLeft: `2px solid ${event.tone}`,
@@ -232,7 +233,8 @@ export function MonthGrid({
                   aria-label={`${doneCount} of ${totalCount} planned items complete`}
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 8.5,
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 9.5,
                     color: doneCount === totalCount ? K.sage : K.inkDim,
                   }}
                 >
@@ -243,7 +245,7 @@ export function MonthGrid({
           )
         })}
       </div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 18, marginTop: 10, fontFamily: K.fMono, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: K.inkDim }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 18, marginTop: 10, fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: "0.01em", color: K.inkDim }}>
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ fontFamily: K.fSerif, color: K.starlight }}>✎</span>You wrote</span>
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: ACCENT.base }} />Checked in</span>
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 14, height: 10, borderRadius: 2, background: `${K.ember}33`, border: `1px solid ${K.ember}` }} />Retrograde</span>

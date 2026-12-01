@@ -15,7 +15,7 @@ const CHOICES: Array<{ value: GoalChoice; label: string }> = [
   { value: 'release', label: 'Release' },
 ]
 
-const mono = { fontFamily: K.fMono, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em' } as const
 
 interface RowState {
   choice: GoalChoice | null
@@ -66,7 +66,7 @@ function GoalRow({ goal, year, canSave, mockToday }: { goal: ReviewGoal; year: n
     <div className="grid gap-2.5 py-3.5" style={{ borderTop: `1px solid ${K.line}` }}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-col gap-0.5" style={{ flex: '1 1 240px' }}>
-          <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 20, lineHeight: 1.3, opacity: state.choice === 'release' ? 0.6 : 1 }}>
+          <span style={{ fontFamily: K.fSerif, fontSize: 20, lineHeight: 1.3, opacity: state.choice === 'release' ? 0.6 : 1 }}>
             “{state.choice === 'reshape' && state.saved ? state.saved : goal.title}”
           </span>
           <span style={{ fontSize: 12.5, color: K.inkDim }}>

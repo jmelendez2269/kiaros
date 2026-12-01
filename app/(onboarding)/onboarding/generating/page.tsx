@@ -459,11 +459,7 @@ export default function OnboardingGeneratingPage() {
                     type="button"
                     disabled={isBuilding}
                     onClick={() => setDurationWeeks(opt.value)}
-                    className={`flex-1 rounded-xl border py-2 text-xs font-medium transition-colors disabled:opacity-50 ${
-                      durationWeeks === opt.value
-                        ? "border-leather-400 bg-leather-500/30 text-bone"
-                        : "border-border/60 bg-transparent text-bone-muted hover:border-leather-400/50 hover:text-bone"
-                    }`}
+                    className={`flex-1 rounded-xl border py-2 text-xs font-medium transition-colors disabled:opacity-50 ${ durationWeeks === opt.value ? "border-leather-400 bg-leather-500/30 text-bone" : "border-border/60 bg-transparent text-bone-muted hover:border-leather-400/50 hover:text-bone" }`}
                   >
                     {opt.label}
                   </button>
@@ -481,11 +477,7 @@ export default function OnboardingGeneratingPage() {
                     type="button"
                     disabled={isBuilding}
                     onClick={() => setIntensity(opt.value)}
-                    className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl border py-2.5 transition-colors disabled:opacity-50 ${
-                      intensity === opt.value
-                        ? "border-leather-400 bg-leather-500/30 text-bone"
-                        : "border-border/60 bg-transparent text-bone-muted hover:border-leather-400/50 hover:text-bone"
-                    }`}
+                    className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl border py-2.5 transition-colors disabled:opacity-50 ${ intensity === opt.value ? "border-leather-400 bg-leather-500/30 text-bone" : "border-border/60 bg-transparent text-bone-muted hover:border-leather-400/50 hover:text-bone" }`}
                   >
                     <span className="text-xs font-medium">{opt.label}</span>
                     <span className="text-[10px] opacity-70">{opt.description}</span>
@@ -533,7 +525,7 @@ export default function OnboardingGeneratingPage() {
           Creating your personalized {BRAND.product}
         </h2>
         {(displayTradition || goalAreas.length > 0) && (
-          <p className="text-xs uppercase tracking-[0.16em] text-bone-muted/60">
+          <p className="text-[0.8125rem] text-bone-muted/60 font-semibold">
             {[
               displayTradition
                 ? `${displayTradition.charAt(0).toUpperCase() + displayTradition.slice(1)} tradition`
@@ -559,7 +551,7 @@ export default function OnboardingGeneratingPage() {
           className={
             ia5 && generatingMode === "blueprint"
               ? `flex items-center justify-between ${ONBOARDING_IA5_BUILDING_PROGRESS_LABEL}`
-              : "flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-bone-muted/60"
+              : "flex items-center justify-between text-xs text-bone-muted/60 font-semibold"
           }
         >
           <span>{progressLeft}</span>
@@ -580,11 +572,7 @@ export default function OnboardingGeneratingPage() {
               <button
                 key={i}
                 onClick={() => setSlideIndex(i)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  i === slideIndex
-                    ? "w-5 bg-leather-400"
-                    : "w-1.5 bg-stone-600 hover:bg-stone-500"
-                }`}
+                className={`h-1.5 rounded-full transition-all duration-300 ${ i === slideIndex ? "w-5 bg-leather-400" : "w-1.5 bg-stone-600 hover:bg-stone-500" }`}
                 aria-label={`Slide ${i + 1}`}
               />
             ))}

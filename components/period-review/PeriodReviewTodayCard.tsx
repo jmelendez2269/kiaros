@@ -75,10 +75,10 @@ export function PeriodReviewTodayCard({ period, lookBackHref, showEarlierLink }:
             <div
               style={{
                 fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.16em',
+                fontWeight: 600,
+                fontSize: 12,
+                letterSpacing: '0.01em',
                 color: '#A98AEF',
-                textTransform: 'uppercase',
               }}
             >
               {todayCardLabel(period)}
@@ -101,8 +101,9 @@ export function PeriodReviewTodayCard({ period, lookBackHref, showEarlierLink }:
             style={{
               alignSelf: 'flex-start',
               fontFamily: K.fMono,
-              fontSize: 11,
-              letterSpacing: '0.08em',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 12,
+              letterSpacing: '0.01em',
               padding: '10px 14px',
               borderRadius: 999,
               border: 'none',

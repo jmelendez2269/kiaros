@@ -8,7 +8,7 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.insights
 
-const mono = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em' } as const
 
 /** The year's four quarters above the timeline. A closed quarter opens its review. */
 export function QuarterCards({ cards, year }: { cards: QuarterCard[]; year: number }) {

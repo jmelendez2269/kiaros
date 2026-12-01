@@ -413,7 +413,7 @@ export function StarOriginWorkflowConsole({
               </fieldset>
 
               <div className="space-y-3 border-t border-border/70 pt-4">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-bone-muted">Etsy identity</p>
+                <p className="text-[0.8125rem] font-bold text-bone-muted">Etsy identity</p>
                 <Field label="Shop ID or stable shop name"><input className={INPUT_CLASS} value={form.shopId} onChange={(event) => setForm({ ...form, shopId: event.target.value })} /></Field>
                 <Field label="Receipt / order number"><input className={INPUT_CLASS} value={form.receiptId} onChange={(event) => setForm({ ...form, receiptId: event.target.value })} /></Field>
                 <Field label="Transaction ID"><input className={INPUT_CLASS} value={form.transactionId} onChange={(event) => setForm({ ...form, transactionId: event.target.value })} /></Field>
@@ -426,7 +426,7 @@ export function StarOriginWorkflowConsole({
               </div>
 
               <div className="space-y-3 border-t border-border/70 pt-4">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-bone-muted">Personalization</p>
+                <p className="text-[0.8125rem] font-bold text-bone-muted">Personalization</p>
                 <Field label="Display name"><input className={INPUT_CLASS} value={form.displayName} onChange={(event) => setForm({ ...form, displayName: event.target.value })} /></Field>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label="Birth date"><input className={INPUT_CLASS} type="date" value={form.birthDate} onChange={(event) => setForm({ ...form, birthDate: event.target.value })} /></Field>
@@ -497,10 +497,10 @@ export function StarOriginWorkflowConsole({
 
                 {selected.order ? (
                   <dl className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-xs font-semibold uppercase tracking-[0.14em] text-bone-muted">Etsy order</dt><dd className="mt-2 text-sm text-bone">#{selected.order.source.receiptId}</dd></div>
-                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-xs font-semibold uppercase tracking-[0.14em] text-bone-muted">Transaction</dt><dd className="mt-2 break-all text-sm text-bone">{selected.order.source.transactionId}</dd></div>
-                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-xs font-semibold uppercase tracking-[0.14em] text-bone-muted">Contact</dt><dd className="mt-2 break-words text-sm text-bone">{selected.order.supportEmail}</dd></div>
-                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-xs font-semibold uppercase tracking-[0.14em] text-bone-muted">Files</dt><dd className="mt-2 text-sm text-bone">{requiredExportKeys.filter((key) => exportedKeys.has(key)).length} of {requiredExportKeys.length} exported</dd></div>
+                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-[0.8125rem] font-semibold text-bone-muted">Etsy order</dt><dd className="mt-2 text-sm text-bone">#{selected.order.source.receiptId}</dd></div>
+                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-[0.8125rem] font-semibold text-bone-muted">Transaction</dt><dd className="mt-2 break-all text-sm text-bone">{selected.order.source.transactionId}</dd></div>
+                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-[0.8125rem] font-semibold text-bone-muted">Contact</dt><dd className="mt-2 break-words text-sm text-bone">{selected.order.supportEmail}</dd></div>
+                    <div className="rounded-xl border border-border/70 bg-stone-950/30 p-3"><dt className="text-[0.8125rem] font-semibold text-bone-muted">Files</dt><dd className="mt-2 text-sm text-bone">{requiredExportKeys.filter((key) => exportedKeys.has(key)).length} of {requiredExportKeys.length} exported</dd></div>
                   </dl>
                 ) : null}
 
@@ -545,7 +545,7 @@ export function StarOriginWorkflowConsole({
                   <div className="mt-6 grid gap-4 lg:grid-cols-2">
                     {selectedProductKey !== "star_family_chart" ? (
                     <section className="rounded-2xl border border-border/80 bg-stone-950/25 p-4">
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-bone-muted">Interpretive report</p>
+                      <p className="text-[0.8125rem] font-bold text-bone-muted">Interpretive report</p>
                       <div className="mt-3 flex flex-wrap gap-3">
                         {(["letter", "a4"] as const).map((size) => {
                           const alreadyExported = exportedKeys.has(`report:${size}`);
@@ -560,7 +560,7 @@ export function StarOriginWorkflowConsole({
                     ) : null}
                     {selected.artifact.chartPrintFiles.length && selectedProductKey !== "star_origin_report" ? (
                       <section className="rounded-2xl border border-violet-400/25 bg-violet-500/10 p-4">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-200">Standalone wall print</p>
+                        <p className="text-[0.8125rem] font-bold text-violet-200">Standalone wall print</p>
                         <p className="mt-2 text-sm leading-6 text-bone-muted">Chart artwork only—no interpretation pages. Export all five sizes for the Etsy delivery package.</p>
                         <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
                           <label className="text-sm font-medium text-bone">
@@ -591,7 +591,7 @@ export function StarOriginWorkflowConsole({
               {selected.artifact.chartPrintFiles.length && selectedProductKey !== "star_origin_report" ? (
                 <article className="overflow-hidden rounded-[1.5rem] border border-[#b8aa99] bg-[#f4eddf] text-[#171722] shadow-2xl">
                   <header className="border-l-[7px] border-[#9b5830] bg-[#2b1c49] px-6 py-6 text-[#fffaf0] md:px-10">
-                    <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#f0bb86]">Standalone product preview</p>
+                    <p className="text-[0.8125rem] font-extrabold text-[#f0bb86]">Standalone product preview</p>
                     <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">Star Family Birth Chart</h2>
                     <p className="mt-2 max-w-3xl text-sm leading-6 text-[#e8ddf0]">A scalable vector chart showing the exact fixed stars and natal points behind the top three. This file contains no interpretive reading.</p>
                   </header>
@@ -617,7 +617,7 @@ export function StarOriginWorkflowConsole({
               {selectedProductKey !== "star_family_chart" ? (
               <article className="overflow-hidden rounded-[1.5rem] border border-[#b8aa99] bg-[#f3ede1] text-[#161720] shadow-2xl">
                 <header className="border-t-8 border-[#4f367f] px-6 py-8 md:px-10">
-                  <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#4f367f]">Kairos · Star Origin</p>
+                  <p className="text-[0.8125rem] font-bold text-[#4f367f]">Kairos · Star Origin</p>
                   <h2 className="mt-5 font-display text-4xl font-bold md:text-5xl">Your resonance profile</h2>
                   {selectedTopThree.length ? (
                     <ol className="mt-6 grid max-w-3xl gap-3">
@@ -641,9 +641,9 @@ export function StarOriginWorkflowConsole({
                   {selected.artifact.sections.map((section) => (
                     <section className="px-6 py-8 md:px-10 md:py-10" key={section.id}>
                       <header className="max-w-4xl border-l-[6px] border-[#a9683c] bg-[#342452] px-5 py-5 text-[#fffaf0] md:px-7 md:py-6">
-                        <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#f0bb86]">{section.id.replace(/_/g, " ")}</p>
+                        <p className="text-[0.8125rem] font-extrabold text-[#f0bb86]">{section.id.replace(/_/g, " ")}</p>
                         <h3 className="mt-3 font-display text-3xl font-bold md:text-4xl">{section.title}</h3>
-                        {section.subtitle ? <p className="mt-2 font-display text-lg font-semibold italic text-[#eadff2]">{section.subtitle}</p> : null}
+                        {section.subtitle ? <p className="mt-2 font-display text-lg font-semibold text-[#eadff2]">{section.subtitle}</p> : null}
                       </header>
                       <div className="mt-6 max-w-[72ch] space-y-4 text-[15px] leading-7">
                         {section.paragraphs.map((paragraph, index) => <p key={`${section.id}-${index}`}>{paragraph}</p>)}
@@ -653,7 +653,7 @@ export function StarOriginWorkflowConsole({
                   <section className="overflow-x-auto px-6 py-8 md:px-10 md:py-10">
                     <h3 className="font-display text-3xl">The workings</h3>
                     <table className="mt-6 min-w-[48rem] w-full border-collapse text-left text-sm">
-                      <thead><tr className="border-b border-[#342452] bg-[#342452] text-xs font-extrabold uppercase tracking-wider text-[#fffaf0]"><th className="px-3 py-3">Star</th><th className="px-3">Met</th><th className="px-3">Star position</th><th className="px-3">Chart position</th><th className="px-3">Apart</th><th className="px-3">Role</th></tr></thead>
+                      <thead><tr className="border-b border-[#342452] bg-[#342452] text-[0.8125rem] font-extrabold text-[#fffaf0]"><th className="px-3 py-3">Star</th><th className="px-3">Met</th><th className="px-3">Star position</th><th className="px-3">Chart position</th><th className="px-3">Apart</th><th className="px-3">Role</th></tr></thead>
                       <tbody>{selected.artifact.workings.map((row, index) => <tr className="border-b border-[#b8aa99]/70" key={`${row.star}-${row.marker}-${index}`}><th className="py-3 pr-4 text-[#4f367f]">{row.star}</th><td className="pr-4">{row.marker}</td><td className="pr-4 tabular-nums">{row.starPosition}</td><td className="pr-4 tabular-nums">{row.markerPosition}</td><td className="pr-4 tabular-nums">{row.separation}</td><td>{row.tag}</td></tr>)}</tbody>
                     </table>
                   </section>

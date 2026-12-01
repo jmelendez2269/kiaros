@@ -287,15 +287,15 @@ export default function SettingsPageLegacy() {
 
           <div className="grid gap-2 sm:grid-cols-3">
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Theme</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Theme</p>
               <p className="mt-2 text-sm font-medium text-bone">{selectedTheme.name}</p>
             </div>
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Plan year</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Plan year</p>
               <p className="mt-2 text-sm font-medium text-bone">{form.plan_year}</p>
             </div>
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Word of year</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Word of year</p>
               <p className="mt-2 text-sm font-medium text-bone">{astrologicalWord || "Calculated from your chart"}</p>
             </div>
           </div>
@@ -411,15 +411,11 @@ export default function SettingsPageLegacy() {
               key={t}
               type="button"
               onClick={() => handleTraditionChange(t)}
-              className={`rounded-xl border px-4 py-3 text-left transition-colors ${
-                form.tradition === t
-                  ? "border-leather-400/60 bg-leather-500/20 text-bone"
-                  : "border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone"
-              }`}
+              className={`rounded-xl border px-4 py-3 text-left transition-colors ${ form.tradition === t ? "border-leather-400/60 bg-leather-500/20 text-bone" : "border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone" }`}
             >
               <p className="text-sm font-medium">{TRADITION_LABELS[t]}</p>
               <p className="mt-1 text-xs leading-5 text-bone-muted">{TRADITION_DESCRIPTIONS[t]}</p>
-              <p className="mt-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-bone-muted/60">
+              <p className="mt-2 text-[0.78rem] font-semibold text-bone-muted/60">
                 Default: {HOUSE_SYSTEM_LABELS[TRADITION_HOUSE_DEFAULTS[t]]}
               </p>
             </button>
@@ -434,11 +430,7 @@ export default function SettingsPageLegacy() {
                 key={hs}
                 type="button"
                 onClick={() => { setField("house_system", hs); setSaved(false); }}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  form.house_system === hs
-                    ? "border-leather-400/60 bg-leather-500/20 text-bone"
-                    : "border-border/60 bg-stone-950/50 text-bone-muted hover:text-bone"
-                }`}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${ form.house_system === hs ? "border-leather-400/60 bg-leather-500/20 text-bone" : "border-border/60 bg-stone-950/50 text-bone-muted hover:text-bone" }`}
               >
                 {HOUSE_SYSTEM_LABELS[hs]}
               </button>
@@ -627,17 +619,17 @@ export default function SettingsPageLegacy() {
 
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Messages used</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Messages used</p>
               <p className="mt-2 text-lg font-medium text-bone">
                 {oracleUsage.messageCount} <span className="text-bone-muted/70">/ {oracleUsage.limit}</span>
               </p>
             </div>
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Remaining</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Remaining</p>
               <p className="mt-2 text-lg font-medium text-bone">{oracleUsage.remaining}</p>
             </div>
             <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-bone-muted/70">Cache hit rate</p>
+              <p className="text-[0.78rem] font-semibold text-bone-muted/70">Cache hit rate</p>
               <p className="mt-2 text-lg font-medium text-bone">{Math.round(oracleUsage.cacheHitRate * 100)}%</p>
             </div>
           </div>

@@ -52,9 +52,12 @@ export const K = {
   mint: "#7dd6a0",      // Blueprint
   coral: "#f0907a",     // Self
   // ── fonts ──
-  fSerif: "var(--font-almanac-serif), \"EB Garamond\", Georgia, serif",
-  fBody: "var(--font-almanac-body), ui-sans-serif, system-ui, sans-serif",
-  fMono: "var(--font-almanac-mono), \"IBM Plex Mono\", ui-monospace, monospace",
+  // Two typefaces: Fraunces (headings) and Figtree (everything else).
+  // fMono is kept as a name for data and small labels but is Figtree too;
+  // numbers line up via tabular figures, not a monospace face.
+  fSerif: "var(--font-display), Georgia, serif",
+  fBody: "var(--font-body), ui-sans-serif, system-ui, sans-serif",
+  fMono: "var(--font-body), ui-sans-serif, system-ui, sans-serif",
   fDisplay: "var(--font-almanac-display), \"Trajan Pro\", serif",
 } as const;
 

@@ -30,7 +30,7 @@ export function LookBackPreview({ chips, periodNoun }: { chips: PeriodReviewSour
         background: '#11141f',
       }}
     >
-      <div style={{ fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#A4A3B1' }}>
+      <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: '#A4A3B1' }}>
         What we&apos;ll gather
       </div>
       {hasAny ? (
@@ -44,7 +44,8 @@ export function LookBackPreview({ chips, periodNoun }: { chips: PeriodReviewSour
                     key={item}
                     style={{
                       fontFamily: K.fMono,
-                      fontSize: 11,
+                      fontVariantNumeric: 'tabular-nums',
+                      fontSize: 12,
                       letterSpacing: '0.04em',
                       color: '#C7B3F5',
                       border: '1px solid rgba(169,138,239,0.45)',

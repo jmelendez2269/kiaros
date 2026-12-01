@@ -194,7 +194,7 @@ export default function OnboardingYearFocusPage() {
 
         <div className="space-y-2">
           <div className="rounded-[1.2rem] border border-leather-400/30 bg-leather-500/8 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-leather-200/85">
+            <p className="text-[0.8125rem] font-semibold text-leather-200/85">
               Astrology word for the year
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -202,7 +202,7 @@ export default function OnboardingYearFocusPage() {
                 {astrologicalWord?.word || "Generating from your chart..."}
               </p>
               {astrologicalWord ? (
-                <span className="rounded-full border border-leather-400/30 bg-stone-950/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-leather-200">
+                <span className="rounded-full border border-leather-400/30 bg-stone-950/70 px-3 py-1 text-xs font-semibold text-leather-200">
                   {astrologicalWord.profectionHouse}
                   {ordinalSuffix(astrologicalWord.profectionHouse)} house in {astrologicalWord.profectionSign}
                 </span>

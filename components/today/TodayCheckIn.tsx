@@ -6,7 +6,7 @@ import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { saveTodayCheckIn } from '@/app/(app)/today/actions'
 import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, type CheckIn } from '@/lib/today/check-in-options'
 
-const label = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim } as const
+const label = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim } as const
 
 const BLUE = '#6798cb'
 const MOOD_TONE = '#c1dcef'
@@ -58,7 +58,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
     >
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
         <Kicker color={FEATURE_TONE.today} opacity={1}>Check in</Kicker>
-        <span role="status" style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+        <span role="status" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim }}>
           {pending ? 'Saving…' : summary ? `Noted · ${summary}` : 'Two taps · moon-stamped'}
         </span>
       </div>
@@ -96,7 +96,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
       </div>
 
       {rhythm && summary ? (
-        <p style={{ margin: '14px 0 0', paddingTop: 12, borderTop: `1px solid ${K.line}`, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 15.5, lineHeight: 1.5, color: K.ink }}>
+        <p style={{ margin: '14px 0 0', paddingTop: 12, borderTop: `1px solid ${K.line}`, fontFamily: K.fSerif, fontSize: 15.5, lineHeight: 1.5, color: K.ink }}>
           {rhythm}{' '}
           <Link href="/insights/map" style={{ fontFamily: K.fBody, fontStyle: 'normal', fontSize: 12.5, color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}>
             Under each moon →

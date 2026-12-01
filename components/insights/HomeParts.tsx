@@ -6,7 +6,7 @@ import type { LunarPhase } from '@/types/blueprint'
 
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.insights
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 
 /** Seeded faint stars for a card's sky, so they never shift between renders. */
 function faintStars(seed: number, count: number) {
@@ -69,7 +69,7 @@ export function HomeCard({ kicker, icon, children, href, cta, delay = 0, seed = 
 export function LookBackRow({ title, label, line, href }: { title: string; label: string; line: string | null; href: string }) {
   return (
     <div className="pl-4" style={{ borderLeft: `2px solid ${ACCENT.base}77` }}>
-      <div className="flex flex-wrap items-center gap-2" style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+      <div className="flex flex-wrap items-center gap-2" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
         <span style={{ color: ACCENT.hi }}>{title}</span>
         <span className="rounded-full px-2.5 py-0.5" style={{ border: `1px solid ${K.line}` }}>{label}</span>
       </div>
@@ -174,7 +174,7 @@ export function HomeHero({ title, lede, moonPhase, moonLabel, dateLabel }: { tit
         </div>
         <div className="flex items-center gap-4">
           <MoonDisc phase={moonPhase} size={72} />
-          <div className="grid gap-1" style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+          <div className="grid gap-1" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
             <span style={{ color: K.ink }}>{moonLabel} moon</span>
             <span>{dateLabel}</span>
           </div>

@@ -46,7 +46,7 @@ export const metadata = {
   description: 'Your latest look back, the sky you have written under before, and the themes that keep coming up.',
 }
 
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const dim = { fontSize: 14, lineHeight: 1.65, color: K.inkDim } as const
 
 /** Insights home: the first page a member sees. The pattern sky, a place to add to it, then the look backs, Patterns and the Mind map. */
@@ -155,7 +155,7 @@ export default async function InsightsHomePage({
                       style={{ animationDelay: `${(0.25 + i * 0.08).toFixed(2)}s`, background: `${K.bg}66`, border: `1px solid ${K.line}` }}>
                       <GlyphBadge glyph={p.glyph} />
                       <span className="min-w-0 flex-1" style={{ ...serif, fontSize: 18, lineHeight: 1.25 }}>{p.label}</span>
-                      <span className="flex-none rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontSize: 9.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: K.inkDim, border: `1px solid ${K.line}` }}>
+                      <span className="flex-none rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
                         {timesWritten(p.entries)}
                       </span>
                     </li>

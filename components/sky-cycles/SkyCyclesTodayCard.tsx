@@ -72,11 +72,11 @@ export async function SkyCyclesTodayCard({ profileId, todayDate }: { profileId: 
             data-sky-cycle={item.cycle.id}
             style={{ borderLeft: `2px solid ${item.cycle.scope === 'personal' ? ACCENT.base : K.stelloBlue}`, paddingLeft: 14 }}
           >
-            <div style={{ fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+            <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: K.inkDim }}>
               {phaseKicker(item)} · {phaseLabel(item)}
               {item.cycle.scope === 'personal' ? ' · your chart' : ''}
             </div>
-            <h3 style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 22, color: K.ink, lineHeight: 1.2 }}>
+            <h3 style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontSize: 22, color: K.ink, lineHeight: 1.2 }}>
               {item.cycle.title}
             </h3>
             <p style={{ margin: '4px 0 0', fontSize: 13, color: K.inkDim }}>{item.cycle.subtitle}</p>

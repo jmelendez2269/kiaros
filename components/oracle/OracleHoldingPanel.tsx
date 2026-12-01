@@ -10,8 +10,8 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.stelloquy
 
-const label = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' as const, color: K.inkDim }
-const linkStyle = { fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase' as const, color: ACCENT.hi, textDecoration: 'none' }
+const label = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }
+const linkStyle = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: ACCENT.hi, textDecoration: 'none' }
 
 /** What this conversation can draw on: the sky, remembered entries, the Blueprint week, and the themes that keep returning. Read-only; Stelloquy members only. */
 export async function OracleHoldingPanel({ supabase, profileId, today }: { supabase: Awaited<ReturnType<typeof createServerSupabase>>; profileId: string; today: string }) {

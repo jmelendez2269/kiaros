@@ -18,7 +18,7 @@ export interface TurnOfYearCardsProps {
   mockToday: string | null
 }
 
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const body = { fontSize: 15, lineHeight: 1.6, color: K.inkDim, margin: 0 } as const
 const pill = {
   minHeight: 44,
@@ -34,7 +34,7 @@ const quiet = {
   color: K.inkDim,
   textDecoration: 'none',
 } as const
-const mono = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' } as const
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em' } as const
 
 function usd(cents: number): string {
   return new Intl.NumberFormat('en-US', {
@@ -53,7 +53,6 @@ function longDay(day: string): string {
 function shortDay(day: string): string {
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${day}T00:00:00.000Z`))
-    .toUpperCase()
 }
 
 function daysBetween(from: string, to: string): number {

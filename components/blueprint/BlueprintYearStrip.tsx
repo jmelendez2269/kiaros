@@ -8,7 +8,7 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 const ACCENT = FEATURE_ACCENT.blueprint
 
 const TONE: Record<string, string> = { push: ACCENT.base, initiate: K.ember, reflect: K.plum, rest: K.sage }
-const mono = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' as const }
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em',}
 
 /** The year at a glance: one bar per week, coloured by its energy, today marked, and the way into Reviews. */
 export function BlueprintYearStrip({ weeks, planYear, today }: { weeks: WeekBlueprint[]; planYear: number; today: string }) {

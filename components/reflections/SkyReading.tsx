@@ -26,7 +26,7 @@ export function SkyReadingView({ reading, unit, quiet }: { reading: SkyReading; 
     {quiet && sections.plansAndGoals && <div className="space-y-3"><h4 className="text-sm text-amber-100/80">Your plans and goals</h4><Prose text={sections.plansAndGoals} /></div>}
     {sections.questionToCarry && <div className="space-y-2 border-l border-violet-300/40 pl-4">
       <h4 className="text-sm text-violet-200/90">A question to carry</h4>
-      <p className="font-display text-xl italic leading-relaxed">{sections.questionToCarry}</p>
+      <p className="font-display text-xl leading-relaxed">{sections.questionToCarry}</p>
     </div>}
     <ReturningThreads patterns={sourceChips.patterns} themes={sourceChips.themes} />
     {quiet && <p className="text-sm text-bone-muted">
