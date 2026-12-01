@@ -57,7 +57,7 @@ export async function NewMemberSky({ patterns, hasStelloquy }: { patterns: HomeS
 
   return (
     <>
-      <section aria-label="Your sky so far" className="relative overflow-hidden rounded-2xl" style={{ border: `1px solid ${K.line}`, background: `radial-gradient(70% 110% at 32% 45%, #5a3eba33, transparent 60%), ${K.midnight}` }}>
+      <section aria-label="Your sky so far" className="relative overflow-hidden rounded-2xl" style={{ border: `1px solid ${K.line}`, background: `radial-gradient(70% 110% at 32% 45%, ${ACCENT.deeper}33, transparent 60%), ${K.midnight}` }}>
         <StarField count={90} seed={7} opacity={0.4} />
         <svg viewBox="0 0 1000 340" role="img" aria-label={alt} style={{ position: 'relative', display: 'block', width: '100%', height: 'auto' }}>
           <polyline points="560,120 610,80 665,110 705,70" fill="none" stroke={K.ink} strokeOpacity={0.16} strokeDasharray="2 5" />

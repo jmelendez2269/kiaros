@@ -132,7 +132,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               const a = byId.get(e.source)!, b = byId.get(e.target)!
               const on = !!selected && (e.source === selected.id || e.target === selected.id)
               const themes = a.kind === 'theme' && b.kind === 'theme'
-              return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? K.ink : themes ? '#c7b3f5' : '#a98aef'}
+              return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? K.ink : themes ? ACCENT.hi : ACCENT.base}
                 strokeOpacity={on ? 0.7 : themes ? 0.25 : 0.12} strokeWidth={on ? 1.2 : 0.7} />
             })}
             {stars.map(s => (
@@ -240,7 +240,7 @@ function Star({ star, selected, lit, onSelect }: { star: PlacedStar; selected: b
     <g role="button" tabIndex={0} aria-pressed={selected} aria-label={`${star.label}, ${KIND_META[star.kind].label.toLowerCase()}, in ${star.count} captures`}
       onClick={onSelect} onKeyDown={onKey} style={{ cursor: 'pointer', outline: 'none' }} opacity={lit ? 1 : 0.55}>
       <circle cx={star.x} cy={star.y} r={Math.max(14, r * 3.2)} fill="transparent" />
-      {selected ? <circle cx={star.x} cy={star.y} r={22} fill="none" stroke="#c7b3f5" strokeDasharray="2 3" /> : null}
+      {selected ? <circle cx={star.x} cy={star.y} r={22} fill="none" stroke={ACCENT.hi} strokeDasharray="2 3" /> : null}
       <circle cx={star.x} cy={star.y} r={r * 3.2} fill={color} opacity={theme || selected ? 0.22 : 0.08} />
       <circle cx={star.x} cy={star.y} r={r} fill={theme || selected ? '#ffffff' : color} />
       {star.magnitude === 1 ? (

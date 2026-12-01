@@ -292,3 +292,48 @@ export function PatternYearStrips({ patterns, year, today, skyDaysByPatternId }:
     </div>
   )
 }
+
+/**
+ * A single pattern's constellation, small, for its card: one star per entry
+ * (up to MAX_STARS), drawing in like the big sky. Shares its animation classes.
+ */
+export function MiniConstellation({ id, stars, color, forming, width = 220, height = 130 }: {
+  id: string
+  stars: number
+  color: string
+  forming: boolean
+  width?: number
+  height?: number
+}) {
+  const n = Math.max(1, Math.min(MAX_STARS, stars))
+  const { stars: pts } = layoutConstellations([{ id, stars: n }], width, height, 1)[id]
+  const pre = `mc${idPrefix([id])}`
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} width="100%" aria-hidden className="pc-sky" style={{ display: 'block', overflow: 'visible' }}>
+      <defs>
+        <filter id={`${pre}-glow`} x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.6" /></filter>
+        <radialGradient id={`${pre}-halo`}>
+          <stop offset="0%" stopColor={color} stopOpacity={0.3} />
+          <stop offset="100%" stopColor={color} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <circle className="pc-halo" cx={width / 2} cy={height / 2} r={Math.min(width, height) * 0.55} fill={`url(#${pre}-halo)`} />
+      {pts.length > 1 ? (
+        <polyline className={forming ? 'pc-fade' : 'pc-draw'} pathLength={1} points={pts.map(s => `${s.x},${s.y}`).join(' ')}
+          fill="none" stroke={color} strokeLinejoin="round" strokeOpacity={forming ? 0.5 : 0.8} strokeWidth={1.3}
+          strokeDasharray={forming ? '0.012 0.02' : undefined} style={{ animationDelay: '0.3s' }} />
+      ) : null}
+      {pts.map((s, j) => {
+        const newest = j === pts.length - 1
+        const r = newest ? 3.8 : 2.4
+        return (
+          <g key={j} className="pc-star" style={{ animationDelay: `${(0.3 + (pts.length > 1 ? (j / (pts.length - 1)) * DRAW : 0)).toFixed(2)}s` }}>
+            <circle cx={s.x} cy={s.y} r={r * 2.4} fill={color} opacity={0.55} filter={`url(#${pre}-glow)`} />
+            <circle cx={s.x} cy={s.y} r={r} fill={forming ? color : K.ink} />
+            {newest && !forming ? <circle className="pc-pulse" cx={s.x} cy={s.y} r={8} fill="none" stroke={color} strokeWidth={1} style={{ animationDelay: '2s' }} /> : null}
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
