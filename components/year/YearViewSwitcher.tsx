@@ -89,6 +89,8 @@ export function YearViewSwitcher({ current, calendarDayEnabled = false }: Props)
           <button
             key={v.key}
             type="button"
+            className="cal-view"
+            aria-pressed={active}
             onClick={() => setView(v.key)}
             style={{
               fontFamily: K.fBody,
@@ -100,7 +102,8 @@ export function YearViewSwitcher({ current, calendarDayEnabled = false }: Props)
               background: active ? `linear-gradient(180deg, ${ACCENT.base}, ${ACCENT.deeper})` : 'transparent',
               color: active ? K.bg : K.inkDim,
               fontWeight: active ? 600 : 400,
-              transition: 'color 0.15s, background 0.15s',
+              boxShadow: active ? `0 0 18px ${ACCENT.base}55` : 'none',
+              transition: 'color 0.15s, background 0.15s, box-shadow 0.3s',
             }}
           >
             {v.label}

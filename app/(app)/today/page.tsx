@@ -51,7 +51,7 @@ import { turnsHeadline } from '@/lib/sky-cycles/turns'
 import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodReviewAutoOpenManager'
 import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
-import { invitationPhase, todayInNewYork } from '@/lib/threshold/state'
+import { invitationPhase, thresholdStorageKeys, todayInNewYork } from '@/lib/threshold/state'
 import { isAlmanacTodayEnabled, isCalendarDayEnabled } from '@/lib/feature-flags'
 import { getAlmanacToday, type AlmanacToday } from '@/lib/today/get-almanac-today'
 import { getTodayCorrespondences } from '@/lib/today/get-today-correspondences'
@@ -276,7 +276,8 @@ export default async function TodayPage({
           priorYear={thresholdInvite.priorYear}
           pending={thresholdInvite.pending}
           phase={thresholdPhase}
-          storageKey={`kairos:threshold-invite:${supabaseUserId}:${thresholdInvite.planYear}${thresholdPhase === 'open' ? ':open' : ''}`}
+          access={thresholdInvite.access}
+          storageKeys={thresholdStorageKeys(supabaseUserId, thresholdInvite.planYear, thresholdPhase)}
         >
           {periodReviewAutoOpen}
         </YearThresholdInvitation>

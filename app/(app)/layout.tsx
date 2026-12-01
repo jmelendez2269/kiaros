@@ -198,7 +198,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             showPatternDiscovery={showPatternDiscovery}
             patternScope={profile.id}
             initialPatternIds={initialPatternIds}
-            crossing={thresholdInvite ? { planYear: thresholdInvite.planYear, pending: thresholdInvite.pending } : null}
+            crossing={thresholdInvite ? { planYear: thresholdInvite.planYear, pending: thresholdInvite.pending, lapsed: thresholdInvite.access === 'lapsed' } : null}
           />
           <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col md:min-h-screen">
             <FeatureToneScope

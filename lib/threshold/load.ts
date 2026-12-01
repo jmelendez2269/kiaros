@@ -3,12 +3,10 @@ import 'server-only'
 import { cache } from 'react'
 import { currentUser } from '@clerk/nextjs/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
-import {
-  extractStripeOrderIds,
-  loadOrderSubscriptionMap,
-  resolveUserAccess,
-  type ProductEntitlementRecord,
-} from '@/lib/commerce/entitlements'
+import { getOneTimeAnnualRollsForward } from '@/lib/commerce/config'
+import { resolveUserAccess } from '@/lib/commerce/entitlements'
+import { loadSeasonRecords, pricesFor, subscriptionMapOf, toSeasonEntitlements } from '@/lib/season/load'
+import { renewalOffer, type RenewalOffer } from '@/lib/season/turn-of-year'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { thresholdInvitation, todayInNewYork, type ThresholdInvitation } from './state'
 
@@ -28,33 +26,55 @@ export interface YearThresholdRow {
   completed_at: string
 }
 
-/**
- * Whether the signed-in member's planner access covers the given planner
- * year. `null` means the entitlement lookup failed, which must not be read as
- * "no access". App admins read every year (as on the Blueprint page), so they
- * can cross too. Always called for the signed-in member's own profile.
- */
-export async function hasPlannerAccessToYear(admin: Admin, profileId: string, planYear: number, asOf = new Date()): Promise<boolean | null> {
-  const clerkUser = await currentUser()
-  if (clerkUser?.publicMetadata?.isAdmin === true) return true
+export interface PlannerYearAccess {
+  /** Planner access covers the year. */
+  covered: boolean
+  /** Not covered, but the member has had planner access (it ended). */
+  lapsed: boolean
+  /** The early renewal on offer when access ends before the year begins, else null. */
+  renewal: RenewalOffer | null
+}
 
-  const { data: entitlements, error } = await admin
-    .from('product_entitlements')
-    .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
-    .eq('user_id', profileId)
-    .neq('status', 'revoked')
-  if (error) {
-    console.error('[threshold] product_entitlements lookup failed', { profileId, code: error.code })
+/**
+ * What the signed-in member's planner access means for a planner year.
+ * `null` means the lookup failed, which must not be read as "no access".
+ * App admins read every year (as on the Blueprint page), so they can cross
+ * too. Reads entitlements and orders only: never Stripe.
+ */
+export async function plannerAccessForYear(profileId: string, planYear: number, asOf = new Date()): Promise<PlannerYearAccess | null> {
+  const clerkUser = await currentUser()
+  if (clerkUser?.publicMetadata?.isAdmin === true) return { covered: true, lapsed: false, renewal: null }
+
+  let records
+  try {
+    records = await loadSeasonRecords(profileId)
+  } catch {
+    console.error('[threshold] entitlement lookup failed', { profileId })
     return null
   }
-  const orderIds = extractStripeOrderIds(entitlements ?? [])
-  const subscriptionMap = await loadOrderSubscriptionMap(admin, orderIds, { userId: profileId })
-  const access = resolveUserAccess((entitlements ?? []) as ProductEntitlementRecord[], asOf, undefined, subscriptionMap)
-  if (!access.hasPlannerAccess) return false
-  return [
-    ...access.capabilities.blueprintFullAccessYears,
-    ...access.capabilities.blueprintWindowedAccessYears,
-  ].includes(planYear)
+  const access = resolveUserAccess(records.entitlements, asOf, undefined, subscriptionMapOf(records))
+  const covered =
+    access.hasPlannerAccess &&
+    [...access.capabilities.blueprintFullAccessYears, ...access.capabilities.blueprintWindowedAccessYears].includes(planYear)
+  const renewal = covered
+    ? renewalOffer({
+        today: todayInNewYork(asOf),
+        entitlements: toSeasonEntitlements(records),
+        oneTimeAnnualRollsForward: getOneTimeAnnualRollsForward(),
+        pricesFor,
+      })
+    : null
+  return {
+    covered,
+    lapsed: !covered && records.entitlements.length > 0,
+    renewal: renewal && renewal.year === planYear ? renewal : null,
+  }
+}
+
+/** Whether planner access covers the year; `null` when the lookup failed. */
+export async function hasPlannerAccessToYear(profileId: string, planYear: number, asOf = new Date()): Promise<boolean | null> {
+  const access = await plannerAccessForYear(profileId, planYear, asOf)
+  return access ? access.covered : null
 }
 
 /**
@@ -86,7 +106,7 @@ export const loadThresholdInvitation = cache(async (profileId: string): Promise<
   const planYear = getPlannerYearWithOverride(now)
 
   const [access, threshold, blueprintsResult] = await Promise.all([
-    hasPlannerAccessToYear(admin, profileId, planYear, now),
+    plannerAccessForYear(profileId, planYear, now),
     loadThresholdRow(admin, profileId, planYear),
     admin
       .from('blueprints')
@@ -100,7 +120,9 @@ export const loadThresholdInvitation = cache(async (profileId: string): Promise<
 
   return thresholdInvitation({
     currentPlannerYear: planYear,
-    hasAccessToCurrentYear: access,
+    hasAccessToCurrentYear: access.covered,
+    lapsed: access.lapsed,
+    renewalOffered: Boolean(access.renewal),
     thresholdCompleted: Boolean(threshold.row),
     hadPriorYearBlueprint: rows.some((r) => r.plan_year === planYear - 1 && r.status === 'ready'),
     hasCurrentYearBlueprint: rows.some((r) => r.plan_year === planYear),

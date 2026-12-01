@@ -16,14 +16,16 @@ export function BlueprintYearStrip({ weeks, planYear, today }: { weeks: WeekBlue
   const now = currentWeekNumber(weeks, today)
   const closedLabel = howWeeksWentLabel(lastClosedWeek(weeks, today))
   return (
-    <section aria-label="The year at a glance" className="shell-panel px-6 py-5">
+    <section aria-label="The year at a glance" className="bp-strip shell-panel relative overflow-hidden px-6 py-5"
+      style={{ background: `radial-gradient(60% 120% at 100% 100%, ${ACCENT.base}12, transparent 65%)` }}>
       <div style={{ ...mono, color: K.inkDim, marginBottom: 10 }}>The year at a glance · {planYear}</div>
       <div style={{ display: 'flex', gap: 2, alignItems: 'flex-end', height: 34 }} role="img" aria-label={`${weeks.length} weeks, coloured by energy`}>
-        {weeks.map((w) => (
+        {weeks.map((w, i) => (
           <span
             key={w.weekNumber}
             title={`Week ${w.weekNumber} · ${w.energyType}`}
-            style={{ flex: 1, minWidth: 2, height: w.weekNumber === now ? 34 : 20, borderRadius: 2, background: TONE[w.energyType] ?? K.inkSoft, opacity: w.weekNumber === now ? 1 : 0.55 }}
+            className={w.weekNumber === now ? 'bp-bar bp-now' : 'bp-bar'}
+            style={{ flex: 1, minWidth: 2, height: w.weekNumber === now ? 34 : 20, borderRadius: 2, background: TONE[w.energyType] ?? K.inkSoft, opacity: w.weekNumber === now ? 1 : 0.55, animationDelay: `${(i * 0.018).toFixed(3)}s`, ['--bp-tone' as string]: TONE[w.energyType] ?? K.inkSoft }}
           />
         ))}
       </div>

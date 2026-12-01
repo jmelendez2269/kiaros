@@ -78,10 +78,11 @@ function positionFor(chart: NatalChart, planet: Exclude<Planet, "Moon">) {
   return chart[planet.toLowerCase() as Lowercase<Exclude<Planet, "Moon">>];
 }
 
+// Bare 64-char hex: artifact_create_manual_order (migration 0046) rejects any prefix.
 function chartFingerprint(birth: AnchorNormalizedBirth, chart: NatalChart): string {
-  return `sha256:${createHash("sha256")
+  return createHash("sha256")
     .update(JSON.stringify(canonicalJson({ birth, chart, houseSystem: "whole_sign" })))
-    .digest("hex")}`;
+    .digest("hex");
 }
 
 function calculateMoonRange(birth: AnchorNormalizedBirth) {
