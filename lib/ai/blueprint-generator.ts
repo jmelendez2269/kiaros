@@ -15,6 +15,7 @@
  */
 
 import { generateText } from 'ai'
+import { blueprintYearAnchors } from '@/lib/blueprint/year-anchors'
 import { anthropic } from '@ai-sdk/anthropic'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
@@ -267,6 +268,10 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
     }
     log(`ephemeris ready (${ephemeris.days.length} days, ${ephemeris.significantTransits.length} transits)`)
 
+    // ── 5b. The year's eclipses and profection year (calculated, not left to the model) ──
+    const yearAnchors = blueprintYearAnchors(natalChart, profile.birth_date, planYear)
+    log(`year anchors ready (${yearAnchors.eclipses.length} eclipses, profection ${yearAnchors.profection ? yearAnchors.profection.map((p) => p.house).join('→') : 'skipped'})`)
+
     // ── 6. Assemble prompt ────────────────────────────────────────────
     const systemPrompt = assembleBlueprintSystemPrompt(profile.tradition ?? null)
     const userPrompt = assembleBlueprintUserPrompt({
@@ -284,6 +289,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       planYear,
       startDate,
       goalChoices,
+      yearAnchors,
     })
 
     // ── 7. Call Claude ────────────────────────────────────────────────

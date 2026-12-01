@@ -11,6 +11,7 @@
  */
 
 import type { NatalChart, YearEphemeris } from '@/types/blueprint'
+import { anchorsToPromptText, type BlueprintYearAnchors } from '@/lib/blueprint/year-anchors'
 import type { Json, Tables } from '@/types/database'
 import { summariseTransitWindows } from '@/lib/ephemeris/transit-calculator'
 import type { HumanDesignChart } from '@/lib/human-design'
@@ -44,6 +45,8 @@ interface BlueprintPromptContext {
   startDate: string   // YYYY-MM-DD (start of planning year)
   /** The member's look-ahead goal review for this plan year, when they made one. */
   goalChoices?: GoalChoiceForPrompt[]
+  /** The year's eclipses in the member's chart and the profection year, calculated (lib/blueprint/year-anchors). */
+  yearAnchors?: BlueprintYearAnchors
 }
 
 export interface GoalChoiceForPrompt {
@@ -363,7 +366,7 @@ SUN, MOON, INNER PLANETS + ANGLES + WATER HOUSES → Psychological lens:
 Sun, Moon, Mercury, Venus, Mars, the ASC/MC axis, and the 4th, 8th, 12th houses describe the personal psychology. Hard natal aspects between inner planets are active psychological complexes; when transits activate them, name the complex and the opportunity for integration. The IC and 4th house hold ancestral inheritance patterns; the 8th holds hidden emotional undercurrents. Do not pathologize — describe tendencies as developmental material.
 
 TIMING + ANNUAL CYCLES → Traditional lens:
-For the profection year: identify the Lord of the Year from the user's age and Ascendant sign. Evaluate the LOTY's natal condition (dignified, peregrine, in detriment/fall) to assess the year's baseline quality. Sect (day or night chart) determines which malefic is more active. Transits to the profected house and to/from the LOTY are the highest-priority timing signals of the year — weight them above all other transits in weekly context.
+For the profection year: use the PROFECTION YEAR given in the user prompt (house, sign and Lord of the Year are calculated, birthday to birthday; do not recalculate them). Evaluate the LOTY's natal condition (dignified, peregrine, in detriment/fall) to assess the year's baseline quality. Sect (day or night chart) determines which malefic is more active. Transits to the profected house and to/from the LOTY are the highest-priority timing signals of the year — weight them above all other transits in weekly context.
 
 HOW TO APPLY THIS IN THE OUTPUT:
 - yearTheme and yearSummary: lead with the Evolutionary spine (Pluto + nodes) and Traditional frame (profection year topic + LOTY), then colour with Psychological and Karmic notes where they add precision.
@@ -390,7 +393,7 @@ SECT: Determine whether this is a DAY chart (Sun above the horizon — Sun in ho
 - Night chart: Mars is moderated (courage and boundary-setting), Saturn is more harsh (restrictions, delays, structural trials)
 
 ANNUAL PROFECTIONS: The most important timing technique. Each year of life the Ascendant advances one whole sign. Age 0 = 1st house; age 1 = 2nd house; and so on, cycling every 12 years. The house activated by profection in the planning year determines the LIFE TOPIC of the year. The ruling planet of that sign becomes the LORD OF THE YEAR (LOTY).
-- Identify the LOTY from the user's age and Ascendant sign.
+- Use the LOTY given in the PROFECTION YEAR section of the user prompt; it is calculated, birthday to birthday. When it changes at the birthday, the year has two topics: honour both in the quarters and months either side of it. When the section says it is not calculated, do not invent one.
 - Evaluate the LOTY's natal condition: is it in its domicile or exaltation (resourced)? Is it in its detriment or fall (stressed)? Is it in sect? Is it angular, succedent, or cadent?
 - The natal condition of the LOTY indicates the BASELINE QUALITY of the year in its life area.
 - Transits to the profected house and transits TO OR FROM the LOTY are the most significant events of the year. Other transits are background noise.
@@ -457,6 +460,7 @@ export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string
     goalChoices = [],
   } = ctx
   const goalChoiceText = goalChoicesToText(goalChoices)
+  const anchorText = ctx.yearAnchors ? anchorsToPromptText(ctx.yearAnchors) : null
 
   const transitSummary = summariseTransitWindows(ephemeris)
   const weeks = generateWeekList(startDate, planYear)
@@ -512,7 +516,19 @@ ${moonPhasesToText(ephemeris)}
 RETROGRADE PERIODS ${planYear}
 ═══════════════════════════════════════════
 ${retrogradeToText(ephemeris)}
+${anchorText ? `
+═══════════════════════════════════════════
+ECLIPSES ${planYear} (real calculations, placed in ${userName}'s houses)
+═══════════════════════════════════════════
+${anchorText.eclipses}
+How to use them: name each eclipse in the cosmicHighlights of its quarter, the keyTransits of its month and the cosmicContext of the week it falls in, with the house topic it lights in ${userName}'s chart (and any natal point it falls on). Eclipse weeks suit noticing, finishing and letting things settle more than launching; say that as an invitation, never a warning. A penumbral eclipse is subtle: mention it lightly. Do not predict events from an eclipse.
 
+═══════════════════════════════════════════
+PROFECTION YEAR ${planYear} (calculated, whole signs from the rising sign, birthday to birthday)
+═══════════════════════════════════════════
+${anchorText.profection}
+How to use it: the profected house is the year's life topic and its Lord of the Year the planet to watch; let it shape the yearTheme and yearSummary, and give extra weight to transits to or from the Lord of the Year. Describe it as a theme to work with, not a fate.
+` : ''}
 ═══════════════════════════════════════════
 OBSERVED JOURNAL PATTERNS
 ===========================================================
