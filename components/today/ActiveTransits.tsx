@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from 'react'
 import Link from 'next/link'
-import { Frame, K, Kicker, GLYPH } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker, GLYPH } from '@/components/almanac'
 import { AskOracleButton } from '@/components/oracle/AskOracleButton'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import type { TransitWritten } from '@/lib/insights/home'
@@ -61,12 +61,11 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
   if (data.status === 'no-chart') {
     return (
       <Frame tone="umber" padding={20}>
-        <Kicker color={K.violetDim} opacity={1}>Active transits</Kicker>
+        <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
         <p
           style={{
             marginTop: 10,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 16.5,
             color: K.inkDim,
             lineHeight: 1.5,
@@ -85,12 +84,11 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
   if (!hasAny) {
     return (
       <Frame tone="umber" padding={20}>
-        <Kicker color={K.violetDim} opacity={1}>Active transits</Kicker>
+        <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
         <p
           style={{
             marginTop: 10,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 16.5,
             color: K.inkDim,
             lineHeight: 1.5,
@@ -105,7 +103,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
 
   return (
     <Frame tone="umber" padding={20}>
-      <Kicker color={K.violetDim} opacity={1}>Active transits</Kicker>
+      <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
 
       {/* Current / short-wave transits */}
       {current.length > 0 ? (
@@ -120,7 +118,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
             >
               <TransitRow row={row} first={i === 0} />
             </AskOracleButton>
-            <WrittenLink written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
+            <SkyLinks row={row} written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
           </Fragment>
           ))}
         </div>
@@ -129,7 +127,6 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
           style={{
             marginTop: 10,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 15,
             color: K.inkDim,
             lineHeight: 1.5,
@@ -155,9 +152,9 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
               padding: 0,
               color: K.ember,
               fontFamily: K.fMono,
+              fontWeight: 600,
               fontSize: 15,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
+              letterSpacing: '0.01em',
             }}
           >
             <span
@@ -178,7 +175,6 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
               <p
                 style={{
                   fontFamily: K.fSerif,
-                  fontStyle: 'italic',
                   fontSize: 16,
                   color: K.inkDim,
                   lineHeight: 1.5,
@@ -197,7 +193,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
                 >
                   <TransitRow row={row} first={i === 0} />
                 </AskOracleButton>
-                <WrittenLink written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
+                <SkyLinks row={row} written={writtenUnder[`${row.planet}:${row.aspect}:${row.natalPlanet}`]} />
               </Fragment>
               ))}
             </div>
@@ -251,10 +247,10 @@ function TransitRow({ row, first }: { row: ActiveTransitRow; first: boolean }) {
           style={{
             marginTop: 3,
             fontFamily: K.fMono,
-            fontSize: 12,
+            fontWeight: 600,
+            fontSize: 14,
             color: rarityColor,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           {row.rarityLabel}
@@ -263,6 +259,7 @@ function TransitRow({ row, first }: { row: ActiveTransitRow; first: boolean }) {
       <div
         style={{
           fontFamily: K.fMono,
+          fontVariantNumeric: 'tabular-nums',
           fontSize: 13,
           color: K.inkDim,
           whiteSpace: 'nowrap',
@@ -273,10 +270,10 @@ function TransitRow({ row, first }: { row: ActiveTransitRow; first: boolean }) {
       <div
         style={{
           fontFamily: K.fMono,
-          fontSize: 11,
+          fontWeight: 600,
+          fontSize: 13,
           color: K.inkDim,
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
+          letterSpacing: '0.01em',
           whiteSpace: 'nowrap',
         }}
       >
@@ -287,14 +284,25 @@ function TransitRow({ row, first }: { row: ActiveTransitRow; first: boolean }) {
 }
 
 /** Back into Insights: the pattern for this sky. Same link for every member; without Stelloquy access it lands on the names-and-counts preview. */
-function WrittenLink({ written }: { written?: TransitWritten }) {
-  if (!written) return null
+/** A journal prompt for writing under one transit. Asks, never tells. */
+export function transitJournalPrompt(row: Pick<ActiveTransitRow, 'planet' | 'aspect' | 'natalPlanet'>): string {
+  return `${row.planet} ${row.aspect} your ${row.natalPlanet} is in the sky today. Where do you notice it?`
+}
+
+const skyLink = { fontFamily: K.fBody, fontSize: 13.5, textDecoration: 'underline', textUnderlineOffset: 4 } as const
+
+/** Under each transit: write under it now, and the pattern when the member has before. */
+function SkyLinks({ row, written }: { row: ActiveTransitRow; written?: TransitWritten }) {
   return (
-    <Link
-      href={written.href}
-      style={{ display: 'inline-block', padding: '4px 0 8px', fontFamily: K.fBody, fontSize: 13.5, color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 4 }}
-    >
-      You have written under this sky {written.count === 1 ? 'once' : `${written.count} times`} →
-    </Link>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', padding: '4px 0 8px' }}>
+      <Link href={`/journal?${new URLSearchParams({ prompt: transitJournalPrompt(row) }).toString()}`} style={{ ...skyLink, color: FEATURE_TONE.journal }}>
+        Write under this sky →
+      </Link>
+      {written ? (
+        <Link href={written.href} style={{ ...skyLink, color: K.copperHi }}>
+          You have written under it {written.count === 1 ? 'once' : `${written.count} times`} →
+        </Link>
+      ) : null}
+    </div>
   )
 }

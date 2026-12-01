@@ -2,6 +2,7 @@
  * The Recent entries list under the Journal editor. Pure: no server imports.
  * Run tests: node --test lib/journal/__tests__/recent-entries.test.ts
  */
+import { entryContext, entryContextLabel } from './entry-context.ts'
 
 export interface RecentEntrySource {
   id: string
@@ -12,6 +13,10 @@ export interface RecentEntrySource {
   lunar_sign: string | null
   include_in_insights: boolean | null
   include_in_stelloquy: boolean | null
+  /** Where the area and week it was written for are kept, beside the sky. */
+  transit_context?: unknown
+  /** The day's check-in mood, when the member checked in that day. */
+  mood_tag?: string | null
 }
 
 export interface RecentEntryRow {
@@ -24,6 +29,10 @@ export interface RecentEntryRow {
   excerpt: string
   /** Who may read it, in the board's words. */
   consent: string
+  /** What it was written for, e.g. "Career · week 12", or null. */
+  context: string | null
+  /** The day's check-in mood, or null. */
+  mood: string | null
 }
 
 const EXCERPT_MAX = 140
@@ -74,5 +83,7 @@ export function recentEntryRow(entry: RecentEntrySource): RecentEntryRow {
     title: entry.title?.trim() || 'Untitled',
     excerpt,
     consent: entryConsentLabel(entry),
+    context: entryContextLabel(entryContext(entry.transit_context)),
+    mood: entry.mood_tag?.trim() || null,
   }
 }

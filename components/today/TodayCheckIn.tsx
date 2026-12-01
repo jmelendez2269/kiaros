@@ -2,11 +2,19 @@
 
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { saveTodayCheckIn } from '@/app/(app)/today/actions'
-import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, type CheckIn } from '@/lib/today/check-in-options'
+import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, energyLabel, type CheckIn } from '@/lib/today/check-in-options'
 
-const label = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim } as const
+/** A gentle opening line for the journal from today's check-in. Nothing to explain or fix. */
+function checkInPrompt(checkIn: CheckIn): string {
+  const energy = energyLabel(checkIn.energy)?.toLowerCase()
+  if (checkIn.mood && energy) return `Today feels ${checkIn.mood}, with ${energy} energy. What is sitting underneath it?`
+  if (checkIn.mood) return `Today feels ${checkIn.mood}. What is sitting underneath it?`
+  return `Energy feels ${energy} today. What is it asking for?`
+}
+
+const label = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim } as const
 
 const BLUE = '#6798cb'
 const MOOD_TONE = '#c1dcef'
@@ -21,6 +29,7 @@ function pill(active: boolean, tone: string) {
     border: `1px solid ${active ? tone : '#6e6d7c'}`,
     background: active ? tone : 'transparent',
     color: active ? '#0a0c14' : K.ink,
+    boxShadow: active ? `0 0 18px ${tone}66` : 'none',
     cursor: 'pointer',
   } as const
 }
@@ -57,8 +66,8 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
       style={{ border: `1px solid ${BLUE}66`, background: `linear-gradient(to right, ${BLUE}1a, transparent 70%), ${K.bg2}` }}
     >
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-        <Kicker color={K.stelloBlueSoft} opacity={1}>Check in</Kicker>
-        <span role="status" style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
+        <Kicker color={FEATURE_TONE.today} opacity={1}>Check in</Kicker>
+        <span role="status" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim }}>
           {pending ? 'Saving…' : summary ? `Noted · ${summary}` : 'Two taps · moon-stamped'}
         </span>
       </div>
@@ -70,7 +79,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
             {ENERGY_LEVELS.map((level) => {
               const active = checkIn.energy === level.value
               return (
-                <button key={level.value} type="button" aria-pressed={active} style={pill(active, K.copper)}
+                <button key={level.value} type="button" aria-pressed={active} className="td-pill" style={pill(active, K.copper)}
                   onClick={() => save({ ...checkIn, energy: active ? null : level.value })}>
                   {level.label}
                 </button>
@@ -85,7 +94,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
             {CHECK_IN_MOODS.map((mood) => {
               const active = checkIn.mood === mood
               return (
-                <button key={mood} type="button" aria-pressed={active} style={pill(active, MOOD_TONE)}
+                <button key={mood} type="button" aria-pressed={active} className="td-pill" style={pill(active, MOOD_TONE)}
                   onClick={() => save({ ...checkIn, mood: active ? null : mood })}>
                   {mood}
                 </button>
@@ -95,8 +104,15 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
         </div>
       </div>
 
+      {summary ? (
+        <Link href={`/journal?${new URLSearchParams({ prompt: checkInPrompt(checkIn) }).toString()}`}
+          className="td-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 14, fontFamily: K.fBody, fontSize: 13, color: K.ink, textDecoration: 'none', padding: '6px 12px', borderRadius: 999, border: `1px solid ${FEATURE_TONE.journal}66`, background: `${FEATURE_TONE.journal}14` }}>
+          Write a line about it <span aria-hidden>→</span>
+        </Link>
+      ) : null}
+
       {rhythm && summary ? (
-        <p style={{ margin: '14px 0 0', paddingTop: 12, borderTop: `1px solid ${K.line}`, fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 15.5, lineHeight: 1.5, color: K.ink }}>
+        <p style={{ margin: '14px 0 0', paddingTop: 12, borderTop: `1px solid ${K.line}`, fontFamily: K.fSerif, fontSize: 15.5, lineHeight: 1.5, color: K.ink }}>
           {rhythm}{' '}
           <Link href="/insights/map" style={{ fontFamily: K.fBody, fontStyle: 'normal', fontSize: 12.5, color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap' }}>
             Under each moon →

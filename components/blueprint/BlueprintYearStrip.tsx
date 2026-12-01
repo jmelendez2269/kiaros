@@ -2,9 +2,13 @@ import Link from 'next/link'
 import { K } from '@/components/almanac'
 import { currentWeekNumber, howWeeksWentLabel, lastClosedWeek } from '@/lib/blueprint/year-strip'
 import type { WeekBlueprint } from '@/types/blueprint'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
-const TONE: Record<string, string> = { push: K.copper, initiate: K.ember, reflect: K.plum, rest: K.sage }
-const mono = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' as const }
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.blueprint
+
+const TONE: Record<string, string> = { push: ACCENT.base, initiate: K.ember, reflect: K.plum, rest: K.sage }
+const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em',}
 
 /** The year at a glance: one bar per week, coloured by its energy, today marked, and the way into Reviews. */
 export function BlueprintYearStrip({ weeks, planYear, today }: { weeks: WeekBlueprint[]; planYear: number; today: string }) {
@@ -29,7 +33,7 @@ export function BlueprintYearStrip({ weeks, planYear, today }: { weeks: WeekBlue
         ))}
       </div>
       {closedLabel ? (
-        <Link href={`/reviews?year=${planYear}`} style={{ ...mono, display: 'inline-block', marginTop: 14, color: K.copperHi, textDecoration: 'none' }}>
+        <Link href={`/reviews?year=${planYear}`} style={{ ...mono, display: 'inline-block', marginTop: 14, color: ACCENT.hi, textDecoration: 'none' }}>
           {closedLabel}
         </Link>
       ) : null}

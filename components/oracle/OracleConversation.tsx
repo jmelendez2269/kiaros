@@ -242,7 +242,7 @@ export function OracleConversation({
         <ul className="mt-2 space-y-2">{memorySources.map(source => <li key={source.id}><a className="underline" href={`/journal?entry=${encodeURIComponent(source.id)}`}>{source.title || 'Journal entry'} - {source.date}</a></li>)}</ul>
       </details>}
       {showStatusOrb ? (
-        <div className="mb-3 flex items-center gap-2 px-1 text-[10px] uppercase tracking-widest text-bone-muted/60">
+        <div className="mb-3 flex items-center gap-2 px-1 text-xs text-bone-muted/60 font-semibold">
           <StelloquyOrb size={20} state={orbState} ariaLabel={`Stelloquy ${orbState}`} />
           <span>{orbState}</span>
         </div>
@@ -295,7 +295,7 @@ export function OracleConversation({
         )}
 
         {isLoading && lastRole === 'user' && (
-          <div className="flex items-center gap-2.5 pl-1 text-[10px] uppercase tracking-widest text-bone-muted/60">
+          <div className="flex items-center gap-2.5 pl-1 text-xs text-bone-muted/60 font-semibold">
             <StelloquyOrb size={28} state="thinking" ariaLabel="Stelloquy is thinking" />
             <span>Thinking</span>
           </div>

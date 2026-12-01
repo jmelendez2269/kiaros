@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { UserButton, SignOutButton } from '@clerk/nextjs'
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Settings, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Settings, Sunrise, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { BRAND } from '@/lib/brand'
 import { BrandMark } from '@/components/shared/BrandMark'
 import { cn } from '@/lib/utils'
@@ -15,6 +15,7 @@ import {
   SELF_NAV_HINT_LEGACY,
 } from '@/lib/goals-study/ia-goals-routes'
 import { K } from './tokens'
+import { FEATURE_TONE, isInsightsPath } from './feature-tones'
 import { StarField } from './StarField'
 import { AppHelpMenu } from '@/components/feedback/AppHelpMenu'
 import { IaOverlaysNoticeStack } from '@/components/overlays/IaOverlaysNoticeStack'
@@ -42,13 +43,25 @@ const NAV: ReadonlyArray<{
   collapsible?: boolean
   subItems?: ReadonlyArray<SubNavItem>
 }> = [
-  // Insights leads: it is the home page, and Today follows it.
+  // Today leads, and Insights follows it. Each top-level item wears its own
+  // tone at rest, so the sections read as distinct doors, not grey text.
+  {
+    key: 'today',
+    label: 'Today',
+    hint: 'sky now · daily focus',
+    glyph: '☉',
+    tone: FEATURE_TONE.today,
+    href: '/today',
+    subItems: [
+      { label: 'Day planner', href: '/planner', hint: 'time-blocked daily planning' },
+    ],
+  },
   {
     key: 'insights',
     label: 'Insights',
     hint: 'patterns · reviews · your year',
     glyph: '◎',
-    tone: K.violetDim,
+    tone: FEATURE_TONE.insights,
     href: '/insights',
     collapsible: true,
     subItems: [
@@ -59,22 +72,11 @@ const NAV: ReadonlyArray<{
     ],
   },
   {
-    key: 'today',
-    label: 'Today',
-    hint: 'sky now · daily focus',
-    glyph: '☉',
-    tone: K.copper,
-    href: '/today',
-    subItems: [
-      { label: 'Day planner', href: '/planner', hint: 'time-blocked daily planning' },
-    ],
-  },
-  {
     key: 'journal',
     label: 'Journal',
     hint: 'write · entries · from Stelloquy',
     glyph: '✎',
-    tone: K.brickHi,
+    tone: FEATURE_TONE.journal,
     href: '/journal',
   },
   {
@@ -82,7 +84,7 @@ const NAV: ReadonlyArray<{
     label: BRAND.oracle,
     hint: 'ongoing conversation',
     glyph: '✦',
-    tone: K.kairosHi,
+    tone: FEATURE_TONE.stelloquy,
     href: '/oracle',
   },
   {
@@ -90,7 +92,7 @@ const NAV: ReadonlyArray<{
     label: 'Calendar',
     hint: 'week · month · year',
     glyph: '▦',
-    tone: K.plum,
+    tone: FEATURE_TONE.year,
     href: '/year',
     collapsible: true,
     subItems: [
@@ -104,7 +106,7 @@ const NAV: ReadonlyArray<{
     label: 'Blueprint',
     hint: 'the full 52-week read',
     glyph: '◐',
-    tone: K.ember,
+    tone: FEATURE_TONE.blueprint,
     href: '/blueprint',
   },
   {
@@ -112,7 +114,7 @@ const NAV: ReadonlyArray<{
     label: 'Self',
     hint: SELF_NAV_HINT_LEGACY,
     glyph: '✺',
-    tone: K.sage,
+    tone: FEATURE_TONE.self,
     href: '/self',
     collapsible: true,
     subItems: [
@@ -128,7 +130,7 @@ const GOALS_STUDY_NAV: (typeof NAV)[number] = {
   label: 'Goals and study',
   hint: 'life areas · study plans',
   glyph: '◈',
-  tone: K.starlight,
+  tone: FEATURE_TONE.goalsStudy,
   href: '/areas',
   collapsible: true,
   subItems: [
@@ -239,19 +241,6 @@ function isSectionActive(
   return pathname.startsWith('/journal') && !isInsightsPath(pathname)
 }
 
-/** Pages that belong to Insights: reviews, patterns, look back, unwrapped. */
-function isInsightsPath(pathname: string): boolean {
-  return (
-    pathname.startsWith('/reviews') ||
-    pathname.startsWith('/period-review') ||
-    pathname.startsWith('/insights') ||
-    pathname.startsWith('/reflections') ||
-    pathname.startsWith('/journal/patterns') ||
-    pathname.startsWith('/journal/look-back') ||
-    pathname.startsWith('/year/unwrapped')
-  )
-}
-
 const SIDEBAR_STORAGE_KEY = 'kiaros-desktop-sidebar-collapsed'
 
 function ChromeMark({ collapsed = false }: { collapsed?: boolean }) {
@@ -263,7 +252,6 @@ function ChromeMark({ collapsed = false }: { collapsed?: boolean }) {
           <div
             style={{
               fontFamily: K.fSerif,
-              fontStyle: 'italic',
               fontSize: 24,
               color: K.ink,
               lineHeight: 1,
@@ -274,9 +262,9 @@ function ChromeMark({ collapsed = false }: { collapsed?: boolean }) {
           <div
             style={{
               fontFamily: K.fMono,
-              fontSize: 10.5,
-              letterSpacing: '0.24em',
-              textTransform: 'uppercase',
+              fontWeight: 600,
+              fontSize: 12.5,
+              letterSpacing: '0.01em',
               marginTop: 4,
             }}
           >
@@ -363,36 +351,45 @@ function NavRow({
             title={collapsed ? n.label : undefined}
             aria-current={pathname === n.href ? 'page' : undefined}
             data-tour={`nav-${n.key}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: collapsed ? 0 : 12,
-              padding: collapsed
-                ? '10px 6px'
-                : collapsibleKey
-                  ? '10px 56px 10px 12px'
-                  : '10px 12px',
-              borderRadius: 10,
-              border: `1px solid ${isActive ? `${n.tone}66` : 'transparent'}`,
-              background: isActive ? `linear-gradient(to right, ${n.tone}1a, transparent)` : 'transparent',
-              justifyContent: collapsed ? 'center' : 'flex-start',
-              textDecoration: 'none',
-              transition: 'background 200ms ease, border-color 200ms ease',
-            }}
+            data-active={isActive ? 'true' : undefined}
+            className="kiaros-nav-top"
+            style={
+              {
+                '--nav-bg': isActive
+                  ? `linear-gradient(to right, ${n.tone}33, ${n.tone}0a)`
+                  : `linear-gradient(to right, ${n.tone}17, transparent 85%)`,
+                '--nav-bg-hover': `linear-gradient(to right, ${n.tone}2e, ${n.tone}08)`,
+                '--nav-border': isActive ? `${n.tone}b3` : `${n.tone}40`,
+                '--nav-border-hover': `${n.tone}99`,
+                '--nav-glow': isActive ? `0 0 18px ${n.tone}33` : 'none',
+                '--nav-glow-hover': `0 0 14px ${n.tone}2b`,
+                display: 'flex',
+                alignItems: 'center',
+                gap: collapsed ? 0 : 12,
+                padding: collapsed
+                  ? '10px 6px'
+                  : collapsibleKey
+                    ? '10px 56px 10px 12px'
+                    : '10px 12px',
+                borderRadius: 10,
+                justifyContent: collapsed ? 'center' : 'flex-start',
+                textDecoration: 'none',
+              } as CSSProperties
+            }
           >
             <div
               style={{
                 width: 30,
                 height: 30,
                 borderRadius: '50%',
-                border: `1px solid ${isActive ? n.tone : K.line}`,
+                border: `1px solid ${n.tone}${isActive ? '' : 'b3'}`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: isActive ? n.tone : K.inkDim,
+                color: n.tone,
                 fontFamily: K.fSerif,
                 fontSize: 16,
-                background: K.bg,
+                background: isActive ? `${n.tone}2e` : `${n.tone}1a`,
                 flexShrink: 0,
               }}
             >
@@ -404,8 +401,8 @@ function NavRow({
                   style={{
                     fontFamily: K.fBody,
                     fontSize: 18,
-                    fontWeight: 500,
-                    color: isActive ? K.ink : K.inkDim,
+                    fontWeight: isActive ? 600 : 500,
+                    color: K.ink,
                   }}
                 >
                   {n.label}
@@ -413,8 +410,9 @@ function NavRow({
                 <div
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 10.5,
-                    letterSpacing: '0.08em',
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 11.5,
+                    letterSpacing: '0.01em',
                     color: K.inkDim,
                     marginTop: 2,
                   }}
@@ -446,7 +444,7 @@ function NavRow({
                 border: 'none',
                 borderRadius: 8,
                 background: 'transparent',
-                color: isActive ? n.tone : K.inkDim,
+                color: n.tone,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -521,8 +519,9 @@ function NavRow({
                     <span
                       style={{
                         fontFamily: K.fMono,
-                        fontSize: 10,
-                        letterSpacing: '0.08em',
+                        fontVariantNumeric: 'tabular-nums',
+                        fontSize: 11,
+                        letterSpacing: '0.01em',
                         color: K.inkDim,
                       }}
                     >
@@ -540,6 +539,60 @@ function NavRow({
   )
 }
 
+type Crossing = { planYear: number; pending: boolean }
+
+/**
+ * The way into /threshold from every page while the member is invited, so a
+ * missed pop-up never depends on visiting Today. Leaves once they've crossed.
+ */
+function CrossingLink({
+  crossing,
+  collapsed,
+  pathname,
+  onNavigate,
+}: {
+  crossing: Crossing
+  collapsed: boolean
+  pathname: string
+  onNavigate?: () => void
+}) {
+  const label = `Cross into ${crossing.planYear}`
+  const active = pathname.startsWith('/threshold')
+  return (
+    <Link
+      href="/threshold"
+      onClick={onNavigate}
+      title={collapsed ? label : undefined}
+      aria-label={collapsed ? label : undefined}
+      aria-current={active ? 'page' : undefined}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: collapsed ? 'center' : 'flex-start',
+        gap: 10,
+        minHeight: 44,
+        padding: collapsed ? 0 : '8px 12px',
+        borderRadius: 10,
+        border: `1px solid ${K.borderStrong}`,
+        background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
+        color: K.ink,
+        textDecoration: 'none',
+        flexShrink: 0,
+      }}
+    >
+      <Sunrise size={16} aria-hidden="true" style={{ color: K.inkDim, flexShrink: 0 }} />
+      {!collapsed ? (
+        <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <span style={{ fontSize: 14 }}>{label}</span>
+          <span style={{ fontSize: 12, color: K.inkDim }}>
+            {crossing.pending ? 'look back, then build the year' : 'look back, set new intentions'}
+          </span>
+        </span>
+      ) : null}
+    </Link>
+  )
+}
+
 function SidebarBody({
   navItems,
   pathname,
@@ -553,6 +606,7 @@ function SidebarBody({
   showPatternDiscovery,
   patternScope,
   initialPatternIds,
+  crossing,
 }: {
   navItems: typeof NAV
   pathname: string
@@ -566,6 +620,7 @@ function SidebarBody({
   showPatternDiscovery: boolean
   patternScope: string
   initialPatternIds: string[]
+  crossing: Crossing | null
 }) {
   const footerMenuAnchorRef = useRef<HTMLDivElement>(null)
 
@@ -611,9 +666,9 @@ function SidebarBody({
               background: 'transparent',
               color: K.inkDim,
               fontFamily: K.fMono,
-              fontSize: 11,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
+              fontWeight: 600,
+              fontSize: 13,
+              letterSpacing: '0.01em',
               cursor: 'pointer',
             }}
           >
@@ -630,6 +685,10 @@ function SidebarBody({
             patternScope={patternScope}
             initialPatternIds={initialPatternIds}
           />
+        ) : null}
+
+        {crossing ? (
+          <CrossingLink crossing={crossing} collapsed={collapsed} pathname={pathname} onNavigate={onNavigate} />
         ) : null}
 
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: collapsed ? 0 : 2 }}>
@@ -688,10 +747,10 @@ function SidebarBody({
                 <div
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 13,
+                    fontWeight: 600,
+                    fontSize: 15,
                     color: K.inkDim,
-                    letterSpacing: '0.16em',
-                    textTransform: 'uppercase',
+                    letterSpacing: '0.01em',
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -773,10 +832,10 @@ function SidebarBody({
                 <div
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 13,
+                    fontWeight: 600,
+                    fontSize: 15,
                     color: K.inkDim,
-                    letterSpacing: '0.16em',
-                    textTransform: 'uppercase',
+                    letterSpacing: '0.01em',
                   }}
                 >
                   Your chart
@@ -815,9 +874,9 @@ function SidebarBody({
                   padding: collapsed ? 0 : '0 8px',
                   justifyContent: 'center',
                   fontFamily: K.fMono,
-                  fontSize: 12,
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
+                  fontWeight: 600,
+                  fontSize: 14,
+                  letterSpacing: '0.01em',
                   color: K.inkDim,
                 }}
               >
@@ -843,6 +902,7 @@ export function AlmanacSidebar({
   showPatternDiscovery = false,
   patternScope = '',
   initialPatternIds = [],
+  crossing = null,
 }: {
   hasOracleAccess: boolean
   calendarDayEnabled?: boolean
@@ -852,6 +912,8 @@ export function AlmanacSidebar({
   showPatternDiscovery?: boolean
   patternScope?: string
   initialPatternIds?: string[]
+  /** Set while the member is invited to cross into the new planner year. */
+  crossing?: Crossing | null
 }) {
   const goalsIaOn =
     goalsIaEnabled || iaGoalsFlagEnabled(process.env.NEXT_PUBLIC_IA_GOALS)
@@ -914,6 +976,7 @@ export function AlmanacSidebar({
           showPatternDiscovery={showPatternDiscovery}
           patternScope={patternScope}
           initialPatternIds={initialPatternIds}
+          crossing={crossing}
         />
       </aside>
 
@@ -995,6 +1058,7 @@ export function AlmanacSidebar({
               showPatternDiscovery={showPatternDiscovery}
               patternScope={patternScope}
               initialPatternIds={initialPatternIds}
+              crossing={crossing}
             />
           </div>
         </div>

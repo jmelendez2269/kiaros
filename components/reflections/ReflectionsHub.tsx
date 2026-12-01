@@ -7,23 +7,29 @@ import { reflectionShareCard } from '@/lib/reflections/share-card'
 import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
 import { PageHints } from '@/components/tour/PageHints'
 import { REFLECTIONS_SEEN_EVENT } from '@/lib/reflections/notification'
-import { SkyReadingView } from '@/components/reflections/SkyReading'
+import { journalPromptHref, SkyReadingView } from '@/components/reflections/SkyReading'
 import { UnwrappedStory } from '@/components/reflections/UnwrappedStory'
 import { buildStoryFrames } from '@/lib/reflections/story'
 import { LookBackPreview } from '@/components/period-review/LookBackPreview'
 import type { PeriodReviewSourceChips } from '@/lib/period-review/report-schema'
+import { AsideLines, BrightStar, SkyHeader, Stars } from '@/components/insights/HomeParts'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 type State = { settings: Preferences; reports: SavedReport[]; feedback: Feedback[]; intentions: Intention[]; consentV2Enabled: boolean; includedEntriesCount: number; memberSince?: string | null }
 type Passage = { text: string; sources: string[] }
 type Payload = Record<string, unknown>
 type CardState = 'ready' | 'empty' | 'stale' | 'failed' | 'generating' | 'available' | 'open' | 'future'
 type PeriodCard = { key: string; label: string; year: number; index: number; start: string; end: string; state: CardState; report?: SavedReport }
-const inputClass = 'w-full rounded-lg border border-white/20 bg-transparent p-3 text-bone focus:outline-none focus:ring-2 focus:ring-amber-200/60'
-const buttonClass = 'rounded-lg border border-white/20 px-4 py-2 text-sm transition hover:bg-white/10 disabled:cursor-wait disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4'
+const inputClass = 'w-full rounded-lg border border-white/20 bg-transparent p-3 text-bone focus:outline-none focus:ring-2 focus:ring-leather-300/60'
+const buttonClass = 'ih-cta rounded-full border border-leather-300/40 bg-leather-400/10 px-4 py-2 text-sm transition hover:bg-leather-400/20 disabled:cursor-wait disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4'
 const pillClass = 'rounded-full border border-white/15 px-3 py-1 text-xs transition hover:bg-white/10 disabled:cursor-wait disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
-const linkButtonClass = 'text-sm underline underline-offset-4 hover:text-amber-100 disabled:opacity-50'
+const linkButtonClass = 'text-sm underline underline-offset-4 hover:text-leather-200 disabled:opacity-50'
 const monthName = (i: number, style: 'long' | 'short' = 'long') => new Intl.DateTimeFormat('en-US', { month: style, timeZone: 'UTC' }).format(new Date(Date.UTC(2026, i - 1, 1)))
 const dayLabel = (iso: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'))
 function lastDay(end: string) { const d = new Date(end + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) }
+const KIND_LABEL: Record<PeriodKind, string> = { week: 'Weekly', month: 'Monthly', quarter: 'Quarterly', year: 'Yearly' }
 const CARD_COPY: Record<CardState, string> = {
   ready: 'Ready to read', empty: 'Not much recorded', stale: 'New entries · refresh', failed: 'Couldn’t finish · try again',
   generating: 'Being prepared…', available: 'Ready to prepare', open: '', future: 'Not yet',
@@ -209,17 +215,16 @@ export function ReflectionsHub({
   const content = report?.content
   const quarterlyReviewHref = journalIaEmbed ? '/journal/look-back?view=quarter' : '/year?view=review'
   const reflectionsHomeHref = journalIaEmbed ? '/journal/look-back' : '/reflections'
-  const explainer = <p className={(journalIaEmbed ? 'shell-prose text-sm ' : '') + 'leading-relaxed text-bone-muted'}>
+  const readyCount = cards.filter(c => c.state === 'ready').length
+  const toPrepare = cards.filter(c => c.state === 'available').length
+  const explainer = <span className={(journalIaEmbed ? 'shell-prose block text-sm ' : '') + 'leading-relaxed text-bone-muted'}>
     Every look back starts with the sky you moved through, read against your own chart. Kairos weaves in the journal entries and conversations you’ve chosen to include, along with the plans and sessions you finished and your check-ins. A stretch with nothing recorded is still read. Your Quarterly Review is different: that’s the one you write yourself.{' '}
-    <Link href={quarterlyReviewHref} className="whitespace-nowrap text-bone underline underline-offset-4">Write your Quarterly Review</Link>
-  </p>
-  return <div className={journalIaEmbed ? 'space-y-8 text-bone' : 'mx-auto max-w-5xl space-y-8 px-5 py-10 text-bone sm:px-8'}>
+    <Link href={quarterlyReviewHref} className="whitespace-nowrap text-leather-200 underline underline-offset-4">Write your Quarterly Review</Link>
+  </span>
+  return <div className={journalIaEmbed ? 'rf-hub space-y-8 text-bone' : 'rf-hub ih-page mx-auto max-w-5xl space-y-8 px-5 py-10 text-bone sm:px-8'}>
     {!journalIaEmbed ? (
-      <header className="max-w-2xl space-y-3">
-        <p className="text-xs uppercase tracking-[.24em] text-amber-200/70">Your lived year</p>
-        <h1 className="font-display text-4xl sm:text-5xl">{kind === 'year' ? 'Yearly Unwrapped' : 'A little space to look back'}</h1>
-        {explainer}
-      </header>
+      <SkyHeader kicker="Your lived year" title={kind === 'year' ? 'Yearly Unwrapped' : 'A little space to look back'} lede={explainer}
+        aside={data ? <><BrightStar size={56} /><AsideLines top={readyCount ? `${readyCount} ready to read` : toPrepare ? `${KIND_LABEL[kind]} reflections` : 'All caught up'} bottom={toPrepare ? `${toPrepare} ready to prepare` : `${KIND_LABEL[kind]} reflections`} /></> : undefined} />
     ) : (
       <header className="max-w-2xl space-y-2">
         <h2 className="font-display text-[1.4rem] text-bone">{kind === 'year' ? 'Yearly Unwrapped' : 'A little space to look back'}</h2>
@@ -229,9 +234,9 @@ export function ReflectionsHub({
     <PageHints page="reflections" />
     {showEmptyState && <ConsentEmptyState variant="reflections" />}
     {!journalIaEmbed ? (
-      <nav aria-label="Reflection periods" className="flex flex-wrap gap-2">
+      <nav aria-label="Reflection periods" className="inline-flex flex-wrap gap-1 rounded-2xl border border-white/10 bg-white/[.03] p-1 sm:rounded-full">
         {(['week', 'month', 'quarter', 'year'] as const).map(k => <button key={k} type="button" aria-pressed={kind === k} onClick={() => changeKind(k)}
-          className={buttonClass + (kind === k ? ' bg-amber-100/10 text-amber-100' : '')}>{k === 'week' ? 'Weekly' : k === 'month' ? 'Monthly' : k === 'quarter' ? 'Quarterly' : 'Yearly Unwrapped'}</button>)}
+          className={'rounded-full px-4 py-1.5 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ' + (kind === k ? 'bg-leather-400/15 text-bone ring-1 ring-leather-300/50' : 'text-bone-muted hover:text-bone')}>{k === 'week' ? 'Weekly' : k === 'month' ? 'Monthly' : k === 'quarter' ? 'Quarterly' : 'Yearly Unwrapped'}</button>)}
       </nav>
     ) : null}
     {loading && <p role="status">Gathering your reflections…</p>}
@@ -250,20 +255,21 @@ export function ReflectionsHub({
           <button type="button" aria-label="Next year" className={pillClass} disabled={year >= thisYear} onClick={() => changeYear(year + 1)}>→</button>
         </div>}
         <ul className={'grid gap-3 ' + (kind === 'week' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : kind === 'month' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : kind === 'quarter' ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3')}>
-          {cards.map(card => {
+          {cards.map((card, i) => {
             const selected = focusCard ? focusCard.key === card.key : !!report && report.period_start === card.start
             const preparing = busy && pendingStart === card.start
             const readable = card.state === 'ready' || (card.state === 'empty' && !!card.report?.analysis?.sky)
             const status = preparing ? 'Preparing…' : card.state === 'empty' && readable ? 'Ready to read · from the sky' : card.state === 'available' && data.settings.automatic ? 'On its way · or prepare now' : card.state === 'open' ? `Closes ${dayLabel(lastDay(card.end))}` : CARD_COPY[card.state]
             const clickable = !!card.report || card.state === 'available'
-            const tone = readable ? 'border-amber-200/40 bg-amber-100/[.06]' : card.state === 'available' ? 'border-white/25' : clickable ? 'border-white/15' : 'border-white/10 opacity-50'
-            return <li key={card.key}>
+            const tone = readable ? 'rf-readable border-leather-300/40 bg-leather-400/[.07]' : card.state === 'available' ? 'border-leather-300/25 bg-white/[.02]' : clickable ? 'border-white/15 bg-white/[.02]' : 'border-dashed border-white/10 opacity-50'
+            const dot = readable ? 'rf-dot bg-leather-300' : card.state === 'available' ? 'border border-leather-300/70' : card.state === 'open' ? 'border border-dashed border-white/40' : 'bg-white/20'
+            return <li key={card.key} className="ih-item" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>
               <button type="button" disabled={!clickable || busy} aria-current={selected ? 'true' : undefined}
                 aria-label={`${kind === 'week' ? periodLabel({ kind, start: card.start, end: card.end, timezone: activeTimezone }) : kind === 'month' ? `${card.label} ${card.year}` : kind === 'quarter' ? `${card.label} ${card.year}` : `${card.label} Unwrapped`}: ${status}`}
                 onClick={() => openCard(card)}
-                className={`flex h-full w-full flex-col items-start gap-1 rounded-xl border p-4 text-left transition enabled:hover:bg-white/[.06] disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${tone} ${selected ? 'ring-2 ring-amber-200/60' : ''}`}>
-                <span className="font-display text-lg">{card.label}</span>
-                <span className={'text-xs ' + (readable ? 'text-amber-100/90' : 'text-bone-muted')}>{status}</span>
+                className={`rf-card flex h-full w-full flex-col items-start gap-1.5 rounded-xl border p-4 text-left transition enabled:hover:bg-white/[.06] disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${tone} ${selected ? 'rf-selected ring-2 ring-leather-300/60' : ''}`}>
+                <span className="flex w-full items-center justify-between gap-2"><span className="font-display text-lg">{card.label}</span><span aria-hidden className={`inline-block h-2 w-2 flex-none rounded-full ${dot}`} /></span>
+                <span className={'text-xs ' + (readable ? 'text-leather-200' : 'text-bone-muted')}>{status}</span>
               </button>
             </li>
           })}
@@ -285,20 +291,24 @@ export function ReflectionsHub({
       </section>
       {focusCard && (() => {
         const label = periodLabel({ kind, start: focusCard.start, end: focusCard.end, timezone: activeTimezone })
-        return <section aria-label={`Prepare ${label}`} className="space-y-5 rounded-2xl border border-white/15 bg-white/[.025] p-6 sm:p-9">
-          <header><p className="text-xs uppercase tracking-widest text-amber-200/70">Ready to prepare</p><h2 className="mt-2 font-display text-3xl">{label}</h2>
-            <p className="mt-3 text-bone-muted">This {unit} has ended. Kairos can read the sky you moved through and bring in whatever you chose to share from it.</p></header>
-          {preview ? <LookBackPreview chips={preview} periodNoun={kind} /> : null}
-          <button type="button" disabled={busy} className={buttonClass} onClick={() => prepare({ kind, ...focusCard })}>{busy && pendingStart === focusCard.start ? 'Preparing your reflection…' : `Reflect on ${label}`}</button>
+        return <section aria-label={`Prepare ${label}`} className="ih-card relative space-y-5 overflow-hidden rounded-2xl border border-leather-300/25 p-6 sm:p-9"
+          style={{ background: `radial-gradient(70% 90% at 100% 0%, ${ACCENT.base}1a, transparent 60%), radial-gradient(60% 70% at 0% 100%, ${ACCENT.deeper}14, transparent 70%), rgba(255,255,255,.02)`, ['--ih-glow' as string]: `${ACCENT.base}55` }}>
+          <header className="relative flex flex-wrap items-start justify-between gap-4"><div><p className="text-[0.8125rem] text-leather-200 font-semibold">Ready to prepare</p><h2 className="mt-2 font-display text-3xl">{label}</h2>
+            <p className="mt-3 text-bone-muted">This {unit} has ended. Kairos can read the sky you moved through and bring in whatever you chose to share from it.</p></div><BrightStar size={52} /></header>
+          {preview ? <div className="relative"><LookBackPreview chips={preview} periodNoun={kind} /></div> : null}
+          <button type="button" disabled={busy} className={buttonClass + ' relative'} onClick={() => prepare({ kind, ...focusCard })}>{busy && pendingStart === focusCard.start ? 'Preparing your reflection…' : `Reflect on ${label}`}</button>
+          <Stars seed={83} count={22} />
+          <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${ACCENT.base}88, transparent)` }} />
         </section>
       })()}
-      {!report && !focusCard && <div className="rounded-xl border border-dashed border-white/20 p-8"><h2 className="font-display text-2xl">Your story has room here.</h2><p className="mt-3 text-bone-muted">{cards.some(c => c.state === 'available') ? `Choose a ${unit} marked “Ready to prepare” above.` : `Once your first ${unit} as a member has ended, it will be ready here.`} We’ll read the sky you moved through and bring in whatever you chose to share.</p></div>}
+      {!report && !focusCard && <div className="ih-card relative flex items-start gap-5 overflow-hidden rounded-2xl border border-dashed border-leather-300/25 p-8" style={{ background: `radial-gradient(60% 90% at 0% 0%, ${ACCENT.base}10, transparent 65%)` }}><Stars seed={89} count={16} /><BrightStar size={44} /><div className="relative"><h2 className="font-display text-2xl">Your story has room here.</h2><p className="mt-3 text-bone-muted">{cards.some(c => c.state === 'available') ? `Choose a ${unit} marked “Ready to prepare” above.` : `Once your first ${unit} as a member has ended, it will be ready here.`} We’ll read the sky you moved through and bring in whatever you chose to share.</p></div></div>}
       {report && content && kind === 'year' && <UnwrappedStory frames={buildStoryFrames(content, report.analysis, report.sources)}
         title={`${report.period_start.slice(0, 4)}, unwrapped`}
         lede={`Written for you from the ${report.analysis?.observedDays ?? 0} days you recorded and the conversations you chose to include. Start with the story, or skip to the full report.`}
         reportAnchor="unwrapped-report" onShare={openShare} />}
-      {report && <article id={kind === 'year' ? 'unwrapped-report' : undefined} className="scroll-mt-6 space-y-7 rounded-2xl border border-white/15 bg-white/[.025] p-6 sm:p-9" aria-label={title}>
-        <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-widest text-amber-200/70">{kind === 'year' ? 'The full report' : report.status === 'empty' && sky ? 'A look back, read from the sky' : 'A reflection, in perspective'}</p><h2 className="mt-2 font-display text-3xl">{title}</h2>
+      {report && <article key={report.id} id={kind === 'year' ? 'unwrapped-report' : undefined} className="ih-card relative scroll-mt-6 space-y-7 overflow-hidden rounded-2xl border border-leather-300/20 p-6 sm:p-9" aria-label={title}
+        style={{ background: `radial-gradient(80% 50% at 100% 0%, ${ACCENT.base}16, transparent 60%), radial-gradient(60% 40% at 0% 100%, ${ACCENT.deeper}10, transparent 70%), rgba(255,255,255,.02)`, ['--ih-glow' as string]: `${ACCENT.base}44` }}>
+        <header className="relative flex flex-wrap items-start justify-between gap-4"><div><p className="text-[0.8125rem] text-leather-200 font-semibold">{kind === 'year' ? 'The full report' : report.status === 'empty' && sky ? 'A look back, read from the sky' : 'A reflection, in perspective'}</p><h2 className="mt-2 font-display text-3xl">{title}</h2>
           {report.analysis && <p className="mt-3 text-sm text-bone-muted">{report.analysis.observedDays === 0 && sky
             ? `Nothing of yours is on record for these ${report.analysis.totalDays} days, so this reads the sky and your chart.`
             : `Based on ${report.analysis.observedDays} recorded days across ${report.analysis.totalDays} calendar days. Unrecorded days are unknown.`}</p>}
@@ -306,7 +316,7 @@ export function ReflectionsHub({
           </div>
           {kind === 'year' && content ? <button type="button" className={buttonClass} onClick={openShare}>Download a share card</button> : null}
         </header>
-        {report.status === 'empty' && sky && <SkyReadingView reading={sky} unit={kind} quiet />}
+        {report.status === 'empty' && sky && <div className="rf-body relative"><SkyReadingView reading={sky} unit={kind} quiet /></div>}
         {report.status === 'empty' && !sky && <div className="space-y-3"><p>Nothing of yours is on record for this {unit}, and its sky has not been read yet.</p>
           <div className="flex flex-wrap items-center gap-4"><button type="button" disabled={busy} className={buttonClass} onClick={() => {
             const m = Number(report.period_start.slice(5,7)), w = weekOf(report.period_start)
@@ -318,7 +328,7 @@ export function ReflectionsHub({
             const month = Number(report.period_start.slice(5,7))
             prepare({ kind: report.kind, year: Number(report.period_start.slice(0,4)), index: report.kind === 'month' ? month : report.kind === 'quarter' ? Math.ceil(month/3) : 1, start: report.period_start })
           }}>Refresh reflection</button></div>}
-        {content && <div className={kind === 'year' ? 'grid gap-10 lg:grid-cols-[190px_minmax(0,1fr)]' : 'space-y-7'}>
+        {content && <div className={'rf-body relative ' + (kind === 'year' ? 'grid gap-10 lg:grid-cols-[190px_minmax(0,1fr)]' : 'space-y-7')}>
           {kind === 'year' ? <nav aria-label="Report sections" className="hidden lg:block"><ol className="sticky top-6 space-y-1 border-l border-white/10 pl-4 text-sm" style={{ listStyle: 'none' }}>
             {[['opening', 'Opening', true], ['chapters', 'Chapters of your year', !!report.analysis], ['moments', 'Moments that mattered', content.moments.length > 0], ['sky', 'The sky you moved through', !!sky], ['rhythms', 'Rhythms and rest', !!content.rhythms],
               ['showed-up', 'What showed up', content.observations.length > 0], ['turning', 'Turning points', !!content.turningPoints], ['discoveries', 'Connections', !!content.discoveries],
@@ -327,42 +337,43 @@ export function ReflectionsHub({
           </ol></nav> : null}
           <div className={kind === 'year' ? 'max-w-[700px] space-y-10' : 'space-y-7'}>
           <section id="reflection-opening" className="scroll-mt-6">{kind === 'year'
-            ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-2xl italic leading-relaxed">{content.opening.text}</p><EvidenceView ids={content.opening.sources} report={report} /></div>
+            ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-2xl leading-relaxed">{content.opening.text}</p><EvidenceView ids={content.opening.sources} report={report} /></div>
             : <PassageView passage={content.opening} report={report} />}</section>
-          {kind === 'year' && report.analysis ? <section id="reflection-chapters" className="scroll-mt-6 space-y-4"><h3 className="font-display text-2xl">Chapters of your year</h3>
+          {kind === 'year' && report.analysis ? <section id="reflection-chapters" className="scroll-mt-6 space-y-4"><h3 className="rf-h font-display text-2xl">Chapters of your year</h3>
             <p className="text-sm text-bone-muted">Recorded days show the shape of what you shared, not a score for your year.</p>
             <ChapterBars months={report.analysis.months} />
           </section> : null}
-          {!!content.moments.length && <section id="reflection-moments" className="scroll-mt-6 space-y-4"><h3 className="font-display text-2xl">Moments that mattered</h3>{content.moments.map((p,i) => <PassageView key={i} passage={p} report={report} />)}</section>}
+          {!!content.moments.length && <section id="reflection-moments" className="scroll-mt-6 space-y-4"><h3 className="rf-h font-display text-2xl">Moments that mattered</h3>{content.moments.map((p,i) => <PassageView key={i} passage={p} report={report} />)}</section>}
           {sky && <SkyReadingView reading={sky} unit={kind} quiet={false} />}
-          {content.rhythms && <section id="reflection-rhythms" className="scroll-mt-6 space-y-3"><h3 className="font-display text-2xl">Rhythms and rest</h3><PassageView passage={content.rhythms} report={report} /></section>}
-          {!!content.observations.length && <section id="reflection-showed-up" className="scroll-mt-6 space-y-5"><h3 className="font-display text-2xl">What showed up</h3>{content.observations.map(o => <div key={o.key} className="space-y-3 border-l border-amber-200/30 pl-4">
-            <p className="text-xs uppercase tracking-widest text-bone-muted">{o.kind.replace(/_/g,' ')}</p><PassageView passage={{ text: o.text, sources: [...new Set([...o.sources, ...o.contradictingSources])] }} report={report} />
+          {content.rhythms && <section id="reflection-rhythms" className="scroll-mt-6 space-y-3"><h3 className="rf-h font-display text-2xl">Rhythms and rest</h3><PassageView passage={content.rhythms} report={report} /></section>}
+          {!!content.observations.length && <section id="reflection-showed-up" className="scroll-mt-6 space-y-5"><h3 className="rf-h font-display text-2xl">What showed up</h3>{content.observations.map(o => <div key={o.key} className="space-y-3 border-l-2 border-leather-300/40 pl-4">
+            <p className="text-[0.8125rem] text-bone-muted font-semibold">{o.kind.replace(/_/g,' ')}</p><PassageView passage={{ text: o.text, sources: [...new Set([...o.sources, ...o.contradictingSources])] }} report={report} />
             <ObservationFeedback claim={o.key} existing={data.feedback.find(f => f.report_id === report.id && f.claim_key === o.key)} busy={busy}
               onSave={(verdict, note) => action({ action: 'feedback', report_id: report.id, claim_key: o.key, verdict, note },
                 verdict === 'confirmed' ? 'Thank you. That’s noted.' : 'Your perspective is saved. Refresh the reflection to include it.')} />
           </div>)}</section>}
-          {content.turningPoints && <section id="reflection-turning" className="scroll-mt-6 space-y-3"><h3 className="font-display text-2xl">Turning points</h3><PassageView passage={content.turningPoints} report={report} /></section>}
-          {content.discoveries && <section id="reflection-discoveries" className="scroll-mt-6 space-y-3"><h3 className="font-display text-2xl">Connections and discoveries</h3><PassageView passage={content.discoveries} report={report} /></section>}
-          {content.goalThread && data.settings.include_goals && <aside className="space-y-3 rounded-xl bg-amber-100/[.04] p-4"><h3 className="text-sm text-amber-100/80">A thread to something you care about</h3><PassageView passage={content.goalThread} report={report} /></aside>}
-          <section id="reflection-next" className="scroll-mt-6 space-y-4"><h3 className="font-display text-2xl">A little direction for what comes next</h3><PassageView passage={content.lookingAhead.focus} report={report} />
+          {content.turningPoints && <section id="reflection-turning" className="scroll-mt-6 space-y-3"><h3 className="rf-h font-display text-2xl">Turning points</h3><PassageView passage={content.turningPoints} report={report} /></section>}
+          {content.discoveries && <section id="reflection-discoveries" className="scroll-mt-6 space-y-3"><h3 className="rf-h font-display text-2xl">Connections and discoveries</h3><PassageView passage={content.discoveries} report={report} /></section>}
+          {content.goalThread && data.settings.include_goals && <aside className="space-y-3 rounded-xl border border-leather-300/20 bg-leather-400/[.05] p-4"><h3 className="text-sm text-leather-200">A thread to something you care about</h3><PassageView passage={content.goalThread} report={report} /></aside>}
+          <section id="reflection-next" className="scroll-mt-6 space-y-4"><h3 className="rf-h font-display text-2xl">A little direction for what comes next</h3><PassageView passage={content.lookingAhead.focus} report={report} />
             {!!content.lookingAhead.experiments.length && <p className="text-sm text-bone-muted">Small things you could try. Carry forward any that feel right, and you can note how they went later.</p>}
             {content.lookingAhead.experiments.map((p,i) => <ExperimentCard key={i} passage={p} report={report} busy={busy}
               carried={data.intentions.some(item => item.report_id === report.id && item.suggestion_index === i)}
               onCarry={text => action({ action: 'intention', report_id: report.id, suggestion_index: i, text }, 'Your intention is saved. You can note how it goes below.')} />)}
           </section>
           {content.letter && <section id="reflection-letter" className={kind === 'year' ? 'scroll-mt-6 space-y-4 rounded-[18px] border border-white/15 p-7 sm:p-9' : 'space-y-3 border-t border-white/10 pt-6'}
-            style={kind === 'year' ? { background: 'linear-gradient(170deg,#21243a,#11131e)' } : undefined}>
-            {kind === 'year' ? <p className="text-sm tracking-wide text-violet-300/90">A letter to carry with you</p> : <h3 className="font-display text-2xl">A letter to carry with you</h3>}
-            {kind === 'year' ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-xl italic leading-relaxed">{content.letter.text}</p><EvidenceView ids={content.letter.sources} report={report} /></div> : <PassageView passage={content.letter} report={report} />}
+            style={kind === 'year' ? { background: `radial-gradient(80% 90% at 100% 0%, ${ACCENT.base}1a, transparent 60%), linear-gradient(170deg,#21243a,#11131e)` } : undefined}>
+            {kind === 'year' ? <p className="text-sm tracking-wide text-leather-200">A letter to carry with you</p> : <h3 className="rf-h font-display text-2xl">A letter to carry with you</h3>}
+            {kind === 'year' ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-xl leading-relaxed">{content.letter.text}</p><EvidenceView ids={content.letter.sources} report={report} /></div> : <PassageView passage={content.letter} report={report} />}
           </section>}
           {kind === 'year' && <section id="reflection-share" className="scroll-mt-6 space-y-4">
             <Link href={reflectionsHomeHref} className="inline-block underline underline-offset-4">Visit your monthly and quarterly reflections</Link>
             <button type="button" className={buttonClass + ' ml-3'} onClick={() => { setShareText(''); setShareOpen(!shareOpen) }}>Choose a moment to share</button>
-            {shareOpen && <div className="space-y-3 rounded-xl border border-white/15 p-5"><p>Only the text you choose below goes into your downloaded card. Review it before sharing.</p><label className="block space-y-2"><span>Card text</span><textarea value={shareText} onChange={e => setShareText(e.target.value)} maxLength={450} rows={5} className={inputClass} placeholder="A moment or lesson you want to share…" /></label><p className="text-sm text-bone-muted">Card heading: {title}</p><blockquote className="border-l border-amber-200/30 pl-4">{shareText || 'Your chosen words will appear here.'}</blockquote><button type="button" disabled={!shareText.trim()} className={buttonClass} onClick={downloadCard}>Download private preview card</button></div>}
+            {shareOpen && <div className="space-y-3 rounded-xl border border-white/15 p-5"><p>Only the text you choose below goes into your downloaded card. Review it before sharing.</p><label className="block space-y-2"><span>Card text</span><textarea value={shareText} onChange={e => setShareText(e.target.value)} maxLength={450} rows={5} className={inputClass} placeholder="A moment or lesson you want to share…" /></label><p className="text-sm text-bone-muted">Card heading: {title}</p><blockquote className="border-l-2 border-leather-300/40 pl-4">{shareText || 'Your chosen words will appear here.'}</blockquote><button type="button" disabled={!shareText.trim()} className={buttonClass} onClick={downloadCard}>Download private preview card</button></div>}
           </section>}
           </div>
         </div>}
+        <Stars seed={97} count={26} />
       </article>}
       {!!data.intentions.length && <section className="space-y-4"><h2 className="font-display text-2xl">What you’re carrying forward</h2><p className="text-bone-muted">A place to notice what helped, what changed, or what you chose to let go.</p>
         <ul className="space-y-3">{data.intentions.map(item => <IntentionItem key={item.id} item={item} busy={busy}
@@ -388,10 +399,11 @@ function ObservationFeedback({ claim, existing, busy, onSave }: { claim: string;
 }
 function ExperimentCard({ passage, report, carried, busy, onCarry }: { passage: Passage; report: SavedReport; carried: boolean; busy: boolean; onCarry: (text: string) => Promise<boolean> }) {
   const [editing, setEditing] = useState(false)
-  return <div className="space-y-3 rounded-xl border border-white/10 p-4">
+  return <div className="space-y-3 rounded-xl border border-white/10 bg-white/[.02] p-4" style={{ boxShadow: carried ? `inset 0 0 0 1px ${ACCENT.base}44` : undefined }}>
     <p className="leading-7">{passage.text}</p>
     <EvidenceView ids={passage.sources} report={report} />
-    {carried ? <p className="text-sm text-emerald-100/80">You’re carrying this forward. It’s waiting for you below.</p>
+    {carried ? <p className="text-sm text-emerald-100/80">You’re carrying this forward. It’s waiting for you below.{' '}
+        <Link href={journalPromptHref(`Carrying forward: ${passage.text} How is it going?`)} className="whitespace-nowrap text-leather-200 underline underline-offset-4">Write about how it’s going →</Link></p>
       : editing ? <form className="space-y-3" onSubmit={e => { e.preventDefault(); void onCarry(String(new FormData(e.currentTarget).get('text') ?? '')) }}>
           <label className="block space-y-2"><span className="text-sm">In your own words</span><textarea name="text" defaultValue={passage.text} required maxLength={1000} rows={3} className={inputClass} /></label>
           <div className="flex flex-wrap gap-3"><button disabled={busy} className={buttonClass}>Carry this forward</button><button type="button" className={buttonClass} onClick={() => setEditing(false)}>Cancel</button></div>
@@ -401,10 +413,13 @@ function ExperimentCard({ passage, report, carried, busy, onCarry }: { passage: 
 }
 function IntentionItem({ item, busy, onSave }: { item: Intention; busy: boolean; onSave: (text: string, outcome: string) => Promise<boolean> }) {
   const [editing, setEditing] = useState(false)
-  if (!editing) return <li className="space-y-2 rounded-xl border border-white/15 p-5">
+  if (!editing) return <li className="ih-item space-y-2 rounded-xl border border-white/10 border-l-2 border-l-leather-300/50 bg-white/[.02] p-5">
     <p className="leading-7">{item.text}</p>
     {item.outcome ? <p className="whitespace-pre-line text-sm text-bone-muted"><span className="text-bone">What you noticed:</span> {item.outcome}</p> : null}
-    <button type="button" className={linkButtonClass} onClick={() => setEditing(true)}>{item.outcome ? 'Edit' : 'Add how it went'}</button>
+    <div className="flex flex-wrap items-center gap-4">
+      <button type="button" className={linkButtonClass} onClick={() => setEditing(true)}>{item.outcome ? 'Edit' : 'Add how it went'}</button>
+      <Link href={journalPromptHref(`Carrying forward: ${item.text} How is it going?`)} className="text-sm text-leather-200 underline underline-offset-4">Write about it in your journal →</Link>
+    </div>
   </li>
   return <li><form className="space-y-3 rounded-xl border border-white/15 p-5" onSubmit={e => { e.preventDefault(); const form = new FormData(e.currentTarget); void onSave(String(form.get('text') ?? ''), String(form.get('outcome') ?? '')).then(ok => { if (ok) setEditing(false) }) }}>
     <label className="block space-y-2"><span className="text-sm">Your intention</span><textarea name="text" defaultValue={item.text} maxLength={1000} required rows={2} className={inputClass} /></label>
@@ -416,10 +431,10 @@ const CHAPTER_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 
 function ChapterBars({ months }: { months: { month: string; days: number }[] }) {
   const most = Math.max(1, ...months.map(m => m.days))
   return <ol className="grid h-40 grid-cols-12 items-end gap-1.5" style={{ listStyle: 'none', padding: 0, margin: 0 }} aria-label="Days recorded each month">
-    {months.map(m => <li key={m.month} className="flex h-full flex-col items-center justify-end gap-1.5" title={`${m.days} days`}>
+    {months.map((m, i) => <li key={m.month} className="flex h-full flex-col items-center justify-end gap-1.5" title={`${m.days} days`}>
       <span className="text-[11px] text-bone-muted">{m.days}</span>
-      <b className="block w-full rounded-t-md" style={{ height: `${Math.max(4, (m.days / most) * 100)}%`, background: 'linear-gradient(to top,#5a3eba,#a98aef)', opacity: m.days ? 1 : 0.25 }} />
-      <span className="text-[10px] uppercase tracking-wider text-bone-muted">{CHAPTER_MONTHS[Number(m.month.slice(5, 7)) - 1] ?? m.month}</span>
+      <b className="rf-grow block w-full rounded-t-md" style={{ height: `${Math.max(4, (m.days / most) * 100)}%`, background: `linear-gradient(to top,${ACCENT.deeper},${ACCENT.base})`, boxShadow: m.days ? `0 0 12px ${ACCENT.base}44` : 'none', opacity: m.days ? 1 : 0.25, animationDelay: `${(i * 0.05).toFixed(2)}s` }} />
+      <span className="text-xs text-bone-muted font-semibold">{CHAPTER_MONTHS[Number(m.month.slice(5, 7)) - 1] ?? m.month}</span>
     </li>)}
   </ol>
 }

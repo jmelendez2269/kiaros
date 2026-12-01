@@ -25,7 +25,14 @@ describe('recent entry rows', () => {
       title: 'Renewal terms',
       excerpt: entry.body,
       consent: 'In Insights',
+      context: null,
+      mood: null,
     })
+  })
+  it('names the area and week it was written for, and the day\'s mood', () => {
+    const row = recentEntryRow({ ...entry, transit_context: { area: 'Career', week: 12, moon: {} }, mood_tag: 'tender' })
+    assert.equal(row.context, 'Career · week 12')
+    assert.equal(row.mood, 'tender')
   })
   it('names an untitled entry and leaves out a sky that was never stored', () => {
     const row = recentEntryRow({ ...entry, title: '  ', lunar_phase: null, lunar_sign: null })

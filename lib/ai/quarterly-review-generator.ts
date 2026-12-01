@@ -14,6 +14,7 @@ import { generateText } from 'ai'
 import { anthropic } from '@ai-sdk/anthropic'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { countByArea } from '@/lib/journal/entry-context'
 import { isJournalConsentV2Enabled } from '@/lib/feature-flags'
 import {
   assembleQuarterlyReviewSystemPrompt,
@@ -98,6 +99,7 @@ export async function loadQuarterlyReviewPromptBundle(
     areaGoalsActiveRes,
     areaGoalsCompletedRes,
     goalLinkedTasksRes,
+    areaJournalRes,
   ] = await Promise.all([
     admin
       .from('user_profiles')
@@ -168,6 +170,15 @@ export async function loadQuarterlyReviewPromptBundle(
       .not('completed_at', 'is', null)
       .gte('item_date', start)
       .lte('item_date', end),
+    // Which life areas the member wrote for: the composer keeps the area's name in transit_context.
+    admin
+      .from('journal_entries')
+      .select('transit_context')
+      .eq('user_id', userProfileId)
+      .eq('include_in_insights', true)
+      .not('transit_context->>area', 'is', null)
+      .gte('entry_date', start)
+      .lte('entry_date', end),
   ])
 
   if (!profileRes.data) {
@@ -195,6 +206,7 @@ export async function loadQuarterlyReviewPromptBundle(
     area_goals_active: areaGoalsActiveRes.count ?? 0,
     area_goals_completed_this_quarter: areaGoalsCompletedRes.count ?? 0,
     goal_linked_tasks_completed: goalLinkedTasksRes.count ?? 0,
+    journal_entries_by_area: countByArea((areaJournalRes.data ?? []).map((row) => row.transit_context)),
   }
 
   const priorQuarter: PriorQuarterContext | null = isFormQuarterlyReviewRow(priorReviewRes.data)

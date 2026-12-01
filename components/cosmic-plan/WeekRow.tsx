@@ -101,7 +101,7 @@ export function WeekRow({ week, tone }: WeekRowProps) {
               ))}
             </div>
             {energy && (
-              <p className="mt-3 text-[0.7rem] uppercase tracking-[0.18em] text-bone-muted/55">
+              <p className="mt-3 text-[0.8rem] text-bone-muted/55 font-semibold">
                 Energy · <span className="text-bone-muted/80">{energy.label}</span>
               </p>
             )}

@@ -13,7 +13,7 @@ import {
 import { buildAnchorNarrativeFacts } from "../anchor-print/production.ts";
 
 export const ANCHOR_NARRATIVE_MODEL = "claude-sonnet-4-6" as const;
-export const ANCHOR_NARRATIVE_PROMPT_VERSION = "natal-report.production.v1" as const;
+export const ANCHOR_NARRATIVE_PROMPT_VERSION = "natal-report.production.v2" as const;
 
 const SectionSchema = z.object({
   id: z.enum(ANCHOR_REPORT_SECTION_IDS),
@@ -25,13 +25,25 @@ const SectionSchema = z.object({
   sourceFactIds: z.array(z.string().min(1)).min(1),
 });
 
-const NarrativeDraftSchema = z.object({
+type SectionDraft = z.infer<typeof SectionSchema>;
+
+const FrameSchema = z.object({
   openingLetter: z.array(z.string().min(220).max(1_200)).length(2),
-  sections: z.array(SectionSchema).length(ANCHOR_REPORT_SECTION_IDS.length),
   reflectionPrompts: z.array(z.string().min(30).max(260)).length(8),
 });
 
-type NarrativeDraft = z.infer<typeof NarrativeDraftSchema>;
+// The full report is ~50k characters. Written in one call it takes 3-4 minutes,
+// and one retry pushes the request past the route's 300s limit (a platform 504).
+// Chapters are written in parallel batches instead, and only a failed batch retries.
+const SECTION_BATCHES: readonly (readonly AnchorReportSectionId[])[] = [
+  ["chart_signature", "identity_and_vitality", "emotional_world", "rising_and_chart_ruler"],
+  ["mind_and_communication", "love_and_values", "desire_and_action"],
+  ["growth_and_opportunity", "responsibility_and_maturity", "generational_currents", "major_aspects"],
+  ["relationship_patterns", "work_and_calling", "integration_and_practice"],
+];
+
+const CALL_TIMEOUT_MS = 120_000;
+const MAX_ATTEMPTS = 2;
 
 function narrowToTuple2(arr: string[]): readonly [string, string] {
   if (arr.length !== 2) throw new AnchorPrintContractError(`Expected 2 elements, got ${arr.length}`);
@@ -77,37 +89,88 @@ SAFETY
 Do not predict events or timing. Do not guarantee love, wealth, career, healing, pregnancy, health, legal, or spiritual outcomes. Do not diagnose mental health, attachment style, trauma, illness, or personality disorders. Do not claim access to family history or private experiences. Never tell the reader to surrender authority to astrology.
 
 DEPTH AND SHAPE
-Return exactly fourteen sections, one for every required id. Each section has a concise eyebrow, an inviting title, a specific summary, exactly two developed paragraphs, exactly three practical anchors, and grounded citations. Each paragraph must materially interpret this chart; avoid repetition across chapters. Return exactly two opening-letter paragraphs and eight substantive reflection questions.
+The report has fourteen chapters plus an opening letter and reflection questions. Each request asks for only part of it; return exactly the parts requested. Each section has a concise eyebrow, an inviting title, a specific summary, exactly two developed paragraphs, exactly three practical anchors, and grounded citations. Each paragraph must materially interpret this chart. Other chapters are written separately, so keep every chapter on its own subject and do not repeat material that belongs to another chapter.
 
 STYLE
 Plain prose only inside fields. No markdown, headings, bullets, zodiac glyphs, or emoji. Do not mention the prompt, model, AI, tokens, source facts, validation, or generation process.`;
 
-function buildPrompt(calculation: AnchorCalculation, timeUnknown: boolean, correction: string): string {
-  const facts = buildAnchorNarrativeFacts(calculation, timeUnknown);
+function factLines(calculation: AnchorCalculation, timeUnknown: boolean): string[] {
   return [
     `BIRTH-TIME STATUS: ${timeUnknown ? "unknown" : "known"}`,
     "",
     "CHART FACTS — the only factual claims you may use:",
-    ...facts.map((fact) => `- [${fact.id}] ${fact.statement}`),
+    ...buildAnchorNarrativeFacts(calculation, timeUnknown).map((fact) => `- [${fact.id}] ${fact.statement}`),
     "",
-    "REQUIRED CHAPTERS:",
+    "FULL CHAPTER PLAN (for context; other chapters are written separately):",
     ...ANCHOR_REPORT_SECTION_IDS.map((id) => `- ${id}: ${SECTION_BRIEF[id]}`),
     "",
+  ];
+}
+
+function buildSectionPrompt(
+  calculation: AnchorCalculation,
+  timeUnknown: boolean,
+  ids: readonly AnchorReportSectionId[],
+  correction: string,
+): string {
+  return [
+    ...factLines(calculation, timeUnknown),
+    `WRITE ONLY THESE ${ids.length} CHAPTERS, in this order, one section per id:`,
+    ...ids.map((id) => `- ${id}`),
+    correction,
+  ].join("\n");
+}
+
+function buildFramePrompt(calculation: AnchorCalculation, timeUnknown: boolean, correction: string): string {
+  return [
+    ...factLines(calculation, timeUnknown),
+    "WRITE ONLY the opening letter (exactly two paragraphs) and the eight reflection prompts.",
     "The opening letter should explain how to read the report with curiosity and agency, then identify the chart's central tensions using supplied facts.",
     "Reflection prompts must arise from the supplied chart and invite observation or practice rather than prediction.",
     correction,
   ].join("\n");
 }
 
-function orderAndValidateDraft(
-  draft: NarrativeDraft,
-  calculation: AnchorCalculation,
-  timeUnknown: boolean,
-): readonly AnchorNarrativeSection[] {
-  const facts = buildAnchorNarrativeFacts(calculation, timeUnknown);
-  const allowedFacts = new Set(facts.map((fact) => fact.id));
+function describeError(error: unknown): string {
+  if (NoObjectGeneratedError.isInstance(error)) return "The model response did not match the required report structure.";
+  if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+    return "The model took too long to respond.";
+  }
+  return error instanceof Error ? error.message : "The report could not be validated.";
+}
+
+interface Usage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+async function withRetry<T>(
+  label: string,
+  run: (correction: string) => Promise<{ value: T; usage: Usage }>,
+): Promise<{ value: T; usage: Usage }> {
+  let correction = "";
+  let lastError = "The model did not return a valid report.";
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+    try {
+      return await run(correction);
+    } catch (error) {
+      lastError = describeError(error);
+      correction = `\nYour prior attempt was rejected: ${lastError}\nReturn a corrected complete response.`;
+    }
+  }
+  throw new AnchorPrintContractError(`Personalized narrative generation failed closed (${label}): ${lastError}`);
+}
+
+function validateBatch(
+  sections: readonly SectionDraft[],
+  ids: readonly AnchorReportSectionId[],
+  allowedFacts: ReadonlySet<string>,
+): AnchorNarrativeSection[] {
   const byId = new Map<AnchorReportSectionId, AnchorNarrativeSection>();
-  for (const section of draft.sections) {
+  for (const section of sections) {
+    if (!ids.includes(section.id)) {
+      throw new AnchorPrintContractError(`returned a chapter that was not requested: ${section.id}`);
+    }
     if (byId.has(section.id)) {
       throw new AnchorPrintContractError(`duplicate narrative section: ${section.id}`);
     }
@@ -116,56 +179,74 @@ function orderAndValidateDraft(
         throw new AnchorPrintContractError(`${section.id} cites unavailable fact: ${factId}`);
       }
     }
-    const narrowedSection: AnchorNarrativeSection = {
+    byId.set(section.id, {
       ...section,
       paragraphs: narrowToTuple2(section.paragraphs),
       keyPoints: narrowToTuple3(section.keyPoints),
-    };
-    byId.set(section.id, narrowedSection);
+    });
   }
-  return ANCHOR_REPORT_SECTION_IDS.map((id) => {
+  return ids.map((id) => {
     const section = byId.get(id);
     if (!section) throw new AnchorPrintContractError(`missing narrative section: ${id}`);
     return section;
   });
 }
 
+function usageOf(usage: { inputTokens?: number; outputTokens?: number }): Usage {
+  return { inputTokens: usage.inputTokens ?? 0, outputTokens: usage.outputTokens ?? 0 };
+}
+
 export async function generateProductionAnchorNarrative(
   calculation: AnchorCalculation,
   timeUnknown: boolean,
 ): Promise<AnchorNarrative> {
-  let correction = "";
-  let lastError = "The model did not return a valid report.";
+  const allowedFacts = new Set(buildAnchorNarrativeFacts(calculation, timeUnknown).map((fact) => fact.id));
 
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    try {
+  const framePromise = withRetry("opening letter", async (correction) => {
+    const response = await generateObject({
+      model: anthropic(ANCHOR_NARRATIVE_MODEL),
+      schema: FrameSchema,
+      system: SYSTEM,
+      prompt: buildFramePrompt(calculation, timeUnknown, correction),
+      maxOutputTokens: 4_000,
+      maxRetries: 1,
+      abortSignal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+    });
+    return { value: response.object, usage: usageOf(response.usage) };
+  });
+
+  const batchPromises = SECTION_BATCHES.map((ids) =>
+    withRetry(ids.join(", "), async (correction) => {
       const response = await generateObject({
         model: anthropic(ANCHOR_NARRATIVE_MODEL),
-        schema: NarrativeDraftSchema,
+        schema: z.object({ sections: z.array(SectionSchema).length(ids.length) }),
         system: SYSTEM,
-        prompt: buildPrompt(calculation, timeUnknown, correction),
+        prompt: buildSectionPrompt(calculation, timeUnknown, ids, correction),
+        maxOutputTokens: 8_000,
+        maxRetries: 1,
+        abortSignal: AbortSignal.timeout(CALL_TIMEOUT_MS),
       });
-      const sections = orderAndValidateDraft(response.object, calculation, timeUnknown);
-      const inputTokens = response.usage.inputTokens ?? 0;
-      const outputTokens = response.usage.outputTokens ?? 0;
-      return {
-        generationMethod: "ai_assisted_human_reviewed",
-        model: ANCHOR_NARRATIVE_MODEL,
-        promptVersion: ANCHOR_NARRATIVE_PROMPT_VERSION,
-        tokenUsage: { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens },
-        openingLetter: narrowToTuple2(response.object.openingLetter),
-        sections,
-        reflectionPrompts: narrowToTuple8(response.object.reflectionPrompts),
-      };
-    } catch (error) {
-      lastError = NoObjectGeneratedError.isInstance(error)
-        ? "The model response did not match the required report structure."
-        : error instanceof Error
-          ? error.message
-          : "The report could not be validated.";
-      correction = `\nYour prior attempt was rejected: ${lastError}\nReturn a corrected complete report. Do not omit any chapter.`;
-    }
-  }
+      return { value: validateBatch(response.object.sections, ids, allowedFacts), usage: usageOf(response.usage) };
+    }),
+  );
 
-  throw new AnchorPrintContractError(`Personalized narrative generation failed closed: ${lastError}`);
+  const [frame, ...batches] = await Promise.all([framePromise, ...batchPromises]);
+  const byId = new Map(batches.flatMap((batch) => batch.value).map((section) => [section.id, section]));
+  const sections = ANCHOR_REPORT_SECTION_IDS.map((id) => {
+    const section = byId.get(id);
+    if (!section) throw new AnchorPrintContractError(`missing narrative section: ${id}`);
+    return section;
+  });
+  const inputTokens = [frame, ...batches].reduce((sum, part) => sum + part.usage.inputTokens, 0);
+  const outputTokens = [frame, ...batches].reduce((sum, part) => sum + part.usage.outputTokens, 0);
+
+  return {
+    generationMethod: "ai_assisted_human_reviewed",
+    model: ANCHOR_NARRATIVE_MODEL,
+    promptVersion: ANCHOR_NARRATIVE_PROMPT_VERSION,
+    tokenUsage: { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens },
+    openingLetter: narrowToTuple2(frame.value.openingLetter),
+    sections,
+    reflectionPrompts: narrowToTuple8(frame.value.reflectionPrompts),
+  };
 }

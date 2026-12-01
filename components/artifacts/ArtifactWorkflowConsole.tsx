@@ -223,7 +223,7 @@ export function ArtifactWorkflowConsole({
       <header className="shell-panel overflow-hidden p-6 md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl">
-            <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-violet-200">
+            <div className="mb-4 flex items-center gap-2 text-[0.8125rem] font-semibold text-violet-200">
               <FlaskConical aria-hidden size={16} />
               {experimentalToolsEnabled ? "Development fixture workflow" : "Founder fulfillment workspace"}
             </div>
@@ -302,11 +302,7 @@ export function ArtifactWorkflowConsole({
                 return (
                   <button
                     aria-pressed={active}
-                    className={`w-full rounded-[1rem] border p-4 text-left transition-colors ${
-                      active
-                        ? "border-violet-400/40 bg-violet-500/10"
-                        : "border-border/70 bg-stone-950/30 hover:bg-muted/60"
-                    }`}
+                    className={`w-full rounded-[1rem] border p-4 text-left transition-colors ${ active ? "border-violet-400/40 bg-violet-500/10" : "border-border/70 bg-stone-950/30 hover:bg-muted/60" }`}
                     key={order.orderId}
                     onClick={() => {
                       setSelectedId(order.orderId);
@@ -347,7 +343,7 @@ export function ArtifactWorkflowConsole({
                   <h2 className="mt-3 text-2xl font-semibold text-bone">
                     {selected.displayName ?? "Anchor Print"}
                   </h2>
-                  <p className="mt-2 break-all font-mono text-xs leading-5 text-bone-muted">
+                  <p className="mt-2 break-all font-mono text-xs leading-5 text-bone-muted tabular-nums">
                     {selected.fulfillmentUnitKey}
                   </p>
                 </div>
@@ -365,7 +361,7 @@ export function ArtifactWorkflowConsole({
                   ["Evidence", `${selected.eventCount} audit events`],
                 ].map(([label, value]) => (
                   <div className="rounded-[1rem] border border-border/70 bg-stone-950/30 p-4" key={label}>
-                    <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-bone-muted">{label}</dt>
+                    <dt className="text-[0.8125rem] font-semibold text-bone-muted">{label}</dt>
                     <dd className="mt-2 break-words text-sm leading-6 text-bone">{value}</dd>
                   </div>
                 ))}

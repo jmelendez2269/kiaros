@@ -29,6 +29,10 @@ import { computeTransitWindows } from '@/lib/planetary/transit-windows'
 import type { EnergyWindow } from '@/lib/planetary/energy-windows'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 type View = 'year' | 'month' | 'week' | 'review'
 
@@ -110,7 +114,7 @@ const MOON_PHASE_LABEL: Record<MoonPhase, string> = {
 }
 
 function moonPhaseTone(phase: MoonPhase): string {
-  return phase === 'new' || phase === 'full' ? K.copper : K.sage
+  return phase === 'new' || phase === 'full' ? ACCENT.base : K.sage
 }
 
 function eventsForMonth(monthBlueprint: MonthBlueprint | undefined, year: number, month: number): DayEvent[] {
@@ -679,14 +683,14 @@ function quarterStatus(
 function statusLabel(status: QuarterStatus): { label: string; tone: string } {
   switch (status) {
     case 'completed':
-      return { label: 'COMPLETED', tone: K.sage }
+      return { label: 'Completed', tone: K.sage }
     case 'draft':
-      return { label: 'DRAFT', tone: K.copperHi }
+      return { label: 'Draft', tone: ACCENT.hi }
     case 'future':
-      return { label: 'FUTURE QUARTER', tone: K.inkDim }
+      return { label: 'Future quarter', tone: K.inkDim }
     case 'not-started':
     default:
-      return { label: 'NOT STARTED', tone: K.inkDim }
+      return { label: 'Not started', tone: K.inkDim }
   }
 }
 
@@ -798,7 +802,6 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
             <div
               style={{
                 fontFamily: K.fSerif,
-                fontStyle: 'italic',
                 fontSize: 32,
                 color: K.ink,
                 lineHeight: 1.1,
@@ -825,17 +828,17 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
           <div style={{ textAlign: 'right' }}>
             <div
               style={{
-                fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.18em',
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
+                letterSpacing: '0.01em',
                 color: selectedStatusMeta.tone,
               }}
             >
               {selectedStatusMeta.label}
             </div>
             {completedDateLabel ? (
-              <div style={{ fontFamily: K.fMono, fontSize: 9.5, color: K.inkDim, marginTop: 4, letterSpacing: '0.14em' }}>
-                {completedDateLabel.toUpperCase()}
+              <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10.5, color: K.inkDim, marginTop: 4, letterSpacing: '0.01em' }}>
+                {completedDateLabel}
               </div>
             ) : null}
           </div>
@@ -851,7 +854,7 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
               justifyContent: 'space-between',
               gap: 12,
               padding: '10px 14px',
-              border: `1px solid ${K.copper}55`,
+              border: `1px solid ${ACCENT.base}55`,
               borderRadius: 10,
               background: K.bg2,
               textDecoration: 'none',
@@ -860,10 +863,10 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
               <span
                 style={{
-                  fontFamily: K.fMono,
-                  fontSize: 10,
-                  letterSpacing: '0.16em',
-                  color: K.copperHi,
+                  fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+                  fontSize: 11,
+                  letterSpacing: '0.01em',
+                  color: ACCENT.hi,
                 }}
               >
                 Q{backfillQuarter} · {QUARTER_MONTHS[backfillQuarter]}
@@ -874,13 +877,13 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
             </div>
             <span
               style={{
-                fontFamily: K.fMono,
-                fontSize: 10,
-                letterSpacing: '0.16em',
-                color: K.copperHi,
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
+                fontSize: 11,
+                letterSpacing: '0.01em',
+                color: ACCENT.hi,
               }}
             >
-              OPEN →
+              Open →
             </span>
           </Link>
         ) : null}
@@ -900,7 +903,7 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
                   flex: 1,
                   padding: '12px 14px',
                   background: active ? K.bg2 : 'transparent',
-                  border: `1px solid ${active ? K.copper : K.line}`,
+                  border: `1px solid ${active ? ACCENT.base : K.line}`,
                   borderRadius: 10,
                   textDecoration: 'none',
                   display: 'flex',
@@ -908,10 +911,10 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
                   gap: 4,
                 }}
               >
-                <div style={{ fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.16em', color: active ? K.copperHi : K.inkDim }}>
+                <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, letterSpacing: '0.01em', color: active ? ACCENT.hi : K.inkDim }}>
                   Q{q} · {QUARTER_MONTHS[q]}
                 </div>
-                <div style={{ fontFamily: K.fMono, fontSize: 9, letterSpacing: '0.14em', color: meta.tone }}>
+                <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 10, letterSpacing: '0.01em', color: meta.tone }}>
                   {meta.label}
                 </div>
               </Link>
@@ -951,8 +954,8 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
                 {quarterBlueprint.intention ? (
                   <div>
-                    <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.16em', color: K.copperHi, marginBottom: 4 }}>
-                      INTENTION
+                    <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: ACCENT.hi, marginBottom: 4 }}>
+                      Intention
                     </div>
                     <div style={{ fontFamily: K.fBody, fontSize: 13, color: K.ink, lineHeight: 1.55 }}>
                       {quarterBlueprint.intention}
@@ -961,8 +964,8 @@ async function QuarterReviewView({ searchParams }: { searchParams: SearchParams 
                 ) : null}
                 {quarterBlueprint.cosmicHighlights.length > 0 ? (
                   <div>
-                    <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.16em', color: K.copperHi, marginBottom: 6 }}>
-                      KEY TRANSITS
+                    <div style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 11, letterSpacing: '0.01em', color: ACCENT.hi, marginBottom: 6 }}>
+                      Key transits
                     </div>
                     <ul style={{ margin: 0, padding: '0 0 0 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {quarterBlueprint.cosmicHighlights.map((h, i) => (

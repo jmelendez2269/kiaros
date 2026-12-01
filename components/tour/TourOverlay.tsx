@@ -184,12 +184,12 @@ export function TourOverlay() {
         }}
       >
         {/* Step counter */}
-        <div style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.22em', textTransform: 'uppercase', color: K.copper, marginBottom: 10 }}>
+        <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.copper, marginBottom: 10 }}>
           {tourState.step + 1} / {TOUR_STEPS.length}
         </div>
 
         {/* Title */}
-        <div style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 23, color: K.ink, lineHeight: 1.15, marginBottom: 10 }}>
+        <div style={{ fontFamily: K.fSerif, fontSize: 23, color: K.ink, lineHeight: 1.15, marginBottom: 10 }}>
           {currentStep.title}
         </div>
 
@@ -260,9 +260,9 @@ export function TourOverlay() {
             width: '100%',
             textAlign: 'center',
             fontFamily: K.fMono,
-            fontSize: 10.5,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            fontWeight: 600,
+            fontSize: 12.5,
+            letterSpacing: '0.01em',
             color: K.inkDim,
             background: 'none',
             border: 'none',

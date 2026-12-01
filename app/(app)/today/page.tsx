@@ -4,7 +4,7 @@ import { createAdminSupabase } from '@/lib/supabase/admin'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { getTodayContext } from '@/lib/today/get-today-context'
 import { getShapeOfToday } from '@/lib/today/shape-of-today'
 import { SkyBanner } from '@/components/today/SkyBanner'
@@ -49,6 +49,9 @@ import { SeasonBand } from '@/components/look-ahead/SeasonBand'
 import { loadLookAheadBand } from '@/lib/look-ahead/load'
 import { turnsHeadline } from '@/lib/sky-cycles/turns'
 import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodReviewAutoOpenManager'
+import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
+import { loadThresholdInvitation } from '@/lib/threshold/load'
+import { invitationPhase, todayInNewYork } from '@/lib/threshold/state'
 import { isCalendarDayEnabled } from '@/lib/feature-flags'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import type { YearEphemeris } from '@/types/blueprint'
@@ -197,6 +200,14 @@ export default async function TodayPage({
   ) ?? null
   const calendarDayEnabled = isCalendarDayEnabled()
 
+  const thresholdInvite = await loadThresholdInvitation(supabaseUserId)
+  const thresholdPhase = thresholdInvite
+    ? invitationPhase(thresholdInvite.planYear, todayInNewYork())
+    : 'closing'
+  const periodReviewAutoOpen = periodReviewPublicFlagEnabled() ? (
+    <PeriodReviewAutoOpenManager todayDate={todayDate} allowTestParams={mockAllowed} />
+  ) : null
+
   const moonDayPhase = getMoonDayPhaseForLocalDate(todayDate, timeZone)
   const moonDayNudge = moonDayPhase
     ? {
@@ -208,7 +219,7 @@ export default async function TodayPage({
 
   return (
     <div
-      className="grid gap-5 p-4 sm:p-6 md:p-7"
+      className="td-page grid gap-5 p-4 sm:p-6 md:p-7"
       style={{
         fontFamily: K.fBody,
         color: K.ink,
@@ -226,9 +237,19 @@ export default async function TodayPage({
 
       {/* Look backs show only for a few days after a period closes, so they lead while they are here. */}
       <PeriodReviewTodayCards todayDate={todayDate} />
-      {periodReviewPublicFlagEnabled() ? (
-        <PeriodReviewAutoOpenManager todayDate={todayDate} allowTestParams={mockAllowed} />
-      ) : null}
+      {thresholdInvite ? (
+        <YearThresholdInvitation
+          planYear={thresholdInvite.planYear}
+          priorYear={thresholdInvite.priorYear}
+          pending={thresholdInvite.pending}
+          phase={thresholdPhase}
+          storageKey={`kairos:threshold-invite:${supabaseUserId}:${thresholdInvite.planYear}${thresholdPhase === 'open' ? ':open' : ''}`}
+        >
+          {periodReviewAutoOpen}
+        </YearThresholdInvitation>
+      ) : (
+        periodReviewAutoOpen
+      )}
 
       <PageHints page="today" />
 
@@ -241,7 +262,7 @@ export default async function TodayPage({
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Left column — stacks naturally, no row-height coupling to SkyNow */}
-        <div className="flex flex-col gap-4 min-w-0">
+        <div className="td-col flex flex-col gap-4 min-w-0">
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
           <TodayIntention result={intention} />
           <Frame tone="umber" padding={18}>
@@ -249,7 +270,7 @@ export default async function TodayPage({
           </Frame>
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Kicker color={K.copper}>Today&rsquo;s plan</Kicker>
+              <Kicker color={FEATURE_TONE.today}>Today&rsquo;s plan</Kicker>
               <PlanImportModal />
             </div>
             <div style={{ marginTop: 12 }}>
@@ -273,17 +294,16 @@ export default async function TodayPage({
         </div>
 
         {/* Right column */}
-        <div className="flex flex-col gap-4 min-w-0">
+        <div className="td-col td-col-right flex flex-col gap-4 min-w-0">
           {skyNow.status === 'ok' ? (
             <SkyNow data={skyNow.data} />
           ) : (
             <Frame tone="cocoa" padding={20} stars>
-              <Kicker color={K.copper}>Sky now</Kicker>
+              <Kicker color={FEATURE_TONE.today}>Sky now</Kicker>
               <p
                 style={{
                   marginTop: 10,
                   fontFamily: K.fSerif,
-                  fontStyle: 'italic',
                   fontSize: 16,
                   color: K.inkDim,
                   lineHeight: 1.5,
@@ -295,7 +315,7 @@ export default async function TodayPage({
             </Frame>
           )}
           <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} />
-          <Frame tone="umber" padding={20}>
+          <Frame tone="umber" padding={20} feature="year">
             <WeekRibbon week={context.week} />
           </Frame>
           <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
@@ -307,7 +327,7 @@ export default async function TodayPage({
       <DeeperToday defaultOpen={deeperOpenByDefault}>
         <div className="grid gap-5">
           {blueprintLoaded ? (
-            <Frame tone="umber" padding={20}>
+            <Frame tone="umber" padding={20} feature="year">
               <WeekArc
                 weeks={blueprintLoaded.blueprint.weeks}
                 currentWeekNumber={context.meta.isoWeek}
@@ -320,8 +340,8 @@ export default async function TodayPage({
           {jupiterSeason.status === 'ok' ? <JupiterSeason data={jupiterSeason} /> : null}
 
           {blueprintLoaded && yearEphemeris ? (
-            <Frame tone="umber" padding={20}>
-              <Kicker color={K.copper}>The year at a glance</Kicker>
+            <Frame tone="umber" padding={20} feature="year">
+              <Kicker color={FEATURE_TONE.year}>The year at a glance</Kicker>
               <div style={{ marginTop: 12 }}>
                 <YearChartShell yearEphemeris={yearEphemeris} weeks={blueprintLoaded.blueprint.weeks} />
               </div>

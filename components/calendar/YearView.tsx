@@ -109,7 +109,7 @@ export function YearView({ yearEphemeris, weeks, onMonthClick, onDayClick }: Yea
   return (
     <div className="shell-panel overflow-hidden">
       <div className="grid grid-cols-[72px_minmax(0,1fr)] border-b border-border/75 bg-stone-950/55 sm:grid-cols-[92px_minmax(0,1fr)]">
-        <div className="flex items-center border-r border-border/70 px-2 py-3 text-[0.58rem] font-semibold uppercase tracking-[0.18em] text-almanac-ink-dim sm:px-3">
+        <div className="flex items-center border-r border-border/70 px-2 py-3 text-[0.75rem] font-semibold text-almanac-ink-dim sm:px-3">
           Layer
         </div>
         <div className="grid grid-cols-12">
@@ -118,7 +118,7 @@ export function YearView({ yearEphemeris, weeks, onMonthClick, onDayClick }: Yea
               key={name}
               type="button"
               onClick={() => onMonthClick(index + 1)}
-              className="min-w-0 border-l border-border/45 px-0.5 py-3 text-center text-[0.58rem] font-semibold uppercase tracking-[0.12em] text-almanac-ink-dim transition-colors first:border-l-0 hover:bg-leather-500/10 hover:text-leather-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-leather-400/40 sm:text-[0.66rem]"
+              className="min-w-0 border-l border-border/45 px-0.5 py-3 text-center text-[0.75rem] font-semibold text-almanac-ink-dim transition-colors first:border-l-0 hover:bg-leather-500/10 hover:text-leather-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-leather-400/40 sm:text-[0.66rem]"
               title={name}
             >
               {name.slice(0, 3)}
@@ -191,7 +191,7 @@ function TimelineRow({
   return (
     <div className="grid min-h-[48px] grid-cols-[72px_minmax(0,1fr)] border-b border-border/55 last:border-b-0 sm:grid-cols-[92px_minmax(0,1fr)]">
       <div className="flex items-center gap-2 border-r border-border/65 bg-stone-950/35 px-2 sm:px-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-stone-900/75 text-[0.58rem] font-semibold uppercase text-bone-muted sm:h-8 sm:w-8">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-stone-900/75 text-[0.75rem] font-semibold text-bone-muted sm:h-8 sm:w-8">
           {abbreviation}
         </span>
         <span className="hidden truncate text-[0.74rem] font-medium text-bone-muted sm:block">
@@ -237,7 +237,7 @@ function SunSegment({ range, year }: { range: SunRange; year: number }) {
       style={rangeStyle(range.startDate, range.endDate, year)}
       title={`Sun in ${range.sign}: ${range.startDate} to ${range.endDate}`}
     >
-      <span className="hidden truncate text-[0.52rem] font-semibold uppercase leading-none md:block">
+      <span className="hidden truncate text-[0.75rem] font-semibold leading-none md:block">
         {range.sign.slice(0, 3)}
       </span>
     </span>
@@ -251,7 +251,7 @@ function RetrogradeSegment({ period, year }: { period: RetrogradePeriod; year: n
       style={rangeStyle(period.startDate, period.endDate, year)}
       title={`${period.planet} retrograde: ${period.startDate} to ${period.endDate}`}
     >
-      <span className="absolute -top-3 left-1 hidden text-[0.48rem] font-semibold uppercase leading-none text-plum-300 md:block">
+      <span className="absolute -top-3 left-1 hidden text-[0.75rem] font-semibold leading-none text-plum-300 md:block">
         Rx
       </span>
     </span>

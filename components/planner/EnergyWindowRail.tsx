@@ -51,7 +51,7 @@ export function EnergyWindowRail({ windows, pxPerMinute, totalMinutes }: Props) 
             style={{ top: w.startMinute * pxPerMinute, height }}
             title={`${w.label} · ${formatTime(w.startMinute)}–${formatTime(w.endMinute)}${w.reason ? ` · ${w.reason}` : ''}`}
           >
-            <span className={cn('text-[11px] font-medium uppercase tracking-wider leading-none', accent.text)}>
+            <span className={cn('text-xs font-medium leading-none', accent.text)}>
               {w.label}
             </span>
             {height > 30 && (

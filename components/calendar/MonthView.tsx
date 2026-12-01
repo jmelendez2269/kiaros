@@ -49,7 +49,7 @@ export function MonthView({
         {SHORT_DAY_NAMES.map((d) => (
           <div
             key={d}
-            className="py-2 text-center text-[10px] font-medium uppercase tracking-wider text-bone-muted/45"
+            className="py-2 text-center text-xs font-medium text-bone-muted/45"
           >
             <span className="sm:hidden">{d[0]}</span>
             <span className="hidden sm:inline">{d}</span>

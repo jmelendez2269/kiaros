@@ -3,8 +3,9 @@ import { K } from '@/components/almanac'
 
 const chip = {
   fontFamily: K.fMono,
-  fontSize: 10.5,
-  letterSpacing: '0.05em',
+  fontVariantNumeric: 'tabular-nums',
+  fontSize: 11.5,
+  letterSpacing: '0.01em',
   color: '#C7B3F5',
   border: '1px solid rgba(169,138,239,0.45)',
   borderRadius: 999,
@@ -31,7 +32,7 @@ export function ReturningThreads({ patterns = [], themes = [], onNavigate }: { p
   if (!patterns.length && !themes.length) return null
   return (
     <section aria-label="Threads you have met before" style={{ display: 'grid', gap: 10 }}>
-      <div style={{ fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#A4A3B1' }}>
+      <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: '#A4A3B1' }}>
         Threads you&apos;ve met before
       </div>
       <Row items={patterns} href="/insights/map" label="See in Patterns" onNavigate={onNavigate} />

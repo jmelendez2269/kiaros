@@ -5,16 +5,22 @@ import Link from 'next/link'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { MobileNavOpenProvider } from '@/components/app/MobileNavOpenContext'
 import { AlmanacSidebar } from '@/components/almanac/AlmanacSidebar'
+import { FeatureToneScope } from '@/components/almanac/FeatureToneScope'
+import { featureAccentVars } from '@/components/almanac/feature-tones'
+import type { CSSProperties } from 'react'
 import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
 import { TourOverlay } from '@/components/tour/TourOverlay'
 import { FeedbackButton } from '@/components/feedback/FeedbackButton'
+import { FloatingNoticeStack } from '@/components/overlays/FloatingNotices'
 import { ReflectionNotification } from '@/components/reflections/ReflectionNotification'
 import { PatternDiscoveryNotifier } from '@/components/insights/PatternDiscoveryNotifier'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
 import { shouldRollOver } from '@/lib/commerce/capabilities'
 import { rolloverAction } from '@/lib/season/turn-of-year'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
+import { loadThresholdInvitation } from '@/lib/threshold/load'
+import { inCrossingSeason, shouldSendToThreshold, todayInNewYork } from '@/lib/threshold/state'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
@@ -94,53 +100,58 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     await admin.from('user_profiles').update({ last_seen_at: new Date().toISOString() }).eq('id', profile.id)
   })
 
-  // If the planner year has rolled (Dec 1) and the user has access to the new year,
-  // send them to the year-rollover generation page. The check for an existing
-  // current-year blueprint prevents a redirect loop once the rollover route has
-  // created the blueprint row.
-  const asOf = new Date();
-  const currentPlannerYear = getPlannerYearWithOverride(asOf);
+  // The new planner year (Dec 1) is never built on its own. A member who
+  // wrote it early (November) keeps that Blueprint: only their profile moves
+  // to the new year. Everyone else is invited from Today to cross into it
+  // (/threshold); only once the calendar year itself has turned, with still no
+  // Blueprint for it, are they sent there, since nothing current is left.
+  const asOf = new Date()
+  const plannerYear = getPlannerYearWithOverride(asOf)
+  const todayET = todayInNewYork(asOf)
   const coveredYears = [
     ...access.capabilities.blueprintFullAccessYears,
     ...access.capabilities.blueprintWindowedAccessYears,
-  ];
-  
+  ]
+
   if (
     access.hasPlannerAccess &&
-    shouldRollOver({
-      profilePlanYear: profile?.plan_year ?? null,
-      coveredYears,
-      asOf,
-    })
+    shouldRollOver({ profilePlanYear: profile.plan_year ?? null, coveredYears, asOf })
   ) {
-    // A Blueprint written early (in November) or already under way counts:
-    // the member moves to the new year without generating again.
     const { data: currentYearBlueprint } = await admin
       .from('blueprints')
       .select('id, status')
       .eq('user_id', profile.id)
-      .eq('plan_year', currentPlannerYear)
+      .eq('plan_year', plannerYear)
       .in('status', ['ready', 'generating'])
       .order('version', { ascending: false })
       .limit(1)
       .maybeSingle()
 
     const action = rolloverAction({
-      profilePlanYear: profile?.plan_year ?? null,
+      profilePlanYear: profile.plan_year ?? null,
       coveredYears,
       asOf,
       currentYearBlueprint: currentYearBlueprint ?? null,
     })
-
     if (action === 'advance') {
       const { error: advanceError } = await admin
         .from('user_profiles')
-        .update({ plan_year: currentPlannerYear })
+        .update({ plan_year: plannerYear })
         .eq('id', profile.id)
       if (advanceError) console.error('[layout] Could not move plan_year to the new year:', advanceError.message)
-    } else if (action === 'generate') {
-      redirect('/renewing')
     }
+    // 'generate' no longer sends anyone to /renewing: the threshold below asks first.
+  }
+
+  // Outside Dec 1 - Jan 31 a member with a Blueprint is never invited, so the
+  // lookup is skipped for everyone else. The result also feeds the sidebar's
+  // "Cross into" entry, so the way in is reachable from every page.
+  const thresholdInvite =
+    (profile.plan_year ?? 0) < plannerYear || inCrossingSeason(plannerYear, todayET)
+      ? await loadThresholdInvitation(profile.id)
+      : null
+  if (shouldSendToThreshold(thresholdInvite, todayET)) {
+    redirect('/threshold')
   }
 
   // Expiry banner — only for yearly entitlements (monthly subs are handled by Stripe).
@@ -187,9 +198,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             showPatternDiscovery={showPatternDiscovery}
             patternScope={profile.id}
             initialPatternIds={initialPatternIds}
+            crossing={thresholdInvite ? { planYear: thresholdInvite.planYear, pending: thresholdInvite.pending } : null}
           />
           <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col md:min-h-screen">
-            <main className="w-full min-w-0 flex-1 px-3 pb-8 pt-4 sm:px-4 md:px-7 md:pb-10 md:pt-6 xl:px-10 2xl:px-12">
+            <FeatureToneScope
+              className="w-full min-w-0 flex-1 px-3 pb-8 pt-4 sm:px-4 md:px-7 md:pb-10 md:pt-6 xl:px-10 2xl:px-12"
+              calendarDayEnabled={isCalendarDayEnabled()}
+              goalsIaEnabled={isIaGoalsEnabled()}
+            >
               <div className="mx-auto w-full max-w-[1480px]">
                 {showNoAccessBanner && (
                   <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-amber-500/40 bg-amber-500/10 px-5 py-3.5">
@@ -252,21 +268,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 {!iaOverlaysEnabled ? <ReflectionNotification /> : null}
                 {children}
               </div>
-            </main>
+            </FeatureToneScope>
           </div>
         </div>
-        <StelloquyShell
-          today={new Date().toLocaleDateString('en-US', {
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-          })}
-        />
+        {/* The Stelloquy panel floats over every page in its own blue. */}
+        <div style={{ display: 'contents', ...(featureAccentVars('stelloquy') as CSSProperties) }}>
+          <StelloquyShell
+            today={new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          />
+        </div>
         <TourOverlay />
         {!iaOverlaysEnabled && showPatternDiscovery ? (
           <PatternDiscoveryNotifier scope={profile.id} initialPatternIds={initialPatternIds} />
         ) : null}
         {!iaOverlaysEnabled ? <FeedbackButton /> : null}
+        <FloatingNoticeStack />
       </div>
       </PeriodReviewGate>
       </MobileNavOpenProvider>

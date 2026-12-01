@@ -112,9 +112,7 @@ function renderMarkdown(body: string) {
     nodes.push(
       <Tag
         key={`l-${nodes.length}`}
-        className={`space-y-1.5 pl-5 text-[15px] leading-7 text-bone-muted ${
-          listType === 'ul' ? 'list-disc' : 'list-decimal'
-        }`}
+        className={`space-y-1.5 pl-5 text-[15px] leading-7 text-bone-muted ${ listType === 'ul' ? 'list-disc' : 'list-decimal' }`}
       >
         {listBuffer.map((item, i) => (
           <li key={i}>{renderInline(item)}</li>
@@ -154,7 +152,7 @@ function renderMarkdown(body: string) {
       const level = h[1].length
       const text = h[2]
       const sizeClass =
-        level === 1 ? 'text-xl' : level === 2 ? 'text-lg' : level === 3 ? 'text-base' : 'text-sm uppercase tracking-[0.14em]'
+        level === 1 ? 'text-xl' : level === 2 ? 'text-lg' : level === 3 ? 'text-base' : 'text-sm font-semibold'
       nodes.push(
         <div key={`h-${nodes.length}`} className={`font-semibold text-bone ${sizeClass}`}>
           {renderInline(text)}
@@ -224,7 +222,7 @@ function renderInline(text: string): React.ReactNode {
   apply(/(?<!\*)\*([^*]+)\*(?!\*)/g, 'italic')
 
   return tokens.map((t, i) => {
-    if (t.kind === 'code') return <code key={i} className="rounded bg-stone-900/80 px-1.5 py-0.5 font-mono text-[0.85em] text-bone">{t.value}</code>
+    if (t.kind === 'code') return <code key={i} className="rounded bg-stone-900/80 px-1.5 py-0.5 font-mono text-[0.85em] text-bone tabular-nums">{t.value}</code>
     if (t.kind === 'bold') return <strong key={i} className="font-semibold text-bone">{t.value}</strong>
     if (t.kind === 'italic') return <em key={i} className="italic">{t.value}</em>
     return <span key={i}>{t.value}</span>
@@ -341,7 +339,7 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
       <div className="flex items-center justify-between gap-3">
         <Link
           href={`/curriculum/${plan.id}`}
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-bone-muted hover:text-bone"
+          className="inline-flex items-center gap-1.5 text-[0.8125rem] text-bone-muted hover:text-bone font-semibold"
         >
           <ArrowLeft size={13} />
           {plan.title}
@@ -369,7 +367,7 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
       </div>
 
       <header className="shell-panel px-6 py-6 md:px-8">
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-[0.62rem] font-semibold uppercase tracking-[0.18em] text-bone-muted">
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-[0.75rem] font-semibold text-bone-muted">
           <span className="rounded-full border border-border/60 bg-stone-950/60 px-2.5 py-0.5">
             Week {week.weekNumber}
           </span>
@@ -397,11 +395,7 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
             type="button"
             onClick={() => toggleComplete()}
             disabled={completing}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
-              isComplete
-                ? 'border-moss-500/45 bg-moss-500/15 text-moss-100 hover:bg-moss-500/25'
-                : 'border-moss-500/40 bg-moss-500/20 text-bone hover:bg-moss-500/30'
-            }`}
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${ isComplete ? 'border-moss-500/45 bg-moss-500/15 text-moss-100 hover:bg-moss-500/25' : 'border-moss-500/40 bg-moss-500/20 text-bone hover:bg-moss-500/30' }`}
           >
             {completing ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
             {isComplete ? 'Completed · undo' : 'Mark complete'}
@@ -481,7 +475,7 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
         <section className="rounded-2xl border border-moss-500/35 bg-moss-500/8 px-6 py-5 md:px-8">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="min-w-0">
-              <p className="text-[0.7rem] uppercase tracking-[0.18em] text-moss-200">Next up</p>
+              <p className="text-[0.8rem] text-moss-200 font-semibold">Next up</p>
               <p className="mt-1 text-base font-semibold text-bone">{neighborLabel(plan, next)}</p>
             </div>
             <Link
@@ -495,7 +489,7 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
         </section>
       ) : isComplete && !next ? (
         <section className="rounded-2xl border border-moss-500/35 bg-moss-500/8 px-6 py-5 text-center md:px-8">
-          <p className="text-[0.7rem] uppercase tracking-[0.18em] text-moss-200">Plan complete</p>
+          <p className="text-[0.8rem] text-moss-200 font-semibold">Plan complete</p>
           <p className="mt-1 text-base font-semibold text-bone">
             You finished the last session of {plan.title}.
           </p>
@@ -503,7 +497,7 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
       ) : null}
 
       {content ? (
-        <p className="text-center text-[0.7rem] uppercase tracking-[0.16em] text-bone-muted/70">
+        <p className="text-center text-[0.8rem] text-bone-muted/70 font-semibold">
           Generated by {content.model} · {new Date(content.generated_at).toLocaleString()}
         </p>
       ) : null}

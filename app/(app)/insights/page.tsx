@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
-import type { ReactNode } from 'react'
-import { K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, K } from '@/components/almanac'
 import { AddToSkyPanel } from '@/components/insights/AddToSkyPanel'
+import { BrightStar, GlyphBadge, HomeCard, HomeHero, LookBackRow, MoonDisc, ShareRing } from '@/components/insights/HomeParts'
 import { NewMemberSky } from '@/components/insights/NewMemberSky'
 import { PatternConstellations } from '@/components/insights/PatternSky'
 import { SeasonBand } from '@/components/look-ahead/SeasonBand'
@@ -36,43 +36,18 @@ import {
 } from '@/lib/today/mock-today-date'
 import { BRAND } from '@/lib/brand'
 import { PageHints } from '@/components/tour/PageHints'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Insights — ${BRAND.product}`,
   description: 'Your latest look back, the sky you have written under before, and the themes that keep coming up.',
 }
 
-const card = { background: K.bg2, border: `1px solid ${K.line}`, color: K.ink } as const
-const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
+const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const dim = { fontSize: 14, lineHeight: 1.65, color: K.inkDim } as const
-
-function Card({ kicker, children, href, cta }: { kicker: string; children: ReactNode; href: string; cta: string }) {
-  return (
-    <section className="flex flex-col gap-3 rounded-2xl p-5 sm:p-6" style={card}>
-      <Kicker color={K.violetDim}>{kicker}</Kicker>
-      <div className="grid gap-3">{children}</div>
-      <Link href={href} className="mt-auto self-start pt-2 text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
-        {cta} →
-      </Link>
-    </section>
-  )
-}
-
-function LookBackRow({ title, row }: { title: string; row: NonNullable<InsightsHome['week']> }) {
-  return (
-    <div>
-      <div style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
-        {title} · {row.label}
-      </div>
-      <p style={{ ...serif, margin: '6px 0 0', fontSize: 20, lineHeight: 1.35 }}>
-        {row.line ?? 'Ready to look back on: the sky you moved through, and whatever you shared.'}
-      </p>
-      <Link href={row.href} className="mt-2 inline-block text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
-        {row.line ? 'Read it' : 'Look back'} →
-      </Link>
-    </div>
-  )
-}
 
 /** Insights home: the first page a member sees. The pattern sky, a place to add to it, then the look backs, Patterns and the Mind map. */
 export default async function InsightsHomePage({
@@ -99,7 +74,8 @@ export default async function InsightsHomePage({
     ? parseMockTodayDateParam(Array.isArray(rawMock) ? rawMock[0] : rawMock)
     : null
   const today = resolveTodayDateISO({ timeZone, mockToday })
-  const moonPhase = humanizeLunarPhase(getTodayContext({ dateISO: today, timeZone }).today.moonPhase)
+  const phaseKey = getTodayContext({ dateISO: today, timeZone }).today.moonPhase
+  const moonPhase = humanizeLunarPhase(phaseKey)
 
   const reviewsOn = isPeriodReviewEnabled() && periodReviewPublicFlagEnabled()
   const hasStelloquy = (await requireOracleAccess(userId)) === null
@@ -120,18 +96,16 @@ export default async function InsightsHomePage({
   const beginning = isSkyBeginning(home.sky.map((p) => p.count))
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-5 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
-      <header>
-        <Kicker color={K.violetDim}>Insights</Kicker>
-        <h1 style={{ ...serif, margin: '6px 0 0', fontSize: 38, lineHeight: 1.1 }}>
-          {beginning ? 'Your sky is just beginning' : 'What has been moving'}
-        </h1>
-        <p style={{ ...dim, marginTop: 8, fontSize: 15, maxWidth: 620 }}>
-          {beginning
-            ? 'Everything you write or check in is stamped with the sky above it. When a few land under the same sky, a pattern forms here. There is no pace to keep.'
-            : 'The skies you keep writing under, your latest look back, and the themes that keep coming up. Each one opens onto the fuller picture.'}
-        </p>
-      </header>
+    <div className="ih-page mx-auto grid max-w-6xl gap-5 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
+      <HomeHero
+        title={beginning ? 'Your sky is just beginning' : 'What has been moving'}
+        lede={beginning
+          ? 'Everything you write or check in is stamped with the sky above it. When a few land under the same sky, a pattern forms here. There is no pace to keep.'
+          : 'The skies you keep writing under, your latest look back, and the themes that keep coming up. Each one opens onto the fuller picture.'}
+        moonPhase={phaseKey}
+        moonLabel={moonPhase}
+        dateLabel={dateLabel}
+      />
 
       <PageHints page="insights" />
 
@@ -149,8 +123,8 @@ export default async function InsightsHomePage({
             <p style={{ ...serif, margin: 0, fontSize: 19, lineHeight: 1.35 }}>
               {home.sky.length === 1 ? 'One sky you have written under more than once.' : `${home.sky.length} skies you have written under more than once.`} Each star is one entry.
             </p>
-            <Link href="/insights/map" className="text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
-              Open Patterns →
+            <Link href="/insights/map" className="ih-link inline-flex items-center gap-1.5 text-sm" style={{ color: ACCENT.hi }}>
+              Open Patterns <span aria-hidden className="ih-arrow">→</span>
             </Link>
           </div>
         </section>
@@ -164,24 +138,26 @@ export default async function InsightsHomePage({
       />
 
       <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
-        <Card kicker="Your latest look backs" href={reviewsHref} cta="See your whole year">
-          {home.week ? <LookBackRow title="Last week" row={home.week} /> : null}
-          {home.week && home.month ? <span aria-hidden className="h-px" style={{ background: K.line }} /> : null}
-          {home.month ? <LookBackRow title="Last month" row={home.month} /> : null}
+        <HomeCard kicker="Your latest look backs" icon={<span style={{ fontFamily: K.fSerif, fontSize: 17 }}>☾</span>} href={reviewsHref} cta="See your whole year" seed={11}>
+          {home.week ? <LookBackRow title="Last week" label={home.week.label} line={home.week.line} href={home.week.href} /> : null}
+          {home.month ? <LookBackRow title="Last month" label={home.month.label} line={home.month.line} href={home.month.href} /> : null}
           {!home.week && !home.month ? <p style={dim}>Your first look back arrives when your first full week ends.</p> : null}
-        </Card>
+        </HomeCard>
 
         <div className="grid gap-5">
-          <Card kicker="Overhead today" href="/insights/map" cta={home.patternCount ? 'Open Patterns' : 'About Patterns'}>
+          <HomeCard kicker="Overhead today" icon={<MoonDisc phase={phaseKey} size={26} />} href="/insights/map" cta={home.patternCount ? 'Open Patterns' : 'About Patterns'} delay={0.1} seed={23}>
             {home.overhead.length ? (
               <>
                 <p style={dim}>Skies in the air today that you have written under before.</p>
-                <ul className="grid gap-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                  {home.overhead.map((p) => (
-                    <li key={p.label} className="flex items-baseline gap-3">
-                      <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 18, width: 34, textAlign: 'center', color: K.violetDim, flex: 'none' }}>{p.glyph}</span>
-                      <span style={{ ...serif, fontSize: 19 }}>{p.label}</span>
-                      <span style={{ fontSize: 13, color: K.inkDim }}>{timesWritten(p.entries)}</span>
+                <ul className="grid gap-2.5" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                  {home.overhead.map((p, i) => (
+                    <li key={p.label} className="ih-item flex items-center gap-3 rounded-xl px-3 py-2"
+                      style={{ animationDelay: `${(0.25 + i * 0.08).toFixed(2)}s`, background: `${K.bg}66`, border: `1px solid ${K.line}` }}>
+                      <GlyphBadge glyph={p.glyph} />
+                      <span className="min-w-0 flex-1" style={{ ...serif, fontSize: 18, lineHeight: 1.25 }}>{p.label}</span>
+                      <span className="flex-none rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
+                        {timesWritten(p.entries)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -196,28 +172,35 @@ export default async function InsightsHomePage({
                 Every journal entry is stamped with the sky above it. Once a few have landed under the same sky, it shows here whenever that sky comes round.
               </p>
             )}
-          </Card>
+          </HomeCard>
 
           {hasStelloquy ? (
-            <Card kicker="Brightest star" href="/insights/mind-map" cta="Open your Mind map">
+            <HomeCard kicker="Brightest star" icon={<span style={{ fontSize: 14 }}>✦</span>} href="/insights/mind-map" cta="Open your Mind map" delay={0.2} seed={41}>
               {home.star ? (
-                <>
-                  <p style={{ ...serif, margin: 0, fontSize: 26, lineHeight: 1.15 }}>{home.star.label}</p>
-                  <p style={dim}>
-                    In {home.star.count} of your {home.star.of} saved {BRAND.oracle} conversations, more than any other theme.
-                  </p>
-                </>
+                <div className="flex items-center gap-4">
+                  <BrightStar size={48} />
+                  <div className="min-w-0 flex-1">
+                    <p style={{ ...serif, margin: 0, fontSize: 26, lineHeight: 1.15 }}>{home.star.label}</p>
+                    <p style={{ ...dim, margin: '4px 0 0' }}>
+                      In {home.star.count} of your {home.star.of} saved {BRAND.oracle} conversations, more than any other theme.
+                    </p>
+                  </div>
+                  <ShareRing count={home.star.count} of={home.star.of} />
+                </div>
               ) : (
-                <p style={dim}>Save a moment from a {BRAND.oracle} conversation and its themes begin to chart here as stars.</p>
+                <div className="flex items-center gap-4">
+                  <BrightStar size={40} />
+                  <p style={{ ...dim, margin: 0 }}>Save a moment from a {BRAND.oracle} conversation and its themes begin to chart here as stars.</p>
+                </div>
               )}
-            </Card>
+            </HomeCard>
           ) : null}
         </div>
       </div>
 
       <section aria-label="Today, in brief" className="grid gap-3">
         <TodayIntention result={intention} />
-        <Link href="/today" className="self-start px-1 text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
+        <Link href="/today" className="self-start px-1 text-sm underline underline-offset-4" style={{ color: FEATURE_TONE.today }}>
           Open Today →
         </Link>
       </section>

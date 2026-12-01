@@ -4,6 +4,10 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { createPortal } from 'react-dom'
 import { Frame, K, Kicker } from '@/components/almanac'
 import { SKY_TURN_OPEN_EVENT } from '@/lib/sky-cycles/turn-storage'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export type SkyCycleSummary = {
   id: string
@@ -71,8 +75,9 @@ export function SkyCyclesPopup({ summaries, children }: { summaries: SkyCycleSum
               padding: 0,
               cursor: 'pointer',
               fontFamily: K.fMono,
-              fontSize: 11,
-              letterSpacing: '0.08em',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 12,
+              letterSpacing: '0.01em',
               color: K.stelloBlueSoft,
             }}
           >
@@ -91,14 +96,14 @@ export function SkyCyclesPopup({ summaries, children }: { summaries: SkyCycleSum
                 gap: 8,
                 padding: '7px 12px',
                 borderRadius: 999,
-                border: `1px solid ${s.personal ? `${K.copper}66` : `${K.stelloBlue}88`}`,
-                background: s.personal ? `${K.brick}1f` : `${K.stelloBlue}1a`,
+                border: `1px solid ${s.personal ? `${ACCENT.base}66` : `${K.stelloBlue}88`}`,
+                background: s.personal ? `${ACCENT.deeper}1f` : `${K.stelloBlue}1a`,
                 cursor: 'pointer',
                 textAlign: 'left',
               }}
             >
-              <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 15, color: K.ink }}>{s.title}</span>
-              <span style={{ fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: K.inkDim }}>
+              <span style={{ fontFamily: K.fSerif, fontSize: 15, color: K.ink }}>{s.title}</span>
+              <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
                 {s.kicker}
               </span>
             </button>
@@ -149,9 +154,9 @@ export function SkyCyclesPopup({ summaries, children }: { summaries: SkyCycleSum
                     style={{
                       margin: 0,
                       fontFamily: K.fMono,
-                      fontSize: 12,
-                      letterSpacing: '0.22em',
-                      textTransform: 'uppercase',
+                      fontWeight: 600,
+                      fontSize: 14,
+                      letterSpacing: '0.01em',
                       color: K.stelloBlueSoft,
                       outline: 'none',
                     }}

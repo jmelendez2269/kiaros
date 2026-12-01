@@ -78,6 +78,8 @@ const config: Config = {
         },
         // Warm Almanac (Kairos redesign) — parallel namespace.
         // Hex tokens, not HSL. See globals.css :root for the source.
+        // The current page's feature colour (set by FeatureToneScope).
+        feature: "rgb(var(--feature-rgb) / <alpha-value>)",
         almanac: {
           bg: "var(--almanac-bg)",
           bg2: "var(--almanac-bg2)",
@@ -110,44 +112,16 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: [
-          "var(--font-body)",
-          "ui-sans-serif",
-          "system-ui",
-          "sans-serif",
-        ],
-        serif: [
-          "var(--font-display)",
-          "\"Iowan Old Style\"",
-          "Georgia",
-          "serif",
-        ],
-        display: [
-          "var(--font-display)",
-          "\"Iowan Old Style\"",
-          "Georgia",
-          "serif",
-        ],
-        // Warm Almanac type stack — Cormorant for editorial, DM Sans for body,
-        // JetBrains Mono for almanac data, Cinzel reserved for STELLOQUY display.
-        "almanac-serif": [
-          "var(--font-almanac-serif)",
-          "\"EB Garamond\"",
-          "Georgia",
-          "serif",
-        ],
-        "almanac-body": [
-          "var(--font-almanac-body)",
-          "ui-sans-serif",
-          "system-ui",
-          "sans-serif",
-        ],
-        "almanac-mono": [
-          "var(--font-almanac-mono)",
-          "\"IBM Plex Mono\"",
-          "ui-monospace",
-          "monospace",
-        ],
+        // Two typefaces: Fraunces (display/serif) and Figtree (everything
+        // else). "mono" and "almanac-mono" are Figtree as well, so labels and
+        // data stay in one family. Cinzel is only the STELLOQUY wordmark.
+        sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        mono: ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
+        "almanac-serif": ["var(--font-display)", "Georgia", "serif"],
+        "almanac-body": ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
+        "almanac-mono": ["var(--font-body)", "ui-sans-serif", "system-ui", "sans-serif"],
         "almanac-display": [
           "var(--font-almanac-display)",
           "\"Trajan Pro\"",

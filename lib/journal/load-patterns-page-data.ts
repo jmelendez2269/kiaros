@@ -98,7 +98,7 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
       supabase
         .from('journal_entries')
         .select(
-          'id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context',
+          'id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context, mood_tag',
         )
         .order('entry_date', { ascending: false })
         .order('created_at', { ascending: false })

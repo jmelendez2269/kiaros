@@ -44,10 +44,10 @@ export function PeriodReviewReviewsRow({ planYear, label = 'Reviews' }: { planYe
       <div
         style={{
           fontFamily: K.fMono,
-          fontSize: 10,
-          letterSpacing: '0.16em',
+          fontWeight: 600,
+          fontSize: 12,
+          letterSpacing: '0.01em',
           color: '#A4A3B1',
-          textTransform: 'uppercase',
           marginBottom: 10,
         }}
       >
@@ -91,8 +91,9 @@ function chipStyle(filled: boolean, ended: boolean): CSSProperties {
   if (!ended) {
     return {
       fontFamily: K.fMono,
-      fontSize: 11,
-      letterSpacing: '0.06em',
+      fontVariantNumeric: 'tabular-nums',
+      fontSize: 12,
+      letterSpacing: '0.01em',
       padding: '6px 12px',
       borderRadius: 999,
       cursor: 'not-allowed',
@@ -103,8 +104,9 @@ function chipStyle(filled: boolean, ended: boolean): CSSProperties {
   }
   return {
     fontFamily: K.fMono,
-    fontSize: 11,
-    letterSpacing: '0.06em',
+    fontVariantNumeric: 'tabular-nums',
+    fontSize: 12,
+    letterSpacing: '0.01em',
     padding: '6px 12px',
     borderRadius: 999,
     cursor: 'pointer',

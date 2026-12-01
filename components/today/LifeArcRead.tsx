@@ -95,10 +95,10 @@ export function LifeArcRead({ data }: Props) {
         <span
           style={{
             fontFamily: K.fMono,
-            fontSize: 10.5,
+            fontWeight: 600,
+            fontSize: 12.5,
             color: K.inkDim,
-            letterSpacing: '0.16em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.01em',
           }}
         >
           Years, not seasons
@@ -109,7 +109,6 @@ export function LifeArcRead({ data }: Props) {
         style={{
           margin: '12px 0 0',
           fontFamily: K.fSerif,
-          fontStyle: 'italic',
           fontSize: 27,
           lineHeight: 1.16,
           color: K.ink,
@@ -124,7 +123,6 @@ export function LifeArcRead({ data }: Props) {
           <p
             style={{
               fontFamily: K.fSerif,
-              fontStyle: 'italic',
               fontSize: 16,
               color: K.inkDim,
               lineHeight: 1.55,
@@ -201,10 +199,10 @@ export function LifeArcRead({ data }: Props) {
                       display: 'block',
                       marginTop: 2,
                       fontFamily: K.fMono,
-                      fontSize: 10.5,
+                      fontWeight: 600,
+                      fontSize: 12.5,
                       color: tone,
-                      letterSpacing: '0.14em',
-                      textTransform: 'uppercase',
+                      letterSpacing: '0.01em',
                     }}
                   >
                     {w.rarityLabel} · {w.periodLabel}
@@ -213,7 +211,8 @@ export function LifeArcRead({ data }: Props) {
                 <span
                   style={{
                     fontFamily: K.fMono,
-                    fontSize: 11,
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 12,
                     color: K.inkDim,
                     whiteSpace: 'nowrap',
                   }}
@@ -230,7 +229,6 @@ export function LifeArcRead({ data }: Props) {
           style={{
             marginTop: 10,
             fontFamily: K.fSerif,
-            fontStyle: 'italic',
             fontSize: 13.5,
             color: K.inkDim,
             lineHeight: 1.5,

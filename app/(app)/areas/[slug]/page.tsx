@@ -15,6 +15,7 @@ import { loadCurrentBlueprint } from '@/lib/blueprint/load'
 import type { NatalChart } from '@/types/blueprint'
 import { AreaGoalsPanel, type AreaGoal } from '@/components/areas/AreaGoalsPanel'
 import { BRAND } from '@/lib/brand'
+import { recentEntryRow, type RecentEntrySource } from '@/lib/journal/recent-entries'
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10)
@@ -102,7 +103,8 @@ export default async function AreaDetailPage({
   }
 
   // Goals for this area. Lives on a separate table (migration 0020).
-  const [goalsRes, loaded] = await Promise.all([
+  // Entries written from this area's windows: the composer keeps the area's name in transit_context.
+  const [goalsRes, loaded, areaEntriesRes] = await Promise.all([
     supabase
       .from('area_goals')
       .select('id, title, description, status, target_label, linked_week_number, sort_order, created_at, updated_at')
@@ -110,7 +112,16 @@ export default async function AreaDetailPage({
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true }),
     loadedPromise,
+    supabase
+      .from('journal_entries')
+      .select('id, title, body, entry_date, lunar_phase, lunar_sign, include_in_insights, include_in_stelloquy, transit_context, mood_tag', { count: 'exact' })
+      .eq('transit_context->>area', category.name)
+      .order('entry_date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(4),
   ])
+  const areaEntries = ((areaEntriesRes.data ?? []) as RecentEntrySource[]).map(recentEntryRow)
+  const areaEntryCount = areaEntriesRes.error ? 0 : areaEntriesRes.count ?? areaEntries.length
   const initialGoals = (goalsRes.data ?? []) as AreaGoal[]
 
   const area = getAreaDefinition(category.name)
@@ -153,7 +164,7 @@ export default async function AreaDetailPage({
               </p>
             </div>
             <div
-              className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full border px-4 py-2 text-[0.72rem] font-semibold uppercase tracking-[0.18em] ${statusTone(activeNow, activeWeeks.length)}`}
+              className={`inline-flex shrink-0 items-center gap-2 self-start rounded-full border px-4 py-2 text-[0.82rem] font-semibold ${statusTone(activeNow, activeWeeks.length)}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${activeNow ? 'bg-leather-300' : 'bg-bone-muted/50'}`} />
               {statusLabel(activeNow, activeWeeks.length)}
@@ -400,6 +411,53 @@ export default async function AreaDetailPage({
             </p>
           )}
         </div>
+      </section>
+
+      {/* JOURNAL — what the member has written from this area's windows */}
+      <section aria-labelledby="area-journal-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="shell-kicker mb-2">In your own words</p>
+            <h2 id="area-journal-heading" className="shell-subsection-title">What you&rsquo;ve written for {category.name}</h2>
+            <p className="mt-2 text-sm text-bone-muted">
+              {areaEntryCount
+                ? `${areaEntryCount} ${areaEntryCount === 1 ? 'entry' : 'entries'} written from this area’s windows.`
+                : 'Entries you start from this area’s windows gather here.'}
+            </p>
+          </div>
+          <Link
+            href={currentWindow
+              ? buildJournalHref({
+                  area: category.name,
+                  theme: currentWindow.theme,
+                  intention: currentWindow.intentions[0] ?? `What is ${category.name} asking of me this week?`,
+                  weekNumber: currentWindow.weekNumber,
+                  startDate: currentWindow.startDate,
+                  endDate: currentWindow.endDate,
+                  cosmicContext: currentWindow.cosmicContext,
+                })
+              : `/journal?${new URLSearchParams({ area: category.name, prompt: `What is ${category.name} asking of me right now?` }).toString()}`}
+            className="inline-flex items-center gap-2 rounded-full border border-leather-400/40 bg-leather-400/10 px-4 py-2 text-sm text-bone transition-colors hover:bg-leather-400/20"
+          >
+            <PenSquare size={14} />
+            Write for {category.name}
+          </Link>
+        </div>
+        {areaEntries.length ? (
+          <ul className="grid gap-2 md:grid-cols-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {areaEntries.map((row) => (
+              <li key={row.id}>
+                <Link href={`/journal?entry=${encodeURIComponent(row.id)}`} className="channel-mine channel-card block h-full px-5 py-4 transition-colors hover:text-bone">
+                  <p className="text-xs font-semibold text-bone-muted/80">
+                    {row.dateLabel}{row.sky ? ` · ${row.sky}` : ''}{row.context && row.context !== category.name ? ` · ${row.context.replace(`${category.name} · `, '')}` : ''}
+                  </p>
+                  <p className="mt-1.5 text-sm font-semibold text-bone">{row.title}</p>
+                  <p className="mt-1 text-sm leading-6 text-bone-muted">{row.excerpt}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       {/* GOALS — itemised intentions per area */}

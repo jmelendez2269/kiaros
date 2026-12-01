@@ -141,9 +141,7 @@ export function SelfView({
                 <a
                   key={c.id}
                   href={`#${c.id}`}
-                  className={`rounded-lg px-3 py-2 text-sm transition-colors ${
-                    isActive ? 'bg-leather-500/15 font-medium text-bone' : 'text-bone-muted hover:text-bone'
-                  }`}
+                  className={`rounded-lg px-3 py-2 text-sm transition-colors ${ isActive ? 'bg-leather-500/15 font-medium text-bone' : 'text-bone-muted hover:text-bone' }`}
                 >
                   {c.label}
                 </a>
