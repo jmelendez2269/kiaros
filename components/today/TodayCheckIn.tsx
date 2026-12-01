@@ -21,6 +21,7 @@ function pill(active: boolean, tone: string) {
     border: `1px solid ${active ? tone : '#6e6d7c'}`,
     background: active ? tone : 'transparent',
     color: active ? '#0a0c14' : K.ink,
+    boxShadow: active ? `0 0 18px ${tone}66` : 'none',
     cursor: 'pointer',
   } as const
 }
@@ -70,7 +71,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
             {ENERGY_LEVELS.map((level) => {
               const active = checkIn.energy === level.value
               return (
-                <button key={level.value} type="button" aria-pressed={active} style={pill(active, K.copper)}
+                <button key={level.value} type="button" aria-pressed={active} className="td-pill" style={pill(active, K.copper)}
                   onClick={() => save({ ...checkIn, energy: active ? null : level.value })}>
                   {level.label}
                 </button>
@@ -85,7 +86,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
             {CHECK_IN_MOODS.map((mood) => {
               const active = checkIn.mood === mood
               return (
-                <button key={mood} type="button" aria-pressed={active} style={pill(active, MOOD_TONE)}
+                <button key={mood} type="button" aria-pressed={active} className="td-pill" style={pill(active, MOOD_TONE)}
                   onClick={() => save({ ...checkIn, mood: active ? null : mood })}>
                   {mood}
                 </button>

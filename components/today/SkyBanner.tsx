@@ -31,6 +31,13 @@ function placementPromptFor(planet: Planet, sign: ZodiacSign, degreeInSign: numb
   return buildPlacementPrompt(explanation)
 }
 
+/** Seeded twinkling stars for the banner sky, so they never shift between renders. */
+const BANNER_STARS = (() => {
+  let h = 17
+  const rand = () => ((h = (h * 16807) % 2147483647) / 2147483647)
+  return Array.from({ length: 26 }, () => ({ x: rand() * 100, y: rand() * 55, r: rand() * 1.4 + 0.8, t: rand() }))
+})()
+
 // The editorial moment of the page. Uses a sunset gradient by default;
 // later we can vary by time of day or season via window.__kairosTweaks.
 export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge }: Props) {
@@ -51,6 +58,7 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
 
   return (
     <div
+      className="td-banner"
       style={{
         position: 'relative',
         overflow: 'hidden',
@@ -62,6 +70,12 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
       }}
     >
       <StarField count={28} seed={3} opacity={0.55} />
+      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        {BANNER_STARS.map((star, i) => (
+          <span key={i} className="td-twinkle" style={{ position: 'absolute', left: `${star.x}%`, top: `${star.y}%`, width: star.r, height: star.r, borderRadius: 999, background: K.ink, boxShadow: `0 0 ${star.r * 3}px ${K.ink}`, animationDelay: `${(star.t * 6).toFixed(2)}s`, animationDuration: `${(3.5 + star.t * 4).toFixed(2)}s` }} />
+        ))}
+        <span className="td-meteor" style={{ position: 'absolute', top: '14%', left: '58%', width: 110, height: 1.4, borderRadius: 2, background: `linear-gradient(90deg, transparent, ${K.ink})`, transform: 'rotate(16deg)' }} />
+      </div>
       {moonDayNudge ? (
         <div style={{ position: 'relative', zIndex: 2 }}>
           <MoonDayRitualNudge {...moonDayNudge} onStripVisibleChange={setMoonStripVisible} />
@@ -78,6 +92,12 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
         />
       </svg>
       <div
+        aria-hidden
+        className="td-horizon"
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 30, height: 2, background: `linear-gradient(90deg, transparent, ${K.copperHi}99 70%, ${K.ember}cc 88%, transparent)`, filter: 'blur(1px)' }}
+      />
+      <div
+        className="td-sun"
         style={{
           position: 'absolute',
           right: '8%',
@@ -91,13 +111,13 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
       />
       {moonGlyphInFlow ? null : (
         <div style={{ position: 'absolute', top: 30, left: '32%', zIndex: 1 }}>
-          <MoonGlyph phase={today.moonIllumination} size={28} color={K.ink} />
+          <span className="td-moon" style={{ display: 'inline-block' }}><MoonGlyph phase={today.moonIllumination} size={28} color={K.ink} /></span>
         </div>
       )}
 
       {moonGlyphInFlow ? (
         <div style={{ position: 'relative', zIndex: 1, marginBottom: 8 }}>
-          <MoonGlyph phase={today.moonIllumination} size={28} color={K.ink} />
+          <span className="td-moon" style={{ display: 'inline-block' }}><MoonGlyph phase={today.moonIllumination} size={28} color={K.ink} /></span>
         </div>
       ) : null}
 

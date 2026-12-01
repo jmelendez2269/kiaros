@@ -208,7 +208,7 @@ export default async function TodayPage({
 
   return (
     <div
-      className="grid gap-5 p-4 sm:p-6 md:p-7"
+      className="td-page grid gap-5 p-4 sm:p-6 md:p-7"
       style={{
         fontFamily: K.fBody,
         color: K.ink,
@@ -241,7 +241,7 @@ export default async function TodayPage({
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Left column — stacks naturally, no row-height coupling to SkyNow */}
-        <div className="flex flex-col gap-4 min-w-0">
+        <div className="td-col flex flex-col gap-4 min-w-0">
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
           <TodayIntention result={intention} />
           <Frame tone="umber" padding={18}>
@@ -273,7 +273,7 @@ export default async function TodayPage({
         </div>
 
         {/* Right column */}
-        <div className="flex flex-col gap-4 min-w-0">
+        <div className="td-col td-col-right flex flex-col gap-4 min-w-0">
           {skyNow.status === 'ok' ? (
             <SkyNow data={skyNow.data} />
           ) : (

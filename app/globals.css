@@ -816,6 +816,39 @@ html[data-theme="dawn"] ::selection {
 .rf-hub .rf-h { display: flex; align-items: center; gap: 0.6rem; }
 .rf-hub .rf-h::before { content: '✦'; font-size: 0.6em; color: hsl(var(--leather-300)); text-shadow: 0 0 10px hsl(var(--leather-400)); }
 
+/* Today (app/(app)/today/page.tsx): sections and cards fade in one after
+   another (opacity only: the plan import and look-back pop-ups are fixed
+   overlays inside them, and any transform would pull them off the screen),
+   cards glow amber on hover, and the sky banner breathes. */
+@keyframes td-meteor {
+  0%, 90% { opacity: 0; translate: 0 0; }
+  92% { opacity: 0.9; }
+  100% { opacity: 0; translate: 180px 52px; }
+}
+.td-page > * { animation: mm-fade 0.8s ease-out backwards; }
+.td-page > *:nth-child(2) { animation-delay: 0.08s; }
+.td-page > *:nth-child(3) { animation-delay: 0.14s; }
+.td-page > *:nth-child(n + 4) { animation-delay: 0.2s; }
+.td-col > * { animation: mm-fade 0.7s ease-out backwards; transition: box-shadow 0.35s ease, border-color 0.35s ease; }
+.td-col > *:nth-child(1) { animation-delay: 0.2s; }
+.td-col > *:nth-child(2) { animation-delay: 0.28s; }
+.td-col > *:nth-child(3) { animation-delay: 0.36s; }
+.td-col > *:nth-child(4) { animation-delay: 0.44s; }
+.td-col > *:nth-child(5) { animation-delay: 0.52s; }
+.td-col > *:nth-child(n + 6) { animation-delay: 0.6s; }
+.td-col-right > *:nth-child(1) { animation-delay: 0.26s; }
+.td-col > *:hover { box-shadow: 0 0 0 1px rgb(var(--feature-rgb) / 0.22), 0 18px 60px -34px rgb(var(--feature-rgb) / 0.7); border-radius: 16px; }
+.td-banner .td-twinkle { animation: pc-twinkle 5s ease-in-out infinite; }
+.td-banner .td-sun { animation: td-sun 7s ease-in-out infinite; }
+@keyframes td-sun { 0%, 100% { opacity: 0.85; scale: 1; } 50% { opacity: 1; scale: 1.08; } }
+.td-banner .td-moon { animation: td-moon 6s ease-in-out infinite; }
+@keyframes td-moon { 0%, 100% { filter: drop-shadow(0 0 4px rgba(227, 226, 237, 0.35)); } 50% { filter: drop-shadow(0 0 12px rgba(227, 226, 237, 0.75)); } }
+.td-banner .td-horizon { animation: ys-glow 8s ease-in-out infinite; }
+.td-banner .td-meteor { opacity: 0; animation: td-meteor 15s linear 4s infinite; }
+.td-pill { transition: box-shadow 0.25s ease, background 0.2s ease, border-color 0.2s ease, scale 0.15s ease; }
+.td-pill:active { scale: 0.95; }
+.td-pill:hover { border-color: rgba(227, 226, 237, 0.5) !important; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -936,6 +969,24 @@ html[data-theme="dawn"] ::selection {
 
   .rf-hub .rf-card:not(:disabled):hover {
     transform: none;
+  }
+
+  .td-page > *,
+  .td-col > *,
+  .td-banner .td-twinkle,
+  .td-banner .td-sun,
+  .td-banner .td-moon,
+  .td-banner .td-horizon {
+    animation: none !important;
+  }
+
+  .td-banner .td-meteor {
+    animation: none !important;
+    opacity: 0;
+  }
+
+  .td-pill:active {
+    scale: 1;
   }
 
   .rv-river .rv-pulse,
