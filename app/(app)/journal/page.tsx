@@ -52,7 +52,7 @@ export default async function JournalPage({
       : Promise.resolve({ data: null, error: null }),
     supabase
       .from('journal_entries')
-      .select('id, title, body, entry_date, lunar_phase, lunar_sign, include_in_insights, include_in_stelloquy')
+      .select('id, title, body, entry_date, lunar_phase, lunar_sign, include_in_insights, include_in_stelloquy, transit_context, mood_tag')
       .order('entry_date', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(4),

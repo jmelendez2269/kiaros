@@ -527,9 +527,10 @@ export function JournalComposer({
                   href={`/journal?entry=${encodeURIComponent(row.id)}`}
                   className="jr-entry channel-mine channel-card block px-5 py-4 transition-colors hover:text-bone"
                 >
-                  <p className="text-xs text-bone-muted/80 font-semibold">
-                    {row.dateLabel}
-                    {row.sky ? ` · ${row.sky}` : ''}
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-bone-muted/80 font-semibold">
+                    <span>{row.dateLabel}{row.sky ? ` · ${row.sky}` : ''}</span>
+                    {row.context ? <span className="channel-sky channel-pill">For {row.context}</span> : null}
+                    {row.mood ? <span className="channel-pill">Felt {row.mood}</span> : null}
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-bone">{row.title}</p>
                   <p className="mt-1 text-sm leading-6 text-bone-muted">{row.excerpt}</p>
