@@ -8,6 +8,10 @@ import { AskStelloquyButton } from './AskStelloquyButton'
 import { PatternBackdrop } from './PatternBackdrop'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { monthLabel, monthReviewHref } from '@/lib/insights/star-chart'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export type PatternRow = Pick<
   Tables<'user_pattern_insights'>,
@@ -167,7 +171,7 @@ function PatternMonths({ evidence }: { evidence: EvidenceEntry[] }) {
 type StripContext = { year: number; today: string; skyDaysByPatternId: Record<string, string[]> }
 
 function PatternStrip({ pattern, strip, legend }: { pattern: PatternRow; strip: StripContext; legend?: boolean }) {
-  const color = TYPE_COLOR[pattern.pattern_type] ?? '#a98aef'
+  const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
   return (
     <div className="space-y-2">
       <YearStrip year={strip.year} today={strip.today} color={color} label={patternTitle(pattern.pattern_type, pattern.pattern_key)}
@@ -179,7 +183,7 @@ function PatternStrip({ pattern, strip, legend }: { pattern: PatternRow; strip: 
 
 /** A pattern's glyph in a small glowing ring, as the year strips draw it. */
 function GlyphRing({ pattern, size }: { pattern: PatternRow; size: number }) {
-  const color = TYPE_COLOR[pattern.pattern_type] ?? K.copper
+  const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
   const glyph = patternGlyph(pattern.pattern_type, pattern.pattern_key)
   return (
     <span aria-hidden className="grid flex-none place-items-center rounded-full"
@@ -202,7 +206,7 @@ function FeaturedPattern({
   index: number
 }) {
   const evidence = parseEvidence(pattern.evidence)
-  const color = TYPE_COLOR[pattern.pattern_type] ?? K.copper
+  const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
   const forming = pattern.sample_size < ESTABLISHED_PATTERN_MIN_SAMPLE
   const title = patternTitle(pattern.pattern_type, pattern.pattern_key)
   const shown = evidence.slice(0, 3)
@@ -211,7 +215,7 @@ function FeaturedPattern({
       style={{
         animationDelay: `${index * 0.15}s`,
         ['--pcard-glow' as string]: `${color}55`,
-        background: `radial-gradient(80% 70% at 100% 0%, ${color}24, transparent 60%), radial-gradient(60% 60% at 0% 100%, #5a3eba14, transparent 70%), ${K.bg2}`,
+        background: `radial-gradient(80% 70% at 100% 0%, ${color}24, transparent 60%), radial-gradient(60% 60% at 0% 100%, ${ACCENT.deeper}14, transparent 70%), ${K.bg2}`,
         border: `1px solid ${K.line}`,
       }}>
       <div aria-hidden className="pointer-events-none absolute right-0 top-0 w-[40%] max-w-[260px] opacity-60 sm:w-[46%] sm:opacity-90">
@@ -219,7 +223,7 @@ function FeaturedPattern({
       </div>
 
       <header className="relative grid gap-3 sm:max-w-[70%]">
-        <p className="channel-kicker" style={{ color: K.copperHi, margin: 0 }}>{TYPE_LABEL[pattern.pattern_type as PatternType] ?? 'Pattern'}</p>
+        <p className="channel-kicker" style={{ color: ACCENT.hi, margin: 0 }}>{TYPE_LABEL[pattern.pattern_type as PatternType] ?? 'Pattern'}</p>
         <div className="flex items-center gap-4">
           <GlyphRing pattern={pattern} size={52} />
           <h3 style={{ margin: 0, fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500, fontSize: 'clamp(24px, 4.6vw, 30px)', lineHeight: 1.12 }}>{title}</h3>
@@ -275,7 +279,7 @@ function CompactPattern({
   strip: StripContext
 }) {
   const evidence = parseEvidence(pattern.evidence)
-  const color = TYPE_COLOR[pattern.pattern_type] ?? K.copper
+  const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
 
   return (
     <details id={`pattern-${pattern.id}`} className="pcompact group scroll-mt-24 rounded-xl" style={{ ['--pcard-glow' as string]: `${color}44` }}>
@@ -373,7 +377,7 @@ export function PatternInsights({
         </p>
         {backdrop.length > 0 ? <div className="mx-auto mt-8 max-w-xl text-left"><PatternBackdrop backdrop={backdrop} /></div> : null}
         <section aria-label={`Every pattern across ${strip.year}`} className="mx-auto mt-8 max-w-xl rounded-2xl p-5 text-left" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
-          <p className="channel-kicker mb-2" style={{ color: K.violetDim }}>Every pattern across {strip.year}</p>
+          <p className="channel-kicker mb-2" style={{ color: ACCENT.hi }}>Every pattern across {strip.year}</p>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
             Each pattern will get its own row here: a soft band for when that sky is overhead, and a bright mark for each day you wrote under it.
           </p>
@@ -444,7 +448,7 @@ export function PatternInsights({
       ) : null}
 
       <section aria-label={`Every pattern across ${strip.year}`} className="rounded-2xl p-6" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
-        <p className="channel-kicker mb-3" style={{ color: K.violetDim }}>Every pattern across {strip.year}</p>
+        <p className="channel-kicker mb-3" style={{ color: ACCENT.hi }}>Every pattern across {strip.year}</p>
         <PatternYearStrips patterns={skyPatterns} year={strip.year} today={strip.today} skyDaysByPatternId={skyDaysByPatternId} />
       </section>
     </div>

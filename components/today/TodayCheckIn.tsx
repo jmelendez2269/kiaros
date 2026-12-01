@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { saveTodayCheckIn } from '@/app/(app)/today/actions'
 import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, type CheckIn } from '@/lib/today/check-in-options'
 
@@ -57,7 +57,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
       style={{ border: `1px solid ${BLUE}66`, background: `linear-gradient(to right, ${BLUE}1a, transparent 70%), ${K.bg2}` }}
     >
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-        <Kicker color={K.stelloBlueSoft} opacity={1}>Check in</Kicker>
+        <Kicker color={FEATURE_TONE.today} opacity={1}>Check in</Kicker>
         <span role="status" style={{ fontFamily: K.fMono, fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
           {pending ? 'Saving…' : summary ? `Noted · ${summary}` : 'Two taps · moon-stamped'}
         </span>

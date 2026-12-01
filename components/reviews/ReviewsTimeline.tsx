@@ -21,6 +21,10 @@ import {
   type TimelineWeek,
   type YearTimeline,
 } from '@/lib/reviews/year-timeline'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 type View = 'year' | 'list'
 const VIEW_KEY = 'kairos-reviews-view'
@@ -148,7 +152,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
             <li><Dot ring={VIOLET} /> Read</li>
             <li><Dot fill={RETRO} /> Retrograde</li>
             <li><span aria-hidden style={{ display: 'inline-block', width: 7, height: 7, background: K.ember, transform: 'rotate(45deg)', marginRight: 6 }} />Eclipse</li>
-            <li><span aria-hidden style={{ display: 'inline-block', width: 14, height: 4, borderRadius: 2, background: K.brickHi, marginRight: 6, verticalAlign: 'middle' }} />Transit to your chart</li>
+            <li><span aria-hidden style={{ display: 'inline-block', width: 14, height: 4, borderRadius: 2, background: ACCENT.deep, marginRight: 6, verticalAlign: 'middle' }} />Transit to your chart</li>
           </ul>
           {isThisYear ? <span style={mono(9.5)}>Day {dayOfYear(today)} of {length}</span> : null}
         </div>
@@ -224,7 +228,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
               const soft = e.glyph === '△' || e.glyph === '⚹'
               return (
                 <g key={e.id}><title>{`${e.title}, ${e.subtitle}`}</title>
-                  <rect x={x0} y={y - 5} width={w} height={10} rx={5} fill={soft ? '#df9b3f55' : K.brickHi} stroke={soft ? K.ember : 'none'} />
+                  <rect x={x0} y={y - 5} width={w} height={10} rx={5} fill={soft ? '#df9b3f55' : ACCENT.deep} stroke={soft ? K.ember : 'none'} />
                   <text x={Math.min(x0 + 10, R - 160)} y={y - 11} fill={K.ink} fontSize={12.5}>{e.title}</text></g>
               )
             })}
@@ -272,7 +276,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
         </section>
 
         <section aria-labelledby="sel-h" className="rounded-2xl p-5" style={{ background: `linear-gradient(160deg,#5a3eba22,transparent 55%), ${K.bg2}`, border: `1px solid ${K.line}` }}>
-          <Kicker color={K.violetDim}>Selected · {monthName(sel.index)} {year}</Kicker>
+          <Kicker color={ACCENT.hi}>Selected · {monthName(sel.index)} {year}</Kicker>
           <h2 id="sel-h" style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 26, fontWeight: 500, lineHeight: 1.2 }}>{sel.line}</h2>
           {selSky.length ? (
             <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
@@ -308,8 +312,8 @@ function UnwrappedCap({ timeline, cy }: { timeline: YearTimeline; cy: number }) 
       <defs>
         <radialGradient id="unwrapped-glow">
           <stop offset="0%" stopColor={VIOLET_HI} stopOpacity={unwrapped.state === 'waiting' ? 0.55 : 0.9} />
-          <stop offset="55%" stopColor={K.brickHi} stopOpacity={0.35} />
-          <stop offset="100%" stopColor={K.brickHi} stopOpacity={0} />
+          <stop offset="55%" stopColor={ACCENT.deep} stopOpacity={0.35} />
+          <stop offset="100%" stopColor={ACCENT.deep} stopOpacity={0} />
         </radialGradient>
       </defs>
       <path d={`M${R} 196 C ${R + 20} 196, ${ux - 30} ${cy}, ${ux - 22} ${cy}`} stroke={VIOLET} fill="none" strokeDasharray="2 4" />

@@ -6,6 +6,10 @@ import { loadSkyCycleEmailSetting, loadTodaySkyCycles, type SkyCycleItem } from 
 import { SkyCycleEmailToggle } from './SkyCycleEmailToggle'
 import { SkyCycleActions } from './SkyCycleActions'
 import { SkyCyclesPopup, type SkyCycleSummary } from './SkyCyclesPopup'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 function echoLines(item: SkyCycleItem): string[] {
   const { echo, phase } = item
@@ -66,7 +70,7 @@ export async function SkyCyclesTodayCard({ profileId, todayDate }: { profileId: 
           <section
             key={item.cycle.id}
             data-sky-cycle={item.cycle.id}
-            style={{ borderLeft: `2px solid ${item.cycle.scope === 'personal' ? K.copper : K.stelloBlue}`, paddingLeft: 14 }}
+            style={{ borderLeft: `2px solid ${item.cycle.scope === 'personal' ? ACCENT.base : K.stelloBlue}`, paddingLeft: 14 }}
           >
             <div style={{ fontFamily: K.fMono, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: K.inkDim }}>
               {phaseKicker(item)} · {phaseLabel(item)}

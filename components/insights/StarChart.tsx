@@ -17,6 +17,10 @@ import {
   type ChartNode,
   type PlacedStar,
 } from '@/lib/insights/star-chart'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 type Range = '30d' | 'quarter' | 'year'
 type MapData = { nodes: ChartNode[]; edges: ChartEdge[]; captureCount: number; excerpts?: Record<string, { date: string; whose: 'member' | 'stelloquy'; text: string }> }
@@ -128,7 +132,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               const a = byId.get(e.source)!, b = byId.get(e.target)!
               const on = !!selected && (e.source === selected.id || e.target === selected.id)
               const themes = a.kind === 'theme' && b.kind === 'theme'
-              return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? K.ink : themes ? '#c7b3f5' : '#a98aef'}
+              return <line key={`${e.source}|${e.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={on ? K.ink : themes ? ACCENT.hi : ACCENT.base}
                 strokeOpacity={on ? 0.7 : themes ? 0.25 : 0.12} strokeWidth={on ? 1.2 : 0.7} />
             })}
             {stars.map(s => (
@@ -140,7 +144,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
           {selected ? (
             <aside className="flex flex-col gap-4 p-6 lg:border-l" style={{ borderColor: K.line, background: K.bg2 }} aria-live="polite">
               <div>
-                <Kicker color={K.violetDim}>{selected.id === brightest?.id ? 'Brightest star' : KIND_META[selected.kind].label}</Kicker>
+                <Kicker color={ACCENT.hi}>{selected.id === brightest?.id ? 'Brightest star' : KIND_META[selected.kind].label}</Kicker>
                 <h2 style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontSize: 32, fontWeight: 500, lineHeight: 1.1 }}>{selected.label}</h2>
                 <p style={{ margin: '6px 0 0', fontSize: 13.5, color: K.inkDim }}>Magnitude {selected.magnitude} · in {selected.count} of {data.captureCount} captures</p>
               </div>
@@ -201,7 +205,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                 )
               })()}
               <div className="mt-auto grid gap-2">
-                <button type="button" className="rounded-full px-5 py-2.5 text-sm" style={{ background: `${K.copper}26`, border: `1px solid ${K.copper}66`, color: K.ink }}
+                <button type="button" className="rounded-full px-5 py-2.5 text-sm" style={{ background: `${ACCENT.base}26`, border: `1px solid ${ACCENT.base}66`, color: K.ink }}
                   onClick={() => openWith(`In my saved Stelloquy conversations, "${selected.label}" (${KIND_META[selected.kind].label.toLowerCase()}) comes up in ${selected.count} of ${data.captureCount}${lines.length ? `, most often alongside ${lines.slice(0, 3).map(l => byId.get(l.other)!.label).join(', ')}` : ''}. What do you notice about it?`)}>
                   Ask Stelloquy about {selected.label} →
                 </button>
@@ -236,7 +240,7 @@ function Star({ star, selected, lit, onSelect }: { star: PlacedStar; selected: b
     <g role="button" tabIndex={0} aria-pressed={selected} aria-label={`${star.label}, ${KIND_META[star.kind].label.toLowerCase()}, in ${star.count} captures`}
       onClick={onSelect} onKeyDown={onKey} style={{ cursor: 'pointer', outline: 'none' }} opacity={lit ? 1 : 0.55}>
       <circle cx={star.x} cy={star.y} r={Math.max(14, r * 3.2)} fill="transparent" />
-      {selected ? <circle cx={star.x} cy={star.y} r={22} fill="none" stroke="#c7b3f5" strokeDasharray="2 3" /> : null}
+      {selected ? <circle cx={star.x} cy={star.y} r={22} fill="none" stroke={ACCENT.hi} strokeDasharray="2 3" /> : null}
       <circle cx={star.x} cy={star.y} r={r * 3.2} fill={color} opacity={theme || selected ? 0.22 : 0.08} />
       <circle cx={star.x} cy={star.y} r={r} fill={theme || selected ? '#ffffff' : color} />
       {star.magnitude === 1 ? (

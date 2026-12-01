@@ -5,6 +5,10 @@ import { PlanChecklist } from '@/components/plan/PlanChecklist'
 import type { Tables } from '@/types/database'
 import type { CurriculumSessionRow } from '@/types/curriculum'
 import type { EnergyWindow } from '@/lib/planetary/energy-windows'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 export interface DayEvent {
   /** Day-of-month, 1-indexed */
@@ -32,7 +36,7 @@ interface Props {
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const ENERGY_TONE: Record<string, string> = {
-  push: K.copper,
+  push: ACCENT.base,
   initiate: K.ember,
   reflect: K.plum,
   rest: K.sage,
@@ -101,13 +105,13 @@ export function MonthGrid({
             background: !valid
               ? K.bg
               : isToday
-                ? `linear-gradient(180deg, ${K.copper}22, ${K.bg2})`
+                ? `linear-gradient(180deg, ${ACCENT.base}22, ${K.bg2})`
                 : retro?.length
                   ? `linear-gradient(180deg, ${K.ember}1f, ${K.bg2})`
                   : K.bg2,
             padding: 7,
             position: 'relative',
-            border: isToday ? `1px solid ${K.copper}` : 'none',
+            border: isToday ? `1px solid ${ACCENT.base}` : 'none',
             borderRadius: isToday ? 4 : 0,
           }
 
@@ -164,7 +168,7 @@ export function MonthGrid({
                       </span>
                     </span>
                   ) : null}
-                  {showMoon ? <MoonGlyph phase={phase} size={11} color={K.copperHi} /> : null}
+                  {showMoon ? <MoonGlyph phase={phase} size={11} color={ACCENT.hi} /> : null}
                 </div>
               </div>
               {event ? (
@@ -191,7 +195,7 @@ export function MonthGrid({
                 <span
                   title="Checked in"
                   aria-label="Checked in this day"
-                  style={{ position: "absolute", bottom: 10, right: 26, width: 7, height: 7, borderRadius: 999, background: K.copper }}
+                  style={{ position: "absolute", bottom: 10, right: 26, width: 7, height: 7, borderRadius: 999, background: ACCENT.base }}
                 />
               ) : null}
               {hasJournal ? (
@@ -241,7 +245,7 @@ export function MonthGrid({
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 18, marginTop: 10, fontFamily: K.fMono, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: K.inkDim }}>
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ fontFamily: K.fSerif, color: K.starlight }}>✎</span>You wrote</span>
-        <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: K.copper }} />Checked in</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: ACCENT.base }} />Checked in</span>
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 14, height: 10, borderRadius: 2, background: `${K.ember}33`, border: `1px solid ${K.ember}` }} />Retrograde</span>
       </div>
     </div>

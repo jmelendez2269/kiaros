@@ -4,6 +4,10 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { K, Kicker } from '@/components/almanac'
 import { MAX_RESHAPED_TITLE, type GoalChoice, type GoalReview as GoalReviewData, type ReviewGoal } from '@/lib/look-ahead/goals'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 const CHOICES: Array<{ value: GoalChoice; label: string }> = [
   { value: 'carry', label: 'Carry' },
@@ -94,7 +98,7 @@ function GoalRow({ goal, year, canSave, mockToday }: { goal: ReviewGoal; year: n
             className="min-w-0 flex-1 rounded-lg px-3"
             style={{ minHeight: 44, flexBasis: 240, background: K.bg3, border: `1px solid ${K.borderStrong}`, color: K.ink, fontFamily: K.fBody, fontSize: 14.5 }} />
           <button type="submit" disabled={state.saving} className="rounded-full px-4 text-sm font-medium"
-            style={{ minHeight: 44, border: 0, background: K.copperHi, color: K.bg }}>
+            style={{ minHeight: 44, border: 0, background: ACCENT.hi, color: K.bg }}>
             {state.saving ? 'Saving' : 'Keep these words →'}
           </button>
           <button type="button" onClick={() => setState((s) => ({ ...s, editing: false }))} className="rounded-full px-3 text-sm"
@@ -131,7 +135,7 @@ export function GoalReview({ review, mockToday }: { review: GoalReviewData; mock
       ) : (
         <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65 }}>
           You have no open goals right now, so there is nothing to sort. {review.year} can begin from an open page.{' '}
-          <Link href="/areas" className="underline underline-offset-4" style={{ color: K.copperHi }}>Your life areas →</Link>
+          <Link href="/areas" className="underline underline-offset-4" style={{ color: ACCENT.hi }}>Your life areas →</Link>
         </p>
       )}
     </section>

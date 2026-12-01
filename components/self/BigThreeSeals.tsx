@@ -1,5 +1,9 @@
 import { K, Seal } from '@/components/almanac'
 import type { NatalChart } from '@/types/blueprint'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.self
 
 const label = { fontFamily: K.fMono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase' as const, color: K.inkDim }
 const ordinal = (n: number) => `${n}${[, 'st', 'nd', 'rd'][n % 10 > 3 || Math.floor(n / 10) === 1 ? 0 : n % 10] ?? 'th'}`
@@ -9,7 +13,7 @@ export function BigThreeSeals({ natalChart, birthTimeKnown }: { natalChart: Nata
   const items = [
     { glyph: '☉', color: K.ember, name: `Sun · ${ordinal(natalChart.sun.house)} house`, value: `${Math.floor(natalChart.sun.degree)}° ${natalChart.sun.sign}`, show: true },
     { glyph: '☽', color: K.starlight, name: `Moon · ${ordinal(natalChart.moon.house)} house`, value: `${Math.floor(natalChart.moon.degree)}° ${natalChart.moon.sign}`, show: true },
-    { glyph: 'AC', color: K.copper, name: 'Rising', value: natalChart.rising, show: birthTimeKnown },
+    { glyph: 'AC', color: ACCENT.base, name: 'Rising', value: natalChart.rising, show: birthTimeKnown },
   ].filter((i) => i.show)
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>

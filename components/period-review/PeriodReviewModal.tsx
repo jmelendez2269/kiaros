@@ -26,6 +26,10 @@ import {
 import type { PeriodReviewSections, PeriodReviewSourceChips } from '@/lib/period-review/report-schema'
 import { LookBackPreview } from './LookBackPreview'
 import { ReturningThreads } from './ReturningThreads'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 type ReviewPayload = {
   sections: PeriodReviewSections
@@ -474,7 +478,7 @@ export function PeriodReviewModal({
           ) : null}
 
           {error ? (
-            <p style={{ color: K.brickHi, fontSize: 13 }} role="alert">
+            <p style={{ color: ACCENT.deep, fontSize: 13 }} role="alert">
               {error}
             </p>
           ) : null}

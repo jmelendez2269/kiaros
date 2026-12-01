@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import type { ReactNode } from 'react'
-import { K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { AddToSkyPanel } from '@/components/insights/AddToSkyPanel'
 import { NewMemberSky } from '@/components/insights/NewMemberSky'
 import { PatternConstellations } from '@/components/insights/PatternSky'
@@ -36,22 +36,31 @@ import {
 } from '@/lib/today/mock-today-date'
 import { BRAND } from '@/lib/brand'
 import { PageHints } from '@/components/tour/PageHints'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Insights — ${BRAND.product}`,
   description: 'Your latest look back, the sky you have written under before, and the themes that keep coming up.',
 }
 
-const card = { background: K.bg2, border: `1px solid ${K.line}`, color: K.ink } as const
+const INSIGHTS = FEATURE_TONE.insights
+const card = {
+  background: `radial-gradient(ellipse 60% 80% at 0% 0%, ${INSIGHTS}12, transparent 70%), ${K.bg2}`,
+  border: `1px solid ${INSIGHTS}33`,
+  color: K.ink,
+} as const
 const serif = { fontFamily: K.fSerif, fontStyle: 'italic', fontWeight: 500 } as const
 const dim = { fontSize: 14, lineHeight: 1.65, color: K.inkDim } as const
 
 function Card({ kicker, children, href, cta }: { kicker: string; children: ReactNode; href: string; cta: string }) {
   return (
     <section className="flex flex-col gap-3 rounded-2xl p-5 sm:p-6" style={card}>
-      <Kicker color={K.violetDim}>{kicker}</Kicker>
+      <Kicker color={INSIGHTS}>{kicker}</Kicker>
       <div className="grid gap-3">{children}</div>
-      <Link href={href} className="mt-auto self-start pt-2 text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
+      <Link href={href} className="mt-auto self-start pt-2 text-sm underline underline-offset-4" style={{ color: INSIGHTS }}>
         {cta} →
       </Link>
     </section>
@@ -67,7 +76,7 @@ function LookBackRow({ title, row }: { title: string; row: NonNullable<InsightsH
       <p style={{ ...serif, margin: '6px 0 0', fontSize: 20, lineHeight: 1.35 }}>
         {row.line ?? 'Ready to look back on: the sky you moved through, and whatever you shared.'}
       </p>
-      <Link href={row.href} className="mt-2 inline-block text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
+      <Link href={row.href} className="mt-2 inline-block text-sm underline underline-offset-4" style={{ color: INSIGHTS }}>
         {row.line ? 'Read it' : 'Look back'} →
       </Link>
     </div>
@@ -122,7 +131,7 @@ export default async function InsightsHomePage({
   return (
     <div className="mx-auto grid max-w-6xl gap-5 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
       <header>
-        <Kicker color={K.violetDim}>Insights</Kicker>
+        <Kicker color={INSIGHTS}>Insights</Kicker>
         <h1 style={{ ...serif, margin: '6px 0 0', fontSize: 38, lineHeight: 1.1 }}>
           {beginning ? 'Your sky is just beginning' : 'What has been moving'}
         </h1>
@@ -149,7 +158,7 @@ export default async function InsightsHomePage({
             <p style={{ ...serif, margin: 0, fontSize: 19, lineHeight: 1.35 }}>
               {home.sky.length === 1 ? 'One sky you have written under more than once.' : `${home.sky.length} skies you have written under more than once.`} Each star is one entry.
             </p>
-            <Link href="/insights/map" className="text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
+            <Link href="/insights/map" className="text-sm underline underline-offset-4" style={{ color: INSIGHTS }}>
               Open Patterns →
             </Link>
           </div>
@@ -179,7 +188,7 @@ export default async function InsightsHomePage({
                 <ul className="grid gap-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                   {home.overhead.map((p) => (
                     <li key={p.label} className="flex items-baseline gap-3">
-                      <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 18, width: 34, textAlign: 'center', color: K.violetDim, flex: 'none' }}>{p.glyph}</span>
+                      <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 18, width: 34, textAlign: 'center', color: ACCENT.hi, flex: 'none' }}>{p.glyph}</span>
                       <span style={{ ...serif, fontSize: 19 }}>{p.label}</span>
                       <span style={{ fontSize: 13, color: K.inkDim }}>{timesWritten(p.entries)}</span>
                     </li>
@@ -217,7 +226,7 @@ export default async function InsightsHomePage({
 
       <section aria-label="Today, in brief" className="grid gap-3">
         <TodayIntention result={intention} />
-        <Link href="/today" className="self-start px-1 text-sm underline underline-offset-4" style={{ color: K.copperHi }}>
+        <Link href="/today" className="self-start px-1 text-sm underline underline-offset-4" style={{ color: FEATURE_TONE.today }}>
           Open Today →
         </Link>
       </section>
