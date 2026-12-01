@@ -60,7 +60,7 @@ export function PatternConstellations({ patterns, hrefBase = '' }: { patterns: S
   const shown = patterns.slice(0, MAX_SHOWN)
   if (!shown.length) return null
   const pre = idPrefix(shown.map(p => p.id))
-  const cols = shown.length <= 2 ? shown.length : shown.length <= 4 ? 2 : 3
+  const cols = shown.length <= 3 ? shown.length : shown.length === 4 ? 2 : 3
   return (
     <section aria-label="Your patterns as constellations" className="pc-sky relative overflow-hidden rounded-2xl"
       style={{ background: `radial-gradient(70% 90% at 20% 15%, ${ACCENT.deeper}30, transparent 60%), radial-gradient(60% 80% at 85% 90%, #2f5e9a26, transparent 65%), ${K.bg}`, border: `1px solid ${K.line}` }}>

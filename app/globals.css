@@ -750,6 +750,37 @@ html[data-theme="dawn"] ::selection {
 .mm-chart .mm-swap { animation: lb-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .mm-loading { animation: ys-glow 2.4s ease-in-out infinite; }
 
+/* Insights home (components/insights/HomeParts.tsx): the hero and cards rise
+   in one after another, faint stars twinkle, the moon and star breathe, and
+   links nudge their arrow on hover. */
+/* Sections only fade: any transform on one would pull a fixed overlay inside
+   it (the sky turn moment) off the screen while it played. */
+.ih-page > * { animation: mm-fade 0.8s ease-out backwards; }
+.ih-page > *:nth-child(2) { animation-delay: 0.08s; }
+.ih-page > *:nth-child(3) { animation-delay: 0.16s; }
+.ih-page > *:nth-child(4) { animation-delay: 0.24s; }
+.ih-page > *:nth-child(5) { animation-delay: 0.32s; }
+.ih-page > *:nth-child(6) { animation-delay: 0.4s; }
+.ih-page > *:nth-child(n + 7) { animation-delay: 0.48s; }
+.ih-card { animation: lb-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; transition: border-color 0.4s ease, box-shadow 0.4s ease; }
+.ih-card:hover,
+.ih-card:focus-within { border-color: var(--ih-glow) !important; box-shadow: 0 0 0 1px var(--ih-glow), 0 18px 60px -30px var(--ih-glow); }
+.ih-item { animation: lb-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.ih-twinkle { animation: pc-twinkle 6s ease-in-out infinite; }
+.ih-breathe { animation: lb-breathe 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ih-spikes { animation: pc-twinkle-soft 4s ease-in-out infinite; }
+.ih-horizon { animation: lb-horizon 9s ease-in-out infinite; }
+.ih-fill { animation: lb-fill 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.5s both; }
+.ih-arrow { display: inline-block; transition: transform 0.25s ease; }
+.ih-cta { transition: background 0.25s ease, border-color 0.25s ease; }
+.ih-cta:hover,
+.ih-cta:focus-visible { background: rgb(var(--feature-rgb) / 0.16) !important; }
+.ih-cta:hover .ih-arrow,
+.ih-cta:focus-visible .ih-arrow,
+.ih-link:hover .ih-arrow,
+.ih-link:focus-visible .ih-arrow { transform: translateX(3px); }
+.ih-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -836,6 +867,28 @@ html[data-theme="dawn"] ::selection {
   .mm-chart .mm-pulse {
     animation: none !important;
     opacity: 0;
+  }
+
+  .ih-page > *,
+  .ih-card,
+  .ih-item,
+  .ih-twinkle,
+  .ih-breathe,
+  .ih-spikes,
+  .ih-horizon,
+  .ih-fill {
+    animation: none !important;
+  }
+
+  .ih-arrow {
+    transition: none;
+  }
+
+  .ih-cta:hover .ih-arrow,
+  .ih-cta:focus-visible .ih-arrow,
+  .ih-link:hover .ih-arrow,
+  .ih-link:focus-visible .ih-arrow {
+    transform: none;
   }
 
   .pc-sky .pc-pulse,
