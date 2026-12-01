@@ -10,6 +10,10 @@ import { isIaJournalEnabled, isPeriodReviewEnabled } from '@/lib/feature-flags'
 import { formQuarterStatus, isFormQuarterlyReviewRow, type FormQuarterStatus } from '@/lib/reviews/quarter-review-row'
 import { activityStatsSnapshotFromReviewRow, indexFormQuarterlyReviewsByQuarter } from '@/lib/reviews/quarterly-review-get'
 import { PeriodReviewLookBackLinks } from '@/components/period-review/PeriodReviewLookBackLinks'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 const QUARTER_MONTHS: Record<number, string> = {
   1: 'Jan – Mar',
@@ -51,7 +55,7 @@ function statusLabel(status: QuarterStatus): { label: string; tone: string } {
     case 'complete':
       return { label: 'Complete', tone: K.sage }
     case 'draft':
-      return { label: 'Draft', tone: K.copperHi }
+      return { label: 'Draft', tone: ACCENT.hi }
     case 'future':
       return { label: 'Future quarter', tone: K.inkDim }
     case 'not-started':
@@ -192,8 +196,7 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
         <div style={{ textAlign: 'right' }}>
           <div
             style={{
-              fontFamily: K.fMono,
-              fontVariantNumeric: 'tabular-nums',
+              fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
               fontSize: 11,
               letterSpacing: '0.01em',
               color: selectedStatusMeta.tone,
@@ -204,8 +207,7 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
           {completedDateLabel ? (
             <div
               style={{
-                fontFamily: K.fMono,
-                fontVariantNumeric: 'tabular-nums',
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                 fontSize: 10.5,
                 color: K.inkDim,
                 marginTop: 4,
@@ -227,7 +229,7 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
             justifyContent: 'space-between',
             gap: 12,
             padding: '10px 14px',
-            border: `1px solid ${K.copper}55`,
+            border: `1px solid ${ACCENT.base}55`,
             borderRadius: 10,
             background: K.bg2,
             textDecoration: 'none',
@@ -236,11 +238,10 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
             <span
               style={{
-                fontFamily: K.fMono,
-                fontVariantNumeric: 'tabular-nums',
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                 fontSize: 11,
                 letterSpacing: '0.01em',
-                color: K.copperHi,
+                color: ACCENT.hi,
               }}
             >
               Q{backfillQuarter} · {QUARTER_MONTHS[backfillQuarter]}
@@ -251,11 +252,10 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
           </div>
           <span
             style={{
-              fontFamily: K.fMono,
-              fontVariantNumeric: 'tabular-nums',
+              fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
               fontSize: 11,
               letterSpacing: '0.01em',
-              color: K.copperHi,
+              color: ACCENT.hi,
             }}
           >
             Open →
@@ -277,7 +277,7 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
               style={{
                 padding: '12px 14px',
                 background: active ? K.bg2 : 'transparent',
-                border: `1px solid ${active ? K.copper : K.line}`,
+                border: `1px solid ${active ? ACCENT.base : K.line}`,
                 borderRadius: 10,
                 textDecoration: 'none',
                 display: 'flex',
@@ -287,19 +287,17 @@ export async function JournalQuarterLookBack({ quarterParam }: { quarterParam?: 
             >
               <div
                 style={{
-                  fontFamily: K.fMono,
-                  fontVariantNumeric: 'tabular-nums',
+                  fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                   fontSize: 12,
                   letterSpacing: '0.01em',
-                  color: active ? K.copperHi : K.inkDim,
+                  color: active ? ACCENT.hi : K.inkDim,
                 }}
               >
                 Q{q} · {QUARTER_MONTHS[q]}
               </div>
               <div
                 style={{
-                  fontFamily: K.fMono,
-                  fontVariantNumeric: 'tabular-nums',
+                  fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                   fontSize: 10,
                   letterSpacing: '0.01em',
                   color: meta.tone,

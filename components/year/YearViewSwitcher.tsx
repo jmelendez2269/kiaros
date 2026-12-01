@@ -3,6 +3,10 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTransition } from 'react'
 import { K } from '@/components/almanac/tokens'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 type View = 'year' | 'month' | 'week' | 'review'
 
@@ -93,7 +97,7 @@ export function YearViewSwitcher({ current, calendarDayEnabled = false }: Props)
               borderRadius: 999,
               border: 'none',
               cursor: active ? 'default' : 'pointer',
-              background: active ? `linear-gradient(180deg, ${K.copper}, ${K.brick})` : 'transparent',
+              background: active ? `linear-gradient(180deg, ${ACCENT.base}, ${ACCENT.deeper})` : 'transparent',
               color: active ? K.bg : K.inkDim,
               fontWeight: active ? 600 : 400,
               transition: 'color 0.15s, background 0.15s',

@@ -8,6 +8,10 @@ import { isIaJournalEnabled } from '@/lib/feature-flags'
 import { todayISO } from '@/lib/today/get-today-context'
 import { BRAND } from '@/lib/brand'
 import { PageHints } from '@/components/tour/PageHints'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Mind map — ${BRAND.product}`,
@@ -24,7 +28,7 @@ export default async function MindMapPage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-5 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
       <header>
-        <Kicker color={K.violetDim}>Insights · Mind map</Kicker>
+        <Kicker color={ACCENT.hi}>Insights · Mind map</Kicker>
         <h1 style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontSize: 34, lineHeight: 1.15 }}>Your inner sky, charted</h1>
         <p style={{ marginTop: 8, fontSize: 15, lineHeight: 1.65, color: K.inkDim, maxWidth: 640 }}>
           Your themes sit near the centre as named stars. The outer band holds the four other kinds of tag Stelloquy notices:

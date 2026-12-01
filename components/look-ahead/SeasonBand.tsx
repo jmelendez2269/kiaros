@@ -3,6 +3,10 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { K, Seal, StarField } from '@/components/almanac'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 /** "Not yet" hides the band on this device for a week; it comes back while the window is open. */
 const SNOOZE_DAYS = 7
@@ -39,7 +43,7 @@ export function SeasonBand({ year, mockToday }: { year: number; mockToday?: stri
   const short = String(year).slice(-2)
   return (
     <section aria-label={`${year} is open`} className="relative flex flex-wrap items-center gap-6 overflow-hidden rounded-2xl p-5 sm:px-7 sm:py-6"
-      style={{ border: `1px solid ${K.ember}66`, background: `linear-gradient(to right, ${K.brick}33, ${K.ember}14 60%, transparent), ${K.bg2}`, color: K.ink }}>
+      style={{ border: `1px solid ${K.ember}66`, background: `linear-gradient(to right, ${ACCENT.deeper}33, ${K.ember}14 60%, transparent), ${K.bg2}`, color: K.ink }}>
       <StarField count={24} seed={9} opacity={0.3} />
       <div className="relative hidden sm:block">
         <Seal color={K.ember} size={56}>{short}</Seal>
@@ -55,7 +59,7 @@ export function SeasonBand({ year, mockToday }: { year: number; mockToday?: stri
       </div>
       <div className="relative flex items-center gap-2.5">
         <Link href={href} className="inline-flex items-center rounded-full px-5 text-sm font-medium"
-          style={{ minHeight: 44, background: K.copperHi, color: K.bg, textDecoration: 'none' }}>
+          style={{ minHeight: 44, background: ACCENT.hi, color: K.bg, textDecoration: 'none' }}>
           Look ahead →
         </Link>
         <button type="button" onClick={notYet} className="rounded-full px-4 text-sm"

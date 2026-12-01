@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
-import { K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { saveLineForToday } from '@/app/(app)/today/actions'
 import { PATTERN_DISCOVERY_CHECK_EVENT } from '@/lib/journal/pattern-discoveries'
 
@@ -60,13 +60,13 @@ export function LineForToday({ streak = 0 }: Props) {
     <div
       style={{
         background: K.bg3,
-        border: `1px solid ${K.brick}55`,
+        border: `1px solid ${FEATURE_TONE.journal}55`,
         borderRadius: 16,
         padding: 20,
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Kicker color={K.violetDim} opacity={1}>A line for today</Kicker>
+        <Kicker color={FEATURE_TONE.journal} opacity={1}>A line for today</Kicker>
         {streakNow > 0 ? (
           <span
             style={{

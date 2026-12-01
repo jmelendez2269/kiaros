@@ -6,6 +6,10 @@ import { K } from '@/components/almanac'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import type { PeriodReviewSections, PeriodReviewSourceChips } from '@/lib/period-review/report-schema'
 import { LookBackPreview } from '@/components/period-review/LookBackPreview'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 type Cached = {
   sections: PeriodReviewSections
@@ -164,7 +168,7 @@ export function SkyCycleReviewModal({
         </div>
 
         {error ? (
-          <p role="alert" style={{ marginTop: 16, color: K.brickHi, fontSize: 13 }}>
+          <p role="alert" style={{ marginTop: 16, color: ACCENT.deep, fontSize: 13 }}>
             {error}
           </p>
         ) : null}

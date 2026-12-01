@@ -5,6 +5,9 @@ import Link from 'next/link'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { MobileNavOpenProvider } from '@/components/app/MobileNavOpenContext'
 import { AlmanacSidebar } from '@/components/almanac/AlmanacSidebar'
+import { FeatureToneScope } from '@/components/almanac/FeatureToneScope'
+import { featureAccentVars } from '@/components/almanac/feature-tones'
+import type { CSSProperties } from 'react'
 import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
 import { TourOverlay } from '@/components/tour/TourOverlay'
@@ -189,7 +192,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             initialPatternIds={initialPatternIds}
           />
           <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col md:min-h-screen">
-            <main className="w-full min-w-0 flex-1 px-3 pb-8 pt-4 sm:px-4 md:px-7 md:pb-10 md:pt-6 xl:px-10 2xl:px-12">
+            <FeatureToneScope
+              className="w-full min-w-0 flex-1 px-3 pb-8 pt-4 sm:px-4 md:px-7 md:pb-10 md:pt-6 xl:px-10 2xl:px-12"
+              calendarDayEnabled={isCalendarDayEnabled()}
+              goalsIaEnabled={isIaGoalsEnabled()}
+            >
               <div className="mx-auto w-full max-w-[1480px]">
                 {showNoAccessBanner && (
                   <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-amber-500/40 bg-amber-500/10 px-5 py-3.5">
@@ -252,16 +259,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 {!iaOverlaysEnabled ? <ReflectionNotification /> : null}
                 {children}
               </div>
-            </main>
+            </FeatureToneScope>
           </div>
         </div>
-        <StelloquyShell
-          today={new Date().toLocaleDateString('en-US', {
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-          })}
-        />
+        {/* The Stelloquy panel floats over every page in its own blue. */}
+        <div style={{ display: 'contents', ...(featureAccentVars('stelloquy') as CSSProperties) }}>
+          <StelloquyShell
+            today={new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          />
+        </div>
         <TourOverlay />
         {!iaOverlaysEnabled && showPatternDiscovery ? (
           <PatternDiscoveryNotifier scope={profile.id} initialPatternIds={initialPatternIds} />

@@ -14,6 +14,10 @@ import { isPeriodReviewEnabled } from '@/lib/feature-flags'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import { BRAND } from '@/lib/brand'
 import { PageHints } from '@/components/tour/PageHints'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Reviews — ${BRAND.product}`,
@@ -76,7 +80,7 @@ export default async function ReviewsPage({
   return (
     <div className="mx-auto grid max-w-6xl gap-5 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
       <header>
-        <Kicker color={K.violetDim}>Insights</Kicker>
+        <Kicker color={ACCENT.hi}>Insights</Kicker>
         <h1
           style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontSize: 32, lineHeight: 1.15 }}
         >
@@ -111,11 +115,11 @@ export default async function ReviewsPage({
       {timeline ? <YearlyReflectionBanner year={year} unwrapped={timeline.unwrapped} /> : null}
 
       <Frame tone="umber" padding={20}>
-        <Kicker color={K.copper}>More ways to look back</Kicker>
+        <Kicker color={ACCENT.base}>More ways to look back</Kicker>
         <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'grid', gap: 12 }}>
           {OTHER_LINKS.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} style={{ color: K.copperHi, textDecoration: 'underline', textUnderlineOffset: 3, fontSize: 15 }}>
+              <Link href={link.href} style={{ color: ACCENT.hi, textDecoration: 'underline', textUnderlineOffset: 3, fontSize: 15 }}>
                 {link.label}
               </Link>
               <div style={{ fontSize: 13, color: K.inkDim, marginTop: 2 }}>{link.hint}</div>

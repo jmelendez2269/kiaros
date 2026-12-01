@@ -122,7 +122,7 @@ export function layoutConstellations(
   columns?: number,
 ): Record<string, ConstellationLayout> {
   const n = patterns.length
-  const cols = columns ?? (n <= 2 ? n : n <= 4 ? 2 : 3)
+  const cols = columns ?? (n <= 3 ? n : n === 4 ? 2 : 3)
   const rows = Math.max(1, Math.ceil(n / Math.max(1, cols)))
   const cellW = width / Math.max(1, cols), cellH = height / rows
   const out: Record<string, ConstellationLayout> = {}

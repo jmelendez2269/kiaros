@@ -1,6 +1,10 @@
 import { K } from '@/components/almanac'
 import { patternGlyph, patternTitle, TYPE_COLOR } from '@/lib/insights/pattern-sky'
 import { NEAR_EXACT_ORB, type BackdropSky } from '@/lib/insights/backdrop'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 function shareLine(sky: BackdropSky): string {
   return sky.count >= sky.of ? `All ${sky.of} entries` : `${sky.count} of ${sky.of} entries`
@@ -25,7 +29,7 @@ function faintStars(count: number) {
  * that circles the ring very slowly, as slow planets do.
  */
 function BackdropOrb({ sky, delay }: { sky: BackdropSky; delay: number }) {
-  const color = TYPE_COLOR[sky.type] ?? K.copper
+  const color = TYPE_COLOR[sky.type] ?? ACCENT.base
   const share = sky.of > 0 ? Math.min(1, sky.count / sky.of) : 0
   const glyph = patternGlyph(sky.type, sky.key)
   // A transit's glyph is three symbols; keep it inside the ring.
@@ -57,7 +61,7 @@ export function PatternBackdrop({ backdrop }: { backdrop: BackdropSky[] }) {
   return (
     <section aria-label="The long sky behind your entries" className="lb-band relative overflow-hidden rounded-2xl p-5 sm:p-7"
       style={{
-        background: `radial-gradient(120% 70% at 50% 120%, #5a3eba2e, transparent 60%), radial-gradient(50% 60% at 90% 0%, #2f5e9a1f, transparent 70%), linear-gradient(180deg, ${K.bg} 0%, ${K.bg2} 100%)`,
+        background: `radial-gradient(120% 70% at 50% 120%, ${ACCENT.deeper}2e, transparent 60%), radial-gradient(50% 60% at 90% 0%, #2f5e9a1f, transparent 70%), linear-gradient(180deg, ${K.bg} 0%, ${K.bg2} 100%)`,
         border: `1px solid ${K.line}`,
       }}>
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -66,10 +70,10 @@ export function PatternBackdrop({ backdrop }: { backdrop: BackdropSky[] }) {
             style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r * 1.6, height: s.r * 1.6, background: K.ink, opacity: 0.3, animationDelay: i % 2 ? `${(s.t * 7).toFixed(2)}s` : undefined }} />
         ))}
       </div>
-      <div aria-hidden className="lb-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${K.copper}88, transparent)` }} />
+      <div aria-hidden className="lb-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${ACCENT.base}88, transparent)` }} />
 
       <div className="relative">
-        <p className="channel-kicker mb-2" style={{ color: K.violetDim }}>The long sky behind your entries</p>
+        <p className="channel-kicker mb-2" style={{ color: ACCENT.hi }}>The long sky behind your entries</p>
         <h3 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 24, lineHeight: 1.2, color: K.ink }}>
           The weather of this whole stretch
         </h3>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import type { EnergyWindow } from '@/lib/planetary/energy-windows'
 import type { EnergyType } from '@/types/blueprint'
 
@@ -55,7 +55,7 @@ export function RightNowCard({ windows }: Props) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-        <Kicker>Right now</Kicker>
+        <Kicker color={FEATURE_TONE.today}>Right now</Kicker>
         <Link
           href="/planner"
           style={{

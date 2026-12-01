@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Frame, K, Kicker } from '@/components/almanac'
+import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
+import { isIaGoalsEnabled } from '@/lib/feature-flags'
 import type { TodayCurriculumResult, TodayCurriculumSession } from '@/lib/today/get-today-curriculum'
 import { BRAND } from '@/lib/brand'
 
@@ -37,10 +38,12 @@ function dayLabel(daysAway: number): string {
 }
 
 export function TodayCurriculum({ result }: Props) {
+  // Curriculum sits under Self, or under Goals and study when that section is on.
+  const feature = isIaGoalsEnabled() ? 'goalsStudy' : 'self'
   if (result.status === 'none') {
     return (
-      <Frame tone="umber" padding={22}>
-        <Kicker color={K.violetDim} opacity={1}>Next study</Kicker>
+      <Frame tone="umber" padding={22} feature={feature}>
+        <Kicker color={FEATURE_TONE[feature]} opacity={1}>Next study</Kicker>
         <p
           style={{
             marginTop: 10,
@@ -73,7 +76,7 @@ export function TodayCurriculum({ result }: Props) {
   }
 
   return (
-    <Frame tone="umber" padding={22}>
+    <Frame tone="umber" padding={22} feature={feature}>
       <div
         style={{
           display: 'flex',
@@ -82,7 +85,7 @@ export function TodayCurriculum({ result }: Props) {
           marginBottom: 12,
         }}
       >
-        <Kicker color={K.violetDim} opacity={1}>Next study</Kicker>
+        <Kicker color={FEATURE_TONE[feature]} opacity={1}>Next study</Kicker>
         <Link
           href="/curriculum"
           style={{
@@ -141,7 +144,7 @@ function SessionCard({ session }: { session: TodayCurriculumSession }) {
         <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, color: K.line }}>·</span>
         <span
           style={{
-            fontFamily: K.fMono,
+            fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
             fontSize: 14,
             color: session.isToday ? K.copperHi : K.inkDim,
             letterSpacing: '0.01em',

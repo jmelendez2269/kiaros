@@ -31,6 +31,10 @@ import {
   shiftMonth,
   type SearchParams,
 } from '@/lib/year/month-chart-shared'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 type PlanItemRow = Tables<'plan_items'>
 
@@ -240,11 +244,10 @@ export async function MonthChartView({
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
               <span
                 style={{
-                  fontFamily: K.fMono,
-                  fontVariantNumeric: 'tabular-nums',
+                  fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                   fontSize: 11,
                   letterSpacing: '0.01em',
-                  color: K.copperHi,
+                  color: ACCENT.hi,
                 }}
               >
                 Q{quarterNumber}
@@ -264,8 +267,7 @@ export async function MonthChartView({
               style={{
                 display: 'flex',
                 gap: 18,
-                fontFamily: K.fMono,
-                fontVariantNumeric: 'tabular-nums',
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                 fontSize: 12,
                 letterSpacing: '0.01em',
                 color: K.inkDim,
@@ -293,9 +295,9 @@ export async function MonthChartView({
           {reviewsOn ? (
             <Link
               href={`/reviews?year=${closedMonth.planYear}&month=${closedMonth.index}`}
-              style={{ textDecoration: "none", color: K.ink, borderRadius: 16, border: `1px solid ${K.violetDim}66`, background: `linear-gradient(to right, ${K.violetDim}1a, transparent 70%), ${K.bg2}`, padding: 20, display: "flex", flexDirection: "column", gap: 6 }}
+              style={{ textDecoration: "none", color: K.ink, borderRadius: 16, border: `1px solid ${ACCENT.hi}66`, background: `linear-gradient(to right, ${ACCENT.hi}1a, transparent 70%), ${K.bg2}`, padding: 20, display: "flex", flexDirection: "column", gap: 6 }}
             >
-              <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: "0.01em", color: K.violetDim }}>From Insights</span>
+              <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: "0.01em", color: ACCENT.hi }}>From Insights</span>
               <span style={{ fontFamily: K.fSerif, fontSize: 20, lineHeight: 1.3 }}>Read the look back for {periodLabel(closedMonth)} →</span>
             </Link>
           ) : null}
@@ -316,8 +318,8 @@ export async function MonthChartView({
               minHeight: 0,
             }}
           >
-            <Frame tone="raised" padding={20} style={{ borderColor: `${K.brickHi}55` }}>
-              <Kicker color={K.violetDim} opacity={1}>Intentions</Kicker>
+            <Frame tone="raised" padding={20} style={{ borderColor: `${ACCENT.deep}55` }}>
+              <Kicker color={ACCENT.hi} opacity={1}>Intentions</Kicker>
               {monthBlueprint && monthBlueprint.intentions.length > 0 ? (
                 <ul
                   style={{
@@ -338,7 +340,7 @@ export async function MonthChartView({
                         color: K.ink,
                         lineHeight: 1.4,
                         paddingLeft: 14,
-                        borderLeft: `2px solid ${K.copper}`,
+                        borderLeft: `2px solid ${ACCENT.base}`,
                       }}
                     >
                       {intention}
@@ -361,7 +363,7 @@ export async function MonthChartView({
             </Frame>
 
             <Frame tone="umber" padding={20}>
-              <Kicker color={K.violetDim} opacity={1}>Key transits</Kicker>
+              <Kicker color={ACCENT.hi} opacity={1}>Key transits</Kicker>
               {monthBlueprint && monthBlueprint.keyTransits.length > 0 ? (
                 <ul
                   style={{
@@ -385,7 +387,7 @@ export async function MonthChartView({
                         gap: 9,
                       }}
                     >
-                      <span style={{ color: K.copperHi, marginTop: 3 }}>•</span>
+                      <span style={{ color: ACCENT.hi, marginTop: 3 }}>•</span>
                       <span style={{ flex: 1 }}>{transit}</span>
                     </li>
                   ))}
@@ -406,7 +408,7 @@ export async function MonthChartView({
             </Frame>
 
             <Frame tone="cocoa" padding={20} stars>
-              <Kicker color={K.violetDim} opacity={1}>Sabian symbol</Kicker>
+              <Kicker color={ACCENT.hi} opacity={1}>Sabian symbol</Kicker>
               {sabian ? (
                 <>
                   <div
@@ -435,8 +437,7 @@ export async function MonthChartView({
                   ) : null}
                   <div
                     style={{
-                      fontFamily: K.fMono,
-                      fontVariantNumeric: 'tabular-nums',
+                      fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                       fontSize: 11,
                       color: K.inkDim,
                       letterSpacing: '0.01em',
@@ -479,7 +480,7 @@ export async function MonthChartView({
                         borderRadius: 8,
                       }}
                     >
-                      <span style={{ color: session.status === 'done' ? K.sage : K.copper, fontSize: 16 }}>◐</span>
+                      <span style={{ color: session.status === 'done' ? K.sage : ACCENT.base, fontSize: 16 }}>◐</span>
                       <span style={{ fontFamily: K.fBody, fontSize: 14, color: K.ink, flex: 1, lineHeight: 1.3 }}>
                         {session.title}
                       </span>
@@ -506,10 +507,9 @@ export async function MonthChartView({
                 href="/curriculum"
                 style={{
                   display: 'block',
-                  fontFamily: K.fMono,
-                  fontVariantNumeric: 'tabular-nums',
+                  fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                   fontSize: 11,
-                  color: K.copperHi,
+                  color: ACCENT.hi,
                   letterSpacing: '0.01em',
                   marginTop: 12,
                   textAlign: 'right',
@@ -535,8 +535,7 @@ export async function MonthChartView({
               </div>
               <div
                 style={{
-                  fontFamily: K.fMono,
-                  fontVariantNumeric: 'tabular-nums',
+                  fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                   fontSize: 12,
                   color: K.inkDim,
                   letterSpacing: '0.01em',
@@ -572,8 +571,7 @@ export async function MonthChartView({
             <Kicker>Year&apos;s pulse · push / rest / edit</Kicker>
             <div
               style={{
-                fontFamily: K.fMono,
-                fontVariantNumeric: 'tabular-nums',
+                fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums',
                 fontSize: 10.5,
                 color: K.inkDim,
                 letterSpacing: '0.01em',

@@ -1,4 +1,8 @@
 import { K } from '@/components/almanac/tokens'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.year
 
 export type ArcKind = 'push' | 'rest' | 'edit'
 
@@ -11,9 +15,9 @@ export interface ArcPeriod {
 }
 
 const KIND_TONE: Record<ArcKind, string> = {
-  push: K.copper,
+  push: ACCENT.base,
   rest: K.sage,
-  edit: K.brickHi,
+  edit: ACCENT.deep,
 }
 
 interface Props {

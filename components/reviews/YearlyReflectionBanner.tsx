@@ -1,6 +1,10 @@
 import Link from 'next/link'
 import { K, StarField } from '@/components/almanac'
 import { shortDay, type TimelineUnwrapped } from '@/lib/reviews/year-timeline'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim } as const
 
@@ -23,7 +27,7 @@ export function YearlyReflectionBanner({ year, unwrapped }: { year: number; unwr
         </span>
       </div>
       {!waiting ? (
-        <Link href="/year/unwrapped" className="relative rounded-full px-5 py-3 text-sm" style={{ background: K.copperHi, color: K.bg }}>Open {year} Unwrapped →</Link>
+        <Link href="/year/unwrapped" className="relative rounded-full px-5 py-3 text-sm" style={{ background: ACCENT.hi, color: K.bg }}>Open {year} Unwrapped →</Link>
       ) : null}
     </section>
   )

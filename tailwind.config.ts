@@ -78,6 +78,8 @@ const config: Config = {
         },
         // Warm Almanac (Kairos redesign) — parallel namespace.
         // Hex tokens, not HSL. See globals.css :root for the source.
+        // The current page's feature colour (set by FeatureToneScope).
+        feature: "rgb(var(--feature-rgb) / <alpha-value>)",
         almanac: {
           bg: "var(--almanac-bg)",
           bg2: "var(--almanac-bg2)",

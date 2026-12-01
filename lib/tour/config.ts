@@ -23,6 +23,14 @@ export const TOUR_STEPS: TourStep[] = [
     cta: 'See Today',
   },
   {
+    id: 'insights',
+    tourTarget: 'nav-insights',
+    requiredRoute: '/insights',
+    title: 'Insights',
+    body: 'Where your entries, conversations and the sky come together. Reviews holds a look back for every week, month and quarter. Patterns shows the skies you keep writing under. The Mind map charts the themes of your conversations.',
+    cta: 'See Insights',
+  },
+  {
     id: 'journal',
     tourTarget: 'nav-journal',
     requiredRoute: '/journal',
@@ -37,14 +45,6 @@ export const TOUR_STEPS: TourStep[] = [
     title: BRAND.oracle,
     body: 'An ongoing conversation that knows your chart, your Blueprint and the sky right now. Save any moment worth keeping, and its themes begin to chart on your Mind map.',
     cta: `Open ${BRAND.oracle}`,
-  },
-  {
-    id: 'insights',
-    tourTarget: 'nav-insights',
-    requiredRoute: '/insights',
-    title: 'Insights',
-    body: 'Where your entries, conversations and the sky come together. Reviews holds a look back for every week, month and quarter. Patterns shows the skies you keep writing under. The Mind map charts the themes of your conversations.',
-    cta: 'See Insights',
   },
   {
     id: 'year',

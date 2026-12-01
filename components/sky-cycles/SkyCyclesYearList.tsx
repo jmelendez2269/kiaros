@@ -9,11 +9,15 @@ import { savedSkyCycleReviewIds } from '@/lib/sky-cycles/review'
 import { statusForListing } from '@/lib/sky-cycles/status'
 import type { SkyCycleStatus } from '@/lib/sky-cycles/types'
 import { SkyCycleActions } from './SkyCycleActions'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 function Row({ status, withActions, saved = false }: { status: SkyCycleStatus; withActions: boolean; saved?: boolean }) {
   const { cycle } = status
   return (
-    <li style={{ borderLeft: `2px solid ${cycle.scope === 'personal' ? K.copper : K.violetDim}`, paddingLeft: 12 }}>
+    <li style={{ borderLeft: `2px solid ${cycle.scope === 'personal' ? ACCENT.base : ACCENT.hi}`, paddingLeft: 12 }}>
       <div style={{ fontSize: 15, color: K.ink }}>
         {cycle.title}
         {cycle.scope === 'personal' ? <span style={{ color: K.inkDim, fontSize: 12 }}> · your chart</span> : null}
@@ -61,7 +65,7 @@ export async function SkyCyclesYearList({ profileId, today }: { profileId: strin
 
   return (
     <div>
-      <Kicker color={K.violetDim}>Sky cycles</Kicker>
+      <Kicker color={ACCENT.hi}>Sky cycles</Kicker>
       <p style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.6, color: K.inkDim }}>
         Retrogrades, eclipses, seasons, slow planets changing sign, and the slow transits to your own chart. Each one
         gets a heads-up on Today, and a look back when it ends.

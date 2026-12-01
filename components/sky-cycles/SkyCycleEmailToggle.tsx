@@ -2,6 +2,10 @@
 
 import { useState } from 'react'
 import { K } from '@/components/almanac'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 /** Opt-in switch for sky cycle emails. Off until the member turns it on. */
 export function SkyCycleEmailToggle({ initialEnabled }: { initialEnabled: boolean }) {
@@ -51,7 +55,7 @@ export function SkyCycleEmailToggle({ initialEnabled }: { initialEnabled: boolea
         </span>
       </label>
       {error ? (
-        <p role="alert" style={{ margin: '6px 0 0', fontSize: 12.5, color: K.brickHi }}>
+        <p role="alert" style={{ margin: '6px 0 0', fontSize: 12.5, color: ACCENT.deep }}>
           {error}
         </p>
       ) : null}

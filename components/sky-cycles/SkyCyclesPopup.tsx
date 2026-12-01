@@ -4,6 +4,10 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { createPortal } from 'react-dom'
 import { Frame, K, Kicker } from '@/components/almanac'
 import { SKY_TURN_OPEN_EVENT } from '@/lib/sky-cycles/turn-storage'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.insights
 
 export type SkyCycleSummary = {
   id: string
@@ -92,8 +96,8 @@ export function SkyCyclesPopup({ summaries, children }: { summaries: SkyCycleSum
                 gap: 8,
                 padding: '7px 12px',
                 borderRadius: 999,
-                border: `1px solid ${s.personal ? `${K.copper}66` : `${K.stelloBlue}88`}`,
-                background: s.personal ? `${K.brick}1f` : `${K.stelloBlue}1a`,
+                border: `1px solid ${s.personal ? `${ACCENT.base}66` : `${K.stelloBlue}88`}`,
+                background: s.personal ? `${ACCENT.deeper}1f` : `${K.stelloBlue}1a`,
                 cursor: 'pointer',
                 textAlign: 'left',
               }}

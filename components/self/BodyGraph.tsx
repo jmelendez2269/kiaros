@@ -1,5 +1,9 @@
 import { K } from '@/components/almanac/tokens'
 import { GATE_TO_CENTER, type BodyGraph as BodyGraphData, type Center } from '@/lib/ephemeris/human-design/bodygraph'
+import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+
+/** This section's accent (see feature-tones.ts). */
+const ACCENT = FEATURE_ACCENT.self
 
 interface Props {
   bodyGraph: BodyGraphData
@@ -32,8 +36,8 @@ function layout(cx: number): CenterLayout[] {
 
 function shapeElement(c: CenterLayout, defined: boolean) {
   const s = 36
-  const fill = defined ? K.copper : 'transparent'
-  const stroke = defined ? K.copperHi : K.inkSoft
+  const fill = defined ? ACCENT.base : 'transparent'
+  const stroke = defined ? ACCENT.hi : K.inkSoft
   const common = { fill, stroke, strokeWidth: 1.2 }
   switch (c.shape) {
     case 'square':
@@ -108,7 +112,7 @@ export function BodyGraph({ bodyGraph, size = 280 }: Props) {
             y1={a.cy}
             x2={b.cx}
             y2={b.cy}
-            stroke={K.copperHi}
+            stroke={ACCENT.hi}
             strokeWidth={4 * scale}
             opacity={0.85}
           />
