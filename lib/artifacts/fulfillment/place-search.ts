@@ -45,7 +45,11 @@ export async function searchBirthplaces(query: string): Promise<PlaceSearchRespo
 
   const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
   url.searchParams.set("name", name.slice(0, 100));
-  url.searchParams.set("count", qualifiers.length > 0 ? "30" : "10");
+  // Qualifiers are matched here, not by Open-Meteo, so partial ones like "Calif"
+  // still work. That means the provider's cap applies before they narrow
+  // anything, so a qualified search asks for the most it allows (100): a common
+  // name like "Springfield" can have its wanted match well past the first 30.
+  url.searchParams.set("count", qualifiers.length > 0 ? "100" : "10");
   url.searchParams.set("language", "en");
   url.searchParams.set("format", "json");
 
