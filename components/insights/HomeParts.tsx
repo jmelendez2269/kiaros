@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { K, Kicker } from '@/components/almanac'
-import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+import { FEATURE_ACCENT, type FeatureKey } from '@/components/almanac/feature-tones'
 import type { LunarPhase } from '@/types/blueprint'
 
 /** This section's accent (see feature-tones.ts). */
@@ -161,19 +161,31 @@ export function GlyphBadge({ glyph }: { glyph: string }) {
 }
 
 /** A page header as a wide band of sky, with something of the moment on the right. */
-export function SkyHeader({ kicker = 'Insights', title, lede, aside }: { kicker?: string; title: string; lede: ReactNode; aside?: ReactNode }) {
+export function SkyHeader({ kicker = 'Insights', title, lede, aside, feature = 'insights', level = 1 }: {
+  /** null for no kicker, e.g. under a section's own tabs. */
+  kicker?: string | null
+  title: string
+  lede: ReactNode
+  aside?: ReactNode
+  /** Whose colour the sky wears (see feature-tones.ts). */
+  feature?: FeatureKey
+  /** h1 on its own page, h2 under a section's chrome. */
+  level?: 1 | 2
+}) {
+  const accent = FEATURE_ACCENT[feature]
+  const Heading = level === 1 ? 'h1' : 'h2'
   return (
     <header className="ih-hero relative overflow-hidden rounded-2xl px-5 py-6 sm:px-7 sm:py-8"
-      style={{ background: `radial-gradient(60% 120% at 100% 0%, ${ACCENT.base}1c, transparent 60%), radial-gradient(50% 90% at 0% 100%, ${ACCENT.deeper}18, transparent 70%), ${K.bg}`, border: `1px solid ${ACCENT.base}2a` }}>
+      style={{ background: `radial-gradient(60% 120% at 100% 0%, ${accent.base}1c, transparent 60%), radial-gradient(50% 90% at 0% 100%, ${accent.deeper}18, transparent 70%), ${K.bg}`, border: `1px solid ${accent.base}2a` }}>
       <Stars seed={29} count={40} />
-      <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${ACCENT.base}88, transparent)` }} />
+      <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${accent.base}88, transparent)` }} />
       <div className="relative flex flex-wrap items-center justify-between gap-6">
         <div className="grid max-w-2xl gap-2">
-          <Kicker color={ACCENT.hi}>{kicker}</Kicker>
-          <h1 style={{ ...serif, margin: 0, fontSize: 'clamp(30px, 5vw, 42px)', lineHeight: 1.1 }}>{title}</h1>
+          {kicker ? <Kicker color={accent.hi}>{kicker}</Kicker> : null}
+          <Heading style={{ ...serif, margin: 0, fontSize: 'clamp(30px, 5vw, 42px)', lineHeight: 1.1 }}>{title}</Heading>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.65, color: K.inkDim }}>{lede}</p>
         </div>
-        {aside ? <div className="flex items-center gap-4">{aside}</div> : null}
+        {aside ? <div className="flex flex-wrap items-center gap-4">{aside}</div> : null}
       </div>
     </header>
   )

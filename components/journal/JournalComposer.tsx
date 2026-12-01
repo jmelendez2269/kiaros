@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { SkyHeader, Stars } from '@/components/insights/HomeParts'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BRAND } from '@/lib/brand'
@@ -287,8 +288,10 @@ export function JournalComposer({
     }
   }
 
+  const wordCount = body.trim() ? body.trim().split(/\s+/).length : 0
+
   return (
-    <div className="space-y-6">
+    <div className="jr-page space-y-6">
       {memoryDefaultsEnabled && memoryPromptOpen && !initialEntry ? (
         <JournalMemoryModePrompt
           hasOracleAccess={hasOracleAccess}
@@ -301,14 +304,13 @@ export function JournalComposer({
           }}
         />
       ) : null}
-      {iaJournalShell ? (
-        <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="max-w-2xl">
-            <h2 className="shell-hero-title">In your own words</h2>
-            <p className="mt-4 shell-prose">
-              Each entry is stamped with the sky above it. That stamp is what lets a pattern form.
-            </p>
-          </div>
+      <SkyHeader
+        feature="journal"
+        level={iaJournalShell ? 2 : 1}
+        kicker={iaJournalShell ? null : 'Journal'}
+        title="In your own words"
+        lede="Each entry is stamped with the sky above it. That stamp is what lets a pattern form."
+        aside={
           <div className="flex flex-wrap items-center gap-2">
             <span className="channel-mine channel-pill">
               {entryCount} {entryCount === 1 ? 'entry' : 'entries'}
@@ -320,31 +322,10 @@ export function JournalComposer({
               </Link>
             ) : null}
           </div>
-        </header>
-      ) : (
-        <header className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="max-w-2xl">
-            <p className="channel-mine channel-kicker mb-2.5">Journal</p>
-            <h1 className="shell-hero-title">In your own words</h1>
-            <p className="mt-4 shell-prose">
-              Each entry is stamped with the sky above it. That stamp is what lets a pattern form.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="channel-mine channel-pill">
-              {entryCount} {entryCount === 1 ? 'entry' : 'entries'}
-            </span>
-            <span className="channel-memory channel-pill">{memoryCount} in memory</span>
-            {blueprintYear ? (
-              <Link href="/blueprint" className="channel-sky channel-pill transition-colors hover:text-bone">
-                {blueprintYear} blueprint
-              </Link>
-            ) : null}
-          </div>
-        </header>
-      )}
+        }
+      />
 
-      <section className="channel-mine channel-panel px-6 py-6">
+      <section className="jr-desk channel-mine channel-panel relative overflow-hidden px-6 py-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="channel-kicker">{isEditing ? 'Journal entry' : 'Compose'}</p>
@@ -395,7 +376,7 @@ export function JournalComposer({
         ) : null}
 
         {skyStampSlot && (isEditing || !skyStampDate || !entryDate || entryDate === skyStampDate) ? (
-          <div className="mt-5">{skyStampSlot}</div>
+          <div className="jr-stamp relative mt-5 rounded-[1.1rem] border border-white/10 bg-stone-950/40 px-4 py-3.5">{skyStampSlot}</div>
         ) : skyStampSlot ? (
           <p className="mt-5 text-xs text-bone-muted">The sky for this date is stamped when you save.</p>
         ) : null}
@@ -444,8 +425,11 @@ export function JournalComposer({
               placeholder="Write what feels true, what the prompt stirs, or what this window is asking of you."
               rows={12}
               maxLength={12000}
-              className="w-full resize-y rounded-[1.1rem] border border-border/80 bg-stone-950/80 px-4 py-4 text-sm leading-7 text-bone placeholder:text-bone-muted/40 focus:outline-none focus:ring-1 focus:ring-moss-400"
+              className="jr-paper w-full resize-y rounded-[1.1rem] border border-border/80 bg-stone-950/80 px-4 py-4 text-sm leading-7 text-bone placeholder:text-bone-muted/40 focus:outline-none focus:ring-1 focus:ring-moss-400"
             />
+            <span aria-live="polite" className="mt-1.5 block text-right text-xs text-bone-muted/70">
+              {wordCount ? `${wordCount} ${wordCount === 1 ? 'word' : 'words'}` : 'Nothing has to be finished'}
+            </span>
           </label>
 
           <div className="flex flex-wrap gap-2">
@@ -504,7 +488,7 @@ export function JournalComposer({
             <button
               type="submit"
               disabled={isSaving || body.trim().length === 0}
-              className="rounded-xl border border-moss-400/50 bg-moss-500/30 px-5 py-3 text-sm font-medium text-bone transition-colors hover:bg-moss-500/40 disabled:cursor-not-allowed disabled:opacity-50"
+              className="jr-save rounded-xl border border-moss-400/50 bg-moss-500/30 px-5 py-3 text-sm font-medium text-bone transition-colors hover:bg-moss-500/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSaving ? 'Saving...' : isEditing ? 'Save changes' : 'Save entry'}
             </button>
@@ -519,6 +503,7 @@ export function JournalComposer({
             </button>
           </div>
         </form>
+        <Stars seed={101} count={18} />
       </section>
 
       <Link href="/insights" className="inline-block text-sm text-bone-muted underline decoration-border underline-offset-4 transition-colors hover:text-bone">
@@ -536,11 +521,11 @@ export function JournalComposer({
             ) : null}
           </div>
           <ul className="space-y-2">
-            {recentEntries.map((row) => (
-              <li key={row.id}>
+            {recentEntries.map((row, i) => (
+              <li key={row.id} className="ih-item" style={{ animationDelay: `${(0.15 + i * 0.07).toFixed(2)}s` }}>
                 <Link
                   href={`/journal?entry=${encodeURIComponent(row.id)}`}
-                  className="channel-mine channel-card block px-5 py-4 transition-colors hover:text-bone"
+                  className="jr-entry channel-mine channel-card block px-5 py-4 transition-colors hover:text-bone"
                 >
                   <p className="text-xs text-bone-muted/80 font-semibold">
                     {row.dateLabel}
@@ -561,15 +546,15 @@ export function JournalComposer({
         <div className="flex flex-wrap gap-2">
           <Link
             href="/journal?prompt=What%20feels%20worth%20keeping%20in%20memory%20right%20now%3F"
-            className="channel-memory channel-pill transition-colors hover:text-bone"
+            className="jr-prompt channel-memory channel-pill transition-colors hover:text-bone"
           >
-            Worth keeping in memory
+            <span aria-hidden className="mr-1.5">✦</span>Worth keeping in memory
           </Link>
           <Link
             href="/journal?prompt=What%20part%20of%20the%20annual%20blueprint%20am%20I%20living%20right%20now%3F"
-            className="channel-sky channel-pill transition-colors hover:text-bone"
+            className="jr-prompt channel-sky channel-pill transition-colors hover:text-bone"
           >
-            Living the blueprint
+            <span aria-hidden className="mr-1.5">✦</span>Living the blueprint
           </Link>
         </div>
       </section>
@@ -577,7 +562,7 @@ export function JournalComposer({
       {hasOracleAccess ? (
         <Link
           href={patternsPageHref(iaJournal)}
-          className="channel-ai channel-card group flex items-center gap-4 px-5 py-4"
+          className="jr-entry channel-ai channel-card group flex items-center gap-4 px-5 py-4"
         >
           <span aria-hidden="true" className="channel-dot" />
           <div className="min-w-0 flex-1">

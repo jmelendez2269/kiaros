@@ -849,6 +849,29 @@ html[data-theme="dawn"] ::selection {
 .td-pill:active { scale: 0.95; }
 .td-pill:hover { border-color: rgba(227, 226, 237, 0.5) !important; }
 
+/* Journal (components/journal/JournalComposer.tsx): the page fades in, the
+   writing desk carries faint stars, the page you write on glows while you
+   write, the moon in the sky stamp breathes, and recent entries rise in and
+   lift on hover. Journal keeps the theme's violet; the channel colours are
+   untouched. */
+.jr-page > * { animation: mm-fade 0.7s ease-out backwards; }
+.jr-page > *:nth-child(2) { animation-delay: 0.08s; }
+.jr-page > *:nth-child(3) { animation-delay: 0.16s; }
+.jr-page > *:nth-child(n + 4) { animation-delay: 0.24s; }
+.jr-paper { transition: box-shadow 0.4s ease, border-color 0.4s ease; }
+.jr-paper:focus { box-shadow: 0 0 0 1px hsl(var(--leather-400) / 0.25), 0 20px 60px -30px hsl(var(--leather-400) / 0.8); }
+.jr-desk:focus-within { box-shadow: 0 24px 80px -40px hsl(var(--leather-400) / 0.6); }
+.jr-desk { transition: box-shadow 0.5s ease; }
+.jr-stamp { box-shadow: inset 0 0 40px -20px hsl(var(--leather-400) / 0.35); }
+.jr-moon { animation: td-moon 6s ease-in-out infinite; }
+.jr-note { animation: lb-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+.jr-entry { transition: transform 0.25s ease, box-shadow 0.3s ease, color 0.2s ease; }
+.jr-entry:hover { transform: translateY(-2px); box-shadow: 0 16px 50px -30px hsl(var(--leather-400) / 0.8); }
+.jr-save { transition: box-shadow 0.3s ease, background 0.2s ease; }
+.jr-save:not(:disabled):hover { box-shadow: 0 0 22px rgba(126, 170, 120, 0.35); }
+.jr-prompt { transition: box-shadow 0.3s ease, color 0.2s ease; }
+.jr-prompt:hover { box-shadow: 0 0 16px hsl(var(--leather-400) / 0.3); }
+
 /* Marketing motion and the in-app orb share the same accessibility escape hatch. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -987,6 +1010,16 @@ html[data-theme="dawn"] ::selection {
 
   .td-pill:active {
     scale: 1;
+  }
+
+  .jr-page > *,
+  .jr-moon,
+  .jr-note {
+    animation: none !important;
+  }
+
+  .jr-entry:hover {
+    transform: none;
   }
 
   .rv-river .rv-pulse,
