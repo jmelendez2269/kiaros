@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { createServerSupabase } from '@/lib/supabase/server'
 import type { YearEphemeris } from '@/types/blueprint'
+import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { buildSkyStamp, type SkyStamp } from './sky-stamp'
 
 type ServerSupabase = Awaited<ReturnType<typeof createServerSupabase>>
@@ -16,5 +17,6 @@ export async function loadSkyStamp(supabase: ServerSupabase, profileId: string |
   const days = (ephemerisRes.data?.data as unknown as YearEphemeris | null)?.days
   if (!Array.isArray(days)) return null
   const day = days.find((d) => d.date === dateISO)
-  return buildSkyStamp(day, (patternsRes.data ?? []) as Array<{ id: string; pattern_type: string; pattern_key: string; sample_size: number }>)
+  const { patterns } = await separateBackdrop(supabase, profileId, (patternsRes.data ?? []) as Array<{ id: string; pattern_type: string; pattern_key: string; sample_size: number }>)
+  return buildSkyStamp(day, patterns)
 }

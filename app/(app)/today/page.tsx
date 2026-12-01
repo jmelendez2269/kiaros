@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { Frame, K, Kicker } from '@/components/almanac'
@@ -171,7 +172,8 @@ export default async function TodayPage({
   const lookAhead = await loadLookAheadBand(supabaseUserId, mockToday).catch(() => null)
   const skyTurnDateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${todayDate}T12:00:00Z`))
   const todayPlanItems = todayPlanItemsRes.data ?? []
-  const patternRows = patternRowsRes.data ?? []
+  // Slow and always-on skies are the backdrop, not something written under: same split as Patterns.
+  const { patterns: patternRows } = await separateBackdrop(admin, supabaseUserId, patternRowsRes.data ?? [])
 
   // Year-at-a-glance grid (same data the Year tab uses): the current
   // blueprint's weeks plus the cached year ephemeris.
