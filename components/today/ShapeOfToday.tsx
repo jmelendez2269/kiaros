@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { OfTheDay } from '@/components/today/OfTheDay'
+import type { OfTheDayItem } from '@/lib/today/get-today-correspondences'
 import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { patternHref, timesWritten, type HomePattern } from '@/lib/insights/home'
 import type { ShapeOfToday, ShapeTone } from '@/lib/today/shape-of-today'
@@ -11,6 +13,8 @@ interface Props {
   writtenUnder?: HomePattern[]
   /** Almanac "good today for" tags from the Moon's phase and sign and the day's planet. */
   goodFor?: string[]
+  /** Colour, stone and herb of the day from the Prismarium feed. */
+  ofTheDay?: OfTheDayItem[]
 }
 
 const TONE_TO_COLOR: Record<ShapeTone['toneKey'], string> = {
@@ -65,7 +69,7 @@ function ToneCard({ tone }: { tone: ShapeTone }) {
   )
 }
 
-export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = [], goodFor = [] }: Props) {
+export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = [], goodFor = [], ofTheDay = [] }: Props) {
   return (
     <div>
       <div
@@ -116,6 +120,7 @@ export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = []
           ))}
         </div>
       ) : null}
+      <OfTheDay items={ofTheDay} />
       {writtenUnder.length ? (
         <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${K.line}` }}>
           <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, color: K.inkDim, letterSpacing: '0.01em' }}>

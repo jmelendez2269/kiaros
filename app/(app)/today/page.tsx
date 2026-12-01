@@ -54,6 +54,7 @@ import { loadThresholdInvitation } from '@/lib/threshold/load'
 import { invitationPhase, todayInNewYork } from '@/lib/threshold/state'
 import { isAlmanacTodayEnabled, isCalendarDayEnabled } from '@/lib/feature-flags'
 import { getAlmanacToday, type AlmanacToday } from '@/lib/today/get-almanac-today'
+import { getTodayCorrespondences } from '@/lib/today/get-today-correspondences'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import type { NatalChart, YearEphemeris } from '@/types/blueprint'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
@@ -196,6 +197,17 @@ export default async function TodayPage({
   const lookAhead = await loadLookAheadBand(supabaseUserId, mockToday).catch(() => null)
   const skyTurnDateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${todayDate}T12:00:00Z`))
   const todayPlanItems = todayPlanItemsRes.data ?? []
+  // Optional: hides itself until the Prismarium feed has synced.
+  const ofTheDay = almanac
+    ? await getTodayCorrespondences({
+        dayRuler: almanac.dayRuler,
+        moonSign: almanac.moonSign,
+        phase: almanac.phase,
+        favouredIntentions: almanac.goodFor.favouredIntentions,
+        transitPlanets: activeTransits.status === 'ok' ? activeTransits.current.map((t) => t.planet) : [],
+        seed: `${todayDate}:${supabaseUserId}`,
+      })
+    : []
   // Slow and always-on skies are the backdrop, not something written under: same split as Patterns.
   const { patterns: patternRows } = await separateBackdrop(admin, supabaseUserId, patternRowsRes.data ?? [])
 
@@ -310,6 +322,7 @@ export default async function TodayPage({
               dayOfYear={context.meta.dayOfYear}
               writtenUnder={overheadMoonAndRetrogrades(patternRows, todaySky)}
               goodFor={almanac?.goodFor.tags}
+              ofTheDay={ofTheDay}
             />
           </Frame>
           <LineForToday streak={journalStreak} />
