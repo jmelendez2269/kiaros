@@ -96,8 +96,8 @@ export function FeedbackModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-title"
-        className="fixed inset-x-4 z-50 max-w-md rounded-2xl border border-border/70 bg-stone-950 shadow-2xl sm:inset-x-auto sm:left-5 sm:right-auto sm:w-[420px]"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 4.75rem)' }}
+        className="fixed inset-x-4 z-50 max-w-md rounded-2xl border border-border/70 bg-stone-950 shadow-2xl sm:inset-x-auto sm:left-auto sm:right-[22px] sm:w-[420px]"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 9.25rem)' }}
       >
         <div className="px-6 py-6">
           {phase === 'done' ? (
@@ -197,11 +197,14 @@ export function FeedbackFloatingTrigger({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="fixed left-4 z-40 flex min-h-11 items-center gap-2 rounded-full bg-stone-900/90 px-4 py-2 text-xs font-medium text-bone-muted shadow-lg backdrop-blur-sm transition-colors hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-400 sm:left-5"
+      className="fixed z-40 flex min-h-11 items-center gap-2 rounded-full bg-stone-900/90 px-4 py-2 text-xs font-medium text-bone-muted shadow-lg backdrop-blur-sm transition-colors hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-400"
       data-kiaros-floating-feedback=""
+      // Bottom right, just above the Stelloquy button (22px in, ~52px tall),
+      // so it never sits over the sidebar's profile row on the left.
       style={{
+        right: 22,
         bottom:
-          'calc(env(safe-area-inset-bottom, 0px) + 1rem + var(--kiaros-settings-sticky-save-offset, 0px))',
+          'calc(env(safe-area-inset-bottom, 0px) + 5.5rem + var(--kiaros-settings-sticky-save-offset, 0px))',
         border: '1px solid var(--almanac-border-strong)',
       }}
       aria-label="Give feedback"
