@@ -36,20 +36,32 @@ function NumericProgressBar({
   stepNumber: number;
   total: number;
 }) {
-  const progressPercent = (stepNumber / total) * 100;
+  const progressPercent = total > 1 ? ((stepNumber - 1) / (total - 1)) * 100 : 100;
   return (
-    <div className="mt-6 space-y-2">
+    <div className="mx-auto mt-7 max-w-md space-y-3">
       <div className="flex justify-between text-[0.8125rem] text-bone-muted/70 font-semibold">
         <span>{title}</span>
         <span>
           {stepNumber} of {total}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-stone-800">
-        <div
-          className="h-full rounded-full bg-leather-400 transition-all duration-500"
-          style={{ width: `${progressPercent}%` }}
-        />
+      {/* The steps as a small constellation: passed stars lit, this one glowing. */}
+      <div className="relative h-5" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={stepNumber} aria-label={`Step ${stepNumber} of ${total}`}>
+        <div className="absolute inset-x-2 top-1/2 h-px -translate-y-1/2 bg-stone-700" />
+        <div className="absolute left-2 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-leather-500 to-leather-300 transition-all duration-700" style={{ width: `calc((100% - 1rem) * ${progressPercent / 100})` }} />
+        <div className="absolute inset-0 flex items-center justify-between">
+          {Array.from({ length: total }, (_, i) => {
+            const n = i + 1;
+            const state = n < stepNumber ? "done" : n === stepNumber ? "now" : "ahead";
+            return (
+              <span
+                key={n}
+                aria-hidden
+                className={`relative block rounded-full transition-all duration-500 ${ state === "now" ? "ob-star-now h-3.5 w-3.5 bg-leather-200" : state === "done" ? "h-2.5 w-2.5 bg-leather-300" : "h-2 w-2 border border-stone-500 bg-stone-900" }`}
+              />
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -122,6 +134,9 @@ export function OnboardingProgressBar() {
   }
 
   const steps = ia5 ? ONBOARDING_STEPS_IA5 : ONBOARDING_STEPS;
+  if (pathname === "/onboarding/generating") {
+    return <NumericProgressBar title="Building" stepNumber={steps.length} total={steps.length} />;
+  }
   const currentStep = steps.find((s) => s.path === pathname);
   const stepNumber = currentStep?.step ?? 1;
   const stepTitle = currentStep?.title ?? "";

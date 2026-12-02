@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { generateCourseLookBack } from '@/lib/ai/course-look-back-generator'
-import { learningChartText } from '@/lib/curriculum/learner-context'
+import { courseThemes, learningChartText } from '@/lib/curriculum/learner-context'
 import type { CurriculumDraft } from '@/types/curriculum'
 import type { NatalChart } from '@/types/blueprint'
 import type { Json } from '@/types/database'
@@ -44,7 +44,7 @@ export async function POST(req: Request, context: RouteContext) {
   const [{ data: progress }, { data: sessions }, { data: entries }] = await Promise.all([
     admin.from('curriculum_session_progress').select('week_number, session_order, completed_at').eq('curriculum_plan_id', plan.id).not('completed_at', 'is', null),
     admin.from('curriculum_sessions').select('scheduled_for').eq('curriculum_plan_id', plan.id).order('scheduled_for', { ascending: false }).limit(1),
-    admin.from('journal_entries').select('entry_date, body').eq('user_id', profile.id).eq('include_in_insights', true).eq('transit_context->>theme', plan.title).order('entry_date', { ascending: false }).limit(8),
+    admin.from('journal_entries').select('entry_date, body').eq('user_id', profile.id).eq('include_in_insights', true).in('transit_context->>theme', courseThemes(plan.title, draft).slice(0, 200)).order('entry_date', { ascending: false }).limit(8),
   ])
 
   const done = new Set((progress ?? []).map((p) => `${p.week_number}:${p.session_order}`))

@@ -10,6 +10,7 @@ import type {
   CurriculumSessionContentRow,
   CurriculumSessionExercise,
 } from '@/types/curriculum'
+import { Stars } from '@/components/insights/HomeParts'
 
 interface Props {
   plan: CurriculumPlanRow
@@ -19,6 +20,9 @@ interface Props {
   initialContent: CurriculumSessionContentRow | null
   initialCompletedAt: string | null
 }
+
+/** A mark for each kind of session, in the hero's seal. */
+const TYPE_GLYPH: Record<string, string> = { lesson: '☽', practice: '✦', review: '↺', project: '◈' }
 
 interface Neighbor {
   weekNumber: number
@@ -100,7 +104,7 @@ function renderMarkdown(body: string) {
   const flushPara = () => {
     if (paraBuffer.length === 0) return
     nodes.push(
-      <p key={`p-${nodes.length}`} className="text-[15px] leading-7 text-bone-muted">
+      <p key={`p-${nodes.length}`} className="text-[1.02rem] leading-8 text-bone/85">
         {renderInline(paraBuffer.join(' '))}
       </p>
     )
@@ -112,7 +116,7 @@ function renderMarkdown(body: string) {
     nodes.push(
       <Tag
         key={`l-${nodes.length}`}
-        className={`space-y-1.5 pl-5 text-[15px] leading-7 text-bone-muted ${ listType === 'ul' ? 'list-disc' : 'list-decimal' }`}
+        className={`space-y-2 pl-6 text-[1.02rem] leading-8 text-bone/85 marker:text-leather-300 ${ listType === 'ul' ? 'list-disc' : 'list-decimal' }`}
       >
         {listBuffer.map((item, i) => (
           <li key={i}>{renderInline(item)}</li>
@@ -127,7 +131,7 @@ function renderMarkdown(body: string) {
     nodes.push(
       <blockquote
         key={`q-${nodes.length}`}
-        className="border-l-2 border-leather-400/45 pl-4 text-[15px] italic leading-7 text-bone-muted/90"
+        className="rounded-r-xl border-l-2 border-leather-300/70 bg-leather-500/8 py-3 pl-5 pr-4 font-serif text-[1.08rem] leading-8 text-bone/90"
       >
         {renderInline(quoteBuffer.join(' '))}
       </blockquote>
@@ -152,9 +156,9 @@ function renderMarkdown(body: string) {
       const level = h[1].length
       const text = h[2]
       const sizeClass =
-        level === 1 ? 'text-xl' : level === 2 ? 'text-lg' : level === 3 ? 'text-base' : 'text-sm font-semibold'
+        level === 1 ? 'text-[1.6rem]' : level === 2 ? 'text-[1.35rem]' : level === 3 ? 'text-[1.12rem]' : 'text-base'
       nodes.push(
-        <div key={`h-${nodes.length}`} className={`font-semibold text-bone ${sizeClass}`}>
+        <div key={`h-${nodes.length}`} className={`${level <= 2 ? 'ar-lesson-h pt-4' : 'pt-2'} font-serif leading-snug text-bone ${sizeClass}`}>
           {renderInline(text)}
         </div>
       )
@@ -222,7 +226,7 @@ function renderInline(text: string): React.ReactNode {
   apply(/(?<!\*)\*([^*]+)\*(?!\*)/g, 'italic')
 
   return tokens.map((t, i) => {
-    if (t.kind === 'code') return <code key={i} className="rounded bg-stone-900/80 px-1.5 py-0.5 font-mono text-[0.85em] text-bone tabular-nums">{t.value}</code>
+    if (t.kind === 'code') return <code key={i} className="rounded-md border border-leather-400/20 bg-leather-500/10 px-1.5 py-0.5 font-mono text-[0.85em] text-leather-100 tabular-nums">{t.value}</code>
     if (t.kind === 'bold') return <strong key={i} className="font-semibold text-bone">{t.value}</strong>
     if (t.kind === 'italic') return <em key={i} className="italic">{t.value}</em>
     return <span key={i}>{t.value}</span>
@@ -334,31 +338,30 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
     }
   }
 
+  const weekPosition = `${sessionOrder} of ${week.sessions.length}`
+  const TypeGlyph = TYPE_GLYPH[session.type] ?? '✦'
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div className="flex items-center justify-between gap-3">
         <Link
           href={`/curriculum/${plan.id}`}
-          className="inline-flex items-center gap-1.5 text-[0.8125rem] text-bone-muted hover:text-bone font-semibold"
+          className="inline-flex min-w-0 items-center gap-1.5 text-[0.8125rem] font-semibold text-bone-muted hover:text-bone"
         >
-          <ArrowLeft size={13} />
-          {plan.title}
+          <ArrowLeft size={13} className="flex-none" />
+          <span className="truncate">{plan.title}</span>
         </Link>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-none items-center gap-1.5">
           {prev ? (
-            <Link
-              href={neighborHref(plan.id, prev)!}
-              className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-stone-950/60 px-3 py-1.5 text-xs text-bone-muted hover:border-leather-400/45 hover:text-bone"
-            >
+            <Link href={neighborHref(plan.id, prev)!} title={neighborLabel(plan, prev) ?? undefined}
+              className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-stone-950/60 px-3 py-1.5 text-xs text-bone-muted hover:border-leather-400/45 hover:text-bone">
               <ChevronLeft size={12} />
               Prev
             </Link>
           ) : null}
           {next ? (
-            <Link
-              href={neighborHref(plan.id, next)!}
-              className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-stone-950/60 px-3 py-1.5 text-xs text-bone-muted hover:border-leather-400/45 hover:text-bone"
-            >
+            <Link href={neighborHref(plan.id, next)!} title={neighborLabel(plan, next) ?? undefined}
+              className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-stone-950/60 px-3 py-1.5 text-xs text-bone-muted hover:border-leather-400/45 hover:text-bone">
               Next
               <ChevronRight size={12} />
             </Link>
@@ -366,43 +369,44 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
         </div>
       </div>
 
-      <header className="shell-panel px-6 py-6 md:px-8">
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-[0.75rem] font-semibold text-bone-muted">
-          <span className="rounded-full border border-border/60 bg-stone-950/60 px-2.5 py-0.5">
-            Week {week.weekNumber}
+      <header className="ar-hero shell-panel-hero relative overflow-hidden px-7 py-8 md:px-10 md:py-10">
+        <Stars seed={sessionOrder * 31 + week.weekNumber * 7} count={30} />
+        <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--leather-400) / 0.6), transparent)' }} />
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 max-w-3xl">
+            <p className="shell-kicker mb-3">Week {week.weekNumber} · {week.theme}</p>
+            <h1 className="shell-hero-title">{session.title}</h1>
+            <p className="mt-4 shell-prose-lead">{session.description}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="shell-pill capitalize">{session.type}</span>
+              <span className="shell-pill">{session.minutes} min</span>
+              <span className="shell-pill">Session {weekPosition} this week</span>
+              {isComplete && completedAt ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-leather-400/45 bg-leather-500/18 px-2.5 py-0.5 text-[0.75rem] font-semibold text-leather-100">
+                  <CheckCircle2 size={11} />
+                  Done · {formatCompletedAt(completedAt)}
+                </span>
+              ) : null}
+            </div>
+          </div>
+          <span aria-hidden className={`ar-seal grid h-20 w-20 flex-none place-items-center rounded-full font-serif text-[2rem] text-leather-100 ${isComplete ? 'ar-seal-done' : ''}`}>
+            {isComplete ? '✓' : TypeGlyph}
           </span>
-          <span className="rounded-full border border-border/60 bg-stone-950/60 px-2.5 py-0.5">
-            {week.theme}
-          </span>
-          <span className="rounded-full border border-border/60 bg-stone-950/60 px-2.5 py-0.5">
-            {session.type}
-          </span>
-          <span className="rounded-full border border-border/60 bg-stone-950/60 px-2.5 py-0.5">
-            {session.minutes} min
-          </span>
-          {isComplete && completedAt ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-moss-500/45 bg-moss-500/15 px-2.5 py-0.5 text-moss-200">
-              <CheckCircle2 size={11} />
-              Completed · {formatCompletedAt(completedAt)}
-            </span>
-          ) : null}
         </div>
-        <h1 className="text-[1.7rem] font-semibold leading-tight text-bone md:text-[2rem]">{session.title}</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-bone-muted">{session.description}</p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="relative mt-7 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => toggleComplete()}
             disabled={completing}
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${ isComplete ? 'border-moss-500/45 bg-moss-500/15 text-moss-100 hover:bg-moss-500/25' : 'border-moss-500/40 bg-moss-500/20 text-bone hover:bg-moss-500/30' }`}
+            className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${ isComplete ? 'border-leather-400/40 bg-stone-950/60 text-bone-muted hover:text-bone' : 'ar-new border-leather-400/55 bg-leather-500/25 text-bone hover:bg-leather-500/35' }`}
           >
             {completing ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
-            {isComplete ? 'Completed · undo' : 'Mark complete'}
+            {isComplete ? 'Done · undo' : 'Mark done'}
           </button>
           <Link
             href={buildJournalHref(plan, week, session)}
-            className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-stone-950/70 px-4 py-2 text-sm text-bone-muted hover:border-leather-400/45 hover:text-bone"
+            className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-stone-950/70 px-4 py-2.5 text-sm text-bone-muted hover:border-leather-400/45 hover:text-bone"
           >
             <PenSquare size={14} />
             Open in journal
@@ -411,10 +415,10 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
             type="button"
             onClick={() => generate(true)}
             disabled={loading || regenerating}
-            className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-stone-950/70 px-4 py-2 text-sm text-bone-muted hover:border-leather-400/45 hover:text-bone disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-stone-950/70 px-4 py-2.5 text-sm text-bone-muted hover:border-leather-400/45 hover:text-bone disabled:cursor-not-allowed disabled:opacity-60"
           >
             {regenerating ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-            Regenerate
+            Write it again
           </button>
         </div>
       </header>
@@ -425,27 +429,36 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
         </div>
       ) : null}
 
-      <section className="shell-panel px-6 py-6 md:px-8">
+      <section className="shell-panel px-6 py-8 md:px-12 md:py-10">
         {loading && !content ? (
-          <div className="flex flex-col items-center gap-3 py-12 text-bone-muted">
-            <Sparkles size={20} className="text-leather-300" />
-            <p className="text-sm">Drafting your lesson…</p>
+          <div className="flex flex-col items-center gap-4 py-14 text-bone-muted">
+            <span aria-hidden className="ar-drafting grid h-14 w-14 place-items-center rounded-full">
+              <Sparkles size={18} className="text-leather-200" />
+            </span>
+            <p className="font-serif text-[1.1rem] text-bone">Writing your lesson</p>
+            <p className="text-sm">Shaped to this week of your course, and to the day it falls on.</p>
           </div>
         ) : content ? (
-          <div className="space-y-4">{renderMarkdown(content.body)}</div>
+          <article className={`ar-lesson mx-auto max-w-[68ch] space-y-5 ${regenerating ? 'opacity-50 transition-opacity' : ''}`}>
+            {renderMarkdown(content.body)}
+          </article>
         ) : !error ? (
-          <div className="py-8 text-center text-sm text-bone-muted">No content yet.</div>
+          <div className="py-8 text-center text-sm text-bone-muted">No lesson yet.</div>
         ) : null}
       </section>
 
       {content && content.exercises.length > 0 ? (
-        <section className="shell-panel-soft px-6 py-6 md:px-8">
-          <p className="shell-kicker mb-3">Try this</p>
-          <ol className="space-y-3">
+        <section className="ar-lookback shell-panel-soft px-6 py-7 md:px-10">
+          <p className="shell-kicker mb-1">Try this</p>
+          <h2 className="mb-5 font-serif text-[1.35rem] text-bone">{content.exercises.length === 1 ? 'One thing to do' : `${content.exercises.length} things to do`}</h2>
+          <ol className="grid gap-3">
             {content.exercises.map((ex, i) => (
-              <li key={i} className="rounded-xl border border-border/60 bg-black/15 px-4 py-3">
-                <p className="text-sm font-semibold text-bone">{ex.prompt}</p>
-                {ex.detail ? <p className="mt-1.5 text-sm leading-6 text-bone-muted">{ex.detail}</p> : null}
+              <li key={i} className="ar-grew flex gap-4 rounded-2xl border border-leather-400/20 bg-black/15 px-5 py-4" style={{ animationDelay: `${(0.08 * i).toFixed(2)}s` }}>
+                <span aria-hidden className="grid h-8 w-8 flex-none place-items-center rounded-full border border-leather-400/45 bg-leather-500/15 font-serif text-sm text-leather-100">{i + 1}</span>
+                <div className="min-w-0">
+                  <p className="text-[0.95rem] font-semibold leading-6 text-bone">{ex.prompt}</p>
+                  {ex.detail ? <p className="mt-1.5 text-sm leading-6 text-bone-muted">{ex.detail}</p> : null}
+                </div>
               </li>
             ))}
           </ol>
@@ -453,34 +466,38 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
       ) : null}
 
       {content?.reflectionPrompt ? (
-        <section className="shell-panel-soft px-6 py-6 md:px-8">
-          <p className="shell-kicker mb-3">Reflect</p>
-          <p className="text-[15px] leading-7 text-bone-muted">{content.reflectionPrompt}</p>
-          <Link
-            href={`/journal?${new URLSearchParams({
-              area: 'Study',
-              theme: session.title,
-              prompt: content.reflectionPrompt,
-              context: `Week ${week.weekNumber} · ${week.theme}\nSession: ${session.title}`,
-            }).toString()}`}
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-border/80 bg-stone-950/70 px-4 py-2 text-sm text-bone-muted hover:border-leather-400/45 hover:text-bone"
-          >
-            <PenSquare size={14} />
-            Answer in journal
-          </Link>
+        <section className="ar-reflect relative overflow-hidden rounded-[1.5rem] border border-leather-400/30 px-7 py-8 md:px-10"
+          style={{ background: 'radial-gradient(80% 120% at 0% 0%, hsl(var(--leather-400) / 0.16), transparent 60%), radial-gradient(70% 100% at 100% 100%, hsl(var(--leather-600) / 0.14), transparent 70%)' }}>
+          <Stars seed={week.weekNumber * 13 + sessionOrder} count={14} />
+          <div className="relative">
+            <p className="shell-kicker mb-3">Reflect</p>
+            <p className="max-w-2xl font-serif text-[1.35rem] leading-snug text-bone">{content.reflectionPrompt}</p>
+            <Link
+              href={`/journal?${new URLSearchParams({
+                area: 'Study',
+                theme: session.title,
+                prompt: content.reflectionPrompt,
+                context: `Week ${week.weekNumber} · ${week.theme}\nSession: ${session.title}`,
+              }).toString()}`}
+              className="mt-5 inline-flex items-center gap-2 rounded-full border border-leather-400/45 bg-leather-500/20 px-4 py-2 text-sm font-semibold text-bone hover:bg-leather-500/30"
+            >
+              <PenSquare size={14} />
+              Answer in your journal
+            </Link>
+          </div>
         </section>
       ) : null}
 
       {isComplete && next ? (
-        <section className="rounded-2xl border border-moss-500/35 bg-moss-500/8 px-6 py-5 md:px-8">
+        <section className="ar-reflow rounded-2xl border border-leather-400/35 bg-leather-500/10 px-6 py-5 md:px-8">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="min-w-0">
-              <p className="text-[0.8rem] text-moss-200 font-semibold">Next up</p>
+              <p className="text-[0.8rem] font-semibold text-leather-200">Next, when you are ready</p>
               <p className="mt-1 text-base font-semibold text-bone">{neighborLabel(plan, next)}</p>
             </div>
             <Link
               href={neighborHref(plan.id, next)!}
-              className="inline-flex items-center gap-2 self-start rounded-full border border-moss-500/45 bg-moss-500/20 px-4 py-2 text-sm font-semibold text-bone hover:bg-moss-500/30 md:self-auto"
+              className="inline-flex items-center gap-2 self-start rounded-full border border-leather-400/50 bg-leather-500/25 px-4 py-2 text-sm font-semibold text-bone hover:bg-leather-500/35 md:self-auto"
             >
               Open next session
               <ChevronRight size={14} />
@@ -488,17 +505,19 @@ export function CurriculumSessionView({ plan, week, session, sessionOrder, initi
           </div>
         </section>
       ) : isComplete && !next ? (
-        <section className="rounded-2xl border border-moss-500/35 bg-moss-500/8 px-6 py-5 text-center md:px-8">
-          <p className="text-[0.8rem] text-moss-200 font-semibold">Plan complete</p>
-          <p className="mt-1 text-base font-semibold text-bone">
-            You finished the last session of {plan.title}.
-          </p>
+        <section className="ar-reflow rounded-2xl border border-leather-400/35 bg-leather-500/10 px-6 py-6 text-center md:px-8">
+          <p className="text-[0.8rem] font-semibold text-leather-200">The last session</p>
+          <p className="mt-1 font-serif text-[1.25rem] text-bone">You came to the end of {plan.title}.</p>
+          <Link href={`/curriculum/${plan.id}`} className="mt-4 inline-flex items-center gap-2 rounded-full border border-leather-400/50 bg-leather-500/25 px-4 py-2 text-sm font-semibold text-bone hover:bg-leather-500/35">
+            See the course look back
+            <ChevronRight size={14} />
+          </Link>
         </section>
       ) : null}
 
       {content ? (
-        <p className="text-center text-[0.8rem] text-bone-muted/70 font-semibold">
-          Generated by {content.model} · {new Date(content.generated_at).toLocaleString()}
+        <p className="text-center text-[0.8rem] font-semibold text-bone-muted/70">
+          Written for you · {new Date(content.generated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
         </p>
       ) : null}
     </div>

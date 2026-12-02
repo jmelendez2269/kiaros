@@ -1,5 +1,6 @@
 "use client";
 
+import { Stars } from "@/components/insights/HomeParts";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
@@ -467,7 +468,7 @@ export default function SettingsPageIa() {
 
   const traditionCardClass = (selected: boolean) =>
     selected
-      ? "border-[#A98AEF] bg-[#A98AEF]/16 text-[#E3E2ED]"
+      ? "border-leather-400 bg-leather-500/16 text-bone"
       : "border-[#E3E2ED]/12 bg-[#0A0C14] text-[#A4A3B1] hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED]";
 
   return (
@@ -477,26 +478,28 @@ export default function SettingsPageIa() {
         paddingBottom: `calc(${SETTINGS_IA_PAGE_BOTTOM_PAD_PX}px + ${isMainFormDirty ? SETTINGS_IA_STICKY_SAVE_BAR_HEIGHT_PX : 0}px + env(safe-area-inset-bottom, 0px))`,
       }}
     >
-      <section className="shell-panel px-5 py-5 md:px-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <section className="st-set-hero shell-panel-hero relative overflow-hidden px-6 py-8 md:px-9 md:py-10">
+        <Stars seed={211} count={34} />
+        <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: "linear-gradient(90deg, transparent, hsl(var(--leather-400) / 0.6), transparent)" }} />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <p className="shell-kicker mb-3">Settings</p>
-            <h1 className="shell-section-title text-[2rem] md:text-[2.25rem]">Personalize your planner</h1>
-            <p className="mt-3 text-sm leading-7 text-bone-muted">
+            <h1 className="shell-hero-title">Personalize your planner</h1>
+            <p className="mt-4 shell-prose-lead">
               Adjust the way {BRAND.product} looks, what it centers, and the birth details it uses to generate your timing layer.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Theme</p>
               <p className="mt-2 text-sm font-medium text-bone">{selectedTheme.name}</p>
             </div>
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Plan year</p>
               <p className="mt-2 text-sm font-medium text-bone">{form.plan_year}</p>
             </div>
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Word of year</p>
               <p className="mt-2 text-sm font-medium text-bone">{astrologicalWord || "Calculated from your chart"}</p>
             </div>
@@ -537,7 +540,7 @@ export default function SettingsPageIa() {
                     type="button"
                     onClick={() => jumpToSection(group.id)}
                     aria-current={isActive ? "true" : undefined}
-                    className={`flex h-9 w-full items-center rounded-r-md border-l-2 px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${ isActive ? "border-[#A98AEF] bg-[#A98AEF]/16 text-[#E3E2ED]" : "border-transparent text-[#A4A3B1] hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED]" }`}
+                    className={`flex h-9 w-full items-center rounded-r-md border-l-2 px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${ isActive ? "border-leather-400 bg-leather-500/16 text-bone" : "border-transparent text-[#A4A3B1] hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED]" }`}
                   >
                     {group.label}
                   </button>
@@ -548,8 +551,8 @@ export default function SettingsPageIa() {
         </nav>
 
         <div className="min-w-0 max-w-[720px] flex-1 space-y-6">
-          <section id="birth-data" ref={setSectionRef("birth-data")} className={`shell-panel px-5 py-5 md:px-6 ${SCROLL_MARGIN_CLASS}`}>
-            <h2 tabIndex={-1} className="text-xl font-semibold text-[#E3E2ED] outline-none">Birth details</h2>
+          <section id="birth-data" ref={setSectionRef("birth-data")} className={`st-set-section sf-reveal shell-panel px-5 py-6 md:px-7 ${SCROLL_MARGIN_CLASS}`}>
+            <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">☉</span>Birth details</h2>
             <div className="mt-5 space-y-4">
               <label className="block space-y-2">
                 <span className="text-sm font-medium text-bone">Display name</span>
@@ -624,8 +627,8 @@ export default function SettingsPageIa() {
             </div>
           </section>
 
-          <section id="chart" ref={setSectionRef("chart")} className={`shell-panel px-5 py-5 md:px-6 ${SCROLL_MARGIN_CLASS}`}>
-            <h2 tabIndex={-1} className="text-xl font-semibold text-[#E3E2ED] outline-none">Chart</h2>
+          <section id="chart" ref={setSectionRef("chart")} className={`st-set-section sf-reveal shell-panel px-5 py-6 md:px-7 ${SCROLL_MARGIN_CLASS}`}>
+            <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">✦</span>Chart</h2>
             <p className="mt-4 text-sm leading-7 text-bone-muted">
               Your tradition shapes how {BRAND.product} reads your chart — which techniques it emphasizes and which house system it uses as a default. You can override the house system below if you want to diverge from the tradition default.
             </p>
@@ -642,7 +645,7 @@ export default function SettingsPageIa() {
               <p className="mb-2 text-sm font-medium text-bone">House system</p>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(HOUSE_SYSTEM_LABELS) as HouseSystem[]).map((hs) => (
-                  <button key={hs} type="button" onClick={() => { setField("house_system", hs); setSaved(false); }} className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${form.house_system === hs ? "border-[#A98AEF] bg-[#A98AEF]/16 text-[#E3E2ED]" : "border-[#E3E2ED]/12 bg-[#0A0C14] text-[#A4A3B1] hover:text-[#E3E2ED]"}`}>
+                  <button key={hs} type="button" onClick={() => { setField("house_system", hs); setSaved(false); }} className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${form.house_system === hs ? "border-leather-400 bg-leather-500/16 text-bone" : "border-[#E3E2ED]/12 bg-[#0A0C14] text-[#A4A3B1] hover:text-[#E3E2ED]"}`}>
                     {HOUSE_SYSTEM_LABELS[hs]}
                   </button>
                 ))}
@@ -653,8 +656,8 @@ export default function SettingsPageIa() {
             </div>
           </section>
 
-          <section id="year" ref={setSectionRef("year")} className={`shell-panel px-5 py-5 md:px-6 ${SCROLL_MARGIN_CLASS}`}>
-            <h2 tabIndex={-1} className="text-xl font-semibold text-[#E3E2ED] outline-none">Your year</h2>
+          <section id="year" ref={setSectionRef("year")} className={`st-set-section sf-reveal shell-panel px-5 py-6 md:px-7 ${SCROLL_MARGIN_CLASS}`}>
+            <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">☽</span>Your year</h2>
             <div className="mt-5 space-y-4">
               <label className="block space-y-2"><span className="text-sm font-medium text-bone">Plan year</span><input type="number" min={2024} max={2100} value={form.plan_year} onChange={(event) => setField("plan_year", event.target.value)} className={FIELD_INPUT_CLASS} /></label>
               <label className="block space-y-2"><span className="text-sm font-medium text-bone">Year vision</span><textarea rows={4} value={form.year_vision} onChange={(event) => setField("year_vision", event.target.value)} placeholder="What are you building this year?" className={FIELD_INPUT_CLASS} /></label>
@@ -663,8 +666,8 @@ export default function SettingsPageIa() {
             </div>
           </section>
 
-          <section id="look" ref={setSectionRef("look")} className={`shell-panel px-5 py-5 md:px-6 ${SCROLL_MARGIN_CLASS}`}>
-            <h2 tabIndex={-1} className="text-xl font-semibold text-[#E3E2ED] outline-none">Look and voice</h2>
+          <section id="look" ref={setSectionRef("look")} className={`st-set-section sf-reveal shell-panel px-5 py-6 md:px-7 ${SCROLL_MARGIN_CLASS}`}>
+            <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">◐</span>Look and voice</h2>
             <div className="mt-5">
               <ThemePicker value={form.theme} onChange={handleThemeChange} />
               <div className="mt-5 rounded-[1rem] border border-border/60 bg-stone-950/50 px-4 py-4">
@@ -674,16 +677,16 @@ export default function SettingsPageIa() {
             <div className="mt-6"><VoicePanel /></div>
           </section>
 
-          <section id="journal" ref={setSectionRef("journal")} className={`shell-panel px-5 py-5 md:px-6 ${SCROLL_MARGIN_CLASS}`}>
-            <h2 tabIndex={-1} className="text-xl font-semibold text-[#E3E2ED] outline-none">Journal and reminders</h2>
+          <section id="journal" ref={setSectionRef("journal")} className={`st-set-section sf-reveal shell-panel px-5 py-6 md:px-7 ${SCROLL_MARGIN_CLASS}`}>
+            <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">✎</span>Journal and reminders</h2>
             <div className="mt-5 space-y-5">
               <MoonDayRemindersSettingsPanel embedded anchorId="moon-reminder" />
               <JournalMemorySettingsPanel />
             </div>
           </section>
 
-          <section id="plan" ref={setSectionRef("plan")} className={`shell-panel px-5 py-5 md:px-6 ${SCROLL_MARGIN_CLASS}`}>
-            <h2 tabIndex={-1} className="text-xl font-semibold text-[#E3E2ED] outline-none">Plan and usage</h2>
+          <section id="plan" ref={setSectionRef("plan")} className={`st-set-section sf-reveal shell-panel px-5 py-6 md:px-7 ${SCROLL_MARGIN_CLASS}`}>
+            <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">◈</span>Plan and usage</h2>
             {accessWindow ? (
               <div className="mt-4 space-y-2 text-sm leading-7 text-bone-muted/85">
                 <p>
@@ -729,8 +732,8 @@ export default function SettingsPageIa() {
                   <div><p className="shell-kicker">Planner + Oracle</p><h3 className="shell-subsection-title mt-1">Stelloquy usage this month</h3></div>
                 </div>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3"><p className="text-[0.78rem] font-semibold text-bone-muted/70">Messages used</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.messageCount} <span className="text-bone-muted/70">/ {oracleUsage.limit}</span></p></div>
-                  <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3"><p className="text-[0.78rem] font-semibold text-bone-muted/70">Remaining</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.remaining}</p></div>
+                  <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3"><p className="text-[0.78rem] font-semibold text-bone-muted/70">Messages used</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.messageCount} <span className="text-bone-muted/70">/ {oracleUsage.limit}</span></p></div>
+                  <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3"><p className="text-[0.78rem] font-semibold text-bone-muted/70">Remaining</p><p className="mt-2 text-lg font-medium text-bone">{oracleUsage.remaining}</p></div>
                 </div>
                 <button
                   type="button"
@@ -747,7 +750,7 @@ export default function SettingsPageIa() {
                 </button>
                 {usageDetailsOpen ? (
                   <div className="mt-4 space-y-3">
-                    <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+                    <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
                       <p className="text-[0.78rem] font-semibold text-bone-muted/70">Cache hit rate</p>
                       <p className="mt-2 text-lg font-medium text-bone">{Math.round(oracleUsage.cacheHitRate * 100)}%</p>
                     </div>
@@ -765,8 +768,8 @@ export default function SettingsPageIa() {
             ) : null}
           </section>
 
-          <section id="shortcuts" ref={setSectionRef("shortcuts")} className={`shell-panel px-5 py-5 md:px-6 ${SCROLL_MARGIN_CLASS}`}>
-            <h2 tabIndex={-1} className="text-xl font-semibold text-[#E3E2ED] outline-none">Shortcuts</h2>
+          <section id="shortcuts" ref={setSectionRef("shortcuts")} className={`st-set-section sf-reveal shell-panel px-5 py-6 md:px-7 ${SCROLL_MARGIN_CLASS}`}>
+            <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">⌘</span>Shortcuts</h2>
             <p className="mt-3 text-sm leading-7 text-bone-muted">Jump to the deeper planner surfaces when you want to work directly in them.</p>
             <div className="mt-5 flex flex-col gap-2">
               <Link href={shortcutBlueprintHref} className="flex h-11 items-center justify-center rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] text-sm font-medium text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Open blueprint</Link>

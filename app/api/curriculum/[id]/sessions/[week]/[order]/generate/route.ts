@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { loadSessionGenerationContext } from '@/lib/curriculum/learner-context-load'
+import { courseThemes } from '@/lib/curriculum/learner-context'
 import {
   generateCurriculumSessionContent,
   CURRICULUM_SESSION_MODEL,
@@ -69,7 +70,7 @@ export async function POST(req: Request, context: RouteContext) {
     return NextResponse.json({ error: 'Session not in week' }, { status: 404 })
   }
 
-  const learner = await loadSessionGenerationContext({ userId: profile.id, planId: plan.id, planTitle: plan.title, weekNumber, sessionOrder })
+  const learner = await loadSessionGenerationContext({ userId: profile.id, planId: plan.id, themes: courseThemes(plan.title, draft), weekNumber, sessionOrder })
 
   let generated
   try {

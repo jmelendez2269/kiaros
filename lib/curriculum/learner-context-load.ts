@@ -71,13 +71,13 @@ export interface SessionGenerationContext {
  * learner's latest journal entry for the course. Only entries the member has
  * opened to Insights are read, and only that one entry, trimmed.
  */
-export async function loadSessionGenerationContext(opts: { userId: string; planId: string; planTitle: string; weekNumber: number; sessionOrder: number }): Promise<SessionGenerationContext> {
+export async function loadSessionGenerationContext(opts: { userId: string; planId: string; /** The course title and its session titles: entries are saved under either. */ themes: string[]; weekNumber: number; sessionOrder: number }): Promise<SessionGenerationContext> {
   const admin = createAdminSupabase()
   try {
     const [profileRes, sessionRes, entryRes] = await Promise.all([
       admin.from('user_profiles').select('natal_chart').eq('id', opts.userId).maybeSingle(),
       admin.from('curriculum_sessions').select('scheduled_for').eq('curriculum_plan_id', opts.planId).eq('week_number', opts.weekNumber).eq('session_order', opts.sessionOrder).maybeSingle(),
-      admin.from('journal_entries').select('entry_date, body').eq('user_id', opts.userId).eq('include_in_insights', true).eq('transit_context->>theme', opts.planTitle).order('entry_date', { ascending: false }).limit(1).maybeSingle(),
+      admin.from('journal_entries').select('entry_date, body').eq('user_id', opts.userId).eq('include_in_insights', true).in('transit_context->>theme', opts.themes.slice(0, 200)).order('entry_date', { ascending: false }).limit(1).maybeSingle(),
     ])
     const natal = (profileRes.data?.natal_chart as unknown as NatalChart | null) ?? null
 

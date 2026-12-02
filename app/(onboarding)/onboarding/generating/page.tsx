@@ -1,5 +1,7 @@
 "use client";
 
+import { BuildingOrrery } from "@/components/onboarding/BuildingOrrery";
+import { Stars } from "@/components/insights/HomeParts";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
@@ -398,7 +400,7 @@ export default function OnboardingGeneratingPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="shell-panel max-w-sm space-y-6 px-6 py-10 text-center">
-          <div className="text-5xl text-bone-muted">*</div>
+          <div aria-hidden className="ob-quiet mx-auto grid h-16 w-16 place-items-center rounded-full font-serif text-3xl text-leather-200">☾</div>
           <h2 className="font-serif text-3xl text-bone">Something went wrong</h2>
           <p className="text-bone-muted">
             Your planner couldn&apos;t be generated right now. This sometimes happens with network
@@ -427,6 +429,7 @@ export default function OnboardingGeneratingPage() {
       <div className="flex min-h-[80vh] flex-col items-center justify-center gap-8 px-4 py-12">
         <div className="w-full max-w-md space-y-8">
           <div className="space-y-3 text-center">
+            <div className="flex justify-center"><span aria-hidden className="ob-quiet grid h-14 w-14 place-items-center rounded-full font-serif text-2xl text-leather-100">✦</span></div>
             <p className="shell-kicker">Your planner is ready</p>
             <h2 className="font-serif text-3xl text-bone">Build your first curriculum?</h2>
             <p className="text-sm leading-relaxed text-bone-muted">
@@ -542,10 +545,13 @@ export default function OnboardingGeneratingPage() {
         </p>
       </div>
 
-      {/* Progress bar */}
-      <div className="w-full max-w-xs space-y-2">
-        <div className="h-2 overflow-hidden rounded-full bg-stone-900/90 ring-1 ring-white/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-leather-500 via-leather-300 to-leather-500 animate-[loading-bar_2s_ease-in-out_infinite]" />
+      {/* Progress */}
+      <div className="w-full max-w-xs space-y-4">
+        <div className="flex justify-center">
+          <BuildingOrrery size={200} />
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-stone-900/90 ring-1 ring-white/10">
+          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-leather-500 via-leather-300 to-leather-500 animate-[loading-bar_2s_ease-in-out_infinite]" />
         </div>
         <div
           className={
@@ -561,13 +567,16 @@ export default function OnboardingGeneratingPage() {
 
       {/* Feature slides */}
       <div className="w-full max-w-md">
-        <div className="shell-panel relative overflow-hidden px-8 py-10 text-center transition-all duration-500">
-          <p className="shell-kicker mb-2">{slide.kicker}</p>
-          <h3 className="mb-3 font-serif text-xl text-bone">{slide.title}</h3>
-          <p className="text-sm leading-relaxed text-bone-muted">{slide.body}</p>
+        <div className="ob-slide-card shell-panel relative overflow-hidden px-8 py-10 text-center">
+          <Stars seed={slideIndex * 17 + 5} count={14} />
+          <div key={slideIndex} className="ob-slide relative">
+            <p className="shell-kicker mb-2">{slide.kicker}</p>
+            <h3 className="mb-3 font-serif text-[1.4rem] leading-snug text-bone">{slide.title}</h3>
+            <p className="text-sm leading-relaxed text-bone-muted">{slide.body}</p>
+          </div>
 
           {/* Slide dots */}
-          <div className="mt-8 flex items-center justify-center gap-1.5">
+          <div className="relative mt-8 flex items-center justify-center gap-1.5">
             {slides.map((_, i) => (
               <button
                 key={i}

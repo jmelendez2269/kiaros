@@ -50,7 +50,8 @@ export function InsightsTabs({ counts, patterns, map, journal, captures }: Insig
               aria-selected={on}
               aria-controls={`insights-panel-${tab.key}`}
               onClick={() => setActive(tab.key)}
-              style={{ minHeight: 44, padding: '0 18px', borderRadius: 999, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? `${ACCENT.base}66` : 'transparent'}`, background: on ? `${ACCENT.base}1a` : 'transparent', color: on ? K.ink : K.inkDim }}
+              className="ih-tab"
+              style={{ minHeight: 44, padding: '0 18px', borderRadius: 999, fontSize: 14, cursor: 'pointer', border: `1px solid ${on ? `${ACCENT.base}66` : 'transparent'}`, background: on ? `radial-gradient(120% 140% at 50% 0%, ${ACCENT.base}2e, ${ACCENT.base}10)` : 'transparent', color: on ? K.ink : K.inkDim, boxShadow: on ? `0 0 22px -6px ${ACCENT.base}88` : 'none' }}
             >
               {tab.label}
               {typeof count === 'number' && count > 0 ? <span style={{ marginLeft: 6, opacity: 0.7 }}>· {count}</span> : null}
@@ -63,7 +64,8 @@ export function InsightsTabs({ counts, patterns, map, journal, captures }: Insig
         role="tabpanel"
         id={`insights-panel-${active}`}
         aria-labelledby={`insights-tab-${active}`}
-        className={`${activeChannel} space-y-6`}
+        key={active}
+        className={`${activeChannel} ih-panel space-y-6`}
       >
         {panels[active]}
       </div>

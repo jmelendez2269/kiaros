@@ -1,5 +1,6 @@
 "use client";
 
+import { Stars } from "@/components/insights/HomeParts";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { CalendarDays, MessageCircle, Palette, Sparkles, UserRound } from "lucide-react";
@@ -275,26 +276,28 @@ export default function SettingsPageLegacy() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 md:px-8">
-      <section className="shell-panel px-6 py-6 md:px-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <section className="st-set-hero shell-panel-hero relative overflow-hidden px-6 py-8 md:px-9 md:py-10">
+        <Stars seed={211} count={34} />
+        <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: "linear-gradient(90deg, transparent, hsl(var(--leather-400) / 0.6), transparent)" }} />
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <p className="shell-kicker mb-3">Settings</p>
-            <h1 className="shell-section-title text-[2rem] md:text-[2.25rem]">Personalize your planner</h1>
-            <p className="mt-3 text-sm leading-7 text-bone-muted">
+            <h1 className="shell-hero-title">Personalize your planner</h1>
+            <p className="mt-4 shell-prose-lead">
               Adjust the way {BRAND.product} looks, what it centers, and the birth details it uses to generate your timing layer.
             </p>
           </div>
 
           <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Theme</p>
               <p className="mt-2 text-sm font-medium text-bone">{selectedTheme.name}</p>
             </div>
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Plan year</p>
               <p className="mt-2 text-sm font-medium text-bone">{form.plan_year}</p>
             </div>
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Word of year</p>
               <p className="mt-2 text-sm font-medium text-bone">{astrologicalWord || "Calculated from your chart"}</p>
             </div>
@@ -309,14 +312,14 @@ export default function SettingsPageLegacy() {
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <section className="shell-panel px-6 py-6 md:px-8">
+        <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-leather-400/30 bg-leather-500/12 text-leather-200">
+            <div className="st-set-glyph flex h-10 w-10 items-center justify-center rounded-2xl text-leather-200">
               <Palette size={18} />
             </div>
             <div>
               <p className="shell-kicker">Appearance</p>
-              <h2 className="shell-subsection-title mt-1">Visual theme</h2>
+              <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">Visual theme</h2>
             </div>
           </div>
 
@@ -330,14 +333,14 @@ export default function SettingsPageLegacy() {
           </div>
         </section>
 
-        <section className="shell-panel px-6 py-6 md:px-8">
+        <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-plum-400/30 bg-plum-400/12 text-plum-300">
               <Sparkles size={18} />
             </div>
             <div>
               <p className="shell-kicker">Planner layer</p>
-              <h2 className="shell-subsection-title mt-1">Year direction</h2>
+              <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">Year direction</h2>
             </div>
           </div>
 
@@ -390,14 +393,14 @@ export default function SettingsPageLegacy() {
         </section>
       </div>
 
-      <section className="shell-panel px-6 py-6 md:px-8">
+      <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-plum-400/30 bg-plum-400/12 text-plum-300">
             <Sparkles size={18} />
           </div>
           <div>
             <p className="shell-kicker">Interpretive lens</p>
-            <h2 className="shell-subsection-title mt-1">Astrological tradition</h2>
+            <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">Astrological tradition</h2>
           </div>
         </div>
 
@@ -451,14 +454,14 @@ export default function SettingsPageLegacy() {
       <JournalMemorySettingsPanel />
 
       <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <section className="shell-panel px-6 py-6 md:px-8">
+        <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-moss-400/30 bg-moss-400/10 text-moss-200">
               <UserRound size={18} />
             </div>
             <div>
               <p className="shell-kicker">Identity</p>
-              <h2 className="shell-subsection-title mt-1">How the planner addresses you</h2>
+              <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">How the planner addresses you</h2>
             </div>
           </div>
 
@@ -476,14 +479,14 @@ export default function SettingsPageLegacy() {
           </div>
         </section>
 
-        <section className="shell-panel px-6 py-6 md:px-8">
+        <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-leather-400/30 bg-leather-500/10 text-leather-200">
               <CalendarDays size={18} />
             </div>
             <div>
               <p className="shell-kicker">Timing foundation</p>
-              <h2 className="shell-subsection-title mt-1">Birth data</h2>
+              <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">Birth data</h2>
             </div>
           </div>
 
@@ -548,14 +551,14 @@ export default function SettingsPageLegacy() {
         </section>
       </div>
 
-      <section className="shell-panel px-6 py-6 md:px-8">
+      <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-moss-400/30 bg-moss-400/10 text-moss-200">
             <CalendarDays size={18} />
           </div>
           <div>
             <p className="shell-kicker">Planner location</p>
-            <h2 className="shell-subsection-title mt-1">Current location (optional)</h2>
+            <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">Current location (optional)</h2>
           </div>
         </div>
 
@@ -606,29 +609,29 @@ export default function SettingsPageLegacy() {
       </section>
 
       {oracleUsage ? (
-        <section className="shell-panel px-6 py-6 md:px-8">
+        <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-plum-400/30 bg-plum-400/10 text-plum-300">
               <MessageCircle size={18} />
             </div>
             <div>
               <p className="shell-kicker">Planner + Oracle</p>
-              <h2 className="shell-subsection-title mt-1">Stelloquy usage this month</h2>
+              <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">Stelloquy usage this month</h2>
             </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Messages used</p>
               <p className="mt-2 text-lg font-medium text-bone">
                 {oracleUsage.messageCount} <span className="text-bone-muted/70">/ {oracleUsage.limit}</span>
               </p>
             </div>
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Remaining</p>
               <p className="mt-2 text-lg font-medium text-bone">{oracleUsage.remaining}</p>
             </div>
-            <div className="rounded-[1rem] border border-border/70 bg-stone-950/55 px-4 py-3">
+            <div className="st-set-chip rounded-[1rem] border border-leather-400/25 bg-stone-950/55 px-4 py-3">
               <p className="text-[0.78rem] font-semibold text-bone-muted/70">Cache hit rate</p>
               <p className="mt-2 text-lg font-medium text-bone">{Math.round(oracleUsage.cacheHitRate * 100)}%</p>
             </div>
@@ -649,7 +652,7 @@ export default function SettingsPageLegacy() {
         </section>
       ) : null}
 
-      <section className="shell-panel px-6 py-5 md:px-8">
+      <section className="st-set-section sf-reveal shell-panel px-6 py-5 md:px-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <p className="shell-kicker mb-2">Actions</p>

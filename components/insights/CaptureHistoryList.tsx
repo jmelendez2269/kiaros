@@ -42,12 +42,15 @@ export function CaptureHistoryList({
   return (
     <div className="channel-memory mt-5 space-y-3">
       {captures.length > 0 ? (
-        captures.map((capture) => {
+        captures.map((capture, index) => {
           const hasThread = Array.isArray(capture.thread_messages) && capture.thread_messages.length > 0
           return (
-            <div key={capture.id} className="channel-card px-4 py-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[0.8125rem] text-bone-muted/55 font-semibold">
+            <div key={capture.id} className="ih-entry channel-card relative overflow-hidden px-5 py-5 md:px-6" style={{ animationDelay: `${Math.min(index, 8) * 0.06}s` }}>
+              <span aria-hidden className="pointer-events-none absolute -left-1 -top-6 select-none font-serif text-[6rem] leading-none" style={{ color: 'hsl(var(--channel) / 0.16)' }}>&ldquo;</span>
+              <div className="relative flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-[0.8125rem] font-semibold text-bone-muted/70">
+                  <span className="channel-dot" style={{ background: 'hsl(var(--channel))', boxShadow: '0 0 8px hsl(var(--channel) / 0.7)' }} />
+                  {capture.source_role === 'user' ? 'You said' : 'Stelloquy said'} ·{' '}
                   {new Date(capture.created_at).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',
@@ -72,11 +75,11 @@ export function CaptureHistoryList({
                   )}
                 </div>
               </div>
-              <p className="mt-3 text-sm leading-7 text-bone-muted">{truncate(capture.captured_text, 220)}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <p className="relative mt-3 font-serif text-[1.05rem] leading-8 text-bone/90">{truncate(capture.captured_text, 220)}</p>
+              <div className="relative mt-4 flex flex-wrap items-center gap-2">
               <Link
                 href={journalFromCaptureHref(capture)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-moss-400/30 bg-moss-500/10 px-3 py-1.5 text-[0.78rem] font-medium text-bone-muted transition-colors hover:border-moss-400/55 hover:text-bone"
+                className="ih-channel-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.78rem] font-medium text-bone transition-colors"
               >
                 Write about it in your journal →
               </Link>
@@ -84,7 +87,7 @@ export function CaptureHistoryList({
                 <button
                   type="button"
                   onClick={() => setViewing(capture)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-stone-950/60 px-3 py-1.5 text-[0.78rem] font-medium text-bone-muted transition-colors hover:border-plum-400/45 hover:text-bone"
+                  className="ih-channel-ghost inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.78rem] font-medium text-bone-muted transition-colors hover:text-bone"
                 >
                   <MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />
                   View conversation
@@ -95,7 +98,7 @@ export function CaptureHistoryList({
           )
         })
       ) : (
-        <div className="rounded-[1rem] border border-border/70 bg-stone-950/60 px-4 py-4 text-sm leading-7 text-bone-muted">
+        <div className="ih-entry channel-card px-5 py-6 text-sm leading-7 text-bone-muted">
           No Stelloquy captures yet. In a conversation, highlight the text you want to keep and use Capture, or save the
           full thread to revisit it here.
         </div>

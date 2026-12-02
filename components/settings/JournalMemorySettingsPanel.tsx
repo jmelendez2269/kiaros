@@ -104,7 +104,7 @@ export function JournalMemorySettingsPanel() {
   return (
     <section className="channel-card space-y-4 p-5">
       <div>
-        <h2 className="text-lg font-semibold text-bone">{settingsCopy.sectionHeading}</h2>
+        <h2 className="font-serif text-[1.25rem] text-bone">{settingsCopy.sectionHeading}</h2>
         <p className="mt-2 text-sm leading-6 text-bone-muted">{settingsCopy.intro}</p>
       </div>
 

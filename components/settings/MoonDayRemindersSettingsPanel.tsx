@@ -73,7 +73,7 @@ export function MoonDayRemindersSettingsPanel({
         </div>
         <div>
           <p className="shell-kicker">Notifications</p>
-          <h2 className="shell-subsection-title mt-1">In-app reminders</h2>
+          <h2 className="mt-1 font-serif text-[1.35rem] leading-snug text-bone">In-app reminders</h2>
         </div>
       </div>
 

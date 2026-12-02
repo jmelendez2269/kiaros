@@ -69,3 +69,8 @@ export function sessionDayText(opts: {
   if (opts.week) lines.push(`- Their Blueprint week: "${opts.week.theme}", a ${opts.week.energyType} week.`)
   return lines.join('\n')
 }
+
+/** The themes a course's journal entries are saved under: the course page uses its title, a lesson page its session title. */
+export function courseThemes(planTitle: string, draft: { weeks: Array<{ sessions: Array<{ title: string }> }> }): string[] {
+  return [...new Set([planTitle, ...draft.weeks.flatMap((w) => w.sessions.map((s) => s.title))].filter(Boolean))]
+}

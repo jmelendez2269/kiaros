@@ -68,9 +68,9 @@ export const clerkAppearance = {
     dividerText: "text-bone-muted",
     formFieldLabel: "text-bone-muted font-medium",
     formFieldInput:
-      "h-11 rounded-xl border border-border bg-input text-foreground placeholder:text-bone-muted/60",
+      "h-11 rounded-xl border border-border bg-input text-foreground placeholder:text-bone-muted/60 transition-shadow focus:!border-[#A98AEF]/70 focus:shadow-[0_0_0_3px_rgba(169,138,239,0.18),0_0_18px_-4px_rgba(169,138,239,0.6)]",
     formButtonPrimary:
-      "h-11 rounded-xl !bg-[#A98AEF] !text-[#0A0C14] !bg-none hover:!bg-[#A98AEF]/90 focus-visible:!ring-2 focus-visible:!ring-[#A98AEF] focus-visible:!ring-offset-2",
+      "h-11 rounded-xl !bg-[#A98AEF] !text-[#0A0C14] !bg-none shadow-[0_10px_30px_-12px_rgba(169,138,239,0.9)] transition-shadow hover:shadow-[0_14px_40px_-12px_rgba(169,138,239,1)] hover:!bg-[#A98AEF]/90 focus-visible:!ring-2 focus-visible:!ring-[#A98AEF] focus-visible:!ring-offset-2",
     alternativeMethodsBlockButton: {
       border: methodRowBorder,
       color: "#E3E2ED",
