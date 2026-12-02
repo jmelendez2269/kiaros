@@ -15,7 +15,7 @@
  */
 
 import 'server-only'
-import { generateObject, NoObjectGeneratedError } from 'ai'
+import { generateObject, generateText, NoObjectGeneratedError } from 'ai'
 import { anthropic } from '@ai-sdk/anthropic'
 import { z } from 'zod'
 
@@ -26,9 +26,14 @@ import {
   FORECAST_READING_SYSTEM_PROMPT,
   assembleForecastReadingPrompt,
 } from '@/lib/ai/forecast-reading-system-prompt'
+import {
+  FORECAST_COMPARISON_SYSTEM_PROMPT,
+  assembleForecastComparisonPrompt,
+} from '@/lib/ai/forecast-comparison-system-prompt'
+import { skyEventMeetings } from './compare'
 import type { NatalChart } from '@/types/blueprint'
 import { resolveReading, ZODIAC } from './reading'
-import { skyEventsForYear, type ForecastSkyEvent } from './sky-events'
+import { chartNoteFor, skyEventsForYear, type ForecastSkyEvent } from './sky-events'
 import { groupTranscript, parseTranscript, parseYouTubeVideoId, watchUrl, yearFromTitle } from './youtube'
 
 // Summarising someone else's take fairly needs more care than matching timestamps.
@@ -57,6 +62,8 @@ export interface FollowedForecast {
   for_sign: string | null
   notes: string | null
   read_at: string | null
+  /** False when the member has hidden this forecast from their calendar and Today. */
+  show_on_calendar: boolean
   created_at: string
 }
 
@@ -75,7 +82,7 @@ export interface ForecastMoment {
 }
 
 const FORECAST_COLUMNS =
-  'id, video_id, title, channel_name, channel_url, thumbnail_url, plan_year, for_sign, notes, read_at, created_at'
+  'id, video_id, title, channel_name, channel_url, thumbnail_url, plan_year, for_sign, notes, read_at, show_on_calendar, created_at'
 const MOMENT_COLUMNS = 'id, forecast_id, start_seconds, cycle_id, month, title, take, period_start, period_end, source'
 
 /** Turns a DB error into a message for the member; logs the detail. */
@@ -167,30 +174,55 @@ export async function getForecast(
 }
 
 export interface MomentInRange extends ForecastMoment {
-  forecast: Pick<FollowedForecast, 'id' | 'title' | 'channel_name' | 'video_id'>
+  forecast: Pick<FollowedForecast, 'id' | 'title' | 'channel_name' | 'video_id' | 'plan_year'>
 }
 
-/** Moments whose dates touch [from, to], for Today and the calendar. Never throws. */
-export async function momentsInRange(profileId: string, from: string, to: string, limit = 6): Promise<MomentInRange[]> {
-  const { data, error } = await createAdminSupabase()
-    .from('forecast_moments')
-    .select(`${MOMENT_COLUMNS}, followed_forecasts!inner(id, title, channel_name, video_id)`)
-    .eq('user_id', profileId)
-    .lte('period_start', to)
-    .gte('period_end', from)
-    .order('period_start', { ascending: true })
-    .limit(limit)
-  if (error) {
-    console.error('[forecasts] moments in range failed', { code: error.code, message: error.message })
-    return []
-  }
-  return (data ?? []).flatMap((row) => {
-    const { followed_forecasts: joined, ...moment } = row as unknown as ForecastMoment & {
+const JOINED_FORECAST = 'followed_forecasts!inner(id, title, channel_name, video_id, plan_year)'
+
+function withForecast(rows: unknown[] | null): MomentInRange[] {
+  return (rows ?? []).flatMap((row) => {
+    const { followed_forecasts: joined, ...moment } = row as ForecastMoment & {
       followed_forecasts: MomentInRange['forecast'] | MomentInRange['forecast'][] | null
     }
     const forecast = Array.isArray(joined) ? joined[0] : joined
     return forecast ? [{ ...moment, forecast }] : []
   })
+}
+
+/**
+ * Moments whose dates touch [from, to], from forecasts shown on the calendar,
+ * for Today and the calendar views. Never throws.
+ */
+export async function momentsInRange(profileId: string, from: string, to: string, limit = 6): Promise<MomentInRange[]> {
+  const { data, error } = await createAdminSupabase()
+    .from('forecast_moments')
+    .select(`${MOMENT_COLUMNS}, ${JOINED_FORECAST}`)
+    .eq('user_id', profileId)
+    .eq('followed_forecasts.show_on_calendar', true)
+    .lte('period_start', to)
+    .gte('period_end', from)
+    .order('period_start', { ascending: true })
+    .order('start_seconds', { ascending: true })
+    .limit(limit)
+  if (error) {
+    console.error('[forecasts] moments in range failed', { code: error.code, message: error.message })
+    return []
+  }
+  return withForecast(data)
+}
+
+/** Every moment of the forecasts shown on the calendar for one year, for the year timeline and comparisons. */
+export async function yearMoments(profileId: string, planYear: number): Promise<ServiceResult<MomentInRange[]>> {
+  const { data, error } = await createAdminSupabase()
+    .from('forecast_moments')
+    .select(`${MOMENT_COLUMNS}, ${JOINED_FORECAST}`)
+    .eq('user_id', profileId)
+    .eq('followed_forecasts.show_on_calendar', true)
+    .eq('followed_forecasts.plan_year', planYear)
+    .order('period_start', { ascending: true })
+    .order('start_seconds', { ascending: true })
+  if (error) return dbFailure('year moments', error)
+  return ok(withForecast(data))
 }
 
 /** The year's sky events for this member, and their chart for placing them. */
@@ -242,9 +274,13 @@ export async function followForecast(profileId: string, link: string): Promise<S
 export async function updateForecast(
   profileId: string,
   forecastId: string,
-  patch: { notes?: unknown; planYear?: unknown },
+  patch: { notes?: unknown; planYear?: unknown; showOnCalendar?: unknown },
 ): Promise<ServiceResult<FollowedForecast>> {
   const update: Record<string, unknown> = {}
+  if (patch.showOnCalendar !== undefined) {
+    if (typeof patch.showOnCalendar !== 'boolean') return fail('Choose whether to show it.')
+    update.show_on_calendar = patch.showOnCalendar
+  }
   if (patch.notes !== undefined) {
     if (patch.notes !== null && typeof patch.notes !== 'string') return fail('Notes must be text.')
     const notes = typeof patch.notes === 'string' ? patch.notes.trim().slice(0, MAX_NOTES_CHARS) : null
@@ -447,4 +483,85 @@ export async function readForecastTranscript(
   if (stamped.error) return dbFailure('stamp reading', stamped.error)
 
   return ok({ moments: saved, forSign: reading.forSign, unreadTail })
+}
+
+// ─── Comparing astrologers ────────────────────────────────────────────────
+
+export interface ForecastComparison {
+  cycleId: string
+  inputsHash: string
+  summary: string
+}
+
+/** Stored comparisons for a year, by sky event. Never throws. */
+export async function loadComparisons(profileId: string, planYear: number): Promise<Map<string, ForecastComparison>> {
+  const { data, error } = await createAdminSupabase()
+    .from('forecast_comparisons')
+    .select('cycle_id, inputs_hash, summary')
+    .eq('user_id', profileId)
+    .eq('plan_year', planYear)
+  if (error) {
+    console.error('[forecasts] load comparisons failed', { code: error.code, message: error.message })
+    return new Map()
+  }
+  return new Map(
+    (data ?? []).map((row) => [
+      row.cycle_id as string,
+      { cycleId: row.cycle_id as string, inputsHash: row.inputs_hash as string, summary: row.summary as string },
+    ]),
+  )
+}
+
+/**
+ * Where the astrologers the member follows agree and differ on one sky
+ * event, from their stored takes. Reuses the stored note while the takes
+ * are unchanged; otherwise writes and stores a fresh one.
+ */
+export async function compareSkyEvent(
+  profileId: string,
+  planYear: unknown,
+  cycleId: unknown,
+): Promise<ServiceResult<ForecastComparison>> {
+  const year = Number(planYear)
+  if (!Number.isInteger(year) || typeof cycleId !== 'string' || !cycleId) return fail('Invalid request.')
+
+  const moments = await yearMoments(profileId, year)
+  if (!moments.success) return moments
+  const meeting = skyEventMeetings(moments.data).find((m) => m.cycleId === cycleId)
+  if (!meeting) return fail('Two forecasts you follow need to talk about this before it can be compared.', 404)
+
+  const stored = (await loadComparisons(profileId, year)).get(cycleId)
+  if (stored && stored.inputsHash === meeting.inputsHash) return ok(stored)
+
+  const { events, chart } = await skyForForecast(profileId, year)
+  const event = events.find((e) => e.id === cycleId)
+  if (!event) return fail('That sky event is not in this year.', 404)
+
+  let summary: string
+  try {
+    const { text, usage } = await generateText({
+      model: anthropic(FORECAST_READING_MODEL_ID),
+      system: FORECAST_COMPARISON_SYSTEM_PROMPT,
+      prompt: assembleForecastComparisonPrompt({ event, takes: meeting.takes, chartNote: chartNoteFor(event, chart) }),
+      maxOutputTokens: 400,
+      temperature: 0.3,
+      maxRetries: 2,
+      abortSignal: AbortSignal.timeout(45_000),
+    })
+    console.log('[forecasts] comparison done', { cycleId, usage })
+    summary = text.replace(/\s+/g, ' ').trim().slice(0, 1200)
+  } catch (err) {
+    console.error('[forecasts] comparison failed', { cycleId, message: err instanceof Error ? err.message : String(err) })
+    return fail("We couldn't compare them just now. Please try again in a moment.", 502)
+  }
+  if (!summary) return fail("We couldn't compare them just now. Please try again in a moment.", 502)
+
+  const { error } = await createAdminSupabase()
+    .from('forecast_comparisons')
+    .upsert(
+      { user_id: profileId, plan_year: year, cycle_id: cycleId, inputs_hash: meeting.inputsHash, summary },
+      { onConflict: 'user_id,plan_year,cycle_id' },
+    )
+  if (error) return dbFailure('save comparison', error)
+  return ok({ cycleId, inputsHash: meeting.inputsHash, summary })
 }

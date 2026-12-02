@@ -5,17 +5,30 @@ import { appProfileId, getAppProfile } from '@/lib/app/get-app-profile'
 import { isForecastsEnabled } from '@/lib/feature-flags'
 import { listForecasts } from '@/lib/forecasts/service'
 import { FollowForecastForm } from '@/components/forecasts/FollowForecastForm'
+import { ForecastYearTimeline } from '@/components/forecasts/ForecastYearTimeline'
 
 export const metadata = { title: 'Forecasts you follow' }
 
-export default async function ForecastsPage() {
+/** The year to show: the one asked for, else the year most followed forecasts are for (the later one on a tie). */
+function chooseYear(years: number[], asked: string | undefined): number | null {
+  const wanted = Number(asked)
+  if (Number.isInteger(wanted) && years.includes(wanted)) return wanted
+  const counts = new Map<number, number>()
+  for (const y of years) counts.set(y, (counts.get(y) ?? 0) + 1)
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? null
+}
+
+export default async function ForecastsPage({ searchParams }: { searchParams: Promise<{ year?: string; read?: string }> }) {
   if (!isForecastsEnabled()) notFound()
   const { userId } = await auth()
   if (!userId) redirect('/sign-in')
   const profileId = appProfileId(await getAppProfile(userId))
   if (!profileId) notFound()
 
-  const forecasts = await listForecasts(profileId)
+  const [forecasts, params] = await Promise.all([listForecasts(profileId), searchParams])
+  const shownYears = forecasts.success ? forecasts.data.filter((f) => f.show_on_calendar).map((f) => f.plan_year) : []
+  const year = chooseYear(shownYears, params.year)
+  const otherYears = Array.from(new Set(shownYears)).filter((y) => y !== year).sort()
 
   return (
     <div className="grid gap-6">
@@ -56,13 +69,32 @@ export default async function ForecastsPage() {
                   <p className="mt-1 text-sm text-bone-muted">
                     {f.channel_name} · for {f.plan_year}
                   </p>
-                  <p className="mt-2 text-xs text-bone-muted/70">{f.read_at ? 'Moments found' : 'Ready to find its moments'}</p>
+                  <p className="mt-2 text-xs text-bone-muted/70">
+                    {f.read_at ? 'Topics found' : 'Ready to find its topics'}
+                    {f.show_on_calendar ? '' : ' · hidden from your calendar'}
+                  </p>
                 </div>
               </Link>
             </li>
           ))}
         </ul>
       )}
+
+      {year ? (
+        <>
+          {otherYears.length > 0 ? (
+            <nav aria-label="Forecast year" className="flex flex-wrap gap-2 text-sm text-bone-muted">
+              Also following forecasts for
+              {otherYears.map((y) => (
+                <Link key={y} href={`/year/forecasts?year=${y}#timeline`} className="text-leather-300 hover:text-leather-200">
+                  {y}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+          <ForecastYearTimeline profileId={profileId} planYear={year} justRead={params.read ?? null} />
+        </>
+      ) : null}
     </div>
   )
 }

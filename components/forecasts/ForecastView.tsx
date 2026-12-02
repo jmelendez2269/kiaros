@@ -28,6 +28,7 @@ export interface ForecastViewProps {
     planYear: number
     notes: string | null
     readAt: string | null
+    showOnCalendar: boolean
   }
   moments: ForecastViewMoment[]
   /** A gentle line about a sign-by-sign video and the member's own signs. */
@@ -117,7 +118,10 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
 
       {/* Moments */}
       <section className="shell-panel px-5 py-5 md:px-7 md:py-6">
-        <h2 className="text-lg font-semibold text-bone">{forecast.channelName}&apos;s {forecast.planYear}, through your chart</h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="text-lg font-semibold text-bone">{forecast.channelName}&apos;s {forecast.planYear}, through your chart</h2>
+          <CalendarToggle forecastId={forecast.id} initial={forecast.showOnCalendar} onChanged={() => router.refresh()} />
+        </div>
         <p className="mt-1 text-sm leading-6 text-bone-muted">
           Each topic they cover, with the gist of their take. Press play to hear it from them in full; each one is pinned to its
           dates on your calendar.
@@ -144,7 +148,13 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
         )}
       </section>
 
-      <TranscriptReader forecastId={forecast.id} channelName={forecast.channelName} hasRead={Boolean(forecast.readAt)} onRead={() => router.refresh()} />
+      <TranscriptReader
+        forecastId={forecast.id}
+        channelName={forecast.channelName}
+        planYear={forecast.planYear}
+        hasRead={Boolean(forecast.readAt)}
+        onRead={() => router.refresh()}
+      />
 
       <OwnMomentForm forecastId={forecast.id} planYear={forecast.planYear} onAdded={() => router.refresh()} />
 
@@ -216,14 +226,58 @@ function MomentRow({
   )
 }
 
+function CalendarToggle({ forecastId, initial, onChanged }: { forecastId: string; initial: boolean; onChanged: () => void }) {
+  const [on, setOn] = useState(initial)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function toggle() {
+    const next = !on
+    setBusy(true)
+    setError(null)
+    const result = await send(`/api/forecasts/${forecastId}`, 'PATCH', { showOnCalendar: next })
+    setBusy(false)
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    setOn(next)
+    onChanged()
+  }
+
+  return (
+    <div className="grid justify-items-end gap-1">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        onClick={toggle}
+        disabled={busy}
+        className="inline-flex min-h-11 items-center gap-3 rounded-full border border-border/70 px-4 text-sm text-bone transition-colors hover:border-leather-400/45 disabled:opacity-50"
+      >
+        <span
+          aria-hidden="true"
+          className={`relative h-5 w-9 rounded-full transition-colors ${on ? 'bg-leather-400' : 'bg-stone-700'}`}
+        >
+          <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-bone transition-all ${on ? 'left-[1.125rem]' : 'left-0.5'}`} />
+        </span>
+        On my calendar
+      </button>
+      {error ? <p role="alert" className="text-xs text-red-200">{error}</p> : null}
+    </div>
+  )
+}
+
 function TranscriptReader({
   forecastId,
   channelName,
+  planYear,
   hasRead,
   onRead,
 }: {
   forecastId: string
   channelName: string
+  planYear: number
   hasRead: boolean
   onRead: () => void
 }) {
@@ -247,7 +301,7 @@ function TranscriptReader({
     const data = result.data as { moments: unknown[]; unreadTail: boolean }
     setText('')
     setDone(
-      `Found ${data.moments.length} ${data.moments.length === 1 ? 'moment' : 'moments'}.` +
+      `Found ${data.moments.length} ${data.moments.length === 1 ? 'topic' : 'topics'}.` +
         (data.unreadTail ? ' The transcript was very long, so its last part was left unread.' : ''),
     )
     onRead()
@@ -289,7 +343,14 @@ function TranscriptReader({
             {hasRead ? <span className="text-xs text-bone-muted/70">Reading again replaces the moments Kiaros found. Yours stay.</span> : null}
           </div>
           {error ? <p role="alert" className={ERROR_CLASS}>{error}</p> : null}
-          {done ? <p role="status" className="text-sm text-bone">{done}</p> : null}
+          {done ? (
+            <p role="status" className="text-sm text-bone">
+              {done}{' '}
+              <a href={`/year/forecasts?year=${planYear}&read=${forecastId}#timeline`} className="font-semibold text-leather-300 hover:text-leather-200">
+                See them across your {planYear} →
+              </a>
+            </p>
+          ) : null}
         </div>
       ) : null}
     </section>

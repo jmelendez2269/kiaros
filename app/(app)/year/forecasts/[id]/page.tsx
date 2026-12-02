@@ -57,6 +57,7 @@ export default async function ForecastPage({
           planYear: forecast.plan_year,
           notes: forecast.notes,
           readAt: forecast.read_at,
+          showOnCalendar: forecast.show_on_calendar,
         }}
         moments={moments.map((m) => {
           const event = momentEvent(m.cycle_id, events)
