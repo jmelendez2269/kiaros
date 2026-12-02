@@ -5,8 +5,9 @@ import { appProfileId, getAppProfile } from '@/lib/app/get-app-profile'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { isForecastsEnabled } from '@/lib/feature-flags'
 import { getForecast, skyForForecast } from '@/lib/forecasts/service'
-import { momentChartNote, momentWhen, signLineFor } from '@/lib/forecasts/present'
+import { momentChartNote, momentEvent, momentWhen, signLineFor } from '@/lib/forecasts/present'
 import { ForecastView } from '@/components/forecasts/ForecastView'
+import { isWholeYear } from '@/lib/forecasts/reading'
 
 export const metadata = { title: 'Forecast' }
 
@@ -57,14 +58,19 @@ export default async function ForecastPage({
           notes: forecast.notes,
           readAt: forecast.read_at,
         }}
-        moments={moments.map((m) => ({
-          id: m.id,
-          startSeconds: m.start_seconds,
-          title: m.title,
-          when: momentWhen(m.period_start, m.period_end),
-          chartNote: momentChartNote(m.cycle_id, events, chart),
-          source: m.source,
-        }))}
+        moments={moments.map((m) => {
+          const event = momentEvent(m.cycle_id, events)
+          return {
+            id: m.id,
+            startSeconds: m.start_seconds,
+            title: m.title,
+            take: m.take,
+            eventTitle: event && event.title !== m.title ? event.title : null,
+            when: isWholeYear(m.period_start, m.period_end) ? `All of ${forecast.plan_year}` : momentWhen(m.period_start, m.period_end),
+            chartNote: momentChartNote(m.cycle_id, events, chart, forecast.for_sign),
+            source: m.source,
+          }
+        })}
         signLine={signLineFor(forecast.for_sign, chart)}
         yearOptions={yearOptions}
         initialStart={initialStart}

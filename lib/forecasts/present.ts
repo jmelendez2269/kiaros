@@ -11,11 +11,27 @@ export function momentWhen(periodStart: string, periodEnd: string): string {
   return periodStart === periodEnd ? shortDate(periodStart) : dateRange(periodStart, periodEnd)
 }
 
-/** The chart line for a moment, from the sky event it points at (none for months or the member's own). */
-export function momentChartNote(cycleId: string | null, events: ForecastSkyEvent[], chart: NatalChart | null): string | null {
-  if (!cycleId) return null
-  const event = events.find((e) => e.id === cycleId)
-  return event ? chartNoteFor(event, chart) : null
+/** The sky event a moment is about, if it names one we know. */
+export function momentEvent(cycleId: string | null, events: ForecastSkyEvent[]): ForecastSkyEvent | null {
+  return cycleId ? events.find((e) => e.id === cycleId) ?? null : null
+}
+
+/**
+ * Where a moment's sky event falls in the member's own chart. A sign-by-sign
+ * video reads every event for that sign, so when it isn't the member's rising
+ * sign, say so first: the houses they hear in the video won't be theirs.
+ */
+export function momentChartNote(
+  cycleId: string | null,
+  events: ForecastSkyEvent[],
+  chart: NatalChart | null,
+  forSign: string | null = null,
+): string | null {
+  const event = momentEvent(cycleId, events)
+  const note = event ? chartNoteFor(event, chart) : null
+  if (!note) return null
+  const readForAnother = forSign && chart && !chart.birthTimeUnknown && chart.rising !== forSign
+  return readForAnother ? `They read this for ${forSign}. ${note}` : note
 }
 
 /** A gentle line when a video is made for one sign. */

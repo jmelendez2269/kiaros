@@ -7,7 +7,12 @@ import { embedUrl, formatTimestamp, parseTimestamp, watchUrl } from '@/lib/forec
 export interface ForecastViewMoment {
   id: string
   startSeconds: number
+  /** The topic, in the astrologer's framing (or the member's own words). */
   title: string
+  /** The astrologer's take, credited to them; null for the member's own moments. */
+  take: string | null
+  /** Our name for the sky event the topic is about, when it differs from the title. */
+  eventTitle: string | null
   when: string
   chartNote: string | null
   source: 'reading' | 'member'
@@ -93,7 +98,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
               ) : (
                 <span className="font-medium text-bone">{forecast.channelName}</span>
               )}
-              . Their reading stays theirs: Kiaros only points you to the parts of it that meet your year.
+              . Kiaros keeps the gist of their take on each topic; their full reading is in the video.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -112,20 +117,28 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
 
       {/* Moments */}
       <section className="shell-panel px-5 py-5 md:px-7 md:py-6">
-        <h2 className="text-lg font-semibold text-bone">Moments in your {forecast.planYear}</h2>
+        <h2 className="text-lg font-semibold text-bone">{forecast.channelName}&apos;s {forecast.planYear}, through your chart</h2>
         <p className="mt-1 text-sm leading-6 text-bone-muted">
-          Each one starts the video where this part of the sky comes up, and is pinned to its dates on your calendar.
+          Each topic they cover, with the gist of their take. Press play to hear it from them in full; each one is pinned to its
+          dates on your calendar.
         </p>
         {moments.length === 0 ? (
           <p className="mt-4 text-sm leading-6 text-bone-muted">
             {forecast.readAt
-              ? "We didn't find this year's sky in the transcript. You can mark moments yourself below."
-              : 'No moments yet. Paste the transcript below and Kiaros will find them, or mark them yourself.'}
+              ? `We didn't find topics about ${forecast.planYear} in the transcript. You can mark moments yourself below.`
+              : `No moments yet. Paste the transcript below and Kiaros will note each topic ${forecast.channelName} covers, or mark moments yourself.`}
           </p>
         ) : (
           <ol className="mt-4 grid gap-2">
             {moments.map((moment) => (
-              <MomentRow key={moment.id} forecastId={forecast.id} moment={moment} onPlay={playFrom} onChanged={() => router.refresh()} />
+              <MomentRow
+                key={moment.id}
+                forecastId={forecast.id}
+                channelName={forecast.channelName}
+                moment={moment}
+                onPlay={playFrom}
+                onChanged={() => router.refresh()}
+              />
             ))}
           </ol>
         )}
@@ -142,11 +155,13 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
 
 function MomentRow({
   forecastId,
+  channelName,
   moment,
   onPlay,
   onChanged,
 }: {
   forecastId: string
+  channelName: string
   moment: ForecastViewMoment
   onPlay: (seconds: number) => void
   onChanged: () => void
@@ -177,9 +192,21 @@ function MomentRow({
         <p className="font-medium text-bone">{moment.title}</p>
         <p className="text-xs text-bone-muted/70">
           {moment.when}
+          {moment.eventTitle ? ` · ${moment.eventTitle}` : ''}
           {moment.source === 'member' ? ' · marked by you' : ''}
         </p>
-        {moment.chartNote ? <p className="mt-1 text-sm leading-6 text-bone-muted">{moment.chartNote}</p> : null}
+        {moment.take ? (
+          <p className="mt-2 text-sm leading-6 text-bone">
+            <span className="font-semibold text-leather-300">{channelName}&apos;s take: </span>
+            {moment.take}
+          </p>
+        ) : null}
+        {moment.chartNote ? (
+          <p className="mt-1 text-sm leading-6 text-bone-muted">
+            <span className="font-semibold text-bone-muted">In your chart: </span>
+            {moment.chartNote}
+          </p>
+        ) : null}
         {error ? <p role="alert" className={`mt-2 ${ERROR_CLASS}`}>{error}</p> : null}
       </div>
       <button type="button" onClick={remove} disabled={busy} className="self-start text-xs text-bone-muted/70 hover:text-bone" aria-label={`Remove ${moment.title}`}>
@@ -240,8 +267,9 @@ function TranscriptReader({
         <div className="mt-3 grid gap-3">
           <p className="text-sm leading-6 text-bone-muted">
             On YouTube, open the video&apos;s description and choose <span className="text-bone">Show transcript</span>. Select all of it,
-            times included, and paste it here. Kiaros reads it once to find where each part of your year&apos;s sky comes up, then lets it
-            go: the transcript isn&apos;t kept, and {channelName}&apos;s words stay in their video. Only you see this forecast.
+            times included, and paste it here. Kiaros reads it once to note each topic {channelName} covers and the gist of their take,
+            then lets it go: the transcript itself isn&apos;t kept. Their full reading stays in their video, one press of play away, and
+            only you see this forecast.
           </p>
           <label htmlFor="forecast-transcript" className="sr-only">
             Transcript
@@ -256,7 +284,7 @@ function TranscriptReader({
           />
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={read} disabled={busy || !text.trim()} className={PRIMARY_BUTTON}>
-              {busy ? 'Reading… this takes about half a minute' : hasRead ? 'Read again' : 'Find the moments'}
+              {busy ? 'Reading… this takes up to a minute' : hasRead ? 'Read again' : 'Find the moments'}
             </button>
             {hasRead ? <span className="text-xs text-bone-muted/70">Reading again replaces the moments Kiaros found. Yours stay.</span> : null}
           </div>

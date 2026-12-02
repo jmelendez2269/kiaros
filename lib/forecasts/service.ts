@@ -8,8 +8,10 @@
  * - We keep the video's public details (title, channel) to credit and link
  *   the astrologer. We never store a transcript: one pasted for a reading is
  *   read once and dropped.
- * - Moment titles, dates and chart notes are ours (lib/forecasts/sky-events);
- *   the model only says where in the video each event is discussed.
+ * - A reading follows the astrologer's own topics: each moment carries a
+ *   short title in their framing and a one-or-two-sentence gist of their
+ *   take, credited to them in the app beside the link back to the video.
+ *   Dates and the member's chart line come from our own sky tables.
  */
 
 import 'server-only'
@@ -29,7 +31,8 @@ import { resolveReading, ZODIAC } from './reading'
 import { skyEventsForYear, type ForecastSkyEvent } from './sky-events'
 import { groupTranscript, parseTranscript, parseYouTubeVideoId, watchUrl, yearFromTitle } from './youtube'
 
-export const FORECAST_READING_MODEL_ID = 'claude-haiku-4-5'
+// Summarising someone else's take fairly needs more care than matching timestamps.
+export const FORECAST_READING_MODEL_ID = 'claude-sonnet-4-6'
 
 /** Enough for a long yearly forecast; anything past it is left unread. */
 const MAX_TRANSCRIPT_CHARS = 150_000
@@ -64,6 +67,8 @@ export interface ForecastMoment {
   cycle_id: string | null
   month: number | null
   title: string
+  /** The astrologer's take, from a reading; null for moments the member marked. */
+  take: string | null
   period_start: string
   period_end: string
   source: 'reading' | 'member'
@@ -71,7 +76,7 @@ export interface ForecastMoment {
 
 const FORECAST_COLUMNS =
   'id, video_id, title, channel_name, channel_url, thumbnail_url, plan_year, for_sign, notes, read_at, created_at'
-const MOMENT_COLUMNS = 'id, forecast_id, start_seconds, cycle_id, month, title, period_start, period_end, source'
+const MOMENT_COLUMNS = 'id, forecast_id, start_seconds, cycle_id, month, title, take, period_start, period_end, source'
 
 /** Turns a DB error into a message for the member; logs the detail. */
 function dbFailure<T>(where: string, error: { code?: string; message: string }): ServiceResult<T> {
@@ -152,7 +157,7 @@ export async function getForecast(
       .select(MOMENT_COLUMNS)
       .eq('user_id', profileId)
       .eq('forecast_id', forecastId)
-      .order('period_start', { ascending: true })
+      // In the order the video covers them.
       .order('start_seconds', { ascending: true }),
   ])
   if (forecastRes.error) return dbFailure('get', forecastRes.error)
@@ -327,8 +332,11 @@ const ReadingSchema = z.object({
   moments: z.array(
     z.object({
       seconds: z.number().int(),
+      title: z.string(),
+      take: z.string().nullable(),
       eventId: z.string().nullable(),
-      month: z.number().int().nullable(),
+      startDate: z.string().nullable().describe('YYYY-MM-DD'),
+      endDate: z.string().nullable().describe('YYYY-MM-DD'),
     }),
   ),
 })
@@ -383,8 +391,8 @@ export async function readForecastTranscript(
         events,
         passages,
       }),
-      maxOutputTokens: 4_000,
-      temperature: 0,
+      maxOutputTokens: 8_000,
+      temperature: 0.2,
       maxRetries: 2,
       abortSignal: AbortSignal.timeout(100_000),
     })
@@ -419,8 +427,8 @@ export async function readForecastTranscript(
           user_id: profileId,
           start_seconds: m.startSeconds,
           cycle_id: m.cycleId,
-          month: m.month,
           title: m.title,
+          take: m.take,
           period_start: m.periodStart,
           period_end: m.periodEnd,
           source: 'reading',

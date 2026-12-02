@@ -25,9 +25,9 @@ export default async function ForecastsPage() {
         </p>
         <h1 className="mt-2 font-serif text-3xl text-bone">Forecasts you follow</h1>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-bone-muted">
-          Watching an astrologer&apos;s forecast for the year? Bring it into your planner. Kiaros finds where each part of your
-          year&apos;s sky comes up in the video and pins it to those dates in your own chart, so when the time comes you can go
-          straight back to what they said. Their reading stays theirs, and only you see what you follow.
+          Watching an astrologer&apos;s forecast for the year? Bring it into your planner. Kiaros notes each topic they cover and
+          the gist of their take, places it in your own chart, and pins it to its dates, so when the time comes you can go straight
+          back to what they said. Their full reading stays in their video, and only you see what you follow.
         </p>
         <div className="mt-5 max-w-2xl">
           <FollowForecastForm />

@@ -9,8 +9,14 @@ export interface DatedMoment {
   period_end: string
 }
 
+/** A theme the astrologer gave no timing for spans the whole year; it isn't news on any one week. */
+function wholeYear(m: DatedMoment): boolean {
+  const year = m.period_start.slice(0, 4)
+  return m.period_start === `${year}-01-01` && m.period_end === `${year}-12-31`
+}
+
 export function momentsForToday<T extends DatedMoment>(moments: T[], today: string, weekEnd: string, limit = 3): T[] {
-  const touching = moments.filter((m) => m.period_start <= weekEnd && m.period_end >= today)
+  const touching = moments.filter((m) => !wholeYear(m) && m.period_start <= weekEnd && m.period_end >= today)
   const starting = touching
     .filter((m) => m.period_start >= today)
     .sort((a, b) => a.period_start.localeCompare(b.period_start))

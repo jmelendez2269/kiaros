@@ -56,8 +56,13 @@ export async function ForecastMomentsTodayCard({ profileId, todayDate }: { profi
                 {moment.title}
                 <span style={{ fontFamily: K.fMono, fontSize: 12.5, color: K.inkDim }}> &middot; {momentWhen(moment.period_start, moment.period_end)}</span>
               </span>
+              {moment.take ? (
+                <span style={{ fontFamily: K.fBody, fontSize: 14, lineHeight: 1.5, color: K.inkDim }}>
+                  {moment.forecast.channel_name}&rsquo;s take: {moment.take}
+                </span>
+              ) : null}
               <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, color: ACCENT.hi }}>
-                &#9654; {formatTimestamp(moment.start_seconds)} in {moment.forecast.channel_name}&rsquo;s forecast &rarr;
+                &#9654; Hear it from {formatTimestamp(moment.start_seconds)} &rarr;
               </span>
             </Link>
           </li>
