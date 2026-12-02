@@ -5,19 +5,18 @@
  *  1. Load user profile + goals from DB
  *  2. Compute natal chart (from stored data or fresh calculation)
  *  3. Compute year ephemeris (or load from cache)
- *  4. Assemble prompt
- *  5. Call Claude via AI SDK generateText (JSON mode)
- *  6. Parse + validate output
+ *  4. Assemble the prompt context
+ *  5. Write the blueprint in pieces (blueprint-pieces.ts): a frame, then the
+ *     four quarters side by side, each schema-checked and retried alone
+ *  6. Check the joined year
  *  7. Write result to blueprints table
  *
  * This runs inside Next.js after() — the HTTP response has already been
  * sent before this function is called.
  */
 
-import { generateText } from 'ai'
 import { coursesForPlanYear } from '@/lib/blueprint/courses-for-year'
 import { blueprintYearAnchors } from '@/lib/blueprint/year-anchors'
-import { anthropic } from '@ai-sdk/anthropic'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { computeNatalChart, computeYearEphemeris } from '@/lib/ephemeris'
@@ -30,14 +29,21 @@ import {
 } from '@/lib/human-design'
 import {
   assembleBlueprintSystemPrompt,
-  assembleBlueprintUserPrompt,
+  type BlueprintPromptContext,
 } from './blueprint-system-prompt'
+import { BLUEPRINT_MODEL_ID, writeBlueprintInPieces } from './blueprint-pieces'
 import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/types/blueprint'
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
 import { chooseReflectionTimezone } from '@/lib/reflections/default-timezone'
 import { seedReflectionPreferences } from '@/lib/reflections/default-preferences'
 
 const GOAL_YEAR_CHOICES = ['carry', 'reshape', 'release'] as const
+
+/**
+ * Every piece must be written within this long of the start, leaving room for
+ * the DB writes before the route's 300 s maxDuration ends the function.
+ */
+const GENERATION_BUDGET_MS = 280_000
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -284,9 +290,9 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
     const yearAnchors = blueprintYearAnchors(natalChart, profile.birth_date, planYear)
     log(`year anchors ready (${yearAnchors.eclipses.length} eclipses, profection ${yearAnchors.profection ? yearAnchors.profection.map((p) => p.house).join('→') : 'skipped'})`)
 
-    // ── 6. Assemble prompt ────────────────────────────────────────────
+    // ── 6. Assemble prompt context ────────────────────────────────────
     const systemPrompt = assembleBlueprintSystemPrompt(profile.tradition ?? null)
-    const userPrompt = assembleBlueprintUserPrompt({
+    const promptContext: BlueprintPromptContext = {
       userName: profile.display_name ?? 'there',
       natalChart,
       humanDesign,
@@ -303,43 +309,20 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       goalChoices,
       yearAnchors,
       courses,
-    })
-
-    // ── 7. Call Claude ────────────────────────────────────────────────
-    const model = anthropic('claude-sonnet-4-6')
-    log(`calling Claude (systemPrompt ${systemPrompt.length}c, userPrompt ${userPrompt.length}c)`)
-
-    const { text, usage, finishReason } = await generateText({
-      model,
-      system: systemPrompt,
-      prompt: userPrompt,
-      maxOutputTokens: 16000,
-      temperature: 0.7,
-      abortSignal: AbortSignal.timeout(290_000), // just under the 300s function maxDuration
-    })
-    log(`Claude responded: finishReason=${finishReason}, output ${text.length}c, usage=${JSON.stringify(usage)}`)
-
-    // ── 8. Parse JSON output ──────────────────────────────────────────
-    let blueprint: BlueprintOutput
-
-    // Strip any markdown code fences Claude might add
-    const jsonStr = text
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```\s*$/i, '')
-      .trim()
-
-    try {
-      blueprint = JSON.parse(jsonStr) as BlueprintOutput
-    } catch {
-      throw new Error(`Blueprint JSON parse failed. Raw output (first 500 chars): ${text.slice(0, 500)}`)
     }
 
-    // Basic validation
-    if (!blueprint.yearTheme || !blueprint.yearSummary) {
-      throw new Error('Blueprint missing required yearTheme or yearSummary')
-    }
+    // ── 7. Write the blueprint in pieces (frame, then four quarters) ──
+    log('writing in pieces: frame, then 4 quarters side by side')
+    const blueprint: BlueprintOutput = await writeBlueprintInPieces({
+      systemPrompt,
+      context: promptContext,
+      deadline: t0 + GENERATION_BUDGET_MS,
+      log,
+    })
+
+    // ── 8. Check the joined year ──────────────────────────────────────
     validateFullYearBlueprint(blueprint, planYear)
-    log(`parsed ok (${blueprint.weeks.length} weeks, ${blueprint.months?.length ?? 0} months, ${blueprint.quarters?.length ?? 0} quarters)`)
+    log(`assembled (${blueprint.weeks.length} weeks, ${blueprint.months.length} months, ${blueprint.quarters.length} quarters)`)
 
     // ── 9. Write to blueprints table ──────────────────────────────────
     await admin
@@ -359,7 +342,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
           significantTransits: ephemeris.significantTransits.slice(0, 50),
         }),
         generated_at: new Date().toISOString(),
-        model_used: 'claude-sonnet-4-6',
+        model_used: BLUEPRINT_MODEL_ID,
         tradition: profile.tradition ?? null,
         house_system: profile.house_system ?? null,
       })

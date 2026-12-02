@@ -27,7 +27,7 @@ interface GoalCategory {
   sort_order: number
 }
 
-interface BlueprintPromptContext {
+export interface BlueprintPromptContext {
   userName: string
   natalChart: NatalChart
   humanDesign: HumanDesignChart | null
@@ -262,7 +262,7 @@ function oraclePlannerCapturesToText(captures: BlueprintPromptContext['oraclePla
     .join('\n')
 }
 
-function generateWeekList(startDate: string, year: number): Array<{ weekNumber: number; start: string; end: string }> {
+export function generateWeekList(startDate: string, year: number): Array<{ weekNumber: number; start: string; end: string }> {
   const weeks: Array<{ weekNumber: number; start: string; end: string }> = []
   const start = new Date(`${startDate}T00:00:00Z`)
   const yearEnd = new Date(`${year}-12-31T23:59:59Z`)
@@ -445,7 +445,76 @@ Tone principles:
   return lens ? `${base}\n\n${lens}` : base
 }
 
-export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string {
+
+// ─── Pieces ───────────────────────────────────────────────────────────────
+//
+// The blueprint is written in five calls rather than one: a frame (year theme,
+// summary, the four quarters and the year's push and rest periods), then one
+// call per quarter for its months and weeks, run side by side. Each call is
+// short enough to finish well inside the function's time limit, and a piece
+// that fails can be retried alone.
+//
+// Every call shares the same context block, so it is sent marked for prompt
+// caching: the frame writes the cache and the four quarter calls read it.
+
+export type BlueprintQuarterNumber = 1 | 2 | 3 | 4
+
+export interface BlueprintFrameForPrompt {
+  yearTheme: string
+  yearSummary: string
+  quarters: Array<{
+    quarter: number
+    theme: string
+    intention: string
+    focusAreas: string[]
+    cosmicHighlights: string[]
+    pushPeriods: Array<{ startDate: string; endDate: string; reason: string }>
+    restPeriods: Array<{ startDate: string; endDate: string; reason: string }>
+  }>
+}
+
+const QUARTER_MONTHS: Record<BlueprintQuarterNumber, [number, number, number]> = {
+  1: [1, 2, 3],
+  2: [4, 5, 6],
+  3: [7, 8, 9],
+  4: [10, 11, 12],
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
+export function monthsOfQuarter(quarter: BlueprintQuarterNumber): [number, number, number] {
+  return QUARTER_MONTHS[quarter]
+}
+
+export function monthName(month: number): string {
+  return MONTH_NAMES[month - 1] ?? ''
+}
+
+/** A week belongs to the quarter its first day falls in. */
+export function quarterOfWeek(weekStart: string): BlueprintQuarterNumber {
+  const month = Number(weekStart.slice(5, 7))
+  return (Math.floor((month - 1) / 3) + 1) as BlueprintQuarterNumber
+}
+
+const lastDayOfMonth = (year: number, month: number) =>
+  new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
+
+export function quarterDateRange(planYear: number, quarter: BlueprintQuarterNumber): { start: string; end: string } {
+  const [first, , last] = QUARTER_MONTHS[quarter]
+  return {
+    start: `${planYear}-${String(first).padStart(2, '0')}-01`,
+    end: lastDayOfMonth(planYear, last),
+  }
+}
+
+/**
+ * Everything the model reads about the member and their year: the same text
+ * for all five calls, so it can be cached.
+ */
+export function assembleBlueprintContext(ctx: BlueprintPromptContext): string {
   const {
     userName,
     natalChart,
@@ -459,24 +528,15 @@ export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string
     whatToRelease,
     studyFocus,
     planYear,
-    startDate,
     goalChoices = [],
   } = ctx
   const goalChoiceText = goalChoicesToText(goalChoices)
   const anchorText = ctx.yearAnchors ? anchorsToPromptText(ctx.yearAnchors) : null
   const courseText = coursesToPromptText(ctx.courses ?? [])
-
   const transitSummary = summariseTransitWindows(ephemeris)
-  const weeks = generateWeekList(startDate, planYear)
 
-  const weekListText = weeks
-    .map(w => `  Week ${w.weekNumber}: ${w.start} to ${w.end}`)
-    .join('\n')
-
-  const prompt = `
-Generate a personalised ${planYear} yearly blueprint for ${userName}.
-
-This blueprint must cover the full calendar year ${planYear}, from ${planYear}-01-01 to ${planYear}-12-31.
+  return `
+You are writing ${userName}'s personalised ${planYear} yearly blueprint, covering the full calendar year ${planYear}, from ${planYear}-01-01 to ${planYear}-12-31. It is written in parts; the request after this context says which part to write.
 
 ═══════════════════════════════════════════
 NATAL CHART (real astronomical positions at birth)
@@ -539,94 +599,113 @@ How to use it: the profected house is the year's life topic and its Lord of the 
 ` : ''}
 ═══════════════════════════════════════════
 OBSERVED JOURNAL PATTERNS
-===========================================================
+═══════════════════════════════════════════
 ${journalPatternsToText(journalPatterns)}
 
-===========================================================
+═══════════════════════════════════════════
 ORACLE CAPTURES MARKED FOR PLANNER CONTEXT
-===========================================================
+═══════════════════════════════════════════
 ${oraclePlannerCapturesToText(oraclePlannerCaptures)}
 
-===========================================================
-WEEK GRID (for weekly blueprint)
 ═══════════════════════════════════════════
-${weekListText}
-
+RULES FOR EVERY PART
 ═══════════════════════════════════════════
-INSTRUCTIONS
-═══════════════════════════════════════════
-
-Generate a complete blueprint as valid JSON matching the schema below. Do not include any text outside the JSON object.
-
-OUTPUT BUDGET: You have ~16,000 tokens TOTAL and the JSON must finish cleanly. Run-on prose will get truncated. Strict ceilings:
-- yearSummary: 3–4 sentences, not 5+
-- quarter.intention: 1 sentence
-- quarter.cosmicHighlights: 2 items max, ≤10 words each
-- month.energyArc: 1 sentence; month.keyTransits: ≤3 items
-- week.theme: ≤6 words; must name a specific transit, nodal dynamic, or tradition-relevant turning point — not generic solar/lunar imagery (good: "Pluto threshold, choose consciously"; bad: "Preparing for the Sun"); week.cosmicContext: 1 short sentence (≤18 words); week.intentions: 2 items of ≤8 words each
-- pushPeriods / restPeriods reason: 1 short clause
-No filler, no preamble, no restating the prompt. If a field starts to run long, cut it.
-
-Rules:
-1. yearTheme (≤12 words) and yearSummary (3–5 sentences) must reference ${userName}'s actual natal placements (e.g. "with your ${natalChart.moon.sign} Moon in House ${natalChart.moon.house}...") and actual transits listed above.
-2. quarters: generate exactly 4 quarters for the year. Use quarter numbers 1, 2, 3, and 4. theme ≤10 words, intention 1 sentence, cosmicHighlights 2–4 items of ≤12 words each.
-3. months: generate exactly 12 months covering January through December. Use month numbers 1 through 12. theme ≤10 words, 2–3 intentions, keyTransits ≤4 items, energyArc 1 sentence.
-4. weeks: one per week in the week grid above. theme ≤8 words, 2–3 intentions (≤10 words each), cosmicContext ONE sentence referencing the actual transit/moon/retrograde that week. energyType reflects the actual planetary energy.
-5. pushPeriods / restPeriods: reason ≤1 sentence each.
-   Treat pushPeriods as active windows (an invitation toward forward motion), not commands. They mark moments when the sky may feel more supportive of effort or movement, while fully honoring the user's free will, energy, capacity, and changing circumstances. Treat restPeriods as passive windows (an invitation toward integration, repair, listening) — never framed as failure or absence.
-6. Never invent transit dates not listed above. Never assign a transit to a week unless its date range overlaps.
-7. goalCategoryFocus in each week must use the exact goal category names listed above.
-8. Write intentions in first person (e.g. "I tend to..." not "You will...").
-9. Intention language must stay suggestive, spacious, and non-prescriptive. Prefer phrases like "I explore," "I notice," "I make room for," "I experiment with," or "I gently return to."
-10. Do not make identity claims or promises of outcomes. Speak as if each theme is a timely suggestion, not a command.
-11. Never imply the user must act during a pushPeriods window. Frame those periods as invitations, openings, or supportive currents they may choose to engage with.
-12. Do not omit early-year months or weeks even if the user signs up later in the year. The output is always a full-year blueprint.
-13. Use observed journal patterns and Oracle captures marked for planner context as personalization evidence when they are relevant to matching transits, moons, retrogrades, or rest/push choices. Do not overfit them or present them as fate; use them as lived-history hints.${humanDesign ? `
-14. Let ${userName}'s Human Design Type shape the *rhythm* of energyType choices across weeks, but only name HD explicitly a handful of times across the whole year — at most once per quarter in the quarter's intention, and only in 3–4 weeks where it genuinely clarifies the timing. Most weeks should not mention HD at all. Framing for this Type: ${typeWeeklyFraming(humanDesign.bodyGraph.type)} When you do reference HD, phrase it as a working hypothesis ("your ${humanDesign.bodyGraph.authority} authority suggests...") not a label ("you are a ${humanDesign.bodyGraph.type}").
-15. The 4 Gene Keys Prime Gifts are quarterly contemplation threads — at most one gentle reference per quarter (in the quarter's intention or one cosmicHighlight). Not goals. Not week-level. Treat as spectrums (Shadow → Gift → Siddhi) to sit with.` : ''}
-
-JSON schema:
-{
-  "yearTheme": "string",
-  "yearSummary": "string (3–5 sentences)",
-  "quarters": [
-    {
-      "quarter": number,
-      "theme": "string",
-      "intention": "string",
-      "focusAreas": ["goal category names"],
-      "cosmicHighlights": ["2–4 key astrological events with dates"],
-      "pushPeriods": [{"startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "reason": "string"}],
-      "restPeriods": [{"startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "reason": "string"}]
-    }
-  ],
-  "months": [
-    {
-      "month": number,
-      "name": "string",
-      "theme": "string",
-      "intentions": ["string"],
-      "keyTransits": ["human-readable transit description"],
-      "moonPhases": [{"phase": "new|first-quarter|full|last-quarter", "date": "YYYY-MM-DD", "significance": "string"}],
-      "energyArc": "string"
-    }
-  ],
-  "weeks": [
-    {
-      "weekNumber": number,
-      "startDate": "YYYY-MM-DD",
-      "endDate": "YYYY-MM-DD",
-      "theme": "string",
-      "intentions": ["2–3 suggestive intentions"],
-      "energyType": "push|rest|reflect|initiate",
-      "cosmicContext": "string",
-      "goalCategoryFocus": ["goal category names"]
-    }
-  ],
-  "pushPeriods": [{"startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "reason": "string"}],
-  "restPeriods": [{"startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "reason": "string"}]
-}
+${sharedRules(ctx)}
 `.trim()
+}
 
-  return prompt
+function sharedRules(ctx: BlueprintPromptContext): string {
+  const { userName, humanDesign } = ctx
+  const rules = [
+    `Reference ${userName}'s actual natal placements and the actual transits listed above, never generic sun-sign copy.`,
+    'Treat pushPeriods as active windows (an invitation toward forward motion), not commands. They mark moments when the sky may feel more supportive of effort or movement, while fully honoring the user\'s free will, energy, capacity, and changing circumstances. Treat restPeriods as passive windows (an invitation toward integration, repair, listening) — never framed as failure or absence. Never imply the user must act during a push window.',
+    'Never invent transit dates not listed above. Never assign a transit to a week unless its date range overlaps.',
+    'Goal category names (focusAreas, goalCategoryFocus) must be the exact goal category names listed above.',
+    'Write intentions in first person (e.g. "I tend to..." not "You will...").',
+    'Intention language must stay suggestive, spacious, and non-prescriptive. Prefer phrases like "I explore," "I notice," "I make room for," "I experiment with," or "I gently return to."',
+    'Do not make identity claims or promises of outcomes. Speak as if each theme is a timely suggestion, not a command.',
+    'Write the full year even if the user signs up later in the year. Do not skip early-year months or weeks.',
+    'Use observed journal patterns and Oracle captures marked for planner context as personalization evidence when they are relevant to matching transits, moons, retrogrades, or rest/push choices. Do not overfit them or present them as fate; use them as lived-history hints.',
+    'Keep every field short. No filler, no preamble, no restating the prompt.',
+  ]
+  if (humanDesign) {
+    rules.push(
+      `Let ${userName}'s Human Design Type shape the *rhythm* of energyType choices across weeks, but only name HD explicitly a handful of times across the whole year — at most once per quarter in the quarter's intention, and in no more than one week per quarter where it genuinely clarifies the timing. Most weeks should not mention HD at all. Framing for this Type: ${typeWeeklyFraming(humanDesign.bodyGraph.type)} When you do reference HD, phrase it as a working hypothesis ("your ${humanDesign.bodyGraph.authority} authority suggests...") not a label ("you are a ${humanDesign.bodyGraph.type}").`,
+      'The 4 Gene Keys Prime Gifts are quarterly contemplation threads — at most one gentle reference per quarter (in the quarter\'s intention or one cosmicHighlight). Not goals. Not week-level. Treat as spectrums (Shadow → Gift → Siddhi) to sit with.',
+    )
+  }
+  return rules.map((rule, index) => `${index + 1}. ${rule}`).join('\n')
+}
+
+/** Part 1: the year's frame. */
+export function assembleBlueprintFramePrompt(ctx: BlueprintPromptContext): string {
+  const { userName, natalChart, planYear } = ctx
+  const ranges = ([1, 2, 3, 4] as const)
+    .map((q) => {
+      const r = quarterDateRange(planYear, q)
+      return `  Quarter ${q}: ${r.start} to ${r.end}`
+    })
+    .join('\n')
+
+  return `
+PART TO WRITE: the frame of the ${planYear} blueprint — the year's theme and summary, the four quarters, and the year's push and rest periods. The months and weeks are written afterwards, one quarter at a time, from this frame, so make each quarter's theme and intention clear enough to write its weeks from.
+
+Quarters:
+${ranges}
+
+Ceilings:
+- yearTheme ≤12 words. yearSummary 3–4 sentences that reference ${userName}'s actual natal placements (e.g. "with your ${natalChart.moon.sign} Moon in House ${natalChart.moon.house}...") and actual transits listed above.
+- Exactly 4 quarters, numbered 1–4. theme ≤10 words, intention 1 sentence, focusAreas from the goal categories, cosmicHighlights 2–4 items of ≤12 words each with dates, and the quarter's own pushPeriods and restPeriods, which must fall inside the quarter.
+- Year-level pushPeriods and restPeriods: the most significant windows across the whole year, reason 1 short clause each.
+`.trim()
+}
+
+/** Parts 2–5: one quarter's months and weeks. */
+export function assembleBlueprintQuarterPrompt(
+  ctx: BlueprintPromptContext,
+  frame: BlueprintFrameForPrompt,
+  quarter: BlueprintQuarterNumber,
+): string {
+  const { planYear, startDate } = ctx
+  const weeks = generateWeekList(startDate, planYear).filter((w) => quarterOfWeek(w.start) === quarter)
+  const months = QUARTER_MONTHS[quarter]
+  const thisQuarter = frame.quarters.find((q) => q.quarter === quarter)
+  const otherQuarters = frame.quarters
+    .filter((q) => q.quarter !== quarter)
+    .map((q) => `  Quarter ${q.quarter}: ${q.theme}`)
+    .join('\n')
+  const periods = (label: string, list: Array<{ startDate: string; endDate: string; reason: string }> | undefined) =>
+    list && list.length > 0
+      ? `${label}:\n${list.map((p) => `  ${p.startDate} to ${p.endDate}: ${p.reason}`).join('\n')}`
+      : `${label}: none`
+
+  return `
+PART TO WRITE: the months and weeks of Quarter ${quarter} (${months.map(monthName).join(', ')} ${planYear}), and nothing else.
+
+THE YEAR, already written:
+Theme: ${frame.yearTheme}
+Summary: ${frame.yearSummary}
+
+QUARTER ${quarter}, already written — the months and weeks unfold this:
+${thisQuarter ? `Theme: ${thisQuarter.theme}
+Intention: ${thisQuarter.intention}
+Focus areas: ${thisQuarter.focusAreas.join(', ') || 'none named'}
+Highlights: ${thisQuarter.cosmicHighlights.join('; ')}
+${periods('Push periods', thisQuarter.pushPeriods)}
+${periods('Rest periods', thisQuarter.restPeriods)}` : 'Not available; write from the year frame above.'}
+
+The other quarters, for continuity only (do not write them):
+${otherQuarters || '  none'}
+
+Months to write: exactly ${months.map((m) => `${m} (${monthName(m)})`).join(', ')}.
+- theme ≤10 words, 2–3 intentions, keyTransits ≤3 items, energyArc 1 sentence, and the month's new, first-quarter, full and last-quarter moons from the list above with a short significance each.
+
+Weeks to write: exactly these, with these numbers and dates:
+${weeks.map((w) => `  Week ${w.weekNumber}: ${w.start} to ${w.end}`).join('\n')}
+- theme ≤6 words that names a specific transit, nodal dynamic, or tradition-relevant turning point — not generic solar/lunar imagery (good: "Pluto threshold, choose consciously"; bad: "Preparing for the Sun").
+- 2 intentions of ≤8 words each.
+- cosmicContext: 1 short sentence (≤18 words) referencing the actual transit, moon or retrograde that week.
+- energyType (push, rest, reflect or initiate) reflects the actual planetary energy and agrees with the quarter's push and rest periods.
+- goalCategoryFocus from the goal categories.
+`.trim()
 }
