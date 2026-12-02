@@ -203,8 +203,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             crossing={thresholdInvite ? { planYear: thresholdInvite.planYear, pending: thresholdInvite.pending, lapsed: thresholdInvite.access === 'lapsed' } : null}
           />
           <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col md:min-h-screen">
+            {/* pb-36 leaves room to scroll the last content above the floating Feedback and Stelloquy buttons. */}
             <FeatureToneScope
-              className="w-full min-w-0 flex-1 px-3 pb-8 pt-4 sm:px-4 md:px-7 md:pb-10 md:pt-6 xl:px-10 2xl:px-12"
+              className="w-full min-w-0 flex-1 px-3 pb-36 pt-4 sm:px-4 md:px-7 md:pt-6 xl:px-10 2xl:px-12"
               calendarDayEnabled={isCalendarDayEnabled()}
               goalsIaEnabled={isIaGoalsEnabled()}
             >
