@@ -144,6 +144,7 @@ function navForAccess(
   _journalIaEnabled: boolean,
   goalsIaEnabled: boolean,
   calendarDayEnabled = false,
+  forecastsEnabled = false,
 ) {
   let items = NAV.map((item) => {
     if (goalsIaEnabled && item.key === 'self' && item.subItems) {
@@ -162,12 +163,15 @@ function navForAccess(
         subItems: item.subItems.filter((sub) => sub.href !== '/insights/mind-map'),
       }
     }
-    if (item.key === 'year' && item.subItems && calendarDayEnabled) {
+    if (item.key === 'year' && item.subItems && (calendarDayEnabled || forecastsEnabled)) {
+      const subItems = calendarDayEnabled
+        ? item.subItems.map((sub) => (sub.label === 'Month' ? { ...sub, href: '/calendar/month' } : sub))
+        : item.subItems
       return {
         ...item,
-        subItems: item.subItems.map((sub) =>
-          sub.label === 'Month' ? { ...sub, href: '/calendar/month' } : sub,
-        ),
+        subItems: forecastsEnabled
+          ? [...subItems, { label: 'Forecasts', href: '/year/forecasts', hint: 'videos you follow' }]
+          : subItems,
       }
     }
     return item
@@ -907,6 +911,7 @@ export function AlmanacSidebar({
   patternScope = '',
   initialPatternIds = [],
   crossing = null,
+  forecastsEnabled = false,
 }: {
   hasOracleAccess: boolean
   calendarDayEnabled?: boolean
@@ -918,10 +923,12 @@ export function AlmanacSidebar({
   initialPatternIds?: string[]
   /** Set while the member is invited to cross into the new planner year. */
   crossing?: Crossing | null
+  /** Followed forecasts (KIAROS_FORECASTS): adds Forecasts under the Calendar. */
+  forecastsEnabled?: boolean
 }) {
   const goalsIaOn =
     goalsIaEnabled || iaGoalsFlagEnabled(process.env.NEXT_PUBLIC_IA_GOALS)
-  const navItems = navForAccess(hasOracleAccess, journalIaEnabled, goalsIaOn, calendarDayEnabled)
+  const navItems = navForAccess(hasOracleAccess, journalIaEnabled, goalsIaOn, calendarDayEnabled, forecastsEnabled)
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)

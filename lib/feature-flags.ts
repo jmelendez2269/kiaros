@@ -102,3 +102,8 @@ export function isPeriodReviewEnabled(): boolean {
     enabled(process.env.NEXT_PUBLIC_KIAROS_PERIOD_REVIEW)
   );
 }
+
+/** Followed forecasts: YouTube forecast videos saved privately, pinned to the year's sky. */
+export function isForecastsEnabled(): boolean {
+  return enabled(process.env.KIAROS_FORECASTS);
+}

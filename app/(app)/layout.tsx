@@ -26,6 +26,7 @@ import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
 import {
   isCalendarDayEnabled,
+  isForecastsEnabled,
   isIaGoalsEnabled,
   isIaJournalEnabled,
   isIaOverlaysEnabled,
@@ -192,6 +193,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <AlmanacSidebar
             hasOracleAccess={isAppAdmin || access.hasOracleAccess}
             calendarDayEnabled={isCalendarDayEnabled()}
+            forecastsEnabled={isForecastsEnabled()}
             journalIaEnabled={isIaJournalEnabled()}
             goalsIaEnabled={isIaGoalsEnabled()}
             iaOverlaysEnabled={iaOverlaysEnabled}
