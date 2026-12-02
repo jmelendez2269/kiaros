@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SkyBackdrop } from "@/components/shared/Sky";
 
 export interface LegalNavigationItem {
   href: `#${string}`;
@@ -21,8 +22,9 @@ export function LegalDocument({
   title: string;
 }) {
   return (
-    <main className="page-wrapper">
-      <div className="container py-12 md:py-16">
+    <main className="page-wrapper relative">
+      <SkyBackdrop seed={379} count={56} />
+      <div className="container relative py-12 md:py-16">
         <header className="shell-panel-hero p-8 md:p-10">
           <p className="shell-kicker mb-4">{eyebrow}</p>
           <h1 className="shell-hero-title max-w-4xl">{title}</h1>

@@ -1,4 +1,5 @@
 import { Mail } from "lucide-react";
+import { SkyBackdrop } from "@/components/shared/Sky";
 
 import { ShellSiteFooter } from "@/components/marketing/ShellSiteFooter";
 
@@ -28,8 +29,9 @@ export const metadata = {
 export default function ContactPage() {
   return (
     <>
-    <div className="page-wrapper">
-      <div className="container py-12 md:py-16">
+    <div className="page-wrapper relative">
+      <SkyBackdrop seed={373} count={56} />
+      <div className="container relative py-12 md:py-16">
         <section className="shell-panel-hero p-8 md:p-10">
           <p className="shell-kicker mb-4">Contact</p>
           <h1 className="shell-hero-title max-w-3xl">Need help with Kairos?</h1>

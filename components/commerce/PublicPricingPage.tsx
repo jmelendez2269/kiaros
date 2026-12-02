@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SkyBackdrop } from "@/components/shared/Sky";
 import { Activity, Brain, Orbit } from "lucide-react";
 
 import { FunnelAttributionCapture } from "@/components/analytics/FunnelAttributionCapture";
@@ -182,10 +183,11 @@ export function PublicPricingPage({
   ];
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper relative">
+      <SkyBackdrop seed={331} count={56} />
       <FunnelAttributionCapture canceledCheckoutAttemptId={canceledCheckoutAttemptId} />
       <header className="sticky top-0 z-40 border-b border-border/40 bg-stone-950/70 backdrop-blur-md supports-[backdrop-filter]:bg-stone-950/55">
-        <div className="container flex items-center justify-between gap-6 py-4">
+        <div className="container relative flex items-center justify-between gap-6 py-4">
           <Link
             href="/"
             className="flex items-center gap-2 font-display text-xl tracking-wide text-bone transition-colors hover:text-leather-200"
@@ -238,7 +240,7 @@ export function PublicPricingPage({
         </div>
       </header>
 
-      <div className="container pb-14">
+      <div className="container relative pb-14">
 
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
         <section className="shell-panel-hero px-7 py-10 md:px-10 md:py-12">
@@ -1286,7 +1288,7 @@ export function PublicPricingPage({
       <FieldNotesFooterSignup variant="shell" source="pricing" />
 
       <footer className="mt-10 border-t border-border/50 bg-stone-950/40">
-        <div className="container flex flex-col gap-6 py-8 md:flex-row md:items-start md:justify-between">
+        <div className="container relative flex flex-col gap-6 py-8 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <Link href="/" className="flex items-center gap-2 font-display text-lg text-bone">
               <BrandMark size="footer" />
@@ -1326,7 +1328,7 @@ export function PublicPricingPage({
           </div>
         </div>
         <div className="border-t border-border/40">
-          <div className="container flex flex-col gap-2 py-4 text-xs text-bone-muted/70 sm:flex-row sm:items-center sm:justify-between">
+          <div className="container relative flex flex-col gap-2 py-4 text-xs text-bone-muted/70 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Kairos. Built with intention.</p>
             <p className="italic">The planets move on their own schedule. Your year should too.</p>
           </div>

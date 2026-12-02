@@ -1,5 +1,8 @@
 'use client'
 
+import type { CSSProperties } from 'react'
+import { featureAccentVars } from '@/components/almanac/feature-tones'
+import { Stars } from '@/components/insights/HomeParts'
 import { ArrowRight, Sparkles, X } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -195,7 +198,9 @@ function PatternDiscoveryToast({
       aria-atomic="true"
       className={positionClasses}
     >
-      <div className="relative overflow-hidden rounded-[1.4rem] border border-leather-300/40 bg-stone-900/95 px-5 py-5 shadow-[0_22px_70px_rgba(0,0,0,0.5),0_0_35px_hsl(var(--leather-400)/0.14)] backdrop-blur-xl">
+      {/* A pattern belongs to Insights: its colour, wherever the toast appears. */}
+      <div style={featureAccentVars('insights') as CSSProperties} className="relative overflow-hidden rounded-[1.4rem] border border-leather-300/40 bg-stone-900/95 px-5 py-5 shadow-[0_22px_70px_rgba(0,0,0,0.5),0_0_35px_hsl(var(--leather-400)/0.14)] backdrop-blur-xl">
+        <Stars seed={pattern.sample_size * 7 + 1} count={12} />
         <div
           aria-hidden="true"
           className="absolute -right-12 -top-16 h-36 w-36 rounded-full bg-leather-400/15 blur-3xl"

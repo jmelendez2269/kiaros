@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SkyBackdrop } from "@/components/shared/Sky";
 import Link from "next/link";
 
 import { GiftShareCard } from "@/components/commerce/GiftShareCard";
@@ -22,8 +23,9 @@ export default async function GiftSuccessPage({ searchParams }: Props) {
 
   if (!sessionId || !sessionId.startsWith("cs_")) {
     return (
-      <div className="page-wrapper">
-        <div className="container py-12">
+      <div className="page-wrapper relative">
+      <SkyBackdrop seed={353} count={56} />
+        <div className="container relative py-12">
           <div className="shell-panel p-8">
             <p className="shell-kicker mb-3">Gift</p>
             <h1 className="shell-section-title">We&apos;re missing your checkout details.</h1>
@@ -48,8 +50,9 @@ export default async function GiftSuccessPage({ searchParams }: Props) {
     const forWhom = gift.recipient_name ? ` for ${gift.recipient_name}` : "";
 
     return (
-      <div className="page-wrapper">
-        <div className="container py-12 md:py-16">
+      <div className="page-wrapper relative">
+      <SkyBackdrop seed={353} count={56} />
+        <div className="container relative py-12 md:py-16">
           <div className="shell-panel-hero p-8 md:p-10">
             <p className="shell-kicker mb-4">Thank you</p>
             <h1 className="shell-hero-title max-w-3xl">Your gift{forWhom} is ready.</h1>
@@ -80,8 +83,9 @@ export default async function GiftSuccessPage({ searchParams }: Props) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Your payment went through, but the gift needs a moment.";
     return (
-      <div className="page-wrapper">
-        <div className="container py-12">
+      <div className="page-wrapper relative">
+      <SkyBackdrop seed={353} count={56} />
+        <div className="container relative py-12">
           <div className="shell-panel p-8">
             <p className="shell-kicker mb-3">Almost there</p>
             <h1 className="shell-section-title">We&apos;re still wrapping your gift.</h1>

@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { SkyBackdrop } from "@/components/shared/Sky";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -17,9 +18,10 @@ export default async function SamplerPage() {
   const { userId } = await auth();
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper relative">
+      <SkyBackdrop seed={359} count={56} />
       <header className="sticky top-0 z-40 border-b border-border/40 bg-stone-950/70 backdrop-blur-md supports-[backdrop-filter]:bg-stone-950/55">
-        <div className="container flex items-center justify-between gap-6 py-4">
+        <div className="container relative flex items-center justify-between gap-6 py-4">
           <Link
             href="/"
             className="flex items-center gap-2 font-display text-xl tracking-wide text-bone transition-colors hover:text-leather-200"
@@ -51,7 +53,7 @@ export default async function SamplerPage() {
         </div>
       </header>
 
-      <div className="container max-w-4xl pb-14 pt-10">
+      <div className="container relative max-w-4xl pb-14 pt-10">
         <div className="shell-panel px-7 py-10 md:px-10 md:py-12">
           <div className="flex flex-col items-center text-center">
             <StelloquyOrb size={80} state="speaking" ariaLabel="Stelloquy" />

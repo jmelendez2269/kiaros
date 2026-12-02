@@ -1,4 +1,5 @@
 import { BRAND } from "@/lib/brand";
+import { EMAIL_COLORS, emailButton, emailKicker, emailPanel, emailParagraph, emailShell } from "./email-layout";
 
 export interface GiftEmailContent {
   subject: string;
@@ -39,26 +40,28 @@ export function giftPurchaseEmail(input: {
     `Jack`,
   ];
 
-  const safeCode = escapeHtml(input.code);
-  const safeUrl = escapeHtml(input.redeemUrl);
-  const htmlParagraphs = [
-    escapeHtml(greeting),
-    escapeHtml(textParagraphs[1]),
-    `<span style="display:inline-block;padding:14px 18px;border:1px solid #a98aef;border-radius:10px;font-family:'Courier New',monospace;font-size:18px;letter-spacing:0.12em;color:#f2ead8;">${safeCode}</span>`,
-    `Send them <a href="${safeUrl}" style="color:#d8b497;">this link</a>, or write the code in a card. They'll open it, make an account and add the gift, and their year starts the day they redeem it.`,
-    escapeHtml(textParagraphs[4]),
-    escapeHtml(textParagraphs[5]),
-    "Jack",
-  ];
-
-  const html = `<!doctype html>
-<html>
-  <body style="background:#12100e;color:#e8e2d8;font-family:Georgia,'Times New Roman',serif;padding:32px 20px;">
-    <div style="max-width:480px;margin:0 auto;">
-      ${htmlParagraphs.map((p) => `<p style="margin:0 0 18px;">${p}</p>`).join("\n      ")}
-    </div>
-  </body>
-</html>`;
+  const p = (text: string) => emailParagraph(escapeHtml(text));
+  const codePanel = emailPanel(
+    emailKicker("Gift code") +
+      `<p style="margin:0;font-family:'Courier New',monospace;font-size:22px;letter-spacing:0.16em;color:${EMAIL_COLORS.ink};">${escapeHtml(input.code)}</p>`,
+  );
+  const html = emailShell({
+    brand: BRAND.product,
+    preheader: `Your gift of a year of ${input.tierName}${forWhom} is ready to give.`,
+    kicker: "A gift",
+    title: input.recipientName ? `A year for ${input.recipientName}` : "Your gift is ready",
+    bodyHtml: [
+      p(greeting),
+      p(textParagraphs[1]),
+      codePanel,
+      p("Send them this link, or write the code in a card. They'll open it, make an account and add the gift, and their year starts the day they redeem it."),
+      emailButton("Open the gift link", input.redeemUrl),
+      emailParagraph(escapeHtml(textParagraphs[4]), { dim: true, size: 15 }),
+      emailParagraph(escapeHtml(textParagraphs[5]), { dim: true, size: 15 }),
+      p("Jack"),
+    ].join("\n"),
+    footerHtml: `${escapeHtml(BRAND.product)} · a personal yearly planner built on your real chart`,
+  });
 
   return { subject, text: textParagraphs.join("\n\n"), html };
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Stars } from '@/components/insights/HomeParts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -154,9 +155,10 @@ export function TourOverlay() {
             borderRadius: 12,
             border: `2px solid ${K.copper}`,
             // The outset shadow darkens everything outside this rect
-            boxShadow: `0 0 0 9999px rgba(0,0,0,0.72), 0 0 24px ${K.copper}55`,
+            boxShadow: `0 0 0 9999px rgba(0,0,0,0.72), 0 0 28px ${K.copper}77`,
             zIndex: 9000,
             pointerEvents: 'none',
+            transition: 'left 380ms cubic-bezier(0.16, 1, 0.3, 1), top 380ms cubic-bezier(0.16, 1, 0.3, 1), width 380ms cubic-bezier(0.16, 1, 0.3, 1), height 380ms cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         />
       ) : (
@@ -168,6 +170,8 @@ export function TourOverlay() {
 
       {/* Tooltip panel */}
       <div
+        key={tourState.step}
+        className="tr-panel"
         role="dialog"
         aria-label={`Tour step ${tourState.step + 1} of ${TOUR_STEPS.length}: ${currentStep.title}`}
         style={{
@@ -176,13 +180,16 @@ export function TourOverlay() {
           top: tipTop,
           width: 344,
           zIndex: 9001,
-          background: K.bg2,
+          background: `radial-gradient(90% 70% at 0% 0%, ${K.copper}24, transparent 60%), ${K.bg2}`,
           border: `1px solid ${K.copper}55`,
           borderRadius: 18,
           padding: '22px 22px 16px',
-          boxShadow: `0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px ${K.line}`,
+          boxShadow: `0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px ${K.line}, 0 0 50px -20px ${K.copper}`,
+          overflow: 'hidden',
         }}
       >
+        <Stars seed={tourState.step * 11 + 3} count={12} />
+        <div style={{ position: 'relative' }}>
         {/* Step counter */}
         <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.copper, marginBottom: 10 }}>
           {tourState.step + 1} / {TOUR_STEPS.length}
@@ -208,6 +215,7 @@ export function TourOverlay() {
                 borderRadius: 3,
                 width: i === tourState.step ? 22 : 6,
                 background: i < tourState.step ? K.copper : i === tourState.step ? K.copperHi : K.line,
+                boxShadow: i === tourState.step ? `0 0 10px ${K.copperHi}` : 'none',
                 transition: 'width 220ms ease, background 220ms ease',
               }}
             />
@@ -272,6 +280,7 @@ export function TourOverlay() {
         >
           End tour
         </button>
+        </div>
       </div>
     </>
   )

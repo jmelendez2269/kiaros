@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { SkyBackdrop } from "@/components/shared/Sky";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -24,8 +25,9 @@ export default async function PurchaseSuccessPage({ searchParams }: Props) {
 
   if (!sessionId) {
     return (
-      <div className="page-wrapper">
-        <div className="container py-12">
+      <div className="page-wrapper relative">
+      <SkyBackdrop seed={367} count={56} />
+        <div className="container relative py-12">
           <div className="shell-panel p-8">
             <p className="shell-kicker mb-3">Checkout</p>
             <h1 className="shell-section-title">We're missing the checkout session.</h1>
@@ -49,8 +51,9 @@ export default async function PurchaseSuccessPage({ searchParams }: Props) {
 
     if (!result.tier || !result.accessPlan) {
       return (
-        <div className="page-wrapper">
-          <div className="container py-12 md:py-16">
+        <div className="page-wrapper relative">
+      <SkyBackdrop seed={367} count={56} />
+          <div className="container relative py-12 md:py-16">
             <div className="shell-panel-hero p-8 md:p-10">
               <p className="shell-kicker mb-4">Purchase Complete</p>
               <h1 className="shell-hero-title max-w-3xl">Your Stelloquy Sampler is ready.</h1>
@@ -90,8 +93,9 @@ export default async function PurchaseSuccessPage({ searchParams }: Props) {
       : "Your plan includes the Planner. Stelloquy requires Planner + Oracle.";
 
     return (
-      <div className="page-wrapper">
-        <div className="container py-12 md:py-16">
+      <div className="page-wrapper relative">
+      <SkyBackdrop seed={367} count={56} />
+        <div className="container relative py-12 md:py-16">
           <div className="shell-panel-hero p-8 md:p-10">
             <p className="shell-kicker mb-4">Purchase Complete</p>
             <h1 className="shell-hero-title max-w-3xl">Your {result.tier.shortName} access is live.</h1>
@@ -138,8 +142,9 @@ export default async function PurchaseSuccessPage({ searchParams }: Props) {
       error instanceof Error ? error.message : "Your payment went through, but activation needs a retry.";
 
     return (
-      <div className="page-wrapper">
-        <div className="container py-12">
+      <div className="page-wrapper relative">
+      <SkyBackdrop seed={367} count={56} />
+        <div className="container relative py-12">
           <div className="shell-panel p-8">
             <p className="shell-kicker mb-3">Checkout needs one more step</p>
             <h1 className="shell-section-title">We couldn't finish activation yet.</h1>

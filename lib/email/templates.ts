@@ -1,4 +1,5 @@
 import { BRAND } from '@/lib/brand'
+import { emailButton, emailLink, emailParagraph, emailShell, escapeEmailHtml } from './email-layout'
 
 export interface RetentionEmailContent {
   subject: string
@@ -6,21 +7,15 @@ export interface RetentionEmailContent {
   html: string
 }
 
-function wrapHtml(bodyParagraphs: string[], unsubscribeUrl: string): string {
-  const paragraphs = bodyParagraphs
-    .map((p) => `<p style="margin:0 0 18px;">${p}</p>`)
-    .join('\n')
-  return `<!doctype html>
-<html>
-  <body style="background:#12100e;color:#e8e2d8;font-family:Georgia,'Times New Roman',serif;padding:32px 20px;">
-    <div style="max-width:480px;margin:0 auto;">
-      ${paragraphs}
-      <p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #3a352e;font-family:Arial,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8a8378;">
-        <a href="${unsubscribeUrl}" style="color:#8a8378;">Unsubscribe from these notes</a>
-      </p>
-    </div>
-  </body>
-</html>`
+/** The note's shell: its paragraphs, one button into the app, and the unsubscribe line. */
+function wrapHtml(opts: { preheader: string; title: string; paragraphs: string[]; button: { label: string; href: string }; unsubscribeUrl: string }): string {
+  return emailShell({
+    brand: BRAND.product,
+    preheader: opts.preheader,
+    title: opts.title,
+    bodyHtml: opts.paragraphs.map((p) => emailParagraph(escapeEmailHtml(p))).join('\n') + emailButton(opts.button.label, opts.button.href),
+    footerHtml: `A note from ${escapeEmailHtml(BRAND.product)}. ${emailLink('Unsubscribe from these notes', opts.unsubscribeUrl)}`,
+  })
 }
 
 export function weekAheadEmail(input: {
@@ -46,7 +41,13 @@ export function weekAheadEmail(input: {
   return {
     subject: 'A new week in Kairos',
     text: paragraphs.join('\n\n') + `\n\n—\nUnsubscribe: ${input.unsubscribeUrl}`,
-    html: wrapHtml(paragraphs, input.unsubscribeUrl),
+    html: wrapHtml({
+      preheader: wordLine ?? 'A new week is opening.',
+      title: 'A new week is opening',
+      paragraphs: [greeting, wordLine, `Open ${BRAND.product} to see what is currently available with your account.`].filter((p): p is string => Boolean(p)),
+      button: { label: 'Open this week', href: `${input.appUrl}/today` },
+      unsubscribeUrl: input.unsubscribeUrl,
+    }),
   }
 }
 
@@ -67,6 +68,12 @@ export function quietSkyEmail(input: {
   return {
     subject: 'The sky, while you were away',
     text: paragraphs.join('\n\n') + `\n\n—\nUnsubscribe: ${input.unsubscribeUrl}`,
-    html: wrapHtml(paragraphs, input.unsubscribeUrl),
+    html: wrapHtml({
+      preheader: 'No catching up required. Rest counts too.',
+      title: 'It’s been a little while',
+      paragraphs: [greeting, 'No catching up required. Rest counts too. You can review what is currently available with your account whenever you like.'],
+      button: { label: `Open ${BRAND.product}`, href: `${input.appUrl}/today` },
+      unsubscribeUrl: input.unsubscribeUrl,
+    }),
   }
 }

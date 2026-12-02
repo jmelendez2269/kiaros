@@ -2,6 +2,7 @@ import { BRAND } from '@/lib/brand'
 import { cycleMeaning, journalHrefFor, phaseLabel } from '@/lib/sky-cycles/copy'
 import type { SkyCycleStatus } from '@/lib/sky-cycles/types'
 import type { RetentionEmailContent } from './templates'
+import { EMAIL_COLORS, emailKicker, emailLink, emailPanel, emailParagraph, emailShell } from './email-layout'
 
 function sentence(value: string): string {
   const v = value.trim()
@@ -78,32 +79,28 @@ export function skyCycleEmail(input: {
   ].join('\n\n') + `\n\n—\nTurn off sky cycle emails: ${input.unsubscribeUrl}`
 
   const blockHtml = blocks
-    .map(
-      (b) => `<div style="margin:0 0 26px;padding-left:14px;border-left:2px solid #bba3f3;">
-        <p style="margin:0 0 4px;font-family:Arial,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#8a8378;">${escapeHtml(b.kicker)}</p>
-        <p style="margin:0 0 8px;font-size:19px;font-style:italic;">${escapeHtml(b.heading)}</p>
-        ${b.lines.map((l) => `<p style="margin:0 0 8px;color:#cfc8bd;">${escapeHtml(l)}</p>`).join('')}
-        <p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:13px;">${b.links
-          .map((l) => `<a href="${escapeHtml(l.href)}" style="color:#c7b3f5;">${escapeHtml(l.label)}</a>`)
-          .join(' &nbsp;·&nbsp; ')}</p>
-      </div>`,
+    .map((b) =>
+      emailPanel(
+        emailKicker(b.kicker) +
+          `<p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.3;color:${EMAIL_COLORS.ink};">${escapeHtml(b.heading)}</p>` +
+          b.lines.map((l) => emailParagraph(escapeHtml(l), { dim: true, size: 15 })).join('') +
+          `<p style="margin:4px 0 0;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;">${b.links.map((l) => emailLink(l.label, l.href)).join(' &nbsp;·&nbsp; ')}</p>`,
+      ),
     )
     .join('\n')
 
-  const html = `<!doctype html>
-<html>
-  <body style="background:#12100e;color:#e8e2d8;font-family:Georgia,'Times New Roman',serif;padding:32px 20px;">
-    <div style="max-width:520px;margin:0 auto;">
-      <p style="margin:0 0 18px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 24px;">${escapeHtml(intro)}</p>
-      ${blockHtml}
-      <p style="margin:0 0 18px;color:#cfc8bd;">${escapeHtml(outro)}</p>
-      <p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #3a352e;font-family:Arial,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8a8378;">
-        <a href="${escapeHtml(input.unsubscribeUrl)}" style="color:#8a8378;">Turn off sky cycle emails</a>
-      </p>
-    </div>
-  </body>
-</html>`
+  const first = blocks[0]
+  const html = emailShell({
+    brand: BRAND.product,
+    preheader: first ? `${first.heading}. ${intro}` : intro,
+    title: input.headsUps.length > 0 ? 'Coming up in the sky' : 'A cycle has closed',
+    bodyHtml:
+      emailParagraph(escapeHtml(greeting)) +
+      emailParagraph(escapeHtml(intro)) +
+      blockHtml +
+      emailParagraph(escapeHtml(outro), { dim: true, size: 15 }),
+    footerHtml: emailLink('Turn off sky cycle emails', input.unsubscribeUrl),
+  })
 
   return { subject: skyCycleEmailSubject(input.headsUps, input.lookBacks), text, html }
 }

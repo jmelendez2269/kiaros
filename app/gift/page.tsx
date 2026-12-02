@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SkyBackdrop } from "@/components/shared/Sky";
 import Link from "next/link";
 
 import { FunnelAttributionCapture } from "@/components/analytics/FunnelAttributionCapture";
@@ -39,9 +40,10 @@ export default async function GiftPage({ searchParams }: Props) {
   }));
 
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper relative">
+      <SkyBackdrop seed={337} count={56} />
       <FunnelAttributionCapture />
-      <div className="container py-12 md:py-16">
+      <div className="container relative py-12 md:py-16">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <section className="shell-panel-hero p-8 md:p-10">
             <p className="shell-kicker mb-4">A gift</p>

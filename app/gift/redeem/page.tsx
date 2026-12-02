@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { SkyBackdrop } from "@/components/shared/Sky";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -46,8 +47,9 @@ export default async function GiftRedeemPage({ searchParams }: Props) {
     : "Open your gift.";
 
   return (
-    <div className="page-wrapper">
-      <div className="container py-12 md:py-16">
+    <div className="page-wrapper relative">
+      <SkyBackdrop seed={347} count={56} />
+      <div className="container relative py-12 md:py-16">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <section className="shell-panel-hero p-8 md:p-10">
             <p className="shell-kicker mb-4">A gift for you</p>
