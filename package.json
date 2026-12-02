@@ -44,6 +44,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.69",
     "@ai-sdk/gateway": "^3.0.95",
+    "@ai-sdk/openai": "^3.0.147",
     "@ai-sdk/react": "^3.0.160",
     "@anthropic-ai/sdk": "^0.88.0",
     "@clerk/nextjs": "^7.2.4",

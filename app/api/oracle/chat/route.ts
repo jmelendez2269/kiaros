@@ -1,7 +1,5 @@
 import { streamText, convertToModelMessages, type UIMessage, type ModelMessage } from 'ai'
-import { anthropic } from '@ai-sdk/anthropic'
-
-import { auth } from '@clerk/nextjs/server'
+import { auth, currentUser } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -21,10 +19,30 @@ import { resolveOracleJournalEntriesForPrompt } from '@/lib/journal/oracle-journ
 import { loadCurrentBlueprint, toBlueprintPromptRecord } from '@/lib/blueprint/load'
 import { loadStelloquyPatternInsightsForPrompt } from '@/lib/journal/load-stelloquy-pattern-insights'
 import { filterFormQuarterlyReviewRows } from '@/lib/reviews/quarter-review-row'
+import {
+  cacheTokenUsage,
+  defaultProviderFor,
+  parseProvider,
+  providerOptionsFor,
+  resolveModel,
+  type AiProvider,
+} from '@/lib/ai/models'
 
 export const maxDuration = 60
 
-const ORACLE_MODEL_ID = 'claude-sonnet-4-6'
+/**
+ * Which model answers. A user on the OpenAI trial list gets OpenAI; an admin
+ * can ask for either provider with the X-Kiaros-Model header (used by the
+ * /admin/model-trial side-by-side page). Everyone else stays on Claude.
+ */
+async function pickOracleProvider(req: Request, clerkUserId: string): Promise<AiProvider> {
+  const requested = parseProvider(req.headers.get('x-kiaros-model'))
+  if (requested) {
+    const user = await currentUser()
+    if (user?.publicMetadata?.isAdmin === true) return requested
+  }
+  return defaultProviderFor(clerkUserId)
+}
 
 function getErrorMessage(error: unknown): string {
   if (error == null) return 'unknown error'
@@ -332,24 +350,22 @@ export async function POST(req: Request) {
     }
     systemMessages.push({ role: 'system', content: dynamic })
 
-    const model = anthropic(ORACLE_MODEL_ID)
+    const provider = await pickOracleProvider(req, userId)
+    const { model, modelId } = resolveModel('oracle', provider)
+    const providerOptions = providerOptionsFor(provider)
 
     const result = streamText({
       model,
       messages: [...systemMessages, ...userMessages],
+      ...(providerOptions ? { providerOptions } : {}),
       onFinish: async ({ usage: finalUsage, providerMetadata }) => {
-        const anthropicMeta = providerMetadata?.anthropic as
-          | { cacheReadInputTokens?: number; cacheCreationInputTokens?: number }
-          | undefined
-
         await recordUsage({
           userId: profileId,
           feature: 'oracle',
-          model: ORACLE_MODEL_ID,
+          model: modelId,
           messages: 1,
           inputTokens: finalUsage.inputTokens ?? 0,
-          inputTokensCached: anthropicMeta?.cacheReadInputTokens ?? 0,
-          cacheCreationTokens: anthropicMeta?.cacheCreationInputTokens ?? 0,
+          ...cacheTokenUsage(provider, finalUsage, providerMetadata),
           outputTokens: finalUsage.outputTokens ?? 0,
         })
       },
@@ -357,13 +373,16 @@ export async function POST(req: Request) {
 
     return result.toUIMessageStreamResponse({
       originalMessages: messages,
-      headers: relevanceSources
-        ? {
-            'X-Kairos-Memory-Sources': encodeURIComponent(
-              JSON.stringify(relevanceSources.map((e) => ({ id: e.id, date: e.entry_date, title: e.title }))),
-            ),
-          }
-        : undefined,
+      headers: {
+        'X-Kiaros-Model': modelId,
+        ...(relevanceSources
+          ? {
+              'X-Kairos-Memory-Sources': encodeURIComponent(
+                JSON.stringify(relevanceSources.map((e) => ({ id: e.id, date: e.entry_date, title: e.title }))),
+              ),
+            }
+          : {}),
+      },
       onError: (error) => {
         const message = getErrorMessage(error)
         console.error('[oracle-chat] Stream error:', error)
