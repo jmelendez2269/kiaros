@@ -27,7 +27,7 @@ interface GoalCategory {
   sort_order: number
 }
 
-interface BlueprintPromptContext {
+export interface BlueprintPromptContext {
   userName: string
   natalChart: NatalChart
   humanDesign: HumanDesignChart | null
@@ -262,7 +262,7 @@ function oraclePlannerCapturesToText(captures: BlueprintPromptContext['oraclePla
     .join('\n')
 }
 
-function generateWeekList(startDate: string, year: number): Array<{ weekNumber: number; start: string; end: string }> {
+export function generateWeekList(startDate: string, year: number): Array<{ weekNumber: number; start: string; end: string }> {
   const weeks: Array<{ weekNumber: number; start: string; end: string }> = []
   const start = new Date(`${startDate}T00:00:00Z`)
   const yearEnd = new Date(`${year}-12-31T23:59:59Z`)
@@ -445,7 +445,12 @@ Tone principles:
   return lens ? `${base}\n\n${lens}` : base
 }
 
-export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string {
+/**
+ * The member's data and the year's calculated sky: identical text for the
+ * one-call prompt and for every call of the split generation, so each call
+ * reads the same facts.
+ */
+export function assembleBlueprintContext(ctx: BlueprintPromptContext): string {
   const {
     userName,
     natalChart,
@@ -459,26 +464,14 @@ export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string
     whatToRelease,
     studyFocus,
     planYear,
-    startDate,
     goalChoices = [],
   } = ctx
   const goalChoiceText = goalChoicesToText(goalChoices)
   const anchorText = ctx.yearAnchors ? anchorsToPromptText(ctx.yearAnchors) : null
   const courseText = coursesToPromptText(ctx.courses ?? [])
-
   const transitSummary = summariseTransitWindows(ephemeris)
-  const weeks = generateWeekList(startDate, planYear)
 
-  const weekListText = weeks
-    .map(w => `  Week ${w.weekNumber}: ${w.start} to ${w.end}`)
-    .join('\n')
-
-  const prompt = `
-Generate a personalised ${planYear} yearly blueprint for ${userName}.
-
-This blueprint must cover the full calendar year ${planYear}, from ${planYear}-01-01 to ${planYear}-12-31.
-
-═══════════════════════════════════════════
+  return `═══════════════════════════════════════════
 NATAL CHART (real astronomical positions at birth)
 ═══════════════════════════════════════════
 ${natalChartToText(natalChart)}
@@ -545,7 +538,25 @@ ${journalPatternsToText(journalPatterns)}
 ===========================================================
 ORACLE CAPTURES MARKED FOR PLANNER CONTEXT
 ===========================================================
-${oraclePlannerCapturesToText(oraclePlannerCaptures)}
+${oraclePlannerCapturesToText(oraclePlannerCaptures)}`
+}
+
+export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string {
+  const { userName, natalChart, humanDesign, planYear, startDate } = ctx
+  const weeks = generateWeekList(startDate, planYear)
+
+  const weekListText = weeks
+    .map(w => `  Week ${w.weekNumber}: ${w.start} to ${w.end}`)
+    .join('\n')
+
+  const contextText = assembleBlueprintContext(ctx)
+
+  const prompt = `
+Generate a personalised ${planYear} yearly blueprint for ${userName}.
+
+This blueprint must cover the full calendar year ${planYear}, from ${planYear}-01-01 to ${planYear}-12-31.
+
+${contextText}
 
 ===========================================================
 WEEK GRID (for weekly blueprint)
@@ -629,4 +640,137 @@ JSON schema:
 `.trim()
 
   return prompt
+}
+
+// ─── Split generation: a frame call, then one call per quarter ───────────
+//
+// Used when KIAROS_BLUEPRINT_SPLIT is on (lib/ai/blueprint-split-generator.ts).
+// Every call sends assembleBlueprintContext() first, then one of the
+// instruction blocks below. Week numbers, week dates, month names and moon
+// phase dates come from code; the model writes only the text around them.
+
+export interface BlueprintMonthMoons {
+  month: number
+  name: string
+  phases: Array<{ date: string; phase: string; sign: string }>
+}
+
+export interface BlueprintQuarterBrief {
+  quarter: number
+  yearTheme: string
+  yearSummary: string
+  theme: string
+  intention: string
+  focusAreas: string[]
+  cosmicHighlights: string[]
+  pushPeriods: Array<{ startDate: string; endDate: string; reason: string }>
+  restPeriods: Array<{ startDate: string; endDate: string; reason: string }>
+  months: Array<{ month: number; name: string; theme: string; energyArc: string }>
+  neighbours: Array<{ quarter: number; theme: string }>
+  weeks: Array<{ weekNumber: number; startDate: string; endDate: string }>
+}
+
+const MOON_LABEL: Record<string, string> = {
+  new: 'New Moon',
+  'first-quarter': 'First Quarter',
+  full: 'Full Moon',
+  'last-quarter': 'Last Quarter',
+}
+
+function sharedVoiceRules(ctx: BlueprintPromptContext): string {
+  const { userName, humanDesign } = ctx
+  return `- Never invent transit dates not listed above. Never assign a transit to a week unless its date range overlaps.
+- Goal category names (focusAreas, goalCategoryFocus) must be the exact names listed under GOAL CATEGORIES.
+- Write intentions in first person (e.g. "I tend to..." not "You will...").
+- Intention language stays suggestive, spacious and non-prescriptive. Prefer phrases like "I explore," "I notice," "I make room for," "I experiment with," or "I gently return to."
+- Do not make identity claims or promises of outcomes. Each theme is a timely suggestion, not a command.
+- Push periods are invitations toward forward motion, never commands; rest periods are invitations toward integration, repair and listening, never framed as failure or absence.
+- Use observed journal patterns and Oracle captures marked for planner context as personalization evidence when they are relevant to matching transits, moons, retrogrades, or rest/push choices. Do not overfit them or present them as fate.${humanDesign ? `
+- Let ${userName}'s Human Design Type shape the rhythm of energyType choices, but name HD explicitly only rarely: at most once per quarter, and in only 3–4 weeks of the whole year. Framing for this Type: ${typeWeeklyFraming(humanDesign.bodyGraph.type)} When you reference HD, phrase it as a working hypothesis ("your ${humanDesign.bodyGraph.authority} authority suggests...") not a label.
+- The 4 Gene Keys Prime Gifts are quarterly contemplation threads: at most one gentle reference per quarter, never week-level.` : ''}`
+}
+
+export function assembleBlueprintFrameInstructions(
+  ctx: BlueprintPromptContext,
+  monthMoons: BlueprintMonthMoons[],
+  correction = '',
+): string {
+  const { userName, natalChart, planYear } = ctx
+  const moonText = monthMoons
+    .map((m) => {
+      const phases = m.phases.length > 0
+        ? m.phases.map((p) => `    ${p.date}: ${MOON_LABEL[p.phase] ?? p.phase} in ${p.sign}`).join('\n')
+        : '    (none)'
+      return `  Month ${m.month} (${m.name}):\n${phases}`
+    })
+    .join('\n')
+
+  return `═══════════════════════════════════════════
+YOUR TASK: THE YEAR'S FRAME (part 1 of 5)
+═══════════════════════════════════════════
+
+Write the frame of ${userName}'s ${planYear} blueprint: the year, its 4 quarters and its 12 months. The 53 weeks are written afterwards, one quarter at a time, from what you write here, so the quarters and months must carry the year's arc: they are what the weeks will follow.
+
+MOON PHASES TO DESCRIBE (dates calculated; write one significance per date, using these exact dates):
+${moonText}
+
+Length (members read this on a phone; keep it spacious, not long):
+- yearTheme: ≤12 words. yearSummary: 3–4 sentences.
+- Each quarter: theme ≤10 words; intention 1 sentence; focusAreas 1–3 goal category names; cosmicHighlights 2–4 items of ≤12 words each, with dates; pushPeriods and restPeriods 1–3 each, every reason 1 short clause.
+- Each month: theme ≤10 words; 2–3 intentions of ≤10 words each; keyTransits ≤4 items; energyArc 1 sentence; each moon significance 1 short sentence.
+
+Rules:
+- yearTheme and yearSummary reference ${userName}'s actual natal placements (e.g. "with your ${natalChart.moon.sign} Moon in House ${natalChart.moon.house}...") and actual transits listed above.
+- Quarters are numbered 1–4 and cover Jan–Mar, Apr–Jun, Jul–Sep, Oct–Dec. Every push and rest period starts inside its quarter's months and ends by ${planYear}-12-31; dates are YYYY-MM-DD and taken from real transits, moons or retrogrades above. A period may run a little past its quarter's end when the transit does.
+- Months are numbered 1–12. Describe every month even if ${userName} signs up later in the year.
+- When a transit or eclipse appears in more than one place (a quarter's highlights, a month's keyTransits), describe it the same way each time.
+${sharedVoiceRules(ctx)}${correction ? `\n\n${correction}` : ''}`
+}
+
+export function assembleBlueprintQuarterInstructions(
+  ctx: BlueprintPromptContext,
+  brief: BlueprintQuarterBrief,
+  correction = '',
+): string {
+  const { userName, planYear } = ctx
+  const first = brief.weeks[0]
+  const last = brief.weeks[brief.weeks.length - 1]
+  const periods = (label: string, list: BlueprintQuarterBrief['pushPeriods']) =>
+    list.length > 0 ? list.map((p) => `  ${label} ${p.startDate} to ${p.endDate}: ${p.reason}`).join('\n') : `  ${label}: none`
+
+  return `═══════════════════════════════════════════
+THE YEAR'S FRAME (already written; follow it)
+═══════════════════════════════════════════
+Year theme: ${brief.yearTheme}
+Year summary: ${brief.yearSummary}
+${brief.neighbours.map((n) => `Quarter ${n.quarter}: ${n.theme}`).join('\n')}
+
+QUARTER ${brief.quarter} (the one you are writing)
+Theme: ${brief.theme}
+Intention: ${brief.intention}
+Focus areas: ${brief.focusAreas.join(', ') || 'none named'}
+Cosmic highlights: ${brief.cosmicHighlights.join(' · ')}
+${periods('Push', brief.pushPeriods)}
+${periods('Rest', brief.restPeriods)}
+Months:
+${brief.months.map((m) => `  ${m.name}: ${m.theme}. ${m.energyArc}`).join('\n')}
+
+═══════════════════════════════════════════
+YOUR TASK: THE WEEKS OF QUARTER ${brief.quarter} (part ${brief.quarter + 1} of 5)
+═══════════════════════════════════════════
+
+Write exactly these ${brief.weeks.length} weeks of ${userName}'s ${planYear} blueprint, weeks ${first.weekNumber} to ${last.weekNumber}, one entry per week number below. The other quarters are written separately.
+${brief.weeks.map((w) => `  Week ${w.weekNumber}: ${w.startDate} to ${w.endDate}`).join('\n')}
+
+Length:
+- theme: ≤6 words, and it names a specific transit, nodal dynamic or tradition-relevant turning point, not generic solar or lunar imagery (good: "Pluto threshold, choose consciously"; bad: "Preparing for the Sun").
+- intentions: 2–3 items of ≤10 words each.
+- cosmicContext: ONE sentence (≤18 words) naming the actual transit, moon, retrograde or eclipse that week.
+- goalCategoryFocus: 0–2 goal category names.
+
+Rules:
+- Each week carries its quarter and month as written above: weeks inside a push period lean push or initiate, weeks inside a rest period lean rest or reflect, unless that week's own sky clearly says otherwise.
+- Transits that began in an earlier quarter or run into the next one still colour these weeks; describe them the same way the frame does.
+- An eclipse is named in the cosmicContext of the week it falls in, with the house topic it lights; eclipse weeks suit noticing, finishing and letting things settle, said as an invitation.
+${sharedVoiceRules(ctx)}${correction ? `\n\n${correction}` : ''}`
 }

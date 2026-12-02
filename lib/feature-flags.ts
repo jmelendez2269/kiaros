@@ -102,3 +102,11 @@ export function isPeriodReviewEnabled(): boolean {
     enabled(process.env.NEXT_PUBLIC_KIAROS_PERIOD_REVIEW)
   );
 }
+
+/**
+ * Split Blueprint generation: a frame call, then the weeks one quarter at a
+ * time in parallel (lib/ai/blueprint-split-generator.ts). Off unless set.
+ */
+export function isBlueprintSplitEnabled(): boolean {
+  return enabled(process.env.KIAROS_BLUEPRINT_SPLIT);
+}

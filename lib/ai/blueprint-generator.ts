@@ -6,7 +6,8 @@
  *  2. Compute natal chart (from stored data or fresh calculation)
  *  3. Compute year ephemeris (or load from cache)
  *  4. Assemble prompt
- *  5. Call Claude via AI SDK generateText (JSON mode)
+ *  5. Call Claude: one generateText call, or (KIAROS_BLUEPRINT_SPLIT) a frame
+ *     call plus one call per quarter (blueprint-split-generator.ts)
  *  6. Parse + validate output
  *  7. Write result to blueprints table
  *
@@ -31,7 +32,10 @@ import {
 import {
   assembleBlueprintSystemPrompt,
   assembleBlueprintUserPrompt,
+  type BlueprintPromptContext,
 } from './blueprint-system-prompt'
+import { generateSplitBlueprint } from './blueprint-split-generator'
+import { isBlueprintSplitEnabled } from '@/lib/feature-flags'
 import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/types/blueprint'
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
 import { chooseReflectionTimezone } from '@/lib/reflections/default-timezone'
@@ -108,6 +112,34 @@ function validateFullYearBlueprint(blueprint: BlueprintOutput, planYear: number)
   }
   if (lastEnd > nextJan06) {
     throw new Error(`Blueprint last week ends implausibly late: ${lastEnd}`)
+  }
+}
+
+/** The original path: the whole Blueprint as one JSON response. */
+async function generateInOneCall(systemPrompt: string, userPrompt: string, log: (msg: string) => void): Promise<BlueprintOutput> {
+  const model = anthropic('claude-sonnet-4-6')
+  log(`calling Claude (systemPrompt ${systemPrompt.length}c, userPrompt ${userPrompt.length}c)`)
+
+  const { text, usage, finishReason } = await generateText({
+    model,
+    system: systemPrompt,
+    prompt: userPrompt,
+    maxOutputTokens: 16000,
+    temperature: 0.7,
+    abortSignal: AbortSignal.timeout(290_000), // just under the 300s function maxDuration
+  })
+  log(`Claude responded: finishReason=${finishReason}, output ${text.length}c, usage=${JSON.stringify(usage)}`)
+
+  // Strip any markdown code fences Claude might add
+  const jsonStr = text
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```\s*$/i, '')
+    .trim()
+
+  try {
+    return JSON.parse(jsonStr) as BlueprintOutput
+  } catch {
+    throw new Error(`Blueprint JSON parse failed. Raw output (first 500 chars): ${text.slice(0, 500)}`)
   }
 }
 
@@ -286,7 +318,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
 
     // ── 6. Assemble prompt ────────────────────────────────────────────
     const systemPrompt = assembleBlueprintSystemPrompt(profile.tradition ?? null)
-    const userPrompt = assembleBlueprintUserPrompt({
+    const promptContext: BlueprintPromptContext = {
       userName: profile.display_name ?? 'there',
       natalChart,
       humanDesign,
@@ -303,35 +335,17 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       goalChoices,
       yearAnchors,
       courses,
-    })
+    }
 
-    // ── 7. Call Claude ────────────────────────────────────────────────
-    const model = anthropic('claude-sonnet-4-6')
-    log(`calling Claude (systemPrompt ${systemPrompt.length}c, userPrompt ${userPrompt.length}c)`)
-
-    const { text, usage, finishReason } = await generateText({
-      model,
-      system: systemPrompt,
-      prompt: userPrompt,
-      maxOutputTokens: 16000,
-      temperature: 0.7,
-      abortSignal: AbortSignal.timeout(290_000), // just under the 300s function maxDuration
-    })
-    log(`Claude responded: finishReason=${finishReason}, output ${text.length}c, usage=${JSON.stringify(usage)}`)
-
-    // ── 8. Parse JSON output ──────────────────────────────────────────
     let blueprint: BlueprintOutput
-
-    // Strip any markdown code fences Claude might add
-    const jsonStr = text
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```\s*$/i, '')
-      .trim()
-
-    try {
-      blueprint = JSON.parse(jsonStr) as BlueprintOutput
-    } catch {
-      throw new Error(`Blueprint JSON parse failed. Raw output (first 500 chars): ${text.slice(0, 500)}`)
+    if (isBlueprintSplitEnabled()) {
+      // ── 7–8 (split). Frame, then the weeks one quarter at a time ──────
+      log('generating in parts (frame, then 4 quarters)')
+      const split = await generateSplitBlueprint({ ctx: promptContext, systemPrompt, startedAt: t0, log })
+      blueprint = split.blueprint
+      log(`parts merged, usage=${JSON.stringify(split.usage)}`)
+    } else {
+      blueprint = await generateInOneCall(systemPrompt, assembleBlueprintUserPrompt(promptContext), log)
     }
 
     // Basic validation
