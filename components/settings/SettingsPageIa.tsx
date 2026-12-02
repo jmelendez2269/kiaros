@@ -26,6 +26,7 @@ import { iaJournalFlagEnabled } from "@/lib/journal/ia-journal-routes";
 import { ThemePicker } from "@/components/shared/ThemePicker";
 import { VoicePanel } from "@/components/journal/VoicePanel";
 import { JournalMemorySettingsPanel } from "@/components/settings/JournalMemorySettingsPanel";
+import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
 import { startTour } from "@/lib/tour/config";
@@ -682,6 +683,7 @@ export default function SettingsPageIa() {
             <div className="mt-5 space-y-5">
               <MoonDayRemindersSettingsPanel embedded anchorId="moon-reminder" />
               <JournalMemorySettingsPanel />
+              <MemoryImportPanel />
             </div>
           </section>
 
