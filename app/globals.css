@@ -1207,3 +1207,32 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 @media (prefers-reduced-motion: reduce) {
   .kiaros-floating-notice { animation: none; }
 }
+
+/* ── Followed forecasts: topics landing in the year after a reading ──
+   Each new topic rises into its month in turn (--land-i sets its place in
+   the order) with a short glow in the section colour, so the member sees
+   what just arrived. Only right after a reading; never with reduced motion. */
+@keyframes forecast-land {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes forecast-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--leather-400) / 0); }
+  35% { box-shadow: 0 0 0 1px hsl(var(--leather-400) / 0.55), 0 0 26px hsl(var(--leather-400) / 0.35); }
+}
+.forecast-land {
+  animation:
+    forecast-land 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    forecast-glow 2.4s ease-out;
+  animation-delay: calc(var(--land-i, 0) * 90ms + 250ms), calc(var(--land-i, 0) * 90ms + 250ms);
+}
+@keyframes forecast-saved {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.forecast-saved { display: inline-block; animation: forecast-saved 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .forecast-land,
+  .forecast-saved { animation: none; }
+}

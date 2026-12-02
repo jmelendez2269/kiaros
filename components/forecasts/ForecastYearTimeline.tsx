@@ -5,18 +5,33 @@ import { momentChartNote, momentWhen } from '@/lib/forecasts/present'
 import { isWholeYear } from '@/lib/forecasts/reading'
 import { chartNoteFor } from '@/lib/forecasts/sky-events'
 import { formatTimestamp } from '@/lib/forecasts/youtube'
+import type { CSSProperties } from 'react'
 import { CompareTakes } from './CompareTakes'
+import { LandedNotice } from './LandedNotice'
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-function MomentLink({ moment, showChannel = true }: { moment: MomentInRange; showChannel?: boolean }) {
+function MomentLink({
+  moment,
+  showChannel = true,
+  landIndex,
+}: {
+  moment: MomentInRange
+  showChannel?: boolean
+  /** Its place in the arrival order, for a topic that just landed. */
+  landIndex?: number
+}) {
+  const landing = landIndex !== undefined
   return (
     <Link
       href={`/year/forecasts/${moment.forecast.id}?t=${moment.start_seconds}`}
-      className="grid gap-1 rounded-2xl border border-border/60 bg-stone-950/40 px-4 py-3 transition-colors hover:border-leather-400/45"
+      className={`grid gap-1 rounded-2xl border bg-stone-950/40 px-4 py-3 transition-colors hover:border-leather-400/45 ${
+        landing ? 'forecast-land border-leather-400/40' : 'border-border/60'
+      }`}
+      style={landing ? ({ '--land-i': landIndex } as CSSProperties) : undefined}
     >
       <span className="font-medium text-bone">{moment.title}</span>
       <span className="text-xs text-bone-muted/80">
@@ -72,6 +87,14 @@ export async function ForecastYearTimeline({
   }
   const channels = Array.from(new Set(all.map((m) => m.forecast.channel_name)))
   const justReadMoment = justRead ? all.find((m) => m.forecast.id === justRead) : undefined
+  // The order new topics rise in: the year's themes, then month by month.
+  const landOrder = new Map<string, number>()
+  if (justReadMoment) {
+    const months = [...byMonth.keys()].sort((a, b) => a - b)
+    for (const m of [...themes, ...months.flatMap((month) => byMonth.get(month) ?? [])]) {
+      if (m.forecast.id === justRead) landOrder.set(m.id, landOrder.size)
+    }
+  }
 
   return (
     <section id="timeline" className="grid gap-6" aria-labelledby="timeline-title">
@@ -84,10 +107,7 @@ export async function ForecastYearTimeline({
           show on your calendar and Today as the year unfolds; hide a forecast from its page whenever you like.
         </p>
         {justReadMoment ? (
-          <p role="status" className="mt-4 rounded-xl bg-leather-500/15 p-3 text-sm text-bone">
-            {all.filter((m) => m.forecast.id === justRead).length} topics from {justReadMoment.forecast.channel_name} just landed in your{' '}
-            {planYear}.
-          </p>
+          <LandedNotice count={landOrder.size} channelName={justReadMoment.forecast.channel_name} planYear={planYear} />
         ) : null}
       </header>
 
@@ -140,7 +160,7 @@ export async function ForecastYearTimeline({
           <ul className="mt-4 grid gap-2 md:grid-cols-2">
             {themes.map((m) => (
               <li key={m.id}>
-                <MomentLink moment={m} />
+                <MomentLink moment={m} landIndex={landOrder.get(m.id)} />
               </li>
             ))}
           </ul>
@@ -155,7 +175,7 @@ export async function ForecastYearTimeline({
           <ul className="mt-4 grid gap-2 md:grid-cols-2">
             {(byMonth.get(month) ?? []).map((m) => (
               <li key={m.id}>
-                <MomentLink moment={m} />
+                <MomentLink moment={m} landIndex={landOrder.get(m.id)} />
                 {momentChartNote(m.cycle_id, sky.events, sky.chart) ? (
                   <p className="mt-1 px-1 text-xs leading-5 text-bone-muted/80">
                     In your chart: {momentChartNote(m.cycle_id, sky.events, sky.chart)}

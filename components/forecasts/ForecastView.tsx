@@ -64,6 +64,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
   const router = useRouter()
   const playerRef = useRef<HTMLDivElement>(null)
   const [player, setPlayer] = useState({ start: initialStart, autoplay: false, key: 0 })
+  const [onCalendar, setOnCalendar] = useState(forecast.showOnCalendar)
 
   function playFrom(seconds: number) {
     setPlayer((p) => ({ start: seconds, autoplay: true, key: p.key + 1 }))
@@ -120,12 +121,24 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
       <section className="shell-panel px-5 py-5 md:px-7 md:py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-lg font-semibold text-bone">{forecast.channelName}&apos;s {forecast.planYear}, through your chart</h2>
-          <CalendarToggle forecastId={forecast.id} initial={forecast.showOnCalendar} onChanged={() => router.refresh()} />
+          <CalendarToggle
+            forecastId={forecast.id}
+            initial={forecast.showOnCalendar}
+            onChanged={(next) => {
+              setOnCalendar(next)
+              router.refresh()
+            }}
+          />
         </div>
         <p className="mt-1 text-sm leading-6 text-bone-muted">
           Each topic they cover, with the gist of their take. Press play to hear it from them in full; each one is pinned to its
           dates on your calendar.
         </p>
+        {!onCalendar ? (
+          <p role="status" className="mt-3 rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">
+            Hidden from your calendar and Today. Turn &ldquo;On my calendar&rdquo; back on to bring these topics back.
+          </p>
+        ) : null}
         {moments.length === 0 ? (
           <p className="mt-4 text-sm leading-6 text-bone-muted">
             {forecast.readAt
@@ -133,7 +146,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
               : `No moments yet. Paste the transcript below and Kiaros will note each topic ${forecast.channelName} covers, or mark moments yourself.`}
           </p>
         ) : (
-          <ol className="mt-4 grid gap-2">
+          <ol className={`mt-4 grid gap-2 transition-opacity duration-500 ${onCalendar ? 'opacity-100' : 'opacity-50'}`}>
             {moments.map((moment) => (
               <MomentRow
                 key={moment.id}
@@ -226,7 +239,15 @@ function MomentRow({
   )
 }
 
-function CalendarToggle({ forecastId, initial, onChanged }: { forecastId: string; initial: boolean; onChanged: () => void }) {
+function CalendarToggle({
+  forecastId,
+  initial,
+  onChanged,
+}: {
+  forecastId: string
+  initial: boolean
+  onChanged: (next: boolean) => void
+}) {
   const [on, setOn] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -242,7 +263,7 @@ function CalendarToggle({ forecastId, initial, onChanged }: { forecastId: string
       return
     }
     setOn(next)
-    onChanged()
+    onChanged(next)
   }
 
   return (
@@ -281,6 +302,8 @@ function TranscriptReader({
   hasRead: boolean
   onRead: () => void
 }) {
+  const router = useRouter()
+  const timelineHref = `/year/forecasts?year=${planYear}&read=${forecastId}#timeline`
   const [open, setOpen] = useState(!hasRead)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -305,6 +328,11 @@ function TranscriptReader({
         (data.unreadTail ? ' The transcript was very long, so its last part was left unread.' : ''),
     )
     onRead()
+    // Then take the member to watch them land in their year. A very long
+    // transcript keeps them here a moment longer to read the note above.
+    if (data.moments.length > 0) {
+      window.setTimeout(() => router.push(timelineHref), data.unreadTail ? 4000 : 1400)
+    }
   }
 
   return (
@@ -346,8 +374,8 @@ function TranscriptReader({
           {done ? (
             <p role="status" className="text-sm text-bone">
               {done}{' '}
-              <a href={`/year/forecasts?year=${planYear}&read=${forecastId}#timeline`} className="font-semibold text-leather-300 hover:text-leather-200">
-                See them across your {planYear} →
+              <a href={timelineHref} className="font-semibold text-leather-300 hover:text-leather-200">
+                Taking you to your {planYear}…
               </a>
             </p>
           ) : null}
@@ -445,6 +473,7 @@ function NotesAndYear({
       return
     }
     setSaved(true)
+    window.setTimeout(() => setSaved(false), 2500)
     onSaved()
   }
 
@@ -484,7 +513,16 @@ function NotesAndYear({
         <button type="button" onClick={save} disabled={busy} className={PRIMARY_BUTTON}>
           {busy ? 'Saving…' : 'Save'}
         </button>
-        {saved ? <span role="status" className="text-sm text-bone-muted">Saved.</span> : null}
+        <span role="status" aria-live="polite" className="text-sm text-bone">
+          {saved ? (
+            <>
+              <span aria-hidden="true" className="forecast-saved mr-1 text-leather-300">
+                ✓
+              </span>
+              Saved
+            </>
+          ) : null}
+        </span>
         <button type="button" onClick={unfollow} disabled={busy} className={`${QUIET_BUTTON} sm:ml-auto`}>
           Stop following
         </button>
