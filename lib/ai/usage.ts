@@ -16,6 +16,7 @@ export type AIFeature =
   | "season_read"
   | "jupiter_season_read"
   | "capture_topic_extract"
+  | "memory_import"
 
 export interface UsageTotals {
   messageCount: number
