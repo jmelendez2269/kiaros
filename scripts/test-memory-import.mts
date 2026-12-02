@@ -96,7 +96,7 @@ const row = (id: string, score: number, body = `body ${id}`): ImportedRecallRow 
 }
 
 {
-  const sql = await readFile(new URL('../supabase/migrations/0061_imported_memories.sql', import.meta.url), 'utf8')
+  const sql = await readFile(new URL('../supabase/migrations/0063_imported_memories.sql', import.meta.url), 'utf8')
   assert.match(sql, /REVOKE ALL ON FUNCTION public\.recall_imported_memories\(uuid, text\) FROM anon, authenticated/)
   assert.match(sql, /m\.include_in_stelloquy = true/)
   assert.match(sql, /ENABLE ROW LEVEL SECURITY/)
