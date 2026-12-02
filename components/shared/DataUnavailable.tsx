@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import { SkyState, SKY_PRIMARY } from '@/components/shared/Sky'
 
 /**
  * Shown when a gate query failed rather than returned nothing.
@@ -27,24 +28,22 @@ export function DataUnavailable({
   }
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4 py-12">
-      <div className="shell-panel w-full max-w-md px-6 py-8 text-center md:px-8">
-        <h1 className="font-serif text-2xl text-bone">{title}</h1>
-        <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-bone-muted">{body}</p>
-        <button
-          type="button"
-          onClick={retry}
-          disabled={isPending}
-          className="mt-6 inline-flex items-center rounded-full bg-leather-300 px-5 py-2.5 text-xs font-semibold text-stone-950 disabled:opacity-60"
-        >
+    <SkyState
+      kicker="The sky is quiet"
+      title={title}
+      mark={<span aria-hidden className="ob-quiet grid h-14 w-14 place-items-center rounded-full font-serif text-2xl text-leather-100">☾</span>}
+      actions={
+        <button type="button" onClick={retry} disabled={isPending} className={SKY_PRIMARY}>
           {isPending ? 'Trying again…' : 'Try again'}
         </button>
-        {retried && !isPending && (
-          <p className="mt-4 text-xs text-bone-muted">
-            Still quiet. It should clear on its own — your data is intact either way.
-          </p>
-        )}
-      </div>
-    </div>
+      }
+    >
+      {body}
+      {retried && !isPending ? (
+        <p className="mt-4 text-xs text-bone-muted">
+          Still quiet. It should clear on its own — your data is intact either way.
+        </p>
+      ) : null}
+    </SkyState>
   )
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { Stars } from "@/components/insights/HomeParts";
+import { SkyRing } from "@/components/shared/Sky";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -130,7 +132,10 @@ export function ActivationClaimForm({ initialClaimToken, isSignedIn }: Props) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-      <section className="shell-panel-hero p-8 md:p-10">
+      <section className="ob-panel ob-head shell-panel-hero relative overflow-hidden p-8 md:p-10">
+        <Stars seed={311} count={26} />
+        <div className="relative">
+        <SkyRing className="!mx-0 mb-6 h-12 w-12" />
         <p className="shell-kicker mb-4">Legacy Etsy order support</p>
         <h1 className="shell-hero-title max-w-2xl">Activate a prior {BRAND.product} purchase</h1>
         <p className="shell-prose-lead mt-4">
@@ -144,7 +149,7 @@ export function ActivationClaimForm({ initialClaimToken, isSignedIn }: Props) {
             <label className="grid gap-2 text-sm text-bone-muted">
               <span className="font-medium text-bone">Etsy order number</span>
               <input
-                className="rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone outline-none ring-0 placeholder:text-bone-muted/45"
+                className="rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone outline-none ring-0 transition-shadow placeholder:text-bone-muted/45 focus:border-leather-400/60 focus:shadow-[0_0_0_3px_hsl(var(--leather-400)/0.16)]"
                 placeholder="Example: 1234567890"
                 value={orderNumber}
                 onChange={(event) => setOrderNumber(event.target.value)}
@@ -153,7 +158,7 @@ export function ActivationClaimForm({ initialClaimToken, isSignedIn }: Props) {
             <label className="grid gap-2 text-sm text-bone-muted">
               <span className="font-medium text-bone">Email used for purchase</span>
               <input
-                className="rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone outline-none ring-0 placeholder:text-bone-muted/45"
+                className="rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone outline-none ring-0 transition-shadow placeholder:text-bone-muted/45 focus:border-leather-400/60 focus:shadow-[0_0_0_3px_hsl(var(--leather-400)/0.16)]"
                 placeholder="you@example.com"
                 type="email"
                 value={email}
@@ -161,7 +166,7 @@ export function ActivationClaimForm({ initialClaimToken, isSignedIn }: Props) {
               />
             </label>
             <button
-              className="inline-flex w-fit items-center rounded-full bg-leather-300 px-5 py-3 text-sm font-semibold text-stone-950 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex w-fit items-center rounded-full bg-leather-300 px-5 py-3 text-sm font-semibold text-stone-950 shadow-[0_10px_30px_-12px_hsl(var(--leather-400))] transition-shadow hover:shadow-[0_14px_40px_-12px_hsl(var(--leather-300))] disabled:cursor-not-allowed disabled:opacity-50"
               disabled={isSubmitting}
               type="submit"
             >
@@ -170,7 +175,8 @@ export function ActivationClaimForm({ initialClaimToken, isSignedIn }: Props) {
           </form>
         ) : (
           <div className="mt-8 space-y-5">
-            <div className="shell-panel-soft p-5">
+            <div className="ar-lookback shell-panel-soft relative overflow-hidden border-leather-400/35 p-5" style={{ background: "radial-gradient(80% 120% at 0% 0%, hsl(var(--leather-400) / 0.16), transparent 60%)" }}>
+              <span aria-hidden className="ob-quiet mb-3 grid h-10 w-10 place-items-center rounded-full text-leather-100">✓</span>
               <p className="shell-eyebrow">Purchase verified</p>
               <h2 className="shell-subsection-title mt-2">Your Etsy purchase has been confirmed.</h2>
               <p className="mt-3 text-sm leading-7 text-bone-muted">
@@ -213,7 +219,7 @@ export function ActivationClaimForm({ initialClaimToken, isSignedIn }: Props) {
         ) : null}
 
         {completionMessage ? (
-          <p className="mt-5 rounded-2xl border border-moss-500/30 bg-moss-500/10 px-4 py-3 text-sm text-moss-200">
+          <p className="mt-5 rounded-2xl border border-leather-400/35 bg-leather-500/10 px-4 py-3 text-sm text-leather-100">
             {completionMessage}
           </p>
         ) : null}
@@ -225,6 +231,7 @@ export function ActivationClaimForm({ initialClaimToken, isSignedIn }: Props) {
           </a>{" "}
           with your Etsy order number.
         </p>
+        </div>
       </section>
 
       <aside className="grid gap-5">

@@ -44,7 +44,7 @@ export default async function UsersAdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Users</h1>
+        <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Users</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {profiles?.length ?? 0} users · Re-generate replaces the active blueprint with a new version
         </p>

@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { StarField } from "@/components/almanac/StarField";
 
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { DataUnavailable } from "@/components/shared/DataUnavailable";
@@ -54,9 +55,13 @@ export default async function PreviewPage() {
   const content = preview.content as unknown as WeekPreviewContent;
 
   return (
-    <main className="min-h-screen bg-almanac-bg text-almanac-ink">
+    <main className="relative min-h-screen overflow-hidden bg-almanac-bg text-almanac-ink">
       <PersonalizedWeekAttribution />
-      <header className="border-b border-almanac-line">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <StarField count={80} seed={41} opacity={0.35} />
+        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 55% 40% at 25% 12%, rgba(112,75,210,0.2), transparent 65%), radial-gradient(ellipse 40% 35% at 85% 70%, rgba(112,75,210,0.1), transparent 70%)" }} />
+      </div>
+      <header className="relative border-b border-almanac-line">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 md:px-8">
           <Link href="/" className="font-almanac-display tracking-[0.08em] text-almanac-ink">
             KAIROS
@@ -72,8 +77,8 @@ export default async function PreviewPage() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
-        <section className="max-w-3xl">
+      <div className="relative mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
+        <section className="pv-hero max-w-3xl">
           <p className="font-almanac-mono text-[0.82rem] tracking-normal text-almanac-copper-hi font-semibold">
             {preview.start_date} — {preview.end_date}
           </p>
@@ -86,11 +91,13 @@ export default async function PreviewPage() {
         </section>
 
         <section className="mt-12 grid gap-3 md:grid-cols-7">
-          {content.days.map((day) => (
+          {content.days.map((day, i) => (
             <article
               key={day.date}
-              className="min-h-[230px] rounded-2xl border border-almanac-line-hi bg-almanac-bg2/70 p-4"
+              className="pv-day relative min-h-[230px] overflow-hidden rounded-2xl border border-almanac-line-hi bg-almanac-bg2/70 p-4"
+              style={{ animationDelay: `${(0.15 + i * 0.07).toFixed(2)}s` }}
             >
+              <span aria-hidden className="pv-day-glow pointer-events-none absolute inset-x-0 top-0 h-px" />
               <p className="font-almanac-mono text-[0.75rem] tracking-normal text-almanac-copper-hi font-semibold">
                 {day.dayName}
               </p>
@@ -107,7 +114,7 @@ export default async function PreviewPage() {
         </section>
 
         <section className="mt-8 grid gap-5 md:grid-cols-2">
-          <article className="rounded-2xl border border-almanac-line-hi bg-almanac-bg2/50 p-6">
+          <article className="pv-card rounded-2xl border border-almanac-line-hi bg-almanac-bg2/50 p-6">
             <p className="font-almanac-mono text-[0.77rem] tracking-normal text-almanac-copper-hi font-semibold">
               Invitations for the week
             </p>
@@ -120,7 +127,7 @@ export default async function PreviewPage() {
               ))}
             </ul>
           </article>
-          <article className="rounded-2xl border border-almanac-line-hi bg-[rgba(112,75,210,0.1)] p-6">
+          <article className="pv-card pv-question relative overflow-hidden rounded-2xl border border-almanac-line-hi bg-[rgba(112,75,210,0.1)] p-6">
             <p className="font-almanac-mono text-[0.77rem] tracking-normal text-almanac-copper-hi font-semibold">
               A question to carry
             </p>
@@ -152,7 +159,7 @@ export default async function PreviewPage() {
             {COMMERCE_TIERS.map((tier) => (
               <article
                 key={tier.key}
-                className={`rounded-2xl border p-6 ${ tier.oracleEnabled ? "border-almanac-copper/50 bg-[rgba(112,75,210,0.12)]" : "border-almanac-line-hi bg-almanac-bg2/60" }`}
+                className={`pv-tier rounded-2xl border p-6 ${ tier.oracleEnabled ? "border-almanac-copper/50 bg-[rgba(112,75,210,0.12)]" : "border-almanac-line-hi bg-almanac-bg2/60" }`}
               >
                 <p className="font-almanac-mono text-[0.77rem] tracking-normal text-almanac-copper-hi font-semibold">
                   {tier.oracleEnabled ? "Complete Kairos experience" : "The complete planner"}

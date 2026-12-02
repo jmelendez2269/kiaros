@@ -59,7 +59,7 @@ export default function DraftsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Draft Cards</h1>
+        <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Draft Cards</h1>
         <p className="text-muted-foreground mt-2">
           Review and approve cards generated from imports
         </p>

@@ -1,6 +1,7 @@
 import { OnboardingProgressBar } from "./_components/progress-bar";
 import { OnboardingStepFade } from "./_components/step-fade";
 import { Stars } from "@/components/insights/HomeParts";
+import { SkyRing } from "@/components/shared/Sky";
 import { BRAND } from "@/lib/brand";
 
 export default async function OnboardingLayout({
@@ -16,12 +17,7 @@ export default async function OnboardingLayout({
       </div>
       <div className="relative w-full max-w-3xl">
         <div className="ob-head mb-10 text-center">
-          <svg aria-hidden viewBox="0 0 120 120" className="ob-ring mx-auto mb-5 h-16 w-16">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="hsl(var(--leather-300) / 0.35)" strokeDasharray="2 6" />
-            <circle cx="60" cy="60" r="34" fill="none" stroke="hsl(var(--leather-300) / 0.5)" />
-            <circle cx="60" cy="60" r="7" fill="hsl(var(--leather-200))" style={{ filter: "drop-shadow(0 0 8px hsl(var(--leather-300)))" }} />
-            <circle cx="112" cy="60" r="3.5" fill="hsl(var(--leather-200))" className="ob-ring-dot" />
-          </svg>
+          <SkyRing className="mb-5 h-16 w-16" />
           <p className="shell-kicker mb-3">Life OS Setup</p>
           <h1 className="font-serif text-4xl text-bone md:text-5xl">Build your timing system.</h1>
           <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-bone-muted">

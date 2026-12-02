@@ -8,7 +8,7 @@ export default async function PublishedPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Published Cards</h1>
+        <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Published Cards</h1>
         <p className="text-muted-foreground mt-2">
           Approved cards ready for use in the planner
         </p>

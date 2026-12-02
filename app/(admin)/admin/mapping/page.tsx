@@ -38,7 +38,7 @@ export default function MappingPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Planner Mapping</h1>
+        <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Planner Mapping</h1>
         <p className="text-muted-foreground mt-2">
           Map approved cards to planner layers and use cases
         </p>

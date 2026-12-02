@@ -9,7 +9,7 @@ export default async function ImportsPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Imports</h1>
+        <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Imports</h1>
         <a
           href="/admin/imports#add"
           className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"

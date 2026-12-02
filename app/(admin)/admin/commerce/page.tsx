@@ -14,7 +14,7 @@ export default async function CommerceAdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Commerce</h1>
+        <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Commerce</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Import Etsy orders so the public activation flow can verify purchases end-to-end.
         </p>

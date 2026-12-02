@@ -1,5 +1,8 @@
 "use client";
 
+import { BuildingOrrery } from "@/components/onboarding/BuildingOrrery";
+import { Stars } from "@/components/insights/HomeParts";
+import { SkyRing } from "@/components/shared/Sky";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -145,7 +148,7 @@ export default function RenewingPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="shell-panel max-w-sm space-y-6 px-6 py-10 text-center">
-          <div className="text-5xl text-bone-muted">*</div>
+          <div aria-hidden className="ob-quiet mx-auto grid h-16 w-16 place-items-center rounded-full font-serif text-3xl text-leather-200">☾</div>
           <h2 className="font-serif text-3xl text-bone">Something went wrong</h2>
           <p className="text-bone-muted">
             Your new year planner couldn&apos;t be generated right now. It&apos;s worth trying again — your existing data is safe.
@@ -168,7 +171,8 @@ export default function RenewingPage() {
 
   return (
     <div className="flex min-h-[80vh] flex-col items-center justify-center gap-10 px-4 py-12">
-      <div className="space-y-2 text-center">
+      <div className="ob-head space-y-2 text-center">
+        <SkyRing className="mb-4 h-14 w-14" />
         <p className="shell-kicker">New year, new blueprint</p>
         <h2 className="font-serif text-3xl text-bone">
           Building your {plannerYear ?? new Date().getFullYear()} planner
@@ -179,9 +183,12 @@ export default function RenewingPage() {
         </p>
       </div>
 
-      <div className="w-full max-w-xs space-y-2">
-        <div className="h-2 overflow-hidden rounded-full bg-stone-900/90 ring-1 ring-white/10">
-          <div className="h-full rounded-full bg-gradient-to-r from-leather-500 via-leather-300 to-leather-500 animate-[loading-bar_2s_ease-in-out_infinite]" />
+      <div className="w-full max-w-xs space-y-4">
+        <div className="flex justify-center">
+          <BuildingOrrery size={200} />
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-stone-900/90 ring-1 ring-white/10">
+          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-leather-500 via-leather-300 to-leather-500 animate-[loading-bar_2s_ease-in-out_infinite]" />
         </div>
         <div className="flex items-center justify-between text-xs text-bone-muted/60 font-semibold">
           <span>Reading this year&apos;s transits</span>
@@ -190,12 +197,15 @@ export default function RenewingPage() {
       </div>
 
       <div className="w-full max-w-md">
-        <div className="shell-panel px-8 py-10 text-center">
-          <p className="shell-kicker mb-2">{slide.kicker}</p>
-          <h3 className="mb-3 font-serif text-xl text-bone">{slide.title}</h3>
-          <p className="text-sm leading-relaxed text-bone-muted">{slide.body}</p>
+        <div className="shell-panel relative overflow-hidden px-8 py-10 text-center">
+          <Stars seed={slideIndex * 17 + 9} count={14} />
+          <div key={slideIndex} className="ob-slide relative">
+            <p className="shell-kicker mb-2">{slide.kicker}</p>
+            <h3 className="mb-3 font-serif text-[1.4rem] leading-snug text-bone">{slide.title}</h3>
+            <p className="text-sm leading-relaxed text-bone-muted">{slide.body}</p>
+          </div>
 
-          <div className="mt-8 flex items-center justify-center gap-1.5">
+          <div className="relative mt-8 flex items-center justify-center gap-1.5">
             {SLIDES.map((_, i) => (
               <button
                 key={i}

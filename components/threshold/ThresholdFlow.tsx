@@ -1,5 +1,6 @@
 'use client'
 
+import { Stars } from '@/components/insights/HomeParts'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useId, useState } from 'react'
@@ -164,22 +165,28 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
         <p className="shell-kicker">{priorYear} → {planYear}</p>
         <ol className="flex items-center gap-1.5" aria-label={`Step ${stepIndex + 1} of ${steps.length}`}>
           {steps.map((s, i) => (
-            <li key={s} aria-hidden className={`h-1.5 rounded-full transition-all duration-300 ${i === stepIndex ? 'w-5 bg-leather-400' : i < stepIndex ? 'w-1.5 bg-leather-400/60' : 'w-1.5 bg-stone-600'}`} />
+            <li key={s} aria-hidden className={`h-1.5 rounded-full transition-all duration-300 ${i === stepIndex ? 'ob-star-now w-5 bg-leather-300' : i < stepIndex ? 'w-1.5 bg-leather-400/70' : 'w-1.5 bg-stone-600'}`} />
           ))}
         </ol>
       </header>
 
       {step === 'open' && (
-        <section className="shell-panel space-y-6 px-6 py-10 text-center sm:px-10">
-          <h1 className="font-serif text-4xl text-bone sm:text-5xl">
+        <section className="ob-step ob-panel shell-panel-hero relative space-y-6 overflow-hidden px-6 py-12 text-center sm:px-10">
+          <Stars seed={planYear % 97} count={34} />
+          <div aria-hidden className="relative mx-auto flex items-center justify-center gap-4 font-serif text-bone-muted">
+            <span className="text-2xl opacity-60">{priorYear}</span>
+            <svg viewBox="0 0 120 40" className="h-8 w-24"><path d="M4 32 Q60 -8 116 32" fill="none" stroke="hsl(var(--leather-300) / 0.6)" strokeDasharray="3 5" /><circle className="ob-ring-dot" cx="60" cy="12" r="4" fill="hsl(var(--leather-200))" style={{ filter: 'drop-shadow(0 0 6px hsl(var(--leather-300)))' }} /></svg>
+            <span className="text-2xl text-leather-200">{planYear}</span>
+          </div>
+          <h1 className="relative font-serif text-4xl text-bone sm:text-5xl">
             {displayName ? `${displayName}, your` : 'Your'} {priorYear} is closing
           </h1>
-          <p className="mx-auto max-w-lg leading-relaxed text-bone-muted">
+          <p className="relative mx-auto max-w-lg leading-relaxed text-bone-muted">
             {lapsed
               ? `Take a few minutes with the year you lived. Everything from ${priorYear} stays yours to read, and ${planYear} is here whenever you're ready for it.`
               : `Before ${planYear} is mapped, take a few minutes with the year you lived. Look back at it, choose what comes with you, and set the intentions your ${planYear} Blueprint will be shaped around.`}
           </p>
-          <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row sm:justify-center">
+          <div className="relative flex flex-col items-center gap-3 pt-2 sm:flex-row sm:justify-center">
             <button type="button" className={primary} onClick={() => go('look-back')}>Begin</button>
             {!lapsed && blueprint.status === 'none' && (
               <button type="button" className={secondary} disabled={busy !== null} onClick={() => submit('generate', false)}>
@@ -189,14 +196,14 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
             <Link href="/today" className={secondary}>Not now</Link>
           </div>
           {!lapsed && blueprint.status === 'none' && (
-            <p className="text-xs text-bone-muted/70">Nothing is built until you choose to. Everything from {priorYear} stays where it is.</p>
+            <p className="relative text-xs text-bone-muted/70">Nothing is built until you choose to. Everything from {priorYear} stays where it is.</p>
           )}
-          {error && <p role="alert" className="rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{error}</p>}
+          {error && <p role="alert" className="relative rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{error}</p>}
         </section>
       )}
 
       {step === 'look-back' && (
-        <section className="space-y-6">
+        <section className="ob-step space-y-6">
           {lookBack.kind === 'story' ? (
             <UnwrappedStory
               frames={lookBack.frames}
@@ -237,7 +244,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
       )}
 
       {step === 'carry' && (
-        <section className="space-y-6">
+        <section className="ob-step space-y-6">
           <div className="shell-panel space-y-6 px-6 py-8 sm:px-10">
             <div>
               <p className="shell-kicker">Carry or leave</p>
@@ -283,7 +290,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
       )}
 
       {step === 'intend' && (
-        <section className="space-y-6">
+        <section className="ob-step space-y-6">
           <div className="shell-panel space-y-6 px-6 py-8 sm:px-10">
             <div>
               <p className="shell-kicker">Intentions</p>
@@ -327,7 +334,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
       )}
 
       {step === 'renew' && (
-        <section className="space-y-6">
+        <section className="ob-step space-y-6">
           <div className="shell-panel space-y-5 px-6 py-8 sm:px-10">
             <div>
               <p className="shell-kicker">When you&apos;re ready</p>
@@ -353,7 +360,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
       )}
 
       {step === 'build' && (
-        <section className="space-y-6">
+        <section className="ob-step space-y-6">
           <div className="shell-panel space-y-6 px-6 py-8 sm:px-10">
             <div>
               <p className="shell-kicker">Crossing</p>

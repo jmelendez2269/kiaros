@@ -40,7 +40,7 @@ export default async function FeedbackAdminPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Feedback</h1>
+          <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Feedback</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {onlyFeelsOff ? 'Showing: feels off submissions only' : 'All submissions, newest first'}
           </p>

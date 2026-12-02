@@ -94,7 +94,7 @@ export function MetricsView({ metrics, fieldNotesSignups, dateRange }: MetricsVi
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Funnel & Retention Metrics</h1>
+          <h1 className="font-serif text-[1.9rem] font-normal leading-tight text-foreground">Funnel & Retention Metrics</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Primary acquisition and retention metrics from first_party_funnel_events
           </p>
