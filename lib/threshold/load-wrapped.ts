@@ -3,11 +3,14 @@ import 'server-only'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { preferences, reports } from '@/lib/reflections/repository'
 import { hasReflectionAccess } from '@/lib/reflections/service'
-import { addDays, unwrappedOpensOn } from '@/lib/reflections/periods'
+import { addDays, localDate, unwrappedOpensOn } from '@/lib/reflections/periods'
 import { buildStoryFrames, type StoryFrame } from '@/lib/reflections/story'
 import { buildWrapped, type WrappedData } from '@/lib/reflections/wrapped'
 import { loadYearTimeline } from '@/lib/reviews/load-year-timeline'
 import type { CheckInRow } from '@/lib/insights/check-in-rhythms'
+import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
+import { loadThresholdRow } from '@/lib/threshold/load'
+import { todayInNewYork } from '@/lib/threshold/state'
 import type { NatalChart } from '@/types/blueprint'
 
 /**
@@ -95,4 +98,28 @@ export async function loadThresholdWrapped(profile: ProfileBits, priorYear: numb
     report: reportCounts,
   })
   return { wrapped, report }
+}
+
+/**
+ * Yearly Unwrapped for any year, as Insights shows it. The year's word is
+ * the one set for it: kept on the threshold row when the member crossed out
+ * of it, and still on the profile while that year is the one closing.
+ */
+export async function loadYearWrapped(profileId: string, year: number, now = new Date()): Promise<ThresholdWrapped | null> {
+  const admin = createAdminSupabase()
+  const { data: profile, error } = await admin
+    .from('user_profiles')
+    .select('id, display_name, natal_chart, word_of_year')
+    .eq('id', profileId)
+    .maybeSingle()
+  if (error || !profile) return null
+  const [threshold, settings] = await Promise.all([
+    loadThresholdRow(admin, profileId, year + 1),
+    preferences(profileId).catch(() => null),
+  ])
+  const word = threshold.row
+    ? threshold.row.prior_word
+    : year + 1 >= getPlannerYearWithOverride(now) ? (profile.word_of_year as string | null) : null
+  const today = settings?.timezone ? localDate(now, settings.timezone) : todayInNewYork(now)
+  return loadThresholdWrapped(profile as ProfileBits, year, word, today)
 }

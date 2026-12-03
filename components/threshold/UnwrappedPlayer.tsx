@@ -423,7 +423,9 @@ function FinaleFrame({ data, planYear, onFinish, finishLabel }: { data: WrappedD
         ) : null}
       </div>
       {shareError ? <p role="alert" className="text-sm" style={{ color: K.inkDim }}>{shareError}</p> : null}
-      <p className="text-xs" style={{ color: K.inkDim }}>December is still yours to live. It will be read in its own look back, and {planYear} is next.</p>
+      {new Date().toISOString().startsWith(`${data.year}-12`) ? (
+        <p className="text-xs" style={{ color: K.inkDim }}>December is still yours to live. It will be read in its own look back, and {planYear} is next.</p>
+      ) : null}
     </div>
   )
 }
