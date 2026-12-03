@@ -104,3 +104,44 @@ declare module 'astronomia/data/vsop87Bneptune' {
   const data: unknown
   export default data
 }
+
+/**
+ * Newer astronomia releases ship their own types; older ones in the ^4.2
+ * range don't, and there is no lockfile, so a fresh install (as on Vercel)
+ * can get either. Mirrors the shapes astronomia 4.3 declares.
+ */
+declare module 'astronomia/eclipse' {
+  export interface SolarEclipse {
+    type: number
+    central?: boolean
+    jdeMax?: number
+    magnitude?: number
+    distance?: number
+    umbral?: number
+    penumbral?: number
+  }
+  export interface LunarEclipse {
+    type: number
+    jdeMax?: number
+    magnitude?: number
+    distance?: number
+    umbral?: number
+    penumbral?: number
+    sdTotal?: number
+    sdPartial?: number
+    sdPenumbral?: number
+  }
+  export const TYPE: {
+    None: number
+    Partial: number
+    Annular: number
+    AnnularTotal: number
+    Penumbral: number
+    Umbral: number
+    Total: number
+  }
+  export function solar(year: number): SolarEclipse
+  export function lunar(year: number): LunarEclipse
+  const eclipse: { TYPE: typeof TYPE; solar: typeof solar; lunar: typeof lunar }
+  export default eclipse
+}
