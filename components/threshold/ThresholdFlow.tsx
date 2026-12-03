@@ -3,7 +3,7 @@
 import { Stars } from '@/components/insights/HomeParts'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 
 import { UnwrappedStory } from '@/components/reflections/UnwrappedStory'
 import { LookBackPreview } from '@/components/period-review/LookBackPreview'
@@ -13,6 +13,8 @@ import type { PeriodReviewSourceChips } from '@/lib/period-review/report-schema'
 export type ThresholdLookBack =
   | { kind: 'story'; frames: StoryFrame[]; observedDays: number }
   | { kind: 'preview'; chips: PeriodReviewSourceChips; through: string; yearEnded: boolean }
+  /** Yearly Unwrapped has opened (December 1) but isn't prepared yet: wrap it here. */
+  | { kind: 'wrap'; year: number; preparing: boolean }
   | { kind: 'none' }
 
 interface Intentions {
@@ -78,6 +80,8 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
   const [draft, setDraft] = useState<Intentions>(saved ?? { word: null, vision: null, release: null })
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [wrapping, setWrapping] = useState(lookBack.kind === 'wrap' && lookBack.preparing)
+  const [wrapError, setWrapError] = useState('')
 
   const lapsed = access.kind === 'lapsed'
   const steps: readonly Step[] = lapsed ? LAPSED_STEPS : STEPS
@@ -107,6 +111,40 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
     }
     go('intend')
   }
+
+  /**
+   * Prepares Yearly Unwrapped (up to about two minutes), then reloads the
+   * page, which now finds it ready and plays the story.
+   */
+  async function unwrap() {
+    if (lookBack.kind !== 'wrap') return
+    setWrapping(true)
+    setWrapError('')
+    try {
+      const res = await fetch('/api/reflections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'generate', kind: 'year', year: lookBack.year, index: 1 }),
+      })
+      const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string }
+      if (!res.ok || !data.id) {
+        setWrapError(data.error ?? "Your Unwrapped couldn't be prepared just now. Please try again in a moment.")
+        setWrapping(false)
+        return
+      }
+      router.refresh()
+    } catch {
+      setWrapError("Couldn't reach the server. Check your connection and try again.")
+      setWrapping(false)
+    }
+  }
+
+  // Already being prepared (by the morning job, or another tab): check back until it's ready.
+  useEffect(() => {
+    if (lookBack.kind !== 'wrap' || !lookBack.preparing) return
+    const timer = window.setInterval(() => router.refresh(), 15_000)
+    return () => window.clearInterval(timer)
+  }, [lookBack, router])
 
   /** Early renewal: Stripe Checkout for a year that starts the day the current one ends. */
   async function renew() {
@@ -204,7 +242,28 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
 
       {step === 'look-back' && (
         <section className="ob-step space-y-6">
-          {lookBack.kind === 'story' ? (
+          {lookBack.kind === 'wrap' ? (
+            <div className="ob-panel shell-panel-hero relative space-y-6 overflow-hidden px-6 py-14 text-center sm:px-10">
+              <Stars seed={priorYear % 89} count={48} />
+              <div aria-hidden className={`relative mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-leather-300/40 bg-leather-500/20 font-serif text-3xl text-leather-200 ${wrapping ? 'animate-pulse' : ''}`}
+                style={{ boxShadow: '0 0 60px -10px hsl(var(--leather-300) / 0.7)' }}>
+                {priorYear}
+              </div>
+              <div className="relative space-y-2">
+                <p className="shell-kicker">January through November</p>
+                <h2 className="font-serif text-4xl text-bone">{wrapping ? `Wrapping your ${priorYear}…` : `Your ${priorYear}, unwrapped`}</h2>
+                <p className="mx-auto max-w-md leading-relaxed text-bone-muted" aria-live="polite">
+                  {wrapping
+                    ? 'Gathering your days, your words and the sky you moved through. This can take a minute or two; you can stay right here.'
+                    : 'Eleven months of your year, gathered into one story: the days you showed up, what kept returning, and what to carry forward.'}
+                </p>
+              </div>
+              {!wrapping && (
+                <button type="button" className={`${primary} relative`} onClick={unwrap}>Unwrap my {priorYear}</button>
+              )}
+              {wrapError && <p role="alert" className="relative rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{wrapError}</p>}
+            </div>
+          ) : lookBack.kind === 'story' ? (
             <UnwrappedStory
               frames={lookBack.frames}
               title={`${priorYear}, unwrapped`}
@@ -230,7 +289,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
               )}
               {!(lookBack.kind === 'preview' && lookBack.yearEnded) && (
                 <p className="text-sm leading-relaxed text-bone-muted">
-                  Your full {priorYear} Unwrapped opens once the year closes on December 31. It will be waiting for you in{' '}
+                  Your {priorYear} Unwrapped opens on December 1. It will be waiting for you in{' '}
                   <Link href="/year/unwrapped" className="underline underline-offset-4 hover:text-bone">Yearly Unwrapped</Link>.
                 </p>
               )}

@@ -3,7 +3,7 @@
  * pure helpers that build it. No server imports, so it is unit-testable.
  */
 
-import { addDays, weekOf } from '../reflections/periods'
+import { addDays, unwrappedOpensOn, weekOf } from '../reflections/periods'
 
 export type ReviewState = 'read' | 'ready' | 'open' | 'future'
 
@@ -55,7 +55,7 @@ export interface TimelineSkyEvent {
 }
 
 export interface TimelineUnwrapped {
-  /** ready: the year has ended and nothing is prepared yet; read: a reflection exists; waiting: the year is still going. */
+  /** ready: it has opened (December 1) and nothing is prepared yet; read: a reflection exists; waiting: not open yet. */
   state: 'ready' | 'read' | 'waiting'
   opensOn: string
   daysToGo: number
@@ -193,6 +193,18 @@ function addDaysISO(date: string, days: number): string {
 }
 
 /** Day of year (1-based) for a date, and the year's length. */
+/**
+ * Where a year's Unwrapped stands. It covers January 1 to November 30 and
+ * opens on December 1, so in December it is ready while the year runs on.
+ */
+export function unwrappedState(year: number, today: string, reportStatus: string | null | undefined): TimelineUnwrapped {
+  const opensOn = unwrappedOpensOn(year)
+  if (today < opensOn) {
+    return { state: 'waiting', opensOn, daysToGo: Math.round((Date.parse(opensOn + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86_400_000) }
+  }
+  return { state: reportStatus === 'ready' || reportStatus === 'empty' ? 'read' : 'ready', opensOn, daysToGo: 0 }
+}
+
 export function dayOfYear(date: string): number {
   const year = Number(date.slice(0, 4))
   return Math.floor((Date.parse(date + 'T12:00:00Z') - Date.UTC(year, 0, 1, 12)) / 86_400_000) + 1

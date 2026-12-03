@@ -421,11 +421,11 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
       <section aria-label={`${year} Unwrapped`} className="relative mt-6 grid gap-6 overflow-hidden rounded-3xl p-6 sm:grid-cols-[1.2fr_1fr] sm:items-end sm:p-10"
         style={{ background: `radial-gradient(120% 140% at 85% 0%, ${ACCENT.deeper}55, transparent 60%), ${K.bg2}`, border: `1px solid ${K.line}` }}>
         <div>
-          <Kicker color={K.ink}>The end of the line · {shortDay(unwrapped.opensOn)}, {year + 1}</Kicker>
+          <Kicker color={K.ink}>Opens {shortDay(unwrapped.opensOn)}, {year}</Kicker>
           <h2 style={{ margin: '10px 0 0', fontFamily: K.fSerif, fontSize: 40, fontWeight: 500, lineHeight: 1.05 }}>your {year}, unwrapped.</h2>
           <p style={{ margin: '10px 0 0', fontSize: 14.5, lineHeight: 1.6, color: K.inkDim }}>
-            {unwrapped.state === 'waiting' ? 'The story of your year, from the days you wrote and the sky you moved through. It opens when the year ends.'
-              : unwrapped.state === 'ready' ? 'Your year has ended. Its story is ready to prepare.' : 'Your year’s story is waiting to be read again.'}
+            {unwrapped.state === 'waiting' ? 'The story of your year, from the days you wrote and the sky you moved through, January through November. It opens on December 1, while the year is still fresh.'
+              : unwrapped.state === 'ready' ? `January through November, gathered into one story. Your ${year} Unwrapped is ready to open.` : 'Your year’s story is waiting to be read again.'}
           </p>
         </div>
         <div className="flex flex-col items-start gap-3 sm:items-end">

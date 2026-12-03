@@ -7,9 +7,7 @@ import { loadCyclesInRange } from '@/lib/sky-cycles/load'
 import { memberSince } from '@/lib/reflections/service'
 import { reflectionLine } from '@/lib/reflections/report-line'
 import {
-  daysInYear,
   daysWrittenByMonth,
-  dayOfYear,
   fallbackLine,
   firstSentence,
   reviewState,
@@ -20,6 +18,7 @@ import {
   type TimelineSkyEvent,
   type TimelineWeek,
   type YearTimeline,
+  unwrappedState,
   weeksStartingInYear,
 } from './year-timeline'
 
@@ -98,13 +97,7 @@ export async function loadYearTimeline(profileId: string, year: number, today: s
       glyph: skyGlyph(c.kind, c.planet, c.aspect),
     }))
 
-  const opensOn = `${year + 1}-01-01`
-  const yearStatus = yearReport.data?.status
-  const unwrapped = {
-    state: to >= today ? 'waiting' as const : yearStatus === 'ready' || yearStatus === 'empty' ? 'read' as const : 'ready' as const,
-    opensOn,
-    daysToGo: to >= today ? daysInYear(year) - dayOfYear(today) + 1 : 0,
-  }
+  const unwrapped = unwrappedState(year, today, yearReport.data?.status)
 
   return { year, today, years, months, quarters, weeks, sky, unwrapped }
 }

@@ -7,7 +7,9 @@ import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { deriveAstrologicalYearWord } from '@/lib/astrology/year-word'
 import { plannerAccessForYear, loadThresholdRow } from '@/lib/threshold/load'
 import { todayInNewYork } from '@/lib/threshold/state'
-import { reports } from '@/lib/reflections/repository'
+import { preferences, reports } from '@/lib/reflections/repository'
+import { hasReflectionAccess } from '@/lib/reflections/service'
+import { addDays, unwrappedOpensOn } from '@/lib/reflections/periods'
 import { buildStoryFrames } from '@/lib/reflections/story'
 import { loadLookBackPreview } from '@/lib/period-review/preview'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
@@ -16,35 +18,34 @@ import type { NatalChart } from '@/types/blueprint'
 
 export const metadata = { title: 'Cross into the new year · Kairos' }
 
-function dayBefore(date: string): string {
-  const d = new Date(`${date}T12:00:00Z`)
-  d.setUTCDate(d.getUTCDate() - 1)
-  return d.toISOString().slice(0, 10)
-}
-
 async function loadLookBack(profileId: string, priorYear: number, todayET: string): Promise<ThresholdLookBack> {
-  // The finished Yearly Unwrapped, once the closing year has ended and it has been prepared.
+  const opensOn = unwrappedOpensOn(priorYear)
+  // Yearly Unwrapped (January 1 to November 30) opens on December 1.
   try {
-    const yearReport = (await reports(profileId)).find(
-      (r) => r.kind === 'year' && r.period_start === `${priorYear}-01-01` && r.status === 'ready' && r.content
-    )
-    if (yearReport?.content) {
+    const yearReport = (await reports(profileId)).find((r) => r.kind === 'year' && r.period_start === `${priorYear}-01-01`)
+    if (yearReport?.status === 'ready' && yearReport.content) {
       const frames = buildStoryFrames(yearReport.content, yearReport.analysis, yearReport.sources)
       if (frames.length) return { kind: 'story', frames, observedDays: yearReport.analysis?.observedDays ?? 0 }
+    }
+    // Open but not prepared yet (or out of date): offer to wrap it here. An 'empty' year,
+    // with nothing recorded, is already prepared and falls through to the year so far.
+    if (todayET >= opensOn && yearReport?.status !== 'empty') {
+      const [settings, access] = await Promise.all([preferences(profileId), hasReflectionAccess(profileId)])
+      if (settings.timezone && access) return { kind: 'wrap', year: priorYear, preparing: yearReport?.status === 'generating' }
     }
   } catch (err) {
     console.error('[threshold] year report lookup failed', err instanceof Error ? err.message : err)
   }
 
   // Otherwise the year so far: what it holds, with no model call.
-  const through = [dayBefore(todayET), `${priorYear}-12-31`].sort()[0]
+  const through = [addDays(todayET, -1), addDays(opensOn, -1)].sort()[0]
   if (through < `${priorYear}-01-01`) return { kind: 'none' }
   const chips = await loadLookBackPreview(
     profileId,
     { kind: 'month', periodStart: `${priorYear}-01-01`, periodEnd: through, planYear: priorYear, index: 1 },
     (sources) => ({ ...sources, monthBlueprintTheme: null, quarterBlueprintTheme: null })
   )
-  return chips ? { kind: 'preview', chips, through, yearEnded: through === `${priorYear}-12-31` } : { kind: 'none' }
+  return chips ? { kind: 'preview', chips, through, yearEnded: todayET >= opensOn } : { kind: 'none' }
 }
 
 export default async function ThresholdPage() {

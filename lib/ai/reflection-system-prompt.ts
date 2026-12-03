@@ -22,7 +22,7 @@ Use no productivity score, streak judgment, or pressure. Changed priorities and 
 Looking ahead: one grounded invitation and up to ${kind === 'week' ? 1 : kind === 'month' ? 2 : 3} small experiment${kind === 'week' ? '' : 's'}, each tied to evidence.
 An accepted intention without a recorded outcome is not a successful intervention.
 Use second person, plain spacious prose, no markdown. No astrology is required and none should be invented.
-${kind === 'year' ? 'For Yearly Unwrapped include rhythms, turningPoints, discoveries and a short year-end letter when supported; otherwise use null. The letter should integrate the year without repeating earlier paragraphs.' : 'Set rhythms, turningPoints, discoveries and letter to null.'}
+${kind === 'year' ? 'For Yearly Unwrapped include rhythms, turningPoints, discoveries and a short year-end letter when supported; otherwise use null. The letter should integrate the year without repeating earlier paragraphs. Yearly Unwrapped covers January 1 to November 30 and is read in early December, with the last month of the year still ahead: write about the months covered, and never imply the year is already over or that December was empty.' : 'Set rhythms, turningPoints, discoveries and letter to null.'}
 ${kind === 'week' ? 'This is a short weekly look back over seven days: at most two moments and two observations, and keep each passage brief. A week rarely shows recurrence; prefer observation.\n' : ''}Target at most ${kind === 'week' ? 250 : kind === 'month' ? 450 : kind === 'quarter' ? 650 : 950} words across all sections.
 With sparse evidence write a shorter, explicitly limited reflection. Never pad.
 Observations use stable short thematic keys such as rest, connection, creativity, boundaries, change.
