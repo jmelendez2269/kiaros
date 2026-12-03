@@ -140,7 +140,7 @@ export function PlanChecklist({ date, manualItems, curriculumSessions, variant, 
         <label
           className={cn(
             'flex cursor-pointer items-start gap-2 text-left',
-            variant === 'compact' ? 'text-[10px] leading-tight' : 'text-sm leading-snug'
+            variant === 'compact' ? 'text-[10px] leading-tight' : 'plan-row -mx-2 rounded-xl px-2 py-1.5 text-sm leading-snug'
           )}
         >
           <input
@@ -199,8 +199,8 @@ export function PlanChecklist({ date, manualItems, curriculumSessions, variant, 
             aria-label={`Add a task for ${date}`}
             maxLength={200}
             className={cn(
-              'min-w-0 flex-1 rounded-md border border-bone-muted/20 bg-transparent text-bone placeholder:text-bone-muted/40 focus:border-leather-300 focus:outline-none',
-              variant === 'compact' ? 'px-1.5 py-1 text-[10px]' : 'px-3 py-1.5 text-sm'
+              'min-w-0 flex-1 border border-bone-muted/20 bg-stone-950/40 text-bone placeholder:text-bone-muted/40 transition-shadow focus:border-leather-300 focus:outline-none',
+              variant === 'compact' ? 'rounded-md px-1.5 py-1 text-[10px]' : 'rounded-full px-4 py-2 text-sm focus:shadow-[0_0_0_3px_hsl(var(--leather-400)/0.15)]'
             )}
           />
           <button
@@ -208,8 +208,8 @@ export function PlanChecklist({ date, manualItems, curriculumSessions, variant, 
             onClick={addItem}
             disabled={isSubmitting || !newTitle.trim()}
             className={cn(
-              'rounded-md border border-bone-muted/20 text-bone-muted transition-colors hover:text-bone disabled:opacity-40',
-              variant === 'compact' ? 'px-1.5 py-1 text-[9px]' : 'px-3 py-1.5 text-sm'
+              'border transition-colors disabled:opacity-40',
+              variant === 'compact' ? 'rounded-md border-bone-muted/20 px-1.5 py-1 text-[9px] text-bone-muted hover:text-bone' : 'rounded-full border-leather-400/50 bg-leather-500/20 px-4 py-2 text-sm font-semibold text-bone hover:bg-leather-500/30'
             )}
           >
             Add

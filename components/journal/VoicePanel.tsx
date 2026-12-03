@@ -180,7 +180,7 @@ export function VoicePanel() {
         </div>
         <div>
           <p className="channel-kicker">Voice &amp; tone</p>
-          <h2 className="shell-subsection-title mt-1">How {BRAND.product} writes your patterns</h2>
+          <h2 className="mt-1 font-serif text-[1.4rem] leading-snug text-bone">How {BRAND.product} writes your patterns</h2>
         </div>
       </div>
 
@@ -199,10 +199,10 @@ export function VoicePanel() {
               key={key}
               type="button"
               onClick={() => setSelection(key)}
-              className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ active ? 'border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
+              className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ active ? 'vp-on border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
             >
               <span className="channel-kicker">{active ? 'Selected' : 'Voice'}</span>
-              <span className="text-[1.05rem] font-semibold text-bone">{meta.label}</span>
+              <span className="font-serif text-[1.15rem] text-bone">{meta.label}</span>
               <span className="text-xs leading-6 text-bone-muted">{meta.description}</span>
             </button>
           )
@@ -210,10 +210,10 @@ export function VoicePanel() {
         <button
           type="button"
           onClick={() => setSelection('custom')}
-          className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ selection === 'custom' ? 'border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
+          className={`shell-panel-soft flex h-full flex-col gap-2 rounded-[1rem] border px-4 py-4 text-left transition-colors ${ selection === 'custom' ? 'vp-on border-leather-400/60 bg-leather-500/8' : 'border-border/60 bg-stone-950/55 hover:border-leather-400/35' }`}
         >
           <span className="channel-kicker">{selection === 'custom' ? 'Selected' : 'Voice'}</span>
-          <span className="text-[1.05rem] font-semibold text-bone">Custom</span>
+          <span className="font-serif text-[1.15rem] text-bone">Custom</span>
           <span className="text-xs leading-6 text-bone-muted">
             Write your own instruction. Anything from tone notes to a full style guide.
           </span>
@@ -247,7 +247,7 @@ export function VoicePanel() {
           type="button"
           onClick={runPreview}
           disabled={previewDisabled}
-          className="rounded-xl border border-border/70 bg-stone-950/60 px-5 py-2.5 text-sm font-medium text-bone transition-colors hover:border-leather-400/35 hover:bg-leather-500/8 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-full border border-border/70 bg-stone-950/60 px-5 py-2.5 text-sm font-medium text-bone transition-colors hover:border-leather-400/35 hover:bg-leather-500/8 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {previewing ? 'Synthesising…' : 'Preview on biggest pattern'}
         </button>
@@ -255,7 +255,7 @@ export function VoicePanel() {
           type="button"
           onClick={saveAndApply}
           disabled={saveDisabled}
-          className="rounded-xl border border-leather-400/50 bg-leather-500/35 px-5 py-2.5 text-sm font-medium text-bone shadow-glow transition-colors hover:bg-leather-500/45 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-full border border-leather-400/50 bg-leather-500/35 px-5 py-2.5 text-sm font-semibold text-bone shadow-glow transition-colors hover:bg-leather-500/45 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Save & apply to all'}
         </button>

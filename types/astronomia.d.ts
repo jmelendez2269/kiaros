@@ -105,43 +105,23 @@ declare module 'astronomia/data/vsop87Bneptune' {
   export default data
 }
 
-/**
- * Newer astronomia releases ship their own types; older ones in the ^4.2
- * range don't, and there is no lockfile, so a fresh install (as on Vercel)
- * can get either. Mirrors the shapes astronomia 4.3 declares.
- */
+// Some installs of astronomia ship no types for its submodules (the repo has
+// no lockfile, so Vercel can resolve one of those), so the eclipse module the
+// year anchors use is declared here too. Only what lib/blueprint/year-anchors.ts reads.
 declare module 'astronomia/eclipse' {
-  export interface SolarEclipse {
+  interface EclipseResult {
+    /** Eclipse type identifier (0 = none); see TYPE. */
     type: number
     central?: boolean
     jdeMax?: number
     magnitude?: number
-    distance?: number
-    umbral?: number
-    penumbral?: number
   }
-  export interface LunarEclipse {
-    type: number
-    jdeMax?: number
-    magnitude?: number
-    distance?: number
-    umbral?: number
-    penumbral?: number
-    sdTotal?: number
-    sdPartial?: number
-    sdPenumbral?: number
+  const eclipse: {
+    TYPE: Record<string, number>
+    /** The solar eclipse nearest a decimal year, if any. */
+    solar(year: number): EclipseResult
+    /** The lunar eclipse nearest a decimal year, if any. */
+    lunar(year: number): EclipseResult
   }
-  export const TYPE: {
-    None: number
-    Partial: number
-    Annular: number
-    AnnularTotal: number
-    Penumbral: number
-    Umbral: number
-    Total: number
-  }
-  export function solar(year: number): SolarEclipse
-  export function lunar(year: number): LunarEclipse
-  const eclipse: { TYPE: typeof TYPE; solar: typeof solar; lunar: typeof lunar }
   export default eclipse
 }

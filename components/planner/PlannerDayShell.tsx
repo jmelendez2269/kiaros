@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Link from 'next/link'
+import { PlannerHeader } from './PlannerHeader'
 import { DayPlanner } from '@/components/planner/DayPlanner'
 import type { DayPlan } from '@/lib/planner/get-day-plan'
 import {
@@ -8,7 +8,6 @@ import {
   plannerDayViewPrevHref,
   plannerDayViewTodayHref,
 } from '@/lib/calendar/calendar-day-routes'
-import { cn } from '@/lib/utils'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -80,76 +79,19 @@ export function PlannerDayShell({
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-4 py-8 md:space-y-6">
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="shell-kicker mb-1">{kicker}</p>
-            <h1 className="font-serif text-3xl text-bone">{title}</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href={prevHref}
-              className="rounded-md border border-bone-muted/20 px-3 py-1.5 text-sm text-bone-muted hover:text-bone"
-            >
-              ← Prev
-            </Link>
-            <Link
-              href={todayHref}
-              className="rounded-md border border-bone-muted/20 px-3 py-1.5 text-sm text-bone-muted hover:text-bone"
-            >
-              Today
-            </Link>
-            <Link
-              href={nextHref}
-              className="rounded-md border border-bone-muted/20 px-3 py-1.5 text-sm text-bone-muted hover:text-bone"
-            >
-              Next →
-            </Link>
-          </div>
-        </div>
-
-        {belowTitle ? <div className="w-full min-w-0">{belowTitle}</div> : null}
-      </div>
-
-      {showViewToggles ? (
-        <div className="flex gap-2 text-[0.8125rem] font-semibold">
-          <Link
-            href={plannerDayTabHref(safeDate)}
-            className={cn(
-              'rounded-full border px-3 py-1',
-              activeView === 'day'
-                ? 'border-leather-400/50 bg-leather-500/20 text-bone'
-                : 'border-border/40 text-bone-muted/50 hover:text-bone-muted'
-            )}
-          >
-            Day
-          </Link>
-          <Link
-            href={plannerWeekHref(basePath, safeDate)}
-            className={cn(
-              'rounded-full border px-3 py-1',
-              activeView === 'week'
-                ? 'border-leather-400/50 bg-leather-500/20 text-bone'
-                : 'border-border/40 text-bone-muted/50 hover:text-bone-muted'
-            )}
-          >
-            Week
-          </Link>
-          {basePath === '/planner' ? (
-            <Link
-              href={plannerMonthHref(safeDate)}
-              className={cn(
-                'rounded-full border px-3 py-1',
-                activeView === 'month'
-                  ? 'border-leather-400/50 bg-leather-500/20 text-bone'
-                  : 'border-border/40 text-bone-muted/50 hover:text-bone-muted'
-              )}
-            >
-              Month
-            </Link>
-          ) : null}
-        </div>
-      ) : null}
+      <PlannerHeader
+        kicker={kicker}
+        title={title}
+        prevHref={prevHref}
+        todayHref={todayHref}
+        nextHref={nextHref}
+        below={belowTitle}
+        tabs={showViewToggles ? [
+          { label: 'Day', href: plannerDayTabHref(safeDate), active: activeView === 'day' },
+          { label: 'Week', href: plannerWeekHref(basePath, safeDate), active: activeView === 'week' },
+          ...(basePath === '/planner' ? [{ label: 'Month', href: plannerMonthHref(safeDate), active: activeView === 'month' }] : []),
+        ] : undefined}
+      />
 
       <DayPlanner
         date={safeDate}

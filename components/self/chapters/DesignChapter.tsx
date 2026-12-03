@@ -3,6 +3,7 @@ import { settingsBirthDataHref } from '@/lib/settings/ia-settings-routes'
 import { isIaSettingsEnabled } from '@/lib/ia-settings-flag'
 import { HumanDesignView } from '@/components/human-design/HumanDesignView'
 import { BodyGraph } from '@/components/self/BodyGraph'
+import { Stars } from '@/components/insights/HomeParts'
 import type { HumanDesignChart } from '@/lib/human-design'
 
 interface Props {
@@ -40,8 +41,12 @@ export function DesignChapter({ chart, displayName, birthCity }: Props) {
         </div>
       ) : (
         <>
-          <div className="flex justify-center">
-            <BodyGraph bodyGraph={chart.bodyGraph} size={260} />
+          <div className="hd-graph shell-panel relative flex justify-center overflow-hidden px-4 py-8">
+            <Stars seed={311} count={30} />
+            <div aria-hidden className="hd-halo pointer-events-none absolute inset-0 m-auto h-[340px] w-[340px] rounded-full" />
+            <div className="relative">
+              <BodyGraph bodyGraph={chart.bodyGraph} size={280} />
+            </div>
           </div>
           <HumanDesignView chart={chart} displayName={displayName} birthCity={birthCity} />
         </>

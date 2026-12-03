@@ -1,6 +1,5 @@
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { todayISO } from '@/lib/today/get-today-context'
@@ -10,7 +9,6 @@ import { getMonthPlan } from '@/lib/planner/get-month-plan'
 import { getWeekDates, MONTH_NAMES } from '@/components/calendar/utils'
 import { WeekBoard } from '@/components/planner/WeekBoard'
 import { MonthBoard } from '@/components/planner/MonthBoard'
-import { cn } from '@/lib/utils'
 import { isCalendarDayEnabled } from '@/lib/feature-flags'
 import {
   buildCalendarDayRedirectFromPlanner,
@@ -18,6 +16,7 @@ import {
   shouldRedirectPlannerToCalendar,
 } from '@/lib/calendar/calendar-day-routes'
 import { PlannerDayShell, addDays, formatLongDate } from '@/components/planner/PlannerDayShell'
+import { PlannerHeader } from '@/components/planner/PlannerHeader'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 type View = 'day' | 'week' | 'month'
@@ -101,56 +100,18 @@ export default async function PlannerPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="shell-kicker mb-1">Planner</p>
-          <h1 className="font-serif text-3xl text-bone">{title}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href={prevHref} className="rounded-md border border-bone-muted/20 px-3 py-1.5 text-sm text-bone-muted hover:text-bone">
-            ← Prev
-          </Link>
-          <Link
-            href={`/planner?view=${view}`}
-            className="rounded-md border border-bone-muted/20 px-3 py-1.5 text-sm text-bone-muted hover:text-bone"
-          >
-            Today
-          </Link>
-          <Link href={nextHref} className="rounded-md border border-bone-muted/20 px-3 py-1.5 text-sm text-bone-muted hover:text-bone">
-            Next →
-          </Link>
-        </div>
-      </div>
-
-      <div className="flex gap-2 text-[0.8125rem] font-semibold">
-        <Link
-          href={`/planner?date=${date}`}
-          className={cn(
-            'rounded-full border px-3 py-1',
-            view === 'day' ? 'border-leather-400/50 bg-leather-500/20 text-bone' : 'border-border/40 text-bone-muted/50 hover:text-bone-muted'
-          )}
-        >
-          Day
-        </Link>
-        <Link
-          href={`/planner?view=week&date=${date}`}
-          className={cn(
-            'rounded-full border px-3 py-1',
-            view === 'week' ? 'border-leather-400/50 bg-leather-500/20 text-bone' : 'border-border/40 text-bone-muted/50 hover:text-bone-muted'
-          )}
-        >
-          Week
-        </Link>
-        <Link
-          href={`/planner?view=month&date=${date}`}
-          className={cn(
-            'rounded-full border px-3 py-1',
-            view === 'month' ? 'border-leather-400/50 bg-leather-500/20 text-bone' : 'border-border/40 text-bone-muted/50 hover:text-bone-muted'
-          )}
-        >
-          Month
-        </Link>
-      </div>
+      <PlannerHeader
+        kicker="Planner"
+        title={title}
+        prevHref={prevHref}
+        todayHref={`/planner?view=${view}`}
+        nextHref={nextHref}
+        tabs={[
+          { label: 'Day', href: `/planner?date=${date}`, active: view === 'day' },
+          { label: 'Week', href: `/planner?view=week&date=${date}`, active: view === 'week' },
+          { label: 'Month', href: `/planner?view=month&date=${date}`, active: view === 'month' },
+        ]}
+      />
 
       {view === 'week' && weekPlan ? (
         <WeekBoard days={weekPlan.days} weekGoals={weekPlan.weekGoals} today={today} />

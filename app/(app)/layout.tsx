@@ -189,6 +189,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <PeriodReviewGate>
       <div className="min-h-screen overflow-x-hidden bg-stone-950 bg-shell-glow text-bone">
         <div className="flex min-h-screen flex-col md:flex-row">
+          <div data-print-hide style={{ display: 'contents' }}>
           <AlmanacSidebar
             hasOracleAccess={isAppAdmin || access.hasOracleAccess}
             calendarDayEnabled={isCalendarDayEnabled()}
@@ -200,6 +201,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             initialPatternIds={initialPatternIds}
             crossing={thresholdInvite ? { planYear: thresholdInvite.planYear, pending: thresholdInvite.pending, lapsed: thresholdInvite.access === 'lapsed' } : null}
           />
+          </div>
           <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col md:min-h-screen">
             <FeatureToneScope
               className="w-full min-w-0 flex-1 px-3 pb-8 pt-4 sm:px-4 md:px-7 md:pb-10 md:pt-6 xl:px-10 2xl:px-12"
@@ -208,7 +210,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             >
               <div className="mx-auto w-full max-w-[1480px]">
                 {showNoAccessBanner && (
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-amber-500/40 bg-amber-500/10 px-5 py-3.5">
+                  <div data-print-hide className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-amber-500/40 bg-amber-500/10 px-5 py-3.5">
                     <p className="text-sm text-bone">
                       Your planner access isn&apos;t active yet.{' '}
                       <span className="text-bone-muted">Purchase a plan to get started.</span>
@@ -224,7 +226,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   </div>
                 )}
                 {showLapsedBanner && (
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-amber-500/40 bg-amber-500/10 px-5 py-3.5">
+                  <div data-print-hide className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-amber-500/40 bg-amber-500/10 px-5 py-3.5">
                     <p className="text-sm text-bone">
                       Your subscription has lapsed.{' '}
                       <span className="text-bone-muted">Renew to continue creating new content.</span>
@@ -238,7 +240,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   </div>
                 )}
                 {showExpiredBanner && (
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-ember-500/40 bg-ember-500/10 px-5 py-3.5">
+                  <div data-print-hide className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-ember-500/40 bg-ember-500/10 px-5 py-3.5">
                     <p className="text-sm text-bone">
                       Your planner access has expired.{' '}
                       <span className="text-bone-muted">Your journal and blueprint are still readable.</span>
@@ -252,7 +254,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   </div>
                 )}
                 {showExpiringSoonBanner && (
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-leather-500/35 bg-leather-500/8 px-5 py-3.5">
+                  <div data-print-hide className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[1rem] border border-leather-500/35 bg-leather-500/8 px-5 py-3.5">
                     <p className="text-sm text-bone">
                       Your access expires in {daysUntilExpiry} day{daysUntilExpiry !== 1 ? 's' : ''}.{' '}
                       <span className="text-bone-muted">Renew early and your loyalty discount is waiting.</span>
@@ -265,14 +267,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                     </Link>
                   </div>
                 )}
-                {!iaOverlaysEnabled ? <ReflectionNotification /> : null}
+                {!iaOverlaysEnabled ? <div data-print-hide><ReflectionNotification /></div> : null}
                 {children}
               </div>
             </FeatureToneScope>
           </div>
         </div>
         {/* The Stelloquy panel floats over every page in its own blue. */}
-        <div style={{ display: 'contents', ...(featureAccentVars('stelloquy') as CSSProperties) }}>
+        <div data-print-hide style={{ display: 'contents', ...(featureAccentVars('stelloquy') as CSSProperties) }}>
           <StelloquyShell
             today={new Date().toLocaleDateString('en-US', {
               weekday: 'long',
@@ -281,12 +283,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             })}
           />
         </div>
-        <TourOverlay />
-        {!iaOverlaysEnabled && showPatternDiscovery ? (
-          <PatternDiscoveryNotifier scope={profile.id} initialPatternIds={initialPatternIds} />
-        ) : null}
-        {!iaOverlaysEnabled ? <FeedbackButton /> : null}
-        <FloatingNoticeStack />
+        {/* Floating helpers never reach paper (see the print styles in globals.css). */}
+        <div data-print-hide style={{ display: 'contents' }}>
+          <TourOverlay />
+          {!iaOverlaysEnabled && showPatternDiscovery ? (
+            <PatternDiscoveryNotifier scope={profile.id} initialPatternIds={initialPatternIds} />
+          ) : null}
+          {!iaOverlaysEnabled ? <FeedbackButton /> : null}
+          <FloatingNoticeStack />
+        </div>
       </div>
       </PeriodReviewGate>
       </MobileNavOpenProvider>

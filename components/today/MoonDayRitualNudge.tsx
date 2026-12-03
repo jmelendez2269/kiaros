@@ -173,8 +173,9 @@ export function MoonDayRitualNudge({
         marginBottom: 12,
         padding: '12px 16px',
         borderRadius: 12,
-        border: `1px solid ${VIOLET}40`,
-        background: `${VIOLET}1A`,
+        border: `1px solid ${VIOLET}55`,
+        background: `radial-gradient(90% 160% at 0% 0%, ${VIOLET}2a, transparent 65%), ${VIOLET}12`,
+        boxShadow: `0 14px 40px -28px ${VIOLET}`,
         animation: fadeIn,
       }}
     >

@@ -77,11 +77,11 @@ export function PlanBlock({ item, pxPerMinute, totalMinutes, onMove, onResize }:
     <div
       data-plan-block
       className={cn(
-        'absolute inset-x-1.5 z-10 flex touch-none select-none flex-col overflow-hidden rounded-md border px-2 py-1 text-xs shadow-sm',
+        'pl-block absolute inset-x-1.5 z-10 flex touch-none select-none flex-col overflow-hidden rounded-lg border border-l-[3px] px-2.5 py-1 text-xs',
         item.completed_at
           ? 'border-bone-muted/20 bg-stone-800/90 text-bone-muted/60 line-through'
-          : 'cursor-grab border-leather-400/60 bg-stone-850 text-bone hover:border-leather-300 hover:shadow-md',
-        (isDragging || isResizing) && 'cursor-grabbing shadow-lg'
+          : 'pl-block-open cursor-grab border-leather-400/55 border-l-leather-300 text-bone',
+        (isDragging || isResizing) && 'pl-block-held cursor-grabbing'
       )}
       style={{ top, height }}
       onPointerDown={handleMovePointerDown}

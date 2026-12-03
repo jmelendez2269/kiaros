@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { LayoutList, Rows3 } from 'lucide-react'
+import { LayoutList, Printer, Rows3 } from 'lucide-react'
 import { BlueprintNarrative } from './BlueprintNarrative'
 import { QuarterSection } from './QuarterSection'
 import { BlueprintListMode } from './BlueprintListMode'
@@ -32,6 +32,8 @@ interface BlueprintViewProps {
   calendarDayEnabled?: boolean
   /** The year's turning points (profection year and eclipses), rendered on the server. */
   turningPoints?: React.ReactNode
+  /** Where the printable version of this year lives. */
+  printHref?: string
 }
 
 type Mode = 'layered' | 'list'
@@ -62,6 +64,7 @@ export function BlueprintView({
   capability = null,
   calendarDayEnabled = false,
   turningPoints = null,
+  printHref,
 }: BlueprintViewProps) {
   const currentMonth = new Date().getMonth() + 1
   const currentQuarter = Math.ceil(currentMonth / 3)
@@ -111,6 +114,12 @@ export function BlueprintView({
               <AsideLines top={currentWeekNumber(blueprint.weeks, todayIso) ? `Week ${currentWeekNumber(blueprint.weeks, todayIso)} of ${blueprint.weeks.length}` : `Day ${dayOfYear(todayIso)}`} bottom={`${Math.round((dayOfYear(todayIso) / daysInYear(planYear)) * 100)}% through ${planYear}`} />
             </div>
           ) : null}
+        {printHref ? (
+          <Link href={printHref} className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-stone-950/60 px-3 py-1.5 text-xs font-semibold text-bone-muted transition-colors hover:border-leather-400/45 hover:text-bone">
+            <Printer size={13} aria-hidden />
+            Print
+          </Link>
+        ) : null}
         <div
           className="flex items-center gap-1 rounded-full border border-border/60 bg-stone-950/60 p-1"
           role="tablist"
