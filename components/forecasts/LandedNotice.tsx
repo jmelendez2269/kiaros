@@ -7,7 +7,17 @@ import { useEffect, useState } from 'react'
  * Afterwards it drops ?read= from the address, so a refresh shows the year
  * as it is rather than replaying the arrival.
  */
-export function LandedNotice({ count, channelName, planYear }: { count: number; channelName: string; planYear: number }) {
+export function LandedNotice({
+  count,
+  channelName,
+  planYear,
+  note = null,
+}: {
+  count: number
+  channelName: string
+  planYear: number
+  note?: string | null
+}) {
   const [shown, setShown] = useState(0)
 
   useEffect(() => {
@@ -35,7 +45,7 @@ export function LandedNotice({ count, channelName, planYear }: { count: number; 
   return (
     <p role="status" className="mt-4 rounded-xl bg-leather-500/15 p-3 text-sm text-bone">
       <span className="font-semibold tabular-nums">{shown}</span> {count === 1 ? 'topic' : 'topics'} from {channelName} just landed in your{' '}
-      {planYear}.
+      {planYear}.{note ? ` ${note}` : ''}
     </p>
   )
 }
@@ -45,6 +55,7 @@ function clearReadParam() {
     const url = new URL(window.location.href)
     if (!url.searchParams.has('read')) return
     url.searchParams.delete('read')
+    url.searchParams.delete('long')
     window.history.replaceState(window.history.state, '', url.toString())
   } catch {
     // Leaving the parameter in place is harmless.

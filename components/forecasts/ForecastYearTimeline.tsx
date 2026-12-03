@@ -54,11 +54,14 @@ export async function ForecastYearTimeline({
   profileId,
   planYear,
   justRead,
+  longTranscript = false,
 }: {
   profileId: string
   planYear: number
   /** Set right after a reading, to welcome the member to what just landed. */
   justRead: string | null
+  /** The reading left the end of a very long transcript unread. */
+  longTranscript?: boolean
 }) {
   const [moments, comparisons, sky] = await Promise.all([
     yearMoments(profileId, planYear),
@@ -107,7 +110,12 @@ export async function ForecastYearTimeline({
           show on your calendar and Today as the year unfolds; hide a forecast from its page whenever you like.
         </p>
         {justReadMoment ? (
-          <LandedNotice count={landOrder.size} channelName={justReadMoment.forecast.channel_name} planYear={planYear} />
+          <LandedNotice
+            count={landOrder.size}
+            channelName={justReadMoment.forecast.channel_name}
+            planYear={planYear}
+            note={longTranscript ? 'The transcript was very long, so its last part was left unread.' : null}
+          />
         ) : null}
       </header>
 

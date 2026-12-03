@@ -14,6 +14,8 @@ export interface ForecastViewMoment {
   /** Our name for the sky event the topic is about, when it differs from the title. */
   eventTitle: string | null
   when: string
+  /** A theme they gave no timing for, across the whole year. */
+  wholeYear: boolean
   chartNote: string | null
   source: 'reading' | 'member'
 }
@@ -65,6 +67,12 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
   const playerRef = useRef<HTMLDivElement>(null)
   const [player, setPlayer] = useState({ start: initialStart, autoplay: false, key: 0 })
   const [onCalendar, setOnCalendar] = useState(forecast.showOnCalendar)
+  const hasTopics = moments.length > 0
+  // Once read, the topics rest as a summary card; open it to edit or read again.
+  const [expanded, setExpanded] = useState(false)
+  const [readerOpen, setReaderOpen] = useState(!hasTopics)
+  const datedCount = moments.filter((m) => !m.wholeYear).length
+  const memberCount = moments.filter((m) => m.source === 'member').length
 
   function playFrom(seconds: number) {
     setPlayer((p) => ({ start: seconds, autoplay: true, key: p.key + 1 }))
@@ -117,59 +125,111 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
         {signLine ? <p className="rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{signLine}</p> : null}
       </section>
 
-      {/* Moments */}
-      <section className="shell-panel px-5 py-5 md:px-7 md:py-6">
+      {/* Topics: a summary card once read, opened to edit or read again */}
+      <section className="shell-panel px-5 py-5 md:px-7 md:py-6" aria-labelledby="topics-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="text-lg font-semibold text-bone">{forecast.channelName}&apos;s {forecast.planYear}, through your chart</h2>
-          <CalendarToggle
-            forecastId={forecast.id}
-            initial={forecast.showOnCalendar}
-            onChanged={(next) => {
-              setOnCalendar(next)
-              router.refresh()
-            }}
-          />
+          <h2 id="topics-title" className="text-lg font-semibold text-bone">
+            {forecast.channelName}&apos;s {forecast.planYear}, through your chart
+          </h2>
+          {hasTopics ? (
+            <CalendarToggle
+              forecastId={forecast.id}
+              initial={forecast.showOnCalendar}
+              onChanged={(next) => {
+                setOnCalendar(next)
+                router.refresh()
+              }}
+            />
+          ) : null}
         </div>
-        <p className="mt-1 text-sm leading-6 text-bone-muted">
-          Each topic they cover, with the gist of their take. Press play to hear it from them in full; each one is pinned to its
-          dates on your calendar.
-        </p>
         {!onCalendar ? (
           <p role="status" className="mt-3 rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">
             Hidden from your calendar and Today. Turn &ldquo;On my calendar&rdquo; back on to bring these topics back.
           </p>
         ) : null}
-        {moments.length === 0 ? (
-          <p className="mt-4 text-sm leading-6 text-bone-muted">
-            {forecast.readAt
-              ? `We didn't find topics about ${forecast.planYear} in the transcript. You can mark moments yourself below.`
-              : `No moments yet. Paste the transcript below and Kiaros will note each topic ${forecast.channelName} covers, or mark moments yourself.`}
-          </p>
+
+        {hasTopics ? (
+          <>
+            <p className="mt-2 text-sm leading-6 text-bone-muted">
+              <span className="font-semibold text-bone">{moments.length}</span> {moments.length === 1 ? 'topic' : 'topics'}
+              {datedCount > 0 ? ` · ${datedCount} pinned to dates` : ''}
+              {moments.length - datedCount > 0 ? ` · ${moments.length - datedCount} through the year` : ''}
+              {memberCount > 0 ? ` · ${memberCount} marked by you` : ''}
+            </p>
+
+            {!expanded ? (
+              <ul className={`mt-4 grid gap-2 transition-opacity duration-500 ${onCalendar ? 'opacity-100' : 'opacity-50'}`}>
+                {moments.slice(0, 3).map((moment) => (
+                  <li key={moment.id} className="flex items-center gap-3 rounded-2xl border border-border/60 bg-stone-950/40 px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => playFrom(moment.startSeconds)}
+                      className="shrink-0 rounded-full border border-leather-400/50 bg-leather-500/20 px-3 py-1 text-xs font-semibold text-bone hover:bg-leather-500/35"
+                      aria-label={`Play from ${formatTimestamp(moment.startSeconds)}: ${moment.title}`}
+                    >
+                      ▶ {formatTimestamp(moment.startSeconds)}
+                    </button>
+                    <span className="min-w-0 truncate text-sm text-bone">{moment.title}</span>
+                    <span className="ml-auto hidden shrink-0 text-xs text-bone-muted/70 sm:inline">{moment.when}</span>
+                  </li>
+                ))}
+                {moments.length > 3 ? (
+                  <li className="px-1 text-xs text-bone-muted/70">and {moments.length - 3} more</li>
+                ) : null}
+              </ul>
+            ) : (
+              <ol className={`mt-4 grid gap-2 transition-opacity duration-500 ${onCalendar ? 'opacity-100' : 'opacity-50'}`}>
+                {moments.map((moment) => (
+                  <MomentRow
+                    key={moment.id}
+                    forecastId={forecast.id}
+                    channelName={forecast.channelName}
+                    moment={moment}
+                    onPlay={playFrom}
+                    onChanged={() => router.refresh()}
+                  />
+                ))}
+              </ol>
+            )}
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setExpanded((e) => !e)} className={QUIET_BUTTON} aria-expanded={expanded}>
+                {expanded ? 'Close the topics' : 'Show all topics'}
+              </button>
+              <button type="button" onClick={() => setReaderOpen((o) => !o)} className={QUIET_BUTTON} aria-expanded={readerOpen}>
+                {readerOpen ? 'Close' : 'Read the transcript again'}
+              </button>
+              <a href={`/year/forecasts?year=${forecast.planYear}#timeline`} className={QUIET_BUTTON}>
+                See them across your {forecast.planYear} →
+              </a>
+            </div>
+          </>
         ) : (
-          <ol className={`mt-4 grid gap-2 transition-opacity duration-500 ${onCalendar ? 'opacity-100' : 'opacity-50'}`}>
-            {moments.map((moment) => (
-              <MomentRow
-                key={moment.id}
-                forecastId={forecast.id}
-                channelName={forecast.channelName}
-                moment={moment}
-                onPlay={playFrom}
-                onChanged={() => router.refresh()}
-              />
-            ))}
-          </ol>
+          <p className="mt-2 text-sm leading-6 text-bone-muted">
+            {forecast.readAt
+              ? `We didn't find topics about ${forecast.planYear} in the transcript. Try it again, or mark moments yourself below.`
+              : `Paste the transcript and Kiaros will note each topic ${forecast.channelName} covers, with the gist of their take, through your chart.`}
+          </p>
         )}
+
+        {readerOpen ? (
+          <TranscriptReader
+            forecastId={forecast.id}
+            channelName={forecast.channelName}
+            planYear={forecast.planYear}
+            hasRead={Boolean(forecast.readAt)}
+            onRead={() => {
+              setReaderOpen(false)
+              setExpanded(false)
+              router.refresh()
+            }}
+          />
+        ) : null}
+
+        {expanded || !hasTopics ? (
+          <OwnMomentForm forecastId={forecast.id} planYear={forecast.planYear} onAdded={() => router.refresh()} />
+        ) : null}
       </section>
-
-      <TranscriptReader
-        forecastId={forecast.id}
-        channelName={forecast.channelName}
-        planYear={forecast.planYear}
-        hasRead={Boolean(forecast.readAt)}
-        onRead={() => router.refresh()}
-      />
-
-      <OwnMomentForm forecastId={forecast.id} planYear={forecast.planYear} onAdded={() => router.refresh()} />
 
       <NotesAndYear forecast={forecast} yearOptions={yearOptions} onSaved={() => router.refresh()} />
     </div>
@@ -300,21 +360,19 @@ function TranscriptReader({
   channelName: string
   planYear: number
   hasRead: boolean
+  /** After a reading: the card closes the reader, then the member is taken to their year. */
   onRead: () => void
 }) {
   const router = useRouter()
   const timelineHref = `/year/forecasts?year=${planYear}&read=${forecastId}#timeline`
-  const [open, setOpen] = useState(!hasRead)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState<string | null>(null)
 
   async function read() {
     if (!text.trim() || busy) return
     setBusy(true)
     setError(null)
-    setDone(null)
     const result = await send(`/api/forecasts/${forecastId}/reading`, 'POST', { transcript: text })
     setBusy(false)
     if (!result.ok) {
@@ -323,65 +381,38 @@ function TranscriptReader({
     }
     const data = result.data as { moments: unknown[]; unreadTail: boolean }
     setText('')
-    setDone(
-      `Found ${data.moments.length} ${data.moments.length === 1 ? 'topic' : 'topics'}.` +
-        (data.unreadTail ? ' The transcript was very long, so its last part was left unread.' : ''),
-    )
     onRead()
-    // Then take the member to watch them land in their year. A very long
-    // transcript keeps them here a moment longer to read the note above.
-    if (data.moments.length > 0) {
-      window.setTimeout(() => router.push(timelineHref), data.unreadTail ? 4000 : 1400)
-    }
+    // Take the member to watch the topics land in their year.
+    if (data.moments.length > 0) router.push(data.unreadTail ? timelineHref.replace('#timeline', '&long=1#timeline') : timelineHref)
   }
 
   return (
-    <section className="shell-panel px-5 py-5 md:px-7 md:py-6">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-bone">{hasRead ? 'Read the transcript again' : 'Find the moments'}</h2>
-        {hasRead ? (
-          <button type="button" onClick={() => setOpen((o) => !o)} className={QUIET_BUTTON} aria-expanded={open}>
-            {open ? 'Close' : 'Open'}
-          </button>
-        ) : null}
+    <div className="mt-5 grid gap-3 rounded-2xl border border-border/60 bg-stone-950/40 p-4">
+      <p className="text-sm leading-6 text-bone-muted">
+        On YouTube, open the video&apos;s description and choose <span className="text-bone">Show transcript</span>. Select all of it,
+        times included, and paste it here. Kiaros reads it once to note each topic {channelName} covers and the gist of their take,
+        then lets it go: the transcript itself isn&apos;t kept. Their full reading stays in their video, one press of play away, and
+        only you see this forecast.
+      </p>
+      <label htmlFor="forecast-transcript" className="sr-only">
+        Transcript
+      </label>
+      <textarea
+        id="forecast-transcript"
+        rows={8}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={'0:00\nWelcome back…\n0:12\n…'}
+        className={`${INPUT_CLASS} font-mono text-sm`}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={read} disabled={busy || !text.trim()} className={PRIMARY_BUTTON}>
+          {busy ? 'Reading… this takes up to a minute' : hasRead ? 'Read again' : 'Find the topics'}
+        </button>
+        {hasRead ? <span className="text-xs text-bone-muted/70">Reading again replaces the topics Kiaros found. Yours stay.</span> : null}
       </div>
-      {open ? (
-        <div className="mt-3 grid gap-3">
-          <p className="text-sm leading-6 text-bone-muted">
-            On YouTube, open the video&apos;s description and choose <span className="text-bone">Show transcript</span>. Select all of it,
-            times included, and paste it here. Kiaros reads it once to note each topic {channelName} covers and the gist of their take,
-            then lets it go: the transcript itself isn&apos;t kept. Their full reading stays in their video, one press of play away, and
-            only you see this forecast.
-          </p>
-          <label htmlFor="forecast-transcript" className="sr-only">
-            Transcript
-          </label>
-          <textarea
-            id="forecast-transcript"
-            rows={8}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={'0:00\nWelcome back…\n0:12\n…'}
-            className={`${INPUT_CLASS} font-mono text-sm`}
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={read} disabled={busy || !text.trim()} className={PRIMARY_BUTTON}>
-              {busy ? 'Reading… this takes up to a minute' : hasRead ? 'Read again' : 'Find the moments'}
-            </button>
-            {hasRead ? <span className="text-xs text-bone-muted/70">Reading again replaces the moments Kiaros found. Yours stay.</span> : null}
-          </div>
-          {error ? <p role="alert" className={ERROR_CLASS}>{error}</p> : null}
-          {done ? (
-            <p role="status" className="text-sm text-bone">
-              {done}{' '}
-              <a href={timelineHref} className="font-semibold text-leather-300 hover:text-leather-200">
-                Taking you to your {planYear}…
-              </a>
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </section>
+      {error ? <p role="alert" className={ERROR_CLASS}>{error}</p> : null}
+    </div>
   )
 }
 

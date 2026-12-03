@@ -18,7 +18,7 @@ function chooseYear(years: number[], asked: string | undefined): number | null {
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? null
 }
 
-export default async function ForecastsPage({ searchParams }: { searchParams: Promise<{ year?: string; read?: string }> }) {
+export default async function ForecastsPage({ searchParams }: { searchParams: Promise<{ year?: string; read?: string; long?: string }> }) {
   if (!isForecastsEnabled()) notFound()
   const { userId } = await auth()
   if (!userId) redirect('/sign-in')
@@ -92,7 +92,7 @@ export default async function ForecastsPage({ searchParams }: { searchParams: Pr
               ))}
             </nav>
           ) : null}
-          <ForecastYearTimeline profileId={profileId} planYear={year} justRead={params.read ?? null} />
+          <ForecastYearTimeline profileId={profileId} planYear={year} justRead={params.read ?? null} longTranscript={params.long === '1'} />
         </>
       ) : null}
     </div>

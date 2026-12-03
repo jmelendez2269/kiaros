@@ -68,6 +68,7 @@ export default async function ForecastPage({
             take: m.take,
             eventTitle: event && event.title !== m.title ? event.title : null,
             when: isWholeYear(m.period_start, m.period_end) ? `All of ${forecast.plan_year}` : momentWhen(m.period_start, m.period_end),
+            wholeYear: isWholeYear(m.period_start, m.period_end),
             chartNote: momentChartNote(m.cycle_id, events, chart, forecast.for_sign),
             source: m.source,
           }
