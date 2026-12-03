@@ -67,7 +67,7 @@ export function JournalConsentControls({
       </p>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-moss-400/35">
+        <label className="jc-opt jc-moss flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-moss-400/35">
           <input
             type="checkbox"
             checked={value.include_in_insights}
@@ -84,7 +84,7 @@ export function JournalConsentControls({
           </span>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-plum-400/35">
+        <label className="jc-opt jc-plum flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-plum-400/35">
           <input
             type="checkbox"
             checked={value.include_in_stelloquy}
@@ -223,7 +223,7 @@ function SimplifiedConsentControls({
       {moreOpen ? (
         <fieldset disabled={disabled} className="mt-3 grid gap-3 md:grid-cols-2">
           <legend className="sr-only">{copy.fieldsetLegend}</legend>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-moss-400/35">
+          <label className="jc-opt jc-moss flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-moss-400/35">
             <input
               type="checkbox"
               checked={value.include_in_insights}
@@ -241,7 +241,7 @@ function SimplifiedConsentControls({
           </label>
 
           {hasOracleAccess ? (
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-plum-400/35">
+            <label className="jc-opt jc-plum flex cursor-pointer items-start gap-3 rounded-xl border border-border/65 bg-stone-950/55 p-3.5 transition-colors hover:border-plum-400/35">
               <input
                 type="checkbox"
                 checked={value.include_in_stelloquy}

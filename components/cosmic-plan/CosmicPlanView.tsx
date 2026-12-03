@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, CalendarDays, CalendarRange, LayoutGrid, ListChecks, MoonStar, Orbit, Sparkles } from 'lucide-react'
 import { AccentCopy } from '@/components/blueprint/AccentCopy'
+import { Stars } from '@/components/insights/HomeParts'
 import type { BlueprintOutput } from '@/types/blueprint'
 import { cn } from '@/lib/utils'
 import { isIaJournalEnabled } from '@/lib/feature-flags'
@@ -18,8 +19,10 @@ export function CosmicPlanView({ blueprint, planYear }: CosmicPlanViewProps) {
   const currentQuarterData = blueprint.quarters.find((q) => q.quarter === currentQuarter)
 
   return (
-    <div className="shell-panel-hero px-5 py-5 md:px-6 md:py-6">
-      <div className="space-y-5">
+    <div className="ar-hero shell-panel-hero relative overflow-hidden px-5 py-6 md:px-7 md:py-7">
+      <Stars seed={planYear % 89 + 11} count={30} />
+      <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--leather-400) / 0.55), transparent)' }} />
+      <div className="relative space-y-5">
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.9fr)]">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -111,7 +114,7 @@ function QuickLink({ href, icon, label, hint }: QuickLinkProps) {
   return (
     <Link
       href={href}
-      className="group flex items-center justify-between gap-3 rounded-[1rem] border border-border/55 bg-stone-950/40 px-4 py-3 transition-colors hover:border-leather-400/40 hover:bg-leather-500/8"
+      className="ar-card group flex items-center justify-between gap-3 rounded-[1rem] border border-border/55 bg-stone-950/40 px-4 py-3 transition-colors hover:border-leather-400/40 hover:bg-leather-500/8"
     >
       <div className="flex items-center gap-2.5">
         <span className="text-bone-muted/70 transition-colors group-hover:text-leather-200">{icon}</span>
@@ -174,7 +177,7 @@ function MetricTile({ icon, eyebrow, value, copy, accent }: MetricTileProps) {
         {icon}
         <p className={cn('shell-eyebrow', tone.eyebrow)}>{eyebrow}</p>
       </div>
-      <p className="mt-3 text-xl font-semibold text-bone">{value}</p>
+      <p className="mt-3 font-serif text-[1.35rem] leading-snug text-bone">{value}</p>
       <div className="mt-2 text-sm leading-6">
         <AccentCopy
           text={copy}

@@ -1012,6 +1012,29 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 .pi-backdrop { animation: mm-fade 0.25s ease backwards; }
 .pi-panel { animation: lb-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 
+/* The calendar's week view (components/calendar/WeekView.tsx): the week's
+   theme sits in a small sky, days fade in left to right, today glows. */
+.wv-hero { animation: mm-fade 0.5s ease backwards; }
+.wv-day { animation: mm-fade 0.5s ease backwards; }
+.wv-day:nth-child(2) { animation-delay: 0.04s; } .wv-day:nth-child(3) { animation-delay: 0.08s; } .wv-day:nth-child(4) { animation-delay: 0.12s; }
+.wv-day:nth-child(5) { animation-delay: 0.16s; } .wv-day:nth-child(6) { animation-delay: 0.2s; } .wv-day:nth-child(7) { animation-delay: 0.24s; }
+.vp-on { box-shadow: 0 0 0 1px hsl(var(--leather-400) / 0.35), 0 16px 44px -30px hsl(var(--leather-400)); background-image: radial-gradient(90% 120% at 0% 0%, hsl(var(--leather-400) / 0.14), transparent 65%); }
+.jc-opt { transition: border-color 0.2s ease, box-shadow 0.25s ease, background-color 0.2s ease; }
+.jc-moss:has(input:checked) { border-color: hsl(var(--moss-400) / 0.5); background-color: hsl(var(--moss-500) / 0.1); box-shadow: 0 0 22px -10px hsl(var(--moss-400)); }
+.jc-plum:has(input:checked) { border-color: hsl(var(--plum-400) / 0.5); background-color: hsl(var(--plum-500) / 0.1); box-shadow: 0 0 22px -10px hsl(var(--plum-400)); }
+.ask-st { transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.25s ease; }
+.ask-st:hover { box-shadow: 0 0 18px -6px hsl(var(--leather-400)); }
+.bl-table { animation: lb-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.bl-table:nth-child(2) { animation-delay: 0.07s; } .bl-table:nth-child(3) { animation-delay: 0.14s; }
+.bl-body tr { transition: background-color 0.2s ease; }
+.bl-body tr:hover { background-color: hsl(var(--leather-500) / 0.07); }
+.bl-now { background-color: hsl(var(--leather-500) / 0.1); box-shadow: inset 3px 0 0 hsl(var(--leather-400) / 0.8); }
+.yv-row { animation: mm-fade 0.6s ease backwards; transition: background-color 0.25s ease; }
+.yv-row:hover { background-color: hsl(var(--leather-500) / 0.05); }
+.yv-row:nth-child(2) { animation-delay: 0.05s; } .yv-row:nth-child(3) { animation-delay: 0.1s; } .yv-row:nth-child(4) { animation-delay: 0.15s; }
+.yv-row:nth-child(5) { animation-delay: 0.2s; } .yv-row:nth-child(n+6) { animation-delay: 0.25s; }
+.wv-today { background-color: hsl(var(--leather-500) / 0.14) !important; background-image: radial-gradient(90% 40% at 50% 0%, hsl(var(--leather-400) / 0.22), transparent 70%); box-shadow: inset 0 0 0 1px hsl(var(--leather-400) / 0.45); }
+
 /* Quiet pages (components/shared/Sky.tsx): not found, errors, loading. */
 .sky-state { animation: mm-fade 0.6s ease backwards; }
 
@@ -1219,6 +1242,10 @@ div.st-set-glyph { width: 2.5rem; height: 2.5rem; border-radius: 1rem; }
   }
 
   .ar-card,
+  .bl-table,
+  .yv-row,
+  .wv-hero,
+  .wv-day,
   .pi-backdrop,
   .pi-panel,
   .hd-halo,

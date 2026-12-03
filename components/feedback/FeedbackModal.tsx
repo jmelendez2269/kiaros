@@ -1,5 +1,6 @@
 'use client'
 
+import { Stars } from '@/components/insights/HomeParts'
 import { MessageSquareText } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -96,13 +97,14 @@ export function FeedbackModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="feedback-title"
-        className="fixed inset-x-4 z-50 max-w-md rounded-2xl border border-border/70 bg-stone-950 shadow-2xl sm:inset-x-auto sm:left-5 sm:right-auto sm:w-[420px]"
-        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 4.75rem)' }}
+        className="pi-panel fixed inset-x-4 z-50 max-w-md overflow-hidden rounded-2xl border border-leather-400/30 bg-stone-950 shadow-[0_30px_90px_-30px_hsl(var(--leather-400)/0.6)] sm:inset-x-auto sm:left-5 sm:right-auto sm:w-[420px]"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 4.75rem)', backgroundImage: 'radial-gradient(80% 60% at 0% 0%, hsl(var(--leather-400) / 0.12), transparent 65%)' }}
       >
-        <div className="px-6 py-6">
+        <Stars seed={53} count={12} />
+        <div className="relative px-6 py-6">
           {phase === 'done' ? (
             <div className="space-y-3 py-4 text-center">
-              <p className="text-2xl">✦</p>
+              <p aria-hidden className="ob-quiet mx-auto grid h-12 w-12 place-items-center rounded-full text-xl text-leather-100">✦</p>
               <p className="font-serif text-xl text-bone">Thank you</p>
               <p className="text-sm leading-relaxed text-bone-muted">
                 Your feedback shapes how {BRAND.product} improves. We read every submission.
@@ -133,7 +135,7 @@ export function FeedbackModal({
                       setCategory(c.id)
                       setSubCategory(null)
                     }}
-                    className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${ category === c.id ? 'border-leather-400/60 bg-leather-500/15 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone' }`}
+                    className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${ category === c.id ? 'vp-on ' +  'border-leather-400/60 bg-leather-500/15 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone' }`}
                   >
                     {c.label}
                   </button>
@@ -148,7 +150,7 @@ export function FeedbackModal({
                       key={s.id}
                       type="button"
                       onClick={() => setSubCategory(s.id)}
-                      className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${ subCategory === s.id ? 'border-leather-400/60 bg-leather-500/15 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone' }`}
+                      className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${ subCategory === s.id ? 'vp-on ' +  'border-leather-400/60 bg-leather-500/15 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted hover:border-border hover:text-bone' }`}
                     >
                       {s.label}
                     </button>
@@ -170,7 +172,7 @@ export function FeedbackModal({
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="flex-1 rounded-xl border border-border/60 py-2.5 text-sm text-bone-muted hover:text-bone"
+                  className="flex-1 rounded-full border border-border/60 py-2.5 text-sm text-bone-muted hover:text-bone"
                 >
                   Cancel
                 </button>
@@ -178,7 +180,7 @@ export function FeedbackModal({
                   type="button"
                   onClick={handleSubmit}
                   disabled={phase === 'submitting' || !category}
-                  className="flex-1 rounded-xl bg-leather-500/30 py-2.5 text-sm font-medium text-bone shadow-glow hover:bg-leather-500/45 disabled:opacity-50"
+                  className="flex-1 rounded-full border border-leather-400/55 bg-leather-500/30 py-2.5 text-sm font-semibold text-bone shadow-glow hover:bg-leather-500/45 disabled:opacity-50"
                   style={{ border: '1px solid var(--almanac-violet-outline)' }}
                 >
                   {phase === 'submitting' ? 'Sending…' : 'Send feedback'}

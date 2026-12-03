@@ -189,7 +189,7 @@ function TimelineRow({
   children: ReactNode
 }) {
   return (
-    <div className="grid min-h-[48px] grid-cols-[72px_minmax(0,1fr)] border-b border-border/55 last:border-b-0 sm:grid-cols-[92px_minmax(0,1fr)]">
+    <div className="yv-row grid min-h-[48px] grid-cols-[72px_minmax(0,1fr)] border-b border-border/55 last:border-b-0 sm:grid-cols-[92px_minmax(0,1fr)]">
       <div className="flex items-center gap-2 border-r border-border/65 bg-stone-950/35 px-2 sm:px-3">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-stone-900/75 text-[0.75rem] font-semibold text-bone-muted sm:h-8 sm:w-8">
           {abbreviation}

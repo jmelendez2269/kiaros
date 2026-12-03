@@ -1,5 +1,6 @@
 import { MoonPhaseIcon } from '@/components/shared/MoonPhaseIcon'
 import Link from 'next/link'
+import { Stars } from '@/components/insights/HomeParts'
 import { TransitBadge } from '@/components/shared/TransitBadge'
 import { PlanChecklist } from '@/components/plan/PlanChecklist'
 import { GoalChip } from '@/components/calendar/GoalChip'
@@ -243,8 +244,10 @@ export function WeekView({
   return (
     <div className="space-y-6">
       {weekBlueprint ? (
-        <div className="shell-panel space-y-5 px-7 py-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="wv-hero ar-hero shell-panel-hero relative space-y-5 overflow-hidden px-7 py-8">
+          <Stars seed={weekBlueprint.weekNumber * 19 + 3} count={26} />
+          <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--leather-400) / 0.55), transparent)' }} />
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
             <span className="text-[0.8125rem] font-medium text-bone-muted/70">
               Week {weekBlueprint.weekNumber}
             </span>
@@ -258,20 +261,20 @@ export function WeekView({
             </span>
           </div>
 
-          <h2 className="font-serif text-3xl leading-snug text-bone md:text-4xl">{weekBlueprint.theme}</h2>
-          <p className="max-w-3xl text-base leading-8 text-bone-muted">{weekBlueprint.cosmicContext}</p>
+          <h2 className="relative font-serif text-3xl leading-snug text-bone md:text-4xl">{weekBlueprint.theme}</h2>
+          <p className="relative max-w-3xl text-base leading-8 text-bone-muted">{weekBlueprint.cosmicContext}</p>
 
-          <ul className="space-y-2.5">
+          <ul className="relative space-y-2.5">
             {weekBlueprint.intentions.map((intention, i) => (
               <li key={i} className="flex gap-3 text-base text-bone">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-leather-300/70" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-leather-300 shadow-[0_0_8px_hsl(var(--leather-300))]" />
                 <span className="leading-7">{intention}</span>
               </li>
             ))}
           </ul>
 
           {weekBlueprint.goalCategoryFocus.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="relative flex flex-wrap gap-2">
               {weekBlueprint.goalCategoryFocus.map((area) => (
                 <span
                   key={area}
@@ -285,7 +288,7 @@ export function WeekView({
           )}
 
           {areaGoals.length > 0 && (
-            <div className="border-t border-border/60 pt-4">
+            <div className="relative border-t border-border/60 pt-4">
               <p className="mb-2 text-[0.8125rem] font-medium text-bone-muted/60">
                 From your goals
               </p>
@@ -335,8 +338,8 @@ export function WeekView({
               <div
                 key={date}
                 className={cn(
-                  'flex min-h-[320px] flex-col gap-2 bg-stone-900/90 px-2 py-4',
-                  isToday && 'bg-leather-500/15'
+                  'wv-day flex min-h-[320px] flex-col gap-2 bg-stone-900/90 px-2 py-4',
+                  isToday && 'wv-today'
                 )}
               >
                 <Link
@@ -347,7 +350,7 @@ export function WeekView({
                   <div className="text-xs font-medium text-bone-muted/65">
                     {SHORT_DAY_NAMES[i]}
                   </div>
-                  <div className={cn('text-2xl font-semibold leading-tight', isToday ? 'text-leather-200' : 'text-bone')}>
+                  <div className={cn('font-serif text-[1.75rem] leading-tight', isToday ? 'text-leather-100' : 'text-bone')}>
                     {dayNum}
                   </div>
                   {showMonth && <div className="text-[11px] text-bone-muted/60">{date.slice(5, 7)}/{date.slice(8)}</div>}

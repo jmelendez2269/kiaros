@@ -21,7 +21,7 @@ interface Props {
 type CheckoutResponse = { success: true; data: { url: string } } | { success: false; error: string };
 
 const inputClass =
-  "w-full rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone outline-none ring-0 placeholder:text-bone-muted/45 focus:border-leather-300/60";
+  "w-full rounded-2xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone outline-none ring-0 placeholder:text-bone-muted/45 focus:border-leather-300/60 transition-shadow focus:shadow-[0_0_0_3px_hsl(var(--leather-400)/0.15)]";
 
 export function GiftCheckoutForm({ tiers, defaultTier = "planner" }: Props) {
   const [tierKey, setTierKey] = useState<CommerceTierKey>(defaultTier);
@@ -76,7 +76,7 @@ export function GiftCheckoutForm({ tiers, defaultTier = "planner" }: Props) {
                 className={[
                   "flex cursor-pointer flex-col gap-1 rounded-[1.1rem] border px-5 py-4 transition-colors",
                   selected
-                    ? "border-leather-300/70 bg-leather-300/12"
+                    ? "vp-on border-leather-300/70 bg-leather-300/12"
                     : "border-border/80 bg-stone-950/40 hover:border-leather-300/40",
                 ].join(" ")}
               >
@@ -89,8 +89,8 @@ export function GiftCheckoutForm({ tiers, defaultTier = "planner" }: Props) {
                   className="sr-only"
                 />
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="font-semibold text-bone">{tier.name}</span>
-                  <span className="text-lg font-semibold text-bone">{tier.price}</span>
+                  <span className="font-serif text-[1.15rem] text-bone">{tier.name}</span>
+                  <span className="font-serif text-[1.3rem] text-bone">{tier.price}</span>
                 </span>
                 <span className="text-sm leading-6 text-bone-muted">{tier.summary}</span>
               </label>
@@ -138,7 +138,7 @@ export function GiftCheckoutForm({ tiers, defaultTier = "planner" }: Props) {
 
       <div className="grid gap-3">
         <button
-          className="inline-flex w-fit items-center rounded-full bg-leather-300 px-6 py-3 text-sm font-semibold text-stone-950 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex w-fit items-center rounded-full bg-leather-300 px-6 py-3 text-sm font-semibold text-stone-950 shadow-[0_10px_30px_-12px_hsl(var(--leather-400))] transition-shadow hover:shadow-[0_14px_40px_-12px_hsl(var(--leather-300))] disabled:cursor-not-allowed disabled:opacity-60"
           disabled={isPending}
           type="submit"
         >

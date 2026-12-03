@@ -48,11 +48,11 @@ export function JournalMemoryModePrompt({ hasOracleAccess, hasPastEntries = true
 
   return (
     <div
-      className="rounded-[1.15rem] border border-moss-400/25 bg-stone-950/80 p-5 shadow-glow"
+      className="pi-panel relative overflow-hidden rounded-[1.15rem] border border-moss-400/30 bg-stone-950/80 p-6 shadow-glow" style={{ backgroundImage: 'radial-gradient(80% 90% at 0% 0%, hsl(var(--moss-400) / 0.12), transparent 65%)' }}
       role="dialog"
       aria-labelledby="journal-memory-prompt-heading"
     >
-      <h2 id="journal-memory-prompt-heading" className="text-lg font-semibold text-bone">
+      <h2 id="journal-memory-prompt-heading" className="font-serif text-[1.35rem] leading-snug text-bone">
         {copy.heading}
       </h2>
       <p className="mt-2 text-sm leading-6 text-bone-muted">{copy.body(hasOracleAccess)}</p>
@@ -89,7 +89,7 @@ export function JournalMemoryModePrompt({ hasOracleAccess, hasPastEntries = true
               'use_entries',
             )
           }
-          className="min-h-11 rounded-xl border border-moss-400/50 bg-moss-500/25 px-4 py-2.5 text-sm font-medium text-bone disabled:opacity-50"
+          className="min-h-11 rounded-full border border-moss-400/50 bg-moss-500/25 px-5 py-2.5 text-sm font-semibold text-bone transition-colors hover:bg-moss-500/35 disabled:opacity-50"
         >
           {isSaving ? journalMemoryCopy.ui.settingsSaving : copy.done}
         </button>
