@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
 import type { Json, Tables } from '@/types/database'
 import { MiniConstellation, PatternConstellations, PatternYearStrips, StripLegend, YearStrip, type SkyPattern } from './PatternSky'
 import { patternGlyph, patternTitle, TYPE_COLOR } from '@/lib/insights/pattern-sky'
 import { K } from '@/components/almanac'
 import { AskStelloquyButton } from './AskStelloquyButton'
+import { PatternFocus } from './PatternFocus'
 import { PatternBackdrop } from './PatternBackdrop'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { monthLabel, monthReviewHref } from '@/lib/insights/star-chart'
@@ -388,6 +390,9 @@ export function PatternInsights({
 
   return (
     <div className="space-y-8">
+      <Suspense fallback={null}>
+        <PatternFocus />
+      </Suspense>
       <div className="space-y-2">
         <PatternConstellations patterns={skyPatterns} />
         <p className="text-xs leading-5 text-bone-muted/80">

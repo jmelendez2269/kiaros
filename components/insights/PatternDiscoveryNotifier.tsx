@@ -11,14 +11,19 @@ import {
   PATTERN_DISCOVERY_CHECK_EVENT,
   type PatternDiscovery,
 } from '@/lib/journal/pattern-discoveries'
-import { iaJournalFlagEnabled, patternsPageHref } from '@/lib/journal/ia-journal-routes'
+import {
+  iaJournalFlagEnabled,
+  patternDetailHref,
+  patternsPageHref,
+} from '@/lib/journal/ia-journal-routes'
 
 type DiscoveryResponse =
   | { success: true; data: { patterns: PatternDiscovery[] } }
   | { success: false; error: string }
 
 const POLL_INTERVAL_MS = 60_000
-const DISPLAY_DURATION_MS = 12_000
+/** Past this many, the notice names the first few and links to the rest. */
+const MAX_LISTED = 4
 const STORAGE_PREFIX = 'kairos:seen-pattern-discoveries:v1'
 
 function readSeenPatternIds(storageKey: string): Set<string> | null {
@@ -52,22 +57,13 @@ export function PatternDiscoveryNotifier({
 }) {
   const storageKey = `${STORAGE_PREFIX}:${scope}`
   const seenIdsRef = useRef(new Set<string>())
-  const [queue, setQueue] = useState<PatternDiscovery[]>([])
-  const current = queue[0] ?? null
+  // Everything new since the member last looked shows together in one notice,
+  // which stays until they open a pattern or close it: no timed cycling.
+  const [discovered, setDiscovered] = useState<PatternDiscovery[]>([])
 
-  const showNext = useCallback(() => {
-    setQueue((existing) => existing.slice(1))
+  const dismiss = useCallback(() => {
+    setDiscovered([])
   }, [])
-
-  const dismissAll = useCallback(() => {
-    setQueue([])
-  }, [])
-
-  useEffect(() => {
-    if (!current) return
-    const timer = window.setTimeout(showNext, DISPLAY_DURATION_MS)
-    return () => window.clearTimeout(timer)
-  }, [current, showNext])
 
   useEffect(() => {
     let cancelled = false
@@ -107,11 +103,11 @@ export function PatternDiscoveryNotifier({
         storeSeenPatternIds(storageKey, seenIdsRef.current)
 
         if (unseen.length > 0) {
-          setQueue((existing) => {
+          setDiscovered((existing) => {
             const queuedIds = new Set(existing.map((pattern) => pattern.id))
             return [
-              ...existing,
               ...unseen.filter((pattern) => !queuedIds.has(pattern.id)),
+              ...existing,
             ]
           })
         }
@@ -160,36 +156,38 @@ export function PatternDiscoveryNotifier({
     }
   }, [initialPatternIds, storageKey])
 
-  if (!current) return null
+  if (discovered.length === 0) return null
 
   return (
     <PatternDiscoveryToast
-      pattern={current}
-      onOpen={showNext}
-      onDismissAll={dismissAll}
+      patterns={discovered}
+      onDismiss={dismiss}
       placement={placement}
     />
   )
 }
 
 function PatternDiscoveryToast({
-  pattern,
-  onOpen,
-  onDismissAll,
+  patterns,
+  onDismiss,
   placement,
 }: {
-  pattern: PatternDiscovery
-  onOpen: () => void
-  onDismissAll: () => void
+  patterns: PatternDiscovery[]
+  onDismiss: () => void
   placement: 'floating' | 'notice'
 }) {
-  const patternLabel = formatPatternLabel(pattern.pattern_type, pattern.pattern_key)
-  const patternSummary = pattern.ai_summary ?? pattern.summary
+  const iaJournal = iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
+  const [lead] = patterns
+  const single = patterns.length === 1
+  const leadSummary = lead.ai_summary ?? lead.summary
 
   const positionClasses =
     placement === 'notice'
       ? 'relative w-full animate-in fade-in duration-300 motion-reduce:animate-none'
       : 'fixed inset-x-4 bottom-20 z-40 mx-auto max-w-md animate-in fade-in slide-in-from-bottom-3 duration-300 motion-reduce:animate-none sm:inset-x-auto sm:right-5 sm:w-[390px]'
+
+  const buttonClasses =
+    'mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-leather-300/45 bg-leather-500/20 px-4 text-sm font-medium text-bone transition-colors hover:bg-leather-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-300/70'
 
   return (
     <aside
@@ -200,7 +198,7 @@ function PatternDiscoveryToast({
     >
       {/* A pattern belongs to Insights: its colour, wherever the toast appears. */}
       <div style={featureAccentVars('insights') as CSSProperties} className="relative overflow-hidden rounded-[1.4rem] border border-leather-300/40 bg-stone-900/95 px-5 py-5 shadow-[0_22px_70px_rgba(0,0,0,0.5),0_0_35px_hsl(var(--leather-400)/0.14)] backdrop-blur-xl">
-        <Stars seed={pattern.sample_size * 7 + 1} count={12} />
+        <Stars seed={lead.sample_size * 7 + 1} count={12} />
         <div
           aria-hidden="true"
           className="absolute -right-12 -top-16 h-36 w-36 rounded-full bg-leather-400/15 blur-3xl"
@@ -212,30 +210,57 @@ function PatternDiscoveryToast({
           </div>
 
           <div className="min-w-0 flex-1 pr-7">
-            <p className="shell-kicker">A new pattern has surfaced</p>
-            <h2 className="mt-1.5 font-display text-xl leading-tight text-bone">
-              {patternLabel}
-            </h2>
-            <p className="mt-2 line-clamp-3 text-sm leading-6 text-bone-muted">
-              {patternSummary}
-            </p>
-            <p className="mt-2 text-xs text-leather-200/80">
-              {pattern.sample_size} entries are beginning to echo one another.
-            </p>
-            <Link
-              href={patternsPageHref(iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL))}
-              onClick={onOpen}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-leather-300/45 bg-leather-500/20 px-4 text-sm font-medium text-bone transition-colors hover:bg-leather-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-300/70"
-            >
-              See the pattern
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            {single ? (
+              <>
+                <p className="shell-kicker">A new pattern has surfaced</p>
+                <h2 className="mt-1.5 font-display text-xl leading-tight text-bone">
+                  {formatPatternLabel(lead.pattern_type, lead.pattern_key)}
+                </h2>
+                <p className="mt-2 line-clamp-3 text-sm leading-6 text-bone-muted">
+                  {leadSummary}
+                </p>
+                <p className="mt-2 text-xs text-leather-200/80">
+                  {lead.sample_size} entries are beginning to echo one another.
+                </p>
+                <Link href={patternDetailHref(iaJournal, lead.id)} onClick={onDismiss} className={buttonClasses}>
+                  See the pattern
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="shell-kicker">{patterns.length} new patterns have surfaced</p>
+                <ul className="mt-2 space-y-0.5">
+                  {patterns.slice(0, MAX_LISTED).map((pattern) => (
+                    <li key={pattern.id}>
+                      <Link
+                        href={patternDetailHref(iaJournal, pattern.id)}
+                        onClick={onDismiss}
+                        className="group -mx-2 flex min-h-11 items-center justify-between gap-3 rounded-xl px-2 transition-colors hover:bg-leather-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-300/70"
+                      >
+                        <span className="min-w-0 truncate font-display text-lg leading-tight text-bone">
+                          {formatPatternLabel(pattern.pattern_type, pattern.pattern_key)}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1.5 text-xs text-leather-200/80">
+                          {pattern.sample_size} entries
+                          <ArrowRight className="h-3.5 w-3.5 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link href={patternsPageHref(iaJournal)} onClick={onDismiss} className={buttonClasses}>
+                  {patterns.length > MAX_LISTED ? `See all ${patterns.length}` : 'See them in Patterns'}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
 
           <button
             type="button"
-            onClick={onDismissAll}
-            aria-label="Dismiss all pattern notifications"
+            onClick={onDismiss}
+            aria-label={single ? 'Dismiss pattern notification' : 'Dismiss pattern notifications'}
             className="absolute -right-2 -top-2 flex h-11 w-11 items-center justify-center rounded-full text-bone-muted transition-colors hover:bg-stone-800 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-300/70"
           >
             <X className="h-4 w-4" aria-hidden="true" />

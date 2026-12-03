@@ -647,7 +647,7 @@ function SidebarBody({
 
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 18, height: '100%' }}>
         <div style={{ padding: '0 4px' }}>
-          <Link href="/insights" onClick={onNavigate} style={{ textDecoration: 'none' }}>
+          <Link href="/today" onClick={onNavigate} style={{ textDecoration: 'none' }}>
             <ChromeMark collapsed={collapsed} />
           </Link>
         </div>
@@ -993,7 +993,7 @@ export function AlmanacSidebar({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/insights" style={{ textDecoration: 'none' }}>
+          <Link href="/today" style={{ textDecoration: 'none' }}>
             <ChromeMark />
           </Link>
           <button
