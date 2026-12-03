@@ -1,25 +1,38 @@
 import 'server-only'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { isReadingSource, tarotCardSchema, type ReadingSource, type TarotCard } from '@/lib/journal/reading-import'
+import { cleanConversation } from '@/lib/journal/conversation-cleanup'
+import type { JournalConsentState } from '@/lib/journal/consent'
+import {
+  conversationTurnSchema,
+  isReadingSource,
+  tarotCardSchema,
+  type ConversationTurn,
+  type ReadingSource,
+  type TarotCard,
+} from '@/lib/journal/reading-import'
 import { JOURNAL_PHOTO_BUCKET } from '@/lib/journal/reading-photo'
 import type { Database } from '@/types/database'
 
 export type ImportedReading = {
+  id: string
+  title: string | null
+  entryDate: string
   source: ReadingSource
-  outsideReading: string | null
-  transcript: string | null
+  turns: ConversationTurn[]
   cards: TarotCard[]
+  kairosRead: string | null
   photoUrls: string[]
+  consent: JournalConsentState
 }
 
 const PHOTO_URL_SECONDS = 60 * 60
 
 /**
- * What came in with a reading: the cards, what the other source said, the
- * conversation and signed links to the photos. Null for an entry the member
+ * A brought-in reading, ready to show: the conversation's turns, the cards,
+ * Kairos's read and signed links to the photos. Null for an entry the member
  * wrote here. Only call when isReadingImportEnabled() (the columns come from
- * migration 0064).
+ * migrations 0064 and 0065).
  */
 export async function loadImportedReading(
   supabase: SupabaseClient<Database>,
@@ -27,7 +40,9 @@ export async function loadImportedReading(
 ): Promise<ImportedReading | null> {
   const { data: entry, error } = await supabase
     .from('journal_entries')
-    .select('id, entry_source, imported_from, imported_reading, imported_transcript, tarot_cards')
+    .select(
+      'id, title, entry_date, entry_source, imported_from, imported_conversation, imported_transcript, tarot_cards, kairos_read, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance',
+    )
     .eq('id', entryId)
     .maybeSingle()
 
@@ -37,7 +52,12 @@ export async function loadImportedReading(
   }
   if (!entry || entry.entry_source !== 'reading_import') return null
 
-  const cardsParse = tarotCardSchema.array().safeParse(entry.tarot_cards ?? [])
+  const storedTurns = conversationTurnSchema.array().safeParse(entry.imported_conversation ?? [])
+  const turns =
+    storedTurns.success && storedTurns.data.length > 0
+      ? storedTurns.data
+      : cleanConversation(entry.imported_transcript ?? '').turns
+  const cards = tarotCardSchema.array().safeParse(entry.tarot_cards ?? [])
 
   const { data: attachments } = await supabase
     .from('journal_entry_attachments')
@@ -56,10 +76,19 @@ export async function loadImportedReading(
   }
 
   return {
+    id: entry.id,
+    title: entry.title,
+    entryDate: entry.entry_date,
     source: isReadingSource(entry.imported_from) ? entry.imported_from : 'other',
-    outsideReading: entry.imported_reading,
-    transcript: entry.imported_transcript,
-    cards: cardsParse.success ? cardsParse.data : [],
+    turns,
+    cards: cards.success ? cards.data : [],
+    kairosRead: entry.kairos_read,
     photoUrls,
+    consent: {
+      include_in_insights: entry.include_in_insights,
+      include_in_stelloquy: entry.include_in_stelloquy,
+      memory_pinned: entry.memory_pinned,
+      memory_importance: entry.memory_importance,
+    },
   }
 }

@@ -4,20 +4,20 @@ import { z } from 'zod'
  * "Bring in a reading": shared shapes and limits for the browser and the
  * server. No server-only imports here.
  *
- * Voice rule: the entry body is the member's own words only. What the other
- * source (ChatGPT, another AI, a reader) said is kept in `outsideReading`, and
- * the full conversation in the transcript, so nothing downstream reads another
- * voice as the member's.
+ * The conversation is kept as it happened. It is cleaned of the other app's
+ * interface text and split into turns, never reworded. Kairos adds its own
+ * read alongside, in its own voice.
  */
 
 export const READING_TRANSCRIPT_MAX = 60_000
-export const READING_OUTSIDE_MAX = 4_000
+export const READING_TITLE_MAX = 160
 export const READING_BODY_MAX = 12_000
+export const KAIROS_READ_MAX = 6_000
 export const READING_PHOTO_MAX_BYTES = 4_000_000
 export const READING_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const READING_CARDS_MAX = 15
-/** Drafts a member can ask for each month. Saving is never limited. */
-export const READING_DRAFTS_PER_MONTH = 60
+/** Kairos reads a member can ask for each month. Saving is never limited. */
+export const KAIROS_READS_PER_MONTH = 60
 
 export type ReadingPhotoType = (typeof READING_PHOTO_TYPES)[number]
 
@@ -55,18 +55,23 @@ export const READING_SOURCE_LABEL: Record<ReadingSource, string> = {
   other: 'Somewhere else',
 }
 
-/** Heading for what the other source said, e.g. "What ChatGPT said". */
-export function outsideReadingHeading(source: ReadingSource | string | null | undefined): string {
+/** Who the other side of the conversation was, as a speaker name. */
+export function otherSpeakerName(source: ReadingSource): string {
   switch (source) {
     case 'chatgpt':
-      return 'What ChatGPT said'
+      return 'ChatGPT'
     case 'other_ai':
-      return 'What the other AI said'
+      return 'The AI'
     case 'reader':
-      return 'What your reader said'
+      return 'Your reader'
     default:
-      return 'What was said'
+      return 'Them'
   }
+}
+
+/** For sentences: "from ChatGPT", "with a reader". */
+export function sourcePhrase(source: ReadingSource): string {
+  return { chatgpt: 'ChatGPT', other_ai: 'another AI', reader: 'a reader', other: 'elsewhere' }[source]
 }
 
 export function isReadingSource(value: unknown): value is ReadingSource {
@@ -81,61 +86,75 @@ export const tarotCardSchema = z.object({
 
 export type TarotCard = z.infer<typeof tarotCardSchema>
 
-export const readingDraftSchema = z.object({
-  title: z.string().trim().max(120),
-  question: z.string().trim().max(600),
-  cards: z.array(tarotCardSchema).max(READING_CARDS_MAX),
-  myWords: z.string().trim().max(4000),
-  takeaways: z.string().trim().max(2000),
-  outsideReading: z.string().trim().max(READING_OUTSIDE_MAX),
-  /** Set when the input wasn't really a reading or the photo couldn't be read. */
-  note: z.string().trim().max(400).optional(),
-})
-
-export type ReadingDraft = z.infer<typeof readingDraftSchema>
-
 export function formatCard(card: TarotCard): string {
   const name = card.reversed ? `${card.name} (reversed)` : card.name
   return card.position ? `${card.position}: ${name}` : name
 }
 
-/** One card per line, "Position: Name (reversed)". The inverse of parseCardLines. */
-export function cardsToLines(cards: TarotCard[]): string {
-  return cards.map(formatCard).join('\n')
-}
+export const conversationTurnSchema = z.object({
+  role: z.enum(['member', 'other', 'unknown']),
+  text: z.string(),
+})
 
-/** Reads the editable card list back. "Past: The Tower (reversed)" → position, name, reversed. */
-export function parseCardLines(text: string): TarotCard[] {
-  return text
-    .split('\n')
-    .map((line) => line.trim().replace(/^[-*•]\s*/, ''))
-    .filter(Boolean)
-    .slice(0, READING_CARDS_MAX)
-    .map((line) => {
-      let rest = line
-      let position: string | null = null
-      const colon = rest.indexOf(':')
-      if (colon > 0 && colon < 40) {
-        position = rest.slice(0, colon).trim() || null
-        rest = rest.slice(colon + 1).trim()
-      }
-      const reversedMatch = /\s*\((reversed|rx)\)\s*$/i.exec(rest)
-      const reversed = Boolean(reversedMatch)
-      if (reversedMatch) rest = rest.slice(0, reversedMatch.index).trim()
-      return { name: (rest || line).slice(0, 80), reversed, position: position?.slice(0, 80) ?? null }
-    })
-}
+export type ConversationTurn = z.infer<typeof conversationTurnSchema>
 
 /**
- * The entry body: the member's question, the cards, their own words and what
- * they're taking from it. Plain text, so it reads well in the journal and the
- * cards are findable by Stelloquy's recall search.
+ * The entry body: what this was, and the member's own messages from the
+ * conversation (words they really wrote). It is what reflections, patterns and
+ * Stelloquy's recall read. The other side's words stay in the conversation.
  */
-export function composeReadingBody(draft: Pick<ReadingDraft, 'question' | 'cards' | 'myWords' | 'takeaways'>): string {
+export function composeReadingBody(params: {
+  title: string
+  source: ReadingSource
+  turns: ConversationTurn[]
+  cards?: TarotCard[]
+}): string {
   const parts: string[] = []
-  if (draft.question.trim()) parts.push(`My question: ${draft.question.trim()}`)
-  if (draft.cards.length > 0) parts.push(`Cards: ${draft.cards.map(formatCard).join(' · ')}`)
-  if (draft.myWords.trim()) parts.push(draft.myWords.trim())
-  if (draft.takeaways.trim()) parts.push(`What I'm taking from it: ${draft.takeaways.trim()}`)
+  parts.push(params.title.trim() || (params.source === 'other' ? 'A reading brought in' : `A reading brought in from ${sourcePhrase(params.source)}`))
+  if (params.cards && params.cards.length > 0) parts.push(`Cards: ${params.cards.map(formatCard).join(' · ')}`)
+  const mine = params.turns.filter((turn) => turn.role === 'member').map((turn) => turn.text.trim()).filter(Boolean)
+  if (mine.length > 0) parts.push(mine.join('\n\n'))
   return parts.join('\n\n').slice(0, READING_BODY_MAX)
+}
+
+/** How much of the conversation goes into the Stelloquy message. Start and end matter most. */
+const OPENER_CONVERSATION_BUDGET = 6_000
+
+/**
+ * The first message when a member takes a reading to Stelloquy. It carries the
+ * cards, Kairos's read and the conversation, so Stelloquy picks up where the
+ * other conversation left off. The member sees exactly what is sent.
+ */
+export function buildStelloquyOpener(params: {
+  title: string | null
+  dateLabel: string
+  source: ReadingSource
+  cards: TarotCard[]
+  kairosRead: string | null
+  turns: ConversationTurn[]
+}): string {
+  const other = otherSpeakerName(params.source)
+  const from = sourcePhrase(params.source)
+  const parts: string[] = []
+  const what = params.title?.trim() ? `"${params.title.trim()}"` : 'a reading'
+  parts.push(
+    params.source === 'other'
+      ? `I'd like to talk about ${what} from ${params.dateLabel}.`
+      : `I'd like to talk about ${what} from ${params.dateLabel}. I had it with ${from}.`,
+  )
+  if (params.cards.length > 0) parts.push(`The cards: ${params.cards.map(formatCard).join(' · ')}`)
+  if (params.kairosRead?.trim()) parts.push(`Your read of it:\n${params.kairosRead.trim()}`)
+  if (params.turns.length > 0) {
+    const label = (role: ConversationTurn['role']) => (role === 'member' ? 'Me' : role === 'other' ? other : '')
+    let text = params.turns
+      .map((turn) => (label(turn.role) ? `${label(turn.role)}: ${turn.text.trim()}` : turn.text.trim()))
+      .join('\n\n')
+    if (text.length > OPENER_CONVERSATION_BUDGET) {
+      const half = Math.floor(OPENER_CONVERSATION_BUDGET / 2)
+      text = `${text.slice(0, half).trimEnd()}\n\n[…]\n\n${text.slice(-half).trimStart()}`
+    }
+    parts.push(`The conversation:\n${text}`)
+  }
+  parts.push('Where would you take this from here?')
+  return parts.join('\n\n')
 }

@@ -1,17 +1,18 @@
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import { segmentUnlabelledConversation, SEGMENTER_MODEL } from '@/lib/ai/conversation-segmenter'
+import { getUserProfileId, recordUsage } from '@/lib/ai/usage'
 import { requireActivePlannerAccess } from '@/lib/commerce/access'
 import { isReadingImportEnabled } from '@/lib/feature-flags'
+import { cleanConversation } from '@/lib/journal/conversation-cleanup'
 import { journalConsentInputSchema } from '@/lib/journal/consent'
 import { createJournalEntry } from '@/lib/journal/entry-service'
 import {
-  READING_BODY_MAX,
-  READING_CARDS_MAX,
-  READING_OUTSIDE_MAX,
+  composeReadingBody,
   READING_SOURCES,
+  READING_TITLE_MAX,
   READING_TRANSCRIPT_MAX,
-  tarotCardSchema,
 } from '@/lib/journal/reading-import'
 import { JOURNAL_PHOTO_BUCKET, photoExtension, readPhotoField, type ReadingPhoto } from '@/lib/journal/reading-photo'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -19,21 +20,26 @@ import { createServerSupabase } from '@/lib/supabase/server'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
+/** Pastes this long with no speaker labels are worth asking where the turns are. */
+const SEGMENT_MIN_CHARS = 300
+
 const saveReadingSchema = z.object({
-  title: z.string().trim().max(160).optional().nullable(),
-  body: z.string().trim().min(1, 'The entry needs a few words of your own before it can be saved.').max(READING_BODY_MAX),
-  entry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose the day the reading happened.'),
+  title: z.string().trim().max(READING_TITLE_MAX).optional().nullable(),
+  entry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose the day it happened.'),
   source: z.enum(READING_SOURCES),
-  outside_reading: z.string().trim().max(READING_OUTSIDE_MAX).optional().nullable(),
-  transcript: z.string().trim().max(READING_TRANSCRIPT_MAX).optional().nullable(),
-  cards: z.array(tarotCardSchema).max(READING_CARDS_MAX).default([]),
+  transcript: z
+    .string()
+    .max(READING_TRANSCRIPT_MAX, `That conversation is longer than ${READING_TRANSCRIPT_MAX.toLocaleString('en-US')} characters. Please paste the part that matters most.`)
+    .optional()
+    .nullable(),
   ...journalConsentInputSchema.shape,
 })
 
 /**
- * Saves a reading the member has reviewed. Multipart: `payload` (JSON, the
- * fields above) and an optional `photo`. The entry is stamped with the sky of
- * the day the reading happened, like any journal entry.
+ * Brings a reading in, in one step. Multipart: `payload` (JSON, the fields
+ * above) and an optional `photo`. The conversation is cleaned and split into
+ * turns but never reworded. Kairos's read is made afterwards, from the entry
+ * page (POST /api/journal/[id]/reading).
  */
 export async function POST(req: Request) {
   if (!isReadingImportEnabled()) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -58,9 +64,35 @@ export async function POST(req: Request) {
   const photo = await readPhotoField(form.get('photo'))
   if (!photo.success) return NextResponse.json({ error: photo.error }, { status: 400 })
 
+  const transcript = payload.transcript?.trim() ?? ''
+  if (!transcript && !photo.data) {
+    return NextResponse.json({ error: 'Paste the conversation, add a photo of the spread, or both.' }, { status: 400 })
+  }
+
+  const cleaned = cleanConversation(transcript)
+  let turns = cleaned.turns
+  if (cleaned.mode === 'none' && transcript.length >= SEGMENT_MIN_CHARS) {
+    const segmented = await segmentUnlabelledConversation({ raw: transcript, source: payload.source })
+    if (segmented) {
+      turns = segmented.turns
+      const profileId = await getUserProfileId(userId)
+      if (profileId) {
+        await recordUsage({
+          userId: profileId,
+          feature: 'reading_import',
+          model: SEGMENTER_MODEL,
+          messages: 0,
+          inputTokens: segmented.usage.inputTokens,
+          outputTokens: segmented.usage.outputTokens,
+        })
+      }
+    }
+  }
+
+  const title = payload.title?.trim() || null
   const result = await createJournalEntry({
-    title: payload.title,
-    body: payload.body,
+    title,
+    body: composeReadingBody({ title: title ?? '', source: payload.source, turns }),
     entryDate: payload.entry_date,
     consent: {
       include_in_insights: payload.include_in_insights,
@@ -69,12 +101,7 @@ export async function POST(req: Request) {
       memory_importance: payload.memory_importance,
     },
     source: 'reading_import',
-    imported: {
-      from: payload.source,
-      outsideReading: payload.outside_reading ?? null,
-      transcript: payload.transcript ?? null,
-      cards: payload.cards,
-    },
+    imported: { from: payload.source, transcript: transcript || null, turns },
   })
 
   if (!result.success) {
@@ -83,20 +110,14 @@ export async function POST(req: Request) {
   }
 
   // The entry is saved. A photo that fails to store is reported, not fatal.
-  let photoSaved = false
-  if (photo.data) {
-    photoSaved = await storeEntryPhoto({
-      clerkUserId: userId,
-      entryId: result.data.id,
-      photo: photo.data,
-    })
-  }
+  const photoSaved = photo.data
+    ? await storeEntryPhoto({ clerkUserId: userId, entryId: result.data.id, photo: photo.data })
+    : false
 
   return NextResponse.json(
     {
-      entry: result.data,
-      photoSaved,
-      photoError: photo.data && !photoSaved ? 'The entry is saved, but the photo could not be stored. You can try bringing it in again later.' : null,
+      entry: { id: result.data.id },
+      photoError: photo.data && !photoSaved ? 'The reading is saved, but the photo could not be stored.' : null,
     },
     { status: 201 },
   )

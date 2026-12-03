@@ -71,8 +71,6 @@ interface JournalComposerProps {
   recentDay?: { date: string; label: string } | null
   /** Offer "Bring in a reading" beside a new entry. */
   readingImportEnabled?: boolean
-  /** Server-rendered: what came in with a reading (photo, cards, the other voice), when this entry was brought in. */
-  importedSlot?: React.ReactNode
 }
 
 const PRIVATE_CONSENT: JournalConsentState = {
@@ -117,7 +115,6 @@ export function JournalComposer({
   recentEntries = [],
   recentDay = null,
   readingImportEnabled = false,
-  importedSlot = null,
 }: JournalComposerProps) {
   const iaJournal = iaJournalShell || iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
   const isEditing = Boolean(initialEntry)
@@ -398,8 +395,6 @@ export function JournalComposer({
         ) : skyStampSlot ? (
           <p className="mt-5 text-xs text-bone-muted">The sky for this date is stamped when you save.</p>
         ) : null}
-
-        {isEditing ? importedSlot : null}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="grid gap-4 md:grid-cols-[1fr_180px]">

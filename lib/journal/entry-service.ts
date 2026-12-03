@@ -25,18 +25,17 @@ import {
 import { collectRpcErrors, resolveEntrySkyDay } from '@/lib/journal/entry-sky'
 import { computeNatalChart, computeYearEphemeris } from '@/lib/ephemeris'
 import { createServerSupabase } from '@/lib/supabase/server'
-import type { ReadingSource, TarotCard } from '@/lib/journal/reading-import'
+import type { ConversationTurn, ReadingSource } from '@/lib/journal/reading-import'
 import type { HouseSystem, NatalChart, YearEphemeris } from '@/types/blueprint'
 import type { Database, Json, Tables, TablesInsert } from '@/types/database'
 
 export type JournalEntrySource = 'journal_api' | 'today_quick_entry' | 'reading_import'
 
-/** A reading brought in from elsewhere. Kept out of the body so no other voice reads as the member's. */
+/** A reading brought in from elsewhere: the original paste and its cleaned turns, never reworded. */
 export type ImportedReadingInput = {
   from: ReadingSource
-  outsideReading: string | null
   transcript: string | null
-  cards: TarotCard[]
+  turns: ConversationTurn[]
 }
 
 export type CreateJournalEntryInput = {
@@ -224,15 +223,10 @@ export async function createJournalEntry(
       ? {
           entry_source: 'reading_import',
           imported_from: input.imported.from,
-          imported_reading: input.imported.outsideReading?.trim() || null,
           imported_transcript: input.imported.transcript?.trim() || null,
-          tarot_cards:
-            input.imported.cards.length > 0
-              ? input.imported.cards.map((card) => ({
-                  name: card.name,
-                  reversed: card.reversed,
-                  position: card.position ?? null,
-                }))
+          imported_conversation:
+            input.imported.turns.length > 0
+              ? input.imported.turns.map((turn) => ({ role: turn.role, text: turn.text }))
               : null,
         }
       : {}),

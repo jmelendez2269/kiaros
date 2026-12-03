@@ -1216,12 +1216,15 @@ export type Database = {
           entry_source: string
           goal_tags: string[] | null
           id: string
+          imported_conversation: Json | null
           imported_from: string | null
           imported_reading: string | null
           imported_transcript: string | null
           include_in_insights: boolean
           include_in_stelloquy: boolean
           is_ritual: boolean | null
+          kairos_read: string | null
+          kairos_read_at: string | null
           lunar_phase: string | null
           lunar_sign: string | null
           memory_importance: number | null
@@ -1242,12 +1245,15 @@ export type Database = {
           entry_source?: string
           goal_tags?: string[] | null
           id?: string
+          imported_conversation?: Json | null
           imported_from?: string | null
           imported_reading?: string | null
           imported_transcript?: string | null
           include_in_insights?: boolean
           include_in_stelloquy?: boolean
           is_ritual?: boolean | null
+          kairos_read?: string | null
+          kairos_read_at?: string | null
           lunar_phase?: string | null
           lunar_sign?: string | null
           memory_importance?: number | null
@@ -1268,12 +1274,15 @@ export type Database = {
           entry_source?: string
           goal_tags?: string[] | null
           id?: string
+          imported_conversation?: Json | null
           imported_from?: string | null
           imported_reading?: string | null
           imported_transcript?: string | null
           include_in_insights?: boolean
           include_in_stelloquy?: boolean
           is_ritual?: boolean | null
+          kairos_read?: string | null
+          kairos_read_at?: string | null
           lunar_phase?: string | null
           lunar_sign?: string | null
           memory_importance?: number | null
