@@ -607,9 +607,6 @@ function SidebarBody({
   journalIaEnabled,
   goalsIaEnabled,
   iaOverlaysEnabled,
-  showPatternDiscovery,
-  patternScope,
-  initialPatternIds,
   crossing,
 }: {
   navItems: typeof NAV
@@ -621,9 +618,6 @@ function SidebarBody({
   journalIaEnabled: boolean
   goalsIaEnabled: boolean
   iaOverlaysEnabled: boolean
-  showPatternDiscovery: boolean
-  patternScope: string
-  initialPatternIds: string[]
   crossing: Crossing | null
 }) {
   const footerMenuAnchorRef = useRef<HTMLDivElement>(null)
@@ -684,11 +678,7 @@ function SidebarBody({
         <div style={{ height: 1, background: K.line }} />
 
         {iaOverlaysEnabled && !collapsed ? (
-          <IaOverlaysNoticeStack
-            showPatternDiscovery={showPatternDiscovery}
-            patternScope={patternScope}
-            initialPatternIds={initialPatternIds}
-          />
+          <IaOverlaysNoticeStack />
         ) : null}
 
         {crossing ? (
@@ -903,9 +893,6 @@ export function AlmanacSidebar({
   journalIaEnabled = false,
   goalsIaEnabled = false,
   iaOverlaysEnabled = false,
-  showPatternDiscovery = false,
-  patternScope = '',
-  initialPatternIds = [],
   crossing = null,
 }: {
   hasOracleAccess: boolean
@@ -913,9 +900,6 @@ export function AlmanacSidebar({
   journalIaEnabled?: boolean
   goalsIaEnabled?: boolean
   iaOverlaysEnabled?: boolean
-  showPatternDiscovery?: boolean
-  patternScope?: string
-  initialPatternIds?: string[]
   /** Set while the member is invited to cross into the new planner year. */
   crossing?: Crossing | null
 }) {
@@ -977,9 +961,6 @@ export function AlmanacSidebar({
           journalIaEnabled={journalIaEnabled}
           goalsIaEnabled={goalsIaOn}
           iaOverlaysEnabled={iaOverlaysEnabled}
-          showPatternDiscovery={showPatternDiscovery}
-          patternScope={patternScope}
-          initialPatternIds={initialPatternIds}
           crossing={crossing}
         />
       </aside>
@@ -1020,11 +1001,7 @@ export function AlmanacSidebar({
         </div>
         {iaOverlaysEnabled ? (
           <div style={{ marginTop: 10 }}>
-            <IaOverlaysNoticeStack
-              showPatternDiscovery={showPatternDiscovery}
-              patternScope={patternScope}
-              initialPatternIds={initialPatternIds}
-            />
+            <IaOverlaysNoticeStack />
           </div>
         ) : null}
       </div>
@@ -1059,9 +1036,6 @@ export function AlmanacSidebar({
               journalIaEnabled={journalIaEnabled}
               goalsIaEnabled={goalsIaOn}
               iaOverlaysEnabled={iaOverlaysEnabled}
-              showPatternDiscovery={showPatternDiscovery}
-              patternScope={patternScope}
-              initialPatternIds={initialPatternIds}
               crossing={crossing}
             />
           </div>

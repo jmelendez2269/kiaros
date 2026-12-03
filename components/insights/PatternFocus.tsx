@@ -3,19 +3,23 @@
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+import { markPatternsOpened } from '@/lib/insights/opened-patterns'
 
 const ACCENT = FEATURE_ACCENT.insights
 
 /**
- * Opens the pattern named in `?pattern=<id>` (a new-pattern notice links here),
- * scrolls to it and lets it glow for a moment so the eye lands on it. Works on
- * first load and when the link is followed while already on this page.
+ * Opens the pattern named in `?pattern=<id>` (or `#pattern-<id>`), scrolls to
+ * it and lets it glow for a moment so the eye lands on it, and counts it as
+ * opened. Works on first load and when a link is followed on this page.
  */
-export function PatternFocus() {
-  const patternId = useSearchParams().get('pattern')
+export function PatternFocus({ scope }: { scope: string }) {
+  const queryId = useSearchParams().get('pattern')
 
   useEffect(() => {
+    const hashId = window.location.hash.startsWith('#pattern-') ? window.location.hash.slice('#pattern-'.length) : null
+    const patternId = queryId ?? hashId
     if (!patternId) return
+    markPatternsOpened(scope, [patternId])
     // Wait a frame so the cards have painted before scrolling.
     const frame = window.requestAnimationFrame(() => {
       const element = document.getElementById(`pattern-${patternId}`)
@@ -35,7 +39,7 @@ export function PatternFocus() {
       )
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [patternId])
+  }, [queryId, scope])
 
   return null
 }

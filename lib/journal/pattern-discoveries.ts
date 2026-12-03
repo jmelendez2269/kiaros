@@ -1,18 +1,17 @@
-import type { Tables } from '@/types/database'
-
 export const ESTABLISHED_PATTERN_MIN_SAMPLE = 4
-export const PATTERN_DISCOVERY_CHECK_EVENT = 'kairos:check-pattern-discoveries'
 
-export type PatternDiscovery = Pick<
-  Tables<'user_pattern_insights'>,
-  | 'id'
-  | 'pattern_type'
-  | 'pattern_key'
-  | 'sample_size'
-  | 'summary'
-  | 'ai_summary'
-  | 'updated_at'
->
+/**
+ * A pattern a just-saved entry was written under, as the composer shows it.
+ * Names and counts only, never readings, so it is safe for every member.
+ */
+export type JoinedPattern = {
+  id: string
+  label: string
+  /** Entries under this sky now, the new one included. */
+  count: number
+  /** surfaced: this entry made it a pattern. established: it joined one. forming: not a pattern yet. */
+  status: 'surfaced' | 'established' | 'forming'
+}
 
 export function formatPatternLabel(patternType: string, patternKey: string): string {
   if (patternType === 'aspect') return patternKey.split(':').join(' ')

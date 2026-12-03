@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
 import { K, Kicker } from '@/components/almanac'
 import { saveLineForToday, saveTodayCheckIn } from '@/app/(app)/today/actions'
-import { PATTERN_DISCOVERY_CHECK_EVENT } from '@/lib/journal/pattern-discoveries'
+import { JoinedPatternsNote } from '@/components/insights/JoinedPatternsNote'
+import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
 import { CHECK_IN_MOODS, ENERGY_LEVELS, checkInSummary, type CheckIn } from '@/lib/today/check-in-options'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
@@ -33,6 +34,7 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
   const [draft, setDraft] = useState('')
   const [streakNow, setStreakNow] = useState(streak)
   const [saved, setSaved] = useState(false)
+  const [joined, setJoined] = useState<JoinedPattern[]>([])
   const [lineError, setLineError] = useState<string | null>(null)
   const [linePending, startLine] = useTransition()
   const flash = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -53,13 +55,14 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
   function saveLine() {
     if (!draft.trim() || linePending) return
     setLineError(null)
+    setJoined([])
     startLine(async () => {
       const result = await saveLineForToday(draft, [])
       if (!result.ok) {
         setLineError(result.error)
         return
       }
-      window.dispatchEvent(new Event(PATTERN_DISCOVERY_CHECK_EVENT))
+      setJoined(result.joinedPatterns)
       setDraft('')
       setStreakNow((s) => s + 1)
       setSaved(true)
@@ -138,6 +141,7 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
             <Link href="/journal" style={{ ...mono, textDecoration: 'none' }}>Write a full entry →</Link>
             {saved ? <span role="status" style={{ ...mono, color: K.sage }}>Saved · Stelloquy is listening</span> : null}
           </div>
+          <JoinedPatternsNote patterns={joined} />
           {lineError ? <p role="alert" style={{ margin: 0, fontSize: 13.5, color: ACCENT.deep }}>{lineError}</p> : null}
         </div>
       </div>

@@ -20,6 +20,8 @@ import type { BackdropSky } from '@/lib/insights/backdrop'
 import { todayISO } from '@/lib/today/get-today-context'
 
 export type PatternsPageData = {
+  /** The member's profile id, or '' if it could not be read. */
+  profileId: string
   isAppAdmin: boolean
   hasOracleAccess: boolean
   consentV2Enabled: boolean
@@ -144,6 +146,7 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
   const skyDaysByPatternId = await loadPatternSkyDays(supabase, profile?.id, skyYear, patterns).catch(() => ({}))
 
   return {
+    profileId: profile?.id ?? '',
     isAppAdmin,
     hasOracleAccess,
     consentV2Enabled,

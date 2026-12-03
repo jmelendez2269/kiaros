@@ -2,6 +2,9 @@ import 'server-only'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { separateBackdrop } from './load-backdrop'
+import { patternTitle } from './pattern-sky'
+import type { NewPatternCandidate } from './opened-patterns'
+import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
 import { loadCachedPeriodReview } from '@/lib/period-review/cache'
 import { latestClosedMonth, periodLabel } from '@/lib/period-review/periods'
 import { addDays } from '@/lib/reflections/periods'
@@ -23,6 +26,8 @@ export interface InsightsHome {
   patternCount: number
   /** The member's patterns as constellations. Empty before any pattern has formed. */
   sky: HomeSkyPattern[]
+  /** Every established pattern, names and counts only, for the "new patterns" list. */
+  established: NewPatternCandidate[]
   /** null without Stelloquy access, or before any conversation is saved. */
   star: HomeStar | null
 }
@@ -72,6 +77,9 @@ export async function loadInsightsHome(profileId: string, today: string, opts: {
     strongest: strongestPattern(patterns),
     patternCount: patterns.length,
     sky: skyPatternsForHome(patterns, { withDates: opts.patternDates }),
+    established: patterns
+      .filter((p) => p.sample_size >= ESTABLISHED_PATTERN_MIN_SAMPLE)
+      .map((p) => ({ id: p.id, label: patternTitle(p.pattern_type, p.pattern_key), count: p.sample_size })),
     star: topicsRes?.data ? brightestTheme(topicsRes.data.map((t) => ({ capture_id: String(t.capture_id), kind: String(t.kind), label: String(t.label) }))) : null,
   }
 }

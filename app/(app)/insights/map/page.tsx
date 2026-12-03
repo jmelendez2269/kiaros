@@ -190,6 +190,7 @@ export default async function PatternsPage() {
                 skyYear={skyYear}
                 skyDaysByPatternId={skyDaysByPatternId}
                 backdrop={backdrop}
+                scope={profile?.id ?? ''}
               />
             )
           }
