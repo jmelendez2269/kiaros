@@ -19,7 +19,7 @@ const PHOTO_URL_SECONDS = 60 * 60
  * What came in with a reading: the cards, what the other source said, the
  * conversation and signed links to the photos. Null for an entry the member
  * wrote here. Only call when isReadingImportEnabled() (the columns come from
- * migration 0061).
+ * migration 0064).
  */
 export async function loadImportedReading(
   supabase: SupabaseClient<Database>,

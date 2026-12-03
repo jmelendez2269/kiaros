@@ -1,5 +1,5 @@
 -- ============================================================
--- 0061_journal_reading_import.sql
+-- 0064_journal_reading_import.sql
 --
 -- "Bring in a reading": a member pastes a conversation they had
 -- elsewhere (ChatGPT, another AI, a human reader) and adds a photo

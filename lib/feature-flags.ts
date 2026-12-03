@@ -26,7 +26,7 @@ export function isMemoryDefaultsEnabled(): boolean {
 
 /**
  * "Bring in a reading" (paste a conversation from elsewhere, add a photo of
- * the spread). Off until migration 0061 is applied: set KIAROS_READING_IMPORT=true.
+ * the spread). Off until migration 0064 is applied: set KIAROS_READING_IMPORT=true.
  */
 export function isReadingImportEnabled(): boolean {
   return enabled(process.env.KIAROS_READING_IMPORT);
