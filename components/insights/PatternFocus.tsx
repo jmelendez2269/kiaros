@@ -9,17 +9,18 @@ const ACCENT = FEATURE_ACCENT.insights
 
 /**
  * Opens the pattern named in `?pattern=<id>` (or `#pattern-<id>`), scrolls to
- * it and lets it glow for a moment so the eye lands on it, and counts it as
- * opened. Works on first load and when a link is followed on this page.
+ * it and lets it glow for a moment so the eye lands on it. A pattern that was
+ * new counts as opened. Works on first load and when a link is followed on
+ * this page.
  */
-export function PatternFocus({ scope }: { scope: string }) {
+export function PatternFocus({ newIds }: { newIds: readonly string[] }) {
   const queryId = useSearchParams().get('pattern')
 
   useEffect(() => {
     const hashId = window.location.hash.startsWith('#pattern-') ? window.location.hash.slice('#pattern-'.length) : null
     const patternId = queryId ?? hashId
     if (!patternId) return
-    markPatternsOpened(scope, [patternId])
+    if (newIds.includes(patternId)) markPatternsOpened([patternId])
     // Wait a frame so the cards have painted before scrolling.
     const frame = window.requestAnimationFrame(() => {
       const element = document.getElementById(`pattern-${patternId}`)
@@ -39,7 +40,7 @@ export function PatternFocus({ scope }: { scope: string }) {
       )
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [queryId, scope])
+  }, [queryId, newIds])
 
   return null
 }

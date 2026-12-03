@@ -110,7 +110,7 @@ export default async function InsightsHomePage({
 
       <PageHints page="insights" />
 
-      <NewPatterns scope={profileId} patterns={home.established} />
+      <NewPatterns patterns={home.newPatterns} />
 
       {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
 

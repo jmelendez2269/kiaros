@@ -8,33 +8,30 @@ import { iaJournalFlagEnabled, patternDetailHref } from '@/lib/journal/ia-journa
 import {
   markPatternsOpened,
   onPatternsOpened,
-  readOpenedPatterns,
-  readStoredOpenedPatterns,
+  openedThisVisitHas,
   type NewPatternCandidate,
 } from '@/lib/insights/opened-patterns'
+
+export type { NewPatternCandidate }
 
 /** A pattern belongs to Insights: its colour, wherever it appears. */
 const ACCENT = FEATURE_ACCENT.insights
 
-export type { NewPatternCandidate }
+/** Re-renders when any pattern is marked opened on this page. */
+function useOpenedTick(): number {
+  const [tick, setTick] = useState(0)
+  useEffect(() => onPatternsOpened(() => setTick((t) => t + 1)), [])
+  return tick
+}
 
 /**
- * The established patterns this member has not opened yet, at the top of
- * Insights and Patterns. Each opens its pattern; "Mark as seen" clears them.
- * Renders nothing until it has read this browser's opened set.
+ * The established patterns this member has not opened yet (worked out on the
+ * server), at the top of Insights and Patterns. Each opens its pattern;
+ * "Mark as seen" clears them all.
  */
-export function NewPatterns({ scope, patterns }: { scope: string; patterns: NewPatternCandidate[] }) {
-  const [opened, setOpened] = useState<Set<string> | null>(null)
-  const idsKey = patterns.map((p) => p.id).join(',')
-
-  useEffect(() => {
-    const ids = idsKey ? idsKey.split(',') : []
-    setOpened(readOpenedPatterns(scope, ids))
-    return onPatternsOpened(scope, () => setOpened(readStoredOpenedPatterns(scope) ?? new Set(ids)))
-  }, [scope, idsKey])
-
-  if (!opened) return null
-  const fresh = patterns.filter((p) => !opened.has(p.id))
+export function NewPatterns({ patterns }: { patterns: NewPatternCandidate[] }) {
+  useOpenedTick()
+  const fresh = patterns.filter((p) => !openedThisVisitHas(p.id))
   if (fresh.length === 0) return null
 
   const iaJournal = iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
@@ -55,7 +52,7 @@ export function NewPatterns({ scope, patterns }: { scope: string; patterns: NewP
         </h2>
         <button
           type="button"
-          onClick={() => markPatternsOpened(scope, fresh.map((p) => p.id))}
+          onClick={() => markPatternsOpened(fresh.map((p) => p.id))}
           className="min-h-11 rounded-full px-3 text-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2"
           style={{ color: K.inkDim, background: 'transparent', border: 'none', cursor: 'pointer' }}
         >
@@ -67,7 +64,7 @@ export function NewPatterns({ scope, patterns }: { scope: string; patterns: NewP
           <li key={pattern.id}>
             <Link
               href={patternDetailHref(iaJournal, pattern.id)}
-              onClick={() => markPatternsOpened(scope, [pattern.id])}
+              onClick={() => markPatternsOpened([pattern.id])}
               className="group flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 py-2 transition-colors"
               style={{ background: `${K.bg}66`, border: `1px solid ${K.line}` }}
             >
@@ -88,31 +85,27 @@ export function NewPatterns({ scope, patterns }: { scope: string; patterns: NewP
 
 /**
  * A small "New" beside a pattern card's title until the member opens it.
- * Opening the card (or its compact row) counts as opening the pattern.
+ * Opening the card (or expanding its compact row) counts as opening it.
  */
-export function NewPatternMark({ scope, id }: { scope: string; id: string }) {
-  const [isNew, setIsNew] = useState(false)
+export function NewPatternMark({ id }: { id: string }) {
+  useOpenedTick()
 
   useEffect(() => {
-    if (!scope) return
-    const read = () => setIsNew(!(readStoredOpenedPatterns(scope)?.has(id) ?? true))
-    read()
-    const stop = onPatternsOpened(scope, read)
     const card = document.getElementById(`pattern-${id}`)
-    const open = () => markPatternsOpened(scope, [id])
+    if (!card) return
+    const open = () => markPatternsOpened([id])
     const onToggle = () => {
       if (card instanceof HTMLDetailsElement && card.open) open()
     }
     if (card instanceof HTMLDetailsElement) card.addEventListener('toggle', onToggle)
-    else card?.addEventListener('click', open)
+    else card.addEventListener('click', open)
     return () => {
-      stop()
-      card?.removeEventListener('toggle', onToggle)
-      card?.removeEventListener('click', open)
+      card.removeEventListener('toggle', onToggle)
+      card.removeEventListener('click', open)
     }
-  }, [scope, id])
+  }, [id])
 
-  if (!isNew) return null
+  if (openedThisVisitHas(id)) return null
   return (
     <span
       className="shrink-0 rounded-full px-2 py-0.5"

@@ -2113,6 +2113,35 @@ export type Database = {
           },
         ]
       }
+      user_pattern_opens: {
+        Row: {
+          opened_at: string
+          pattern_key: string
+          pattern_type: string
+          user_id: string
+        }
+        Insert: {
+          opened_at?: string
+          pattern_key: string
+          pattern_type: string
+          user_id: string
+        }
+        Update: {
+          opened_at?: string
+          pattern_key?: string
+          pattern_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_pattern_opens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_profiles: {
         Row: {
           avg_cycle_length: number | null

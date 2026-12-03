@@ -7,7 +7,7 @@ import { patternGlyph, patternTitle, TYPE_COLOR } from '@/lib/insights/pattern-s
 import { K } from '@/components/almanac'
 import { AskStelloquyButton } from './AskStelloquyButton'
 import { PatternFocus } from './PatternFocus'
-import { NewPatternMark, NewPatterns } from './NewPatterns'
+import { NewPatternMark, NewPatterns, type NewPatternCandidate } from './NewPatterns'
 import { PatternBackdrop } from './PatternBackdrop'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { monthLabel, monthReviewHref } from '@/lib/insights/star-chart'
@@ -202,13 +202,13 @@ function FeaturedPattern({
   bodyByEntryId,
   strip,
   index,
-  scope,
+  isNew,
 }: {
   pattern: PatternRow
   bodyByEntryId: Map<string, string>
   strip: StripContext
   index: number
-  scope: string
+  isNew: boolean
 }) {
   const evidence = parseEvidence(pattern.evidence)
   const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
@@ -232,7 +232,7 @@ function FeaturedPattern({
         <div className="flex items-center gap-4">
           <GlyphRing pattern={pattern} size={52} />
           <h3 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 'clamp(24px, 4.6vw, 30px)', lineHeight: 1.12 }}>{title}</h3>
-          <NewPatternMark scope={scope} id={pattern.id} />
+          {isNew ? <NewPatternMark id={pattern.id} /> : null}
         </div>
         <div className="flex flex-wrap gap-2" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
           <span className="rounded-full px-3 py-1" style={{ border: `1px solid ${color}55`, color: K.ink, background: `${color}14` }}>
@@ -279,12 +279,12 @@ function CompactPattern({
   pattern,
   bodyByEntryId,
   strip,
-  scope,
+  isNew,
 }: {
   pattern: PatternRow
   bodyByEntryId: Map<string, string>
   strip: StripContext
-  scope: string
+  isNew: boolean
 }) {
   const evidence = parseEvidence(pattern.evidence)
   const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
@@ -296,7 +296,7 @@ function CompactPattern({
         <span className="min-w-0 flex-1 truncate" style={{ fontFamily: K.fSerif, fontSize: 16, color: K.ink }}>
           {patternTitle(pattern.pattern_type, pattern.pattern_key)}
         </span>
-        <NewPatternMark scope={scope} id={pattern.id} />
+        {isNew ? <NewPatternMark id={pattern.id} /> : null}
         <span className="hidden w-48 shrink-0 md:block">
           <PatternStrip pattern={pattern} strip={strip} />
         </span>
@@ -325,8 +325,8 @@ interface PatternInsightsProps {
   skyDaysByPatternId?: Record<string, string[]>
   /** Slow and always-on skies, shown behind the patterns rather than among them. */
   backdrop?: BackdropSky[]
-  /** The member's profile id: which patterns are new is kept per member in this browser. */
-  scope?: string
+  /** Established patterns the member has not opened yet, worked out on the server. */
+  newPatterns?: NewPatternCandidate[]
 }
 
 export function PatternInsights({
@@ -337,8 +337,10 @@ export function PatternInsights({
   skyYear,
   skyDaysByPatternId = {},
   backdrop = [],
-  scope = '',
+  newPatterns = [],
 }: PatternInsightsProps) {
+  const newIds = newPatterns.map((p) => p.id)
+  const newIdSet = new Set(newIds)
   const today = new Date().toISOString().slice(0, 10)
   const strip: StripContext = { year: skyYear ?? Number(today.slice(0, 4)), today, skyDaysByPatternId }
   const skyPatterns: SkyPattern[] = patterns.map((p) => ({
@@ -401,16 +403,9 @@ export function PatternInsights({
   return (
     <div className="space-y-8">
       <Suspense fallback={null}>
-        <PatternFocus scope={scope} />
+        <PatternFocus newIds={newIds} />
       </Suspense>
-      {scope ? (
-        <NewPatterns
-          scope={scope}
-          patterns={patterns
-            .filter((p) => p.sample_size >= ESTABLISHED_PATTERN_MIN_SAMPLE)
-            .map((p) => ({ id: p.id, label: patternTitle(p.pattern_type, p.pattern_key), count: p.sample_size }))}
-        />
-      ) : null}
+      <NewPatterns patterns={newPatterns} />
       <div className="space-y-2">
         <PatternConstellations patterns={skyPatterns} />
         <p className="text-xs leading-5 text-bone-muted/80">
@@ -436,7 +431,7 @@ export function PatternInsights({
           </div>
           <div className={featured.length > 1 ? 'grid gap-4 lg:grid-cols-2' : ''}>
             {featured.map((pattern, index) => (
-              <FeaturedPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} index={index} scope={scope} />
+              <FeaturedPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} index={index} isNew={newIdSet.has(pattern.id)} />
             ))}
           </div>
         </section>
@@ -461,7 +456,7 @@ export function PatternInsights({
                 <p className="channel-kicker mb-2">{TYPE_LABEL[type]}</p>
                 <div className="space-y-1 rounded-2xl p-1.5" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
                   {rows.map((pattern) => (
-                    <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} scope={scope} />
+                    <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} isNew={newIdSet.has(pattern.id)} />
                   ))}
                 </div>
               </div>

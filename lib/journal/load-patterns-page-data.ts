@@ -15,13 +15,15 @@ import type { OracleCaptureRow } from '@/components/insights/CaptureHistoryList'
 import { DEFAULT_VOICE_KEY, VOICE_PRESETS } from '@/lib/ai/journal-insight-synthesis'
 import { isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
 import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
+import { loadOpenedSkies, newPatternCandidates } from '@/lib/insights/pattern-opens'
+import type { NewPatternCandidate } from '@/lib/insights/opened-patterns'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { todayISO } from '@/lib/today/get-today-context'
 
 export type PatternsPageData = {
-  /** The member's profile id, or '' if it could not be read. */
-  profileId: string
+  /** Established patterns not yet opened on any device. */
+  newPatterns: NewPatternCandidate[]
   isAppAdmin: boolean
   hasOracleAccess: boolean
   consentV2Enabled: boolean
@@ -114,7 +116,10 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
         .limit(12),
     ])
 
-  const { patterns, backdrop } = await separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[])
+  const [{ patterns, backdrop }, openedSkies] = await Promise.all([
+    separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[]),
+    loadOpenedSkies(supabase, profile?.id),
+  ])
   const settingsRow = settingsRes.data
   const journalEntriesCount = entryCountRes.error ? 0 : entryCountRes.count ?? 0
   const includedEntriesCount = includedCountRes.error ? 0 : includedCountRes.count ?? 0
@@ -146,7 +151,7 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
   const skyDaysByPatternId = await loadPatternSkyDays(supabase, profile?.id, skyYear, patterns).catch(() => ({}))
 
   return {
-    profileId: profile?.id ?? '',
+    newPatterns: newPatternCandidates(patterns, openedSkies),
     isAppAdmin,
     hasOracleAccess,
     consentV2Enabled,
