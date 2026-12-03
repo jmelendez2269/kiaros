@@ -25,10 +25,19 @@ import {
 import { collectRpcErrors, resolveEntrySkyDay } from '@/lib/journal/entry-sky'
 import { computeNatalChart, computeYearEphemeris } from '@/lib/ephemeris'
 import { createServerSupabase } from '@/lib/supabase/server'
+import type { ReadingSource, TarotCard } from '@/lib/journal/reading-import'
 import type { HouseSystem, NatalChart, YearEphemeris } from '@/types/blueprint'
 import type { Database, Json, Tables, TablesInsert } from '@/types/database'
 
-export type JournalEntrySource = 'journal_api' | 'today_quick_entry'
+export type JournalEntrySource = 'journal_api' | 'today_quick_entry' | 'reading_import'
+
+/** A reading brought in from elsewhere. Kept out of the body so no other voice reads as the member's. */
+export type ImportedReadingInput = {
+  from: ReadingSource
+  outsideReading: string | null
+  transcript: string | null
+  cards: TarotCard[]
+}
 
 export type CreateJournalEntryInput = {
   title?: string | null
@@ -38,6 +47,7 @@ export type CreateJournalEntryInput = {
   transitContext?: Json | null
   consent?: JournalConsentCompatibilityInput
   source: JournalEntrySource
+  imported?: ImportedReadingInput
 }
 
 export type CreatedJournalEntry = Pick<
@@ -210,6 +220,22 @@ export async function createJournalEntry(
     cycle_phase: cyclePhase,
     transit_context: transitContext,
     mood_tag: dayLog?.mood_tag ?? null,
+    ...(input.imported
+      ? {
+          entry_source: 'reading_import',
+          imported_from: input.imported.from,
+          imported_reading: input.imported.outsideReading?.trim() || null,
+          imported_transcript: input.imported.transcript?.trim() || null,
+          tarot_cards:
+            input.imported.cards.length > 0
+              ? input.imported.cards.map((card) => ({
+                  name: card.name,
+                  reversed: card.reversed,
+                  position: card.position ?? null,
+                }))
+              : null,
+        }
+      : {}),
   }
 
   const entryInsert: TablesInsert<'journal_entries'> | JournalEntryV2Insert = consent.persistV2Fields

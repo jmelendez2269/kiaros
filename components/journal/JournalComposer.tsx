@@ -69,6 +69,10 @@ interface JournalComposerProps {
   recentEntries?: RecentEntryRow[]
   /** Set when opened on one day (e.g. from the calendar): its entries are listed, and a new entry is dated that day. */
   recentDay?: { date: string; label: string } | null
+  /** Offer "Bring in a reading" beside a new entry. */
+  readingImportEnabled?: boolean
+  /** Server-rendered: what came in with a reading (photo, cards, the other voice), when this entry was brought in. */
+  importedSlot?: React.ReactNode
 }
 
 const PRIVATE_CONSENT: JournalConsentState = {
@@ -112,6 +116,8 @@ export function JournalComposer({
   skyStampDate,
   recentEntries = [],
   recentDay = null,
+  readingImportEnabled = false,
+  importedSlot = null,
 }: JournalComposerProps) {
   const iaJournal = iaJournalShell || iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
   const isEditing = Boolean(initialEntry)
@@ -346,6 +352,13 @@ export function JournalComposer({
               >
                 New entry
               </Link>
+            ) : readingImportEnabled ? (
+              <Link
+                href="/journal/bring-in"
+                className="inline-flex items-center rounded-xl border border-border/70 px-4 py-2 text-sm text-bone-muted transition-colors hover:text-bone"
+              >
+                Bring in a reading
+              </Link>
             ) : null}
             <button
               type="button"
@@ -385,6 +398,8 @@ export function JournalComposer({
         ) : skyStampSlot ? (
           <p className="mt-5 text-xs text-bone-muted">The sky for this date is stamped when you save.</p>
         ) : null}
+
+        {isEditing ? importedSlot : null}
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="grid gap-4 md:grid-cols-[1fr_180px]">
