@@ -181,7 +181,7 @@ hd_elements, moods) with confidence scores; only ≥0.7 confidence tags are pers
 
 **Insights map:** `GET /api/insights/map` reads all `capture_topics`, groups by `capture_id`, builds one node
 per unique `(kind,label)` pair (count = frequency) and an edge per co-occurring pair within a capture (weight
-= co-occurrence count). Rendered by `components/insights/CaptureGraph.tsx` via `react-force-graph-2d`.
+= co-occurrence count). Rendered as the mind map star chart by `components/insights/StarChart.tsx`.
 
 **Correction needed in `PRODUCT_BIBLE.md`:** it describes graph nodes as "captures" — the actual
 implementation's nodes are **topics/tags**, not captures. Edges connect topics, not capture records. Worth

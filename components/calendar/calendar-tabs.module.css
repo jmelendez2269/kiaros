@@ -30,8 +30,8 @@
   min-width: 0;
   padding: 4px;
   border: 1px solid rgba(227, 226, 237, 0.1);
-  border-radius: 12px;
-  background: transparent;
+  border-radius: 999px;
+  background: hsl(var(--stone-950) / 0.6);
 }
 
 @media (min-width: 768px) {
@@ -50,7 +50,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 8px;
+  border-radius: 999px;
   border: none;
   background: transparent;
   color: #a4a3b1;
@@ -60,7 +60,7 @@
   text-decoration: none;
   text-align: center;
   white-space: nowrap;
-  transition: color 120ms ease, background-color 120ms ease;
+  transition: color 160ms ease, background-color 160ms ease, box-shadow 200ms ease;
 }
 
 @media (min-width: 768px) {
@@ -84,13 +84,15 @@
 }
 
 .tab:active {
-  background: rgba(169, 138, 239, 0.24);
+  background: hsl(var(--leather-500) / 0.3);
 }
 
+/* The section's own colour (feature-tones.ts re-points --leather-*), as a glowing pill. */
 .tabActive {
   color: #e3e2ed;
-  background: rgba(169, 138, 239, 0.16);
-  box-shadow: inset 0 -2px 0 0 #a98aef;
+  font-weight: 600;
+  background: radial-gradient(120% 140% at 50% 0%, hsl(var(--leather-400) / 0.3), hsl(var(--leather-500) / 0.14));
+  box-shadow: 0 0 0 1px hsl(var(--leather-400) / 0.5), 0 0 18px -6px hsl(var(--leather-400));
 }
 
 .tab:focus {
@@ -98,7 +100,7 @@
 }
 
 .tab:focus-visible {
-  outline: 2px solid #a98aef;
+  outline: 2px solid hsl(var(--leather-400));
   outline-offset: 2px;
 }
 
@@ -176,12 +178,24 @@
   color: #e3e2ed;
 }
 
+.dayWeekLinkActive::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: hsl(var(--leather-400));
+  box-shadow: 0 0 8px hsl(var(--leather-400));
+}
+
 .dayWeekLink:focus {
   outline: none;
 }
 
 .dayWeekLink:focus-visible {
-  outline: 2px solid #a98aef;
+  outline: 2px solid hsl(var(--leather-400));
   outline-offset: 2px;
   border-radius: 6px;
 }

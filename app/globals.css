@@ -963,6 +963,12 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 .ob-orrery .ob-core { animation: ys-glow 3s ease-in-out infinite; }
 .ob-orrery .ob-halo { animation: lb-horizon 6s ease-in-out infinite; }
 .ob-slide { animation: mm-fade 0.6s ease backwards; }
+.ob-panel input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .ob-panel select, .ob-panel textarea { transition: border-color 0.2s ease, box-shadow 0.25s ease; }
+.ob-panel input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus, .ob-panel select:focus, .ob-panel textarea:focus { border-color: hsl(var(--leather-400) / 0.65); box-shadow: 0 0 0 3px hsl(var(--leather-400) / 0.16), 0 0 18px -6px hsl(var(--leather-400) / 0.7); }
+/* Choice chips and cards in a step: a soft lift on hover, a glow once chosen. */
+.ob-panel button.rounded-full, .ob-panel button.rounded-xl, .ob-panel button.rounded-2xl, .ob-panel label.rounded-2xl { transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease; }
+.ob-panel button.rounded-full:hover:not(:disabled), .ob-panel button.rounded-xl:hover:not(:disabled) { transform: translateY(-1px); }
+.ob-panel [aria-pressed="true"], .ob-panel [aria-checked="true"], .ob-panel button.bg-leather-500\/25, .ob-panel button.bg-leather-500\/15, .ob-panel button.bg-leather-500\/30 { box-shadow: 0 0 0 1px hsl(var(--leather-400) / 0.35), 0 0 20px -6px hsl(var(--leather-400) / 0.8); }
 .ob-quiet { border: 1px solid hsl(var(--leather-400) / 0.45); background: radial-gradient(circle, hsl(var(--leather-400) / 0.25), transparent 70%); box-shadow: 0 0 30px -6px hsl(var(--leather-400) / 0.7); }
 
 /* The week preview (app/preview): the reading rises in, day cards one by
@@ -1018,6 +1024,10 @@ div:has(> .cal-head) > :not(.cal-head) { animation: mm-fade 0.7s ease-out 0.12s 
 .wv-day { animation: mm-fade 0.5s ease backwards; }
 .wv-day:nth-child(2) { animation-delay: 0.04s; } .wv-day:nth-child(3) { animation-delay: 0.08s; } .wv-day:nth-child(4) { animation-delay: 0.12s; }
 .wv-day:nth-child(5) { animation-delay: 0.16s; } .wv-day:nth-child(6) { animation-delay: 0.2s; } .wv-day:nth-child(7) { animation-delay: 0.24s; }
+/* The indeterminate loading bar (animate-[loading-bar_…]) used while a Blueprint or week reading is built. */
+@keyframes loading-bar { 0% { transform: translateX(-110%); } 100% { transform: translateX(210%); } }
+.bp-month { transition: box-shadow 0.35s ease, border-color 0.35s ease; }
+.bp-month:hover { box-shadow: 0 20px 56px -38px hsl(var(--leather-400) / 0.9); }
 .vp-on { box-shadow: 0 0 0 1px hsl(var(--leather-400) / 0.35), 0 16px 44px -30px hsl(var(--leather-400)); background-image: radial-gradient(90% 120% at 0% 0%, hsl(var(--leather-400) / 0.14), transparent 65%); }
 .jc-opt { transition: border-color 0.2s ease, box-shadow 0.25s ease, background-color 0.2s ease; }
 .jc-moss:has(input:checked) { border-color: hsl(var(--moss-400) / 0.5); background-color: hsl(var(--moss-500) / 0.1); box-shadow: 0 0 22px -10px hsl(var(--moss-400)); }
@@ -1264,6 +1274,7 @@ div.st-set-glyph { width: 2.5rem; height: 2.5rem; border-radius: 1rem; }
   .ob-ring,
   .ob-step,
   .ob-star-now,
+  .ob-panel button,
   .ob-orrery .ob-orbit,
   .ob-orrery .ob-core,
   .ob-orrery .ob-halo,
