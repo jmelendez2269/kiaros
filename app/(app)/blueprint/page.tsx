@@ -207,6 +207,7 @@ export default async function BlueprintPage({
       ) : null}
       <BlueprintView
         turningPoints={turningPoints}
+        printHref={viewingUpcoming ? `/print/blueprint?year=${loaded.planYear}` : '/print/blueprint'}
         blueprint={loaded.blueprint}
         planYear={loaded.planYear}
         accessEndsAt={accessWindow?.endsAt ?? null}

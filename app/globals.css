@@ -1300,3 +1300,45 @@ div.st-set-glyph { width: 2.5rem; height: 2.5rem; border-radius: 1rem; }
 @media (prefers-reduced-motion: reduce) {
   .kiaros-floating-notice { animation: none; }
 }
+
+
+/* ─── Print ───────────────────────────────────────────────────────────────
+   Any page prints as ink on paper: the night sky, glows and stars are left
+   on screen, colours (inline ones too) turn to a deep ink, the app's chrome
+   and controls are hidden, and cards don't split across pages. The
+   Blueprint also has a dedicated print document at /print/blueprint. */
+@page { margin: 16mm 14mm; }
+@media print {
+  html, body { background: #fff !important; }
+  *, *::before, *::after {
+    color: #1f1d2b !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+    border-color: #d9d6e3 !important;
+  }
+  [data-print-hide], nav, button, [role="tablist"], .kiaros-floating-notices, [data-kiaros-floating-feedback],
+  .ih-twinkle, [aria-hidden="true"].pointer-events-none, .ob-halo-sky { display: none !important; }
+  [data-print-show] { display: revert !important; }
+  a { text-decoration: none !important; }
+  h1, h2, h3 { break-after: avoid; }
+  article, section, li, .shell-panel, .shell-panel-soft, .shell-panel-hero, .ih-card { break-inside: avoid; }
+  .shell-panel, .shell-panel-soft, .shell-panel-hero, .ih-card { border: 1px solid #d9d6e3 !important; border-radius: 10px !important; }
+  svg circle, svg path { stroke: #8f8aa6 !important; }
+  .min-h-screen { min-height: 0 !important; }
+  /* The print documents (app/(print)): sheets become pages. */
+  .print-desk { padding: 0 !important; }
+  .print-sheet { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .print-break { break-after: page; }
+  .print-keep { break-inside: avoid; }
+  .print-sheet table { break-inside: auto; }
+  /* "Print this one": only the marked element reaches the paper. */
+  html.print-only-root body * { visibility: hidden !important; }
+  html.print-only-root [data-print-root], html.print-only-root [data-print-root] * { visibility: visible !important; }
+  html.print-only-root [data-print-root] { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; border: 0 !important; padding: 0 !important; }
+}

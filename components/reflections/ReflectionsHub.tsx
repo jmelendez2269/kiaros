@@ -1,4 +1,5 @@
 'use client'
+import { PrintButton } from '@/components/print/PrintToolbar'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import type { Feedback, Intention, Preferences, SavedReport } from '@/lib/reflections/report-schema'
@@ -306,7 +307,7 @@ export function ReflectionsHub({
         title={`${report.period_start.slice(0, 4)}, unwrapped`}
         lede={`Written for you from the ${report.analysis?.observedDays ?? 0} days you recorded and the conversations you chose to include. Start with the story, or skip to the full report.`}
         reportAnchor="unwrapped-report" onShare={openShare} />}
-      {report && <article key={report.id} id={kind === 'year' ? 'unwrapped-report' : undefined} className="ih-card relative scroll-mt-6 space-y-7 overflow-hidden rounded-2xl border border-leather-300/20 p-6 sm:p-9" aria-label={title}
+      {report && <article key={report.id} data-print-root id={kind === 'year' ? 'unwrapped-report' : undefined} className="ih-card relative scroll-mt-6 space-y-7 overflow-hidden rounded-2xl border border-leather-300/20 p-6 sm:p-9" aria-label={title}
         style={{ background: `radial-gradient(80% 50% at 100% 0%, ${ACCENT.base}16, transparent 60%), radial-gradient(60% 40% at 0% 100%, ${ACCENT.deeper}10, transparent 70%), rgba(255,255,255,.02)`, ['--ih-glow' as string]: `${ACCENT.base}44` }}>
         <header className="relative flex flex-wrap items-start justify-between gap-4"><div><p className="text-[0.8125rem] text-leather-200 font-semibold">{kind === 'year' ? 'The full report' : report.status === 'empty' && sky ? 'A look back, read from the sky' : 'A reflection, in perspective'}</p><h2 className="mt-2 font-display text-3xl">{title}</h2>
           {report.analysis && <p className="mt-3 text-sm text-bone-muted">{report.analysis.observedDays === 0 && sky
@@ -314,7 +315,10 @@ export function ReflectionsHub({
             : `Based on ${report.analysis.observedDays} recorded days across ${report.analysis.totalDays} calendar days. Unrecorded days are unknown.`}</p>}
           {report.generated_at && <p className="mt-1 text-xs text-bone-muted">Prepared {new Date(report.generated_at).toLocaleDateString()} · Private</p>}
           </div>
-          {kind === 'year' && content ? <button type="button" className={buttonClass} onClick={openShare}>Download a share card</button> : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {(content || sky) ? <PrintButton label="Print" className={buttonClass} onlyRoot /> : null}
+            {kind === 'year' && content ? <button type="button" className={buttonClass} onClick={openShare}>Download a share card</button> : null}
+          </div>
         </header>
         {report.status === 'empty' && sky && <div className="rf-body relative"><SkyReadingView reading={sky} unit={kind} quiet /></div>}
         {report.status === 'empty' && !sky && <div className="space-y-3"><p>Nothing of yours is on record for this {unit}, and its sky has not been read yet.</p>
