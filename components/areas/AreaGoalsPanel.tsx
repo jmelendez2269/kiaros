@@ -1,5 +1,6 @@
 'use client'
 
+import { Stars } from '@/components/insights/HomeParts'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, Plus, Trash2, X } from 'lucide-react'
@@ -191,11 +192,13 @@ export function AreaGoalsPanel({ slug, areaName, initialGoals, upcomingWindows }
   }
 
   return (
-    <section className="rounded-[1.5rem] border border-border/70 bg-stone-950/50 px-6 py-7 md:px-8">
+    <section className="relative overflow-hidden rounded-[1.5rem] border border-leather-400/25 px-6 py-7 md:px-8" style={{ background: 'radial-gradient(70% 90% at 0% 0%, hsl(var(--leather-400) / 0.12), transparent 60%), hsl(var(--stone-950) / 0.5)' }}>
+      <Stars seed={areaName.length * 11 + 5} count={20} />
+      <div className="relative">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div>
           <p className="shell-kicker mb-2">Goals</p>
-          <h2 className="shell-subsection-title">What you&rsquo;re working toward in {areaName}</h2>
+          <h2 className="font-serif text-[1.6rem] leading-snug text-bone">What you&rsquo;re working toward in {areaName}</h2>
           <p className="mt-2 max-w-xl text-sm leading-7 text-bone-muted">
             Small enough to track, specific enough to mean something. Link a goal to an upcoming timing window so it flows into your planner when the moment arrives.
           </p>
@@ -204,7 +207,7 @@ export function AreaGoalsPanel({ slug, areaName, initialGoals, upcomingWindows }
           <button
             type="button"
             onClick={() => setShowAdd(true)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-leather-500/15 px-4 py-2.5 text-sm font-medium text-bone transition-colors hover:bg-leather-500/25"
+            className="ar-new inline-flex shrink-0 items-center gap-2 rounded-full border border-leather-400/50 bg-leather-500/20 px-4 py-2.5 text-sm font-semibold text-bone transition-colors hover:bg-leather-500/30"
             style={{ border: '1px solid var(--almanac-violet-outline)' }}
           >
             <Plus size={14} />
@@ -265,12 +268,12 @@ export function AreaGoalsPanel({ slug, areaName, initialGoals, upcomingWindows }
             return (
               <article
                 key={goal.id}
-                className="rounded-2xl border border-border/70 bg-stone-950/60 px-5 py-4 transition-colors hover:border-leather-400/30"
+                className="ar-card rounded-2xl border border-border/70 border-l-2 border-l-leather-400/60 bg-stone-950/60 px-5 py-4 transition-colors hover:border-leather-400/40"
               >
                 <div className="flex items-start gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <p className="text-[0.98rem] font-medium text-bone">{goal.title}</p>
+                      <p className="font-serif text-[1.15rem] leading-snug text-bone">{goal.title}</p>
                       {goal.target_label ? (
                         <span className="text-xs text-bone-muted/85">{goal.target_label}</span>
                       ) : null}
@@ -337,6 +340,7 @@ export function AreaGoalsPanel({ slug, areaName, initialGoals, upcomingWindows }
           </button>
         </div>
       ) : null}
+      </div>
     </section>
   )
 }

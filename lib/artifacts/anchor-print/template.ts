@@ -346,7 +346,7 @@ function renderReferencePage(artifact: AnchorPrintArtifact): string {
       </div>
     </div>
     ${page.uncertaintyNote ? `<aside class="uncertainty-note" aria-label="Birth-time uncertainty"><strong>Time-aware reading:</strong> ${escapeHtml(page.uncertaintyNote)}</aside>` : ""}
-    <footer class="artifact-footer"><p>${escapeHtml(page.methodNote)}</p><p>${escapeHtml(artifact.calculation.provenance.chartFingerprint)}</p></footer>
+    <footer class="artifact-footer"><p>${escapeHtml(page.methodNote)}</p><p>Chart reference ${escapeHtml(artifact.calculation.provenance.chartFingerprint.slice(0, 12))}</p></footer>
   </section>`;
 }
 
@@ -534,7 +534,7 @@ function renderKeepsake(artifact: AnchorPrintArtifact): string {
     <p class="keepsake-number" aria-hidden="true">${escapeHtml(item.label)}</p>
     <div><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.text)}</p></div>
   </article>`).join("");
-  return `<section class="artifact-page keepsake-page" aria-labelledby="keepsake-title">
+  return `<section class="artifact-page keepsake-page${artifact.anchorPrint.uncertaintyNote ? "" : " is-roomy"}" aria-labelledby="keepsake-title">
     <div class="keepsake-constellation" aria-hidden="true"></div>
     <header class="keepsake-header"><p class="cover-brand">KAIROS</p><p>PERSONAL NATAL ANCHOR PRINT</p></header>
     <div class="keepsake-title-block">
@@ -749,6 +749,8 @@ function styles(pageWidthMm: number, pageHeightMm: number, paperName: string): s
     .keepsake-title-block > p:not(.cover-birth) { margin: 3mm 0 0; color: #d9d2e8; font: 12pt/1.4 "Iowan Old Style", Georgia, serif; }
     .keepsake-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin: 0 4mm; }
     .keepsake-card { min-height: 44mm; display: grid; grid-template-columns: 8mm 1fr; gap: 3mm; border: 0.25mm solid rgba(255,255,255,0.28); background: rgba(5,8,25,0.52); padding: 4mm; }
+    /* Without a birth-time note there is room to spare: the six anchors fill the page. */
+    .keepsake-page.is-roomy .keepsake-card { min-height: 54mm; }
     .keepsake-card h2 { color: #fffaf0; font-size: 12pt; }
     .keepsake-card p { margin: 0; color: #ddd8e8; font-size: 11pt; line-height: 1.35; }
     .keepsake-card .keepsake-number { color: #d9b47e; font-size: 8pt; font-weight: 700; }
@@ -788,6 +790,7 @@ export function renderAnchorPrintHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex,nofollow,noarchive" />
   <meta name="generator" content="Kairos ${escapeHtml(artifact.templateVersion)}" />
+  <meta name="kairos-chart-fingerprint" content="${escapeHtml(artifact.calculation.provenance.chartFingerprint)}" />
   <title>${escapeHtml(metadataTitle)}</title>
   <style>${styles(variant.pageWidthMm, variant.pageHeightMm, paperName)}</style>
 </head>

@@ -1,5 +1,6 @@
 'use client'
 
+import { Stars } from '@/components/insights/HomeParts'
 import Link from 'next/link'
 import { useState } from 'react'
 import { K, Kicker } from '@/components/almanac'
@@ -20,12 +21,14 @@ export interface TurnOfYearCardsProps {
 
 const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const body = { fontSize: 15, lineHeight: 1.6, color: K.inkDim, margin: 0 } as const
+// The turn of the year wears ember, the season's own colour, buttons included.
 const pill = {
   minHeight: 44,
   border: 0,
-  background: K.copperHi,
+  background: K.ember,
   color: K.bg,
   textDecoration: 'none',
+  boxShadow: `0 10px 28px -12px ${K.ember}`,
 } as const
 const quiet = {
   minHeight: 44,
@@ -67,13 +70,20 @@ function Card({ label, children }: { label: string; children: React.ReactNode })
   return (
     <section
       aria-label={label}
-      className="flex min-w-0 flex-col gap-4 rounded-2xl p-6"
+      className="ty-card relative flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl p-6 md:p-7"
       style={{
         border: `1px solid ${K.ember}66`,
-        background: `linear-gradient(to right, ${K.ember}14, transparent 70%), ${K.bg2}`,
+        background: `radial-gradient(70% 120% at 100% 0%, ${K.ember}22, transparent 60%), linear-gradient(to right, ${K.ember}10, transparent 70%), ${K.bg2}`,
+        boxShadow: `0 24px 70px -48px ${K.ember}`,
       }}
     >
-      {children}
+      <Stars seed={label.length * 17 + 3} count={16} />
+      {/* The year turning: an arc from the old year to the new, with one bright point. */}
+      <svg aria-hidden viewBox="0 0 120 40" className="pointer-events-none absolute right-5 top-5 hidden h-8 w-24 opacity-80 sm:block">
+        <path d="M4 34 Q60 -6 116 34" fill="none" stroke={`${K.ember}aa`} strokeDasharray="3 5" />
+        <circle className="ty-point" cx="60" cy="14" r="4" fill={K.ember} style={{ filter: `drop-shadow(0 0 6px ${K.ember})` }} />
+      </svg>
+      <div className="relative flex min-w-0 flex-col gap-4 sm:pr-24">{children}</div>
     </section>
   )
 }
@@ -159,7 +169,7 @@ function RenewCard({ offer, today, onDismiss }: { offer: RenewalOffer; today: st
       <div className="grid gap-2" aria-hidden="true">
         <div className="flex overflow-hidden rounded-full" style={{ height: 10, background: K.bg3 }}>
           <div style={{ flex: `${Math.max(1, daysBetween(today, offer.currentEndsOn))} 1 0`, background: K.inkSoft }} />
-          <div style={{ flex: '365 1 0', background: K.ember }} />
+          <div className="ty-fill" style={{ flex: '365 1 0', background: `linear-gradient(90deg, ${K.ember}, ${K.ember}cc)` }} />
         </div>
         <div className="flex justify-between gap-3" style={{ ...mono, color: K.inkDim }}>
           <span>Today · {shortDay(today)}</span>
@@ -309,7 +319,7 @@ export function TurnOfYearCards(props: TurnOfYearCardsProps) {
   if (!showWrite && !showRenew && !showSwitch) return null
 
   return (
-    <div className="grid gap-4">
+    <div className="ty-cards grid gap-4">
       {showWrite ? <WriteCard year={props.year} ahead={props.ahead} blueprint={props.blueprint} mockToday={props.mockToday} /> : null}
       {showRenew && props.renewal ? (
         <RenewCard offer={props.renewal} today={props.today} onDismiss={() => setHidden((h) => ({ ...h, renew: true }))} />

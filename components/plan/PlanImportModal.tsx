@@ -1,5 +1,6 @@
 'use client'
 
+import { Stars } from '@/components/insights/HomeParts'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -111,10 +112,16 @@ export function PlanImportModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-bone-muted/20 bg-stone-950 p-6 shadow-xl">
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm font-medium text-bone-muted/60">Import a plan</p>
+    <div className="pi-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+      <div className="pi-panel relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-leather-400/30 bg-stone-950 p-6 shadow-[0_40px_120px_-40px_hsl(var(--leather-400)/0.6)] md:p-7"
+        style={{ backgroundImage: 'radial-gradient(80% 60% at 0% 0%, hsl(var(--leather-400) / 0.12), transparent 65%)' }}>
+        <Stars seed={71} count={14} />
+        <div className="relative">
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <p className="shell-kicker mb-1">Plan</p>
+            <p className="font-serif text-[1.4rem] leading-tight text-bone">Import a plan</p>
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -148,7 +155,7 @@ export function PlanImportModal() {
                 onChange={(e) => setText(e.target.value)}
                 rows={10}
                 placeholder="Paste your plan here — a workout plan, study schedule, anything with days or weeks..."
-                className="w-full rounded-md border border-bone-muted/20 bg-transparent px-3 py-2 text-sm text-bone placeholder:text-bone-muted/40 focus:border-leather-300 focus:outline-none"
+                className="w-full rounded-xl border border-bone-muted/20 bg-stone-950/60 px-3.5 py-2.5 text-sm text-bone placeholder:text-bone-muted/40 transition-shadow focus:border-leather-300 focus:shadow-[0_0_0_3px_hsl(var(--leather-400)/0.15)] focus:outline-none"
               />
             )}
             {source === 'url' && (
@@ -157,7 +164,7 @@ export function PlanImportModal() {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://..."
-                className="w-full rounded-md border border-bone-muted/20 bg-transparent px-3 py-2 text-sm text-bone placeholder:text-bone-muted/40 focus:border-leather-300 focus:outline-none"
+                className="w-full rounded-xl border border-bone-muted/20 bg-stone-950/60 px-3.5 py-2.5 text-sm text-bone placeholder:text-bone-muted/40 transition-shadow focus:border-leather-300 focus:shadow-[0_0_0_3px_hsl(var(--leather-400)/0.15)] focus:outline-none"
               />
             )}
             {source === 'pdf' && (
@@ -175,7 +182,7 @@ export function PlanImportModal() {
               type="button"
               onClick={handleParse}
               disabled={isParsing || (source === 'text' && !text.trim()) || (source === 'url' && !url.trim()) || (source === 'pdf' && !file)}
-              className="w-full rounded-md bg-leather-500/20 px-4 py-2 text-sm font-medium text-bone transition-colors hover:bg-leather-500/30 disabled:opacity-40"
+              className="w-full rounded-full border border-leather-400/55 bg-leather-500/25 px-4 py-2.5 text-sm font-semibold text-bone shadow-[0_10px_30px_-14px_hsl(var(--leather-400))] transition-colors hover:bg-leather-500/35 disabled:opacity-40"
               style={{ border: '1px solid var(--almanac-violet-outline)' }}
             >
               {isParsing ? 'Reading plan...' : 'Parse plan'}
@@ -226,7 +233,7 @@ export function PlanImportModal() {
               <button
                 type="button"
                 onClick={() => setResult(null)}
-                className="flex-1 rounded-md border border-bone-muted/20 px-4 py-2 text-sm text-bone-muted hover:text-bone"
+                className="flex-1 rounded-full border border-bone-muted/20 px-4 py-2.5 text-sm text-bone-muted hover:text-bone"
               >
                 Back
               </button>
@@ -234,7 +241,7 @@ export function PlanImportModal() {
                 type="button"
                 onClick={handleCommit}
                 disabled={isCommitting || result.items.length === 0}
-                className="flex-1 rounded-md bg-leather-500/20 px-4 py-2 text-sm font-medium text-bone transition-colors hover:bg-leather-500/30 disabled:opacity-40"
+                className="flex-1 rounded-full border border-leather-400/55 bg-leather-500/25 px-4 py-2.5 text-sm font-semibold text-bone shadow-[0_10px_30px_-14px_hsl(var(--leather-400))] transition-colors hover:bg-leather-500/35 disabled:opacity-40"
                 style={{ border: '1px solid var(--almanac-violet-outline)' }}
               >
                 {isCommitting ? 'Adding...' : `Add ${result.items.length} task${result.items.length === 1 ? '' : 's'}`}
@@ -242,6 +249,7 @@ export function PlanImportModal() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   )

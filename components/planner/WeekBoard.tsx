@@ -172,11 +172,12 @@ export function WeekBoard({ days: initialDays, weekGoals, today }: Props) {
         return (
           <div
             key={day.date}
-            className={cn('shell-panel flex min-h-[220px] flex-col gap-2 px-3 py-3', isToday && 'border-leather-400/60')}
+            className={cn('pl-day shell-panel flex min-h-[220px] flex-col gap-2 px-3 py-3', isToday && 'pl-today')}
+            style={{ animationDelay: `${(i * 0.05).toFixed(2)}s` }}
           >
-            <Link href={`/planner?date=${day.date}`} className="flex items-baseline justify-between gap-2 hover:opacity-80">
-              <span className="text-xs font-medium text-almanac-ink-dim">{SHORT_DAY[i]}</span>
-              <span className={cn('text-lg font-semibold', isToday ? 'text-leather-200' : 'text-bone')}>{dayNum}</span>
+            <Link href={`/planner?date=${day.date}`} className="flex items-baseline justify-between gap-2 border-b border-border/40 pb-2 hover:opacity-80">
+              <span className={cn('text-xs font-semibold uppercase tracking-[0.12em]', isToday ? 'text-leather-200' : 'text-almanac-ink-dim')}>{SHORT_DAY[i]}</span>
+              <span className={cn('font-serif text-[1.6rem] leading-none', isToday ? 'text-leather-100' : 'text-bone')}>{dayNum}</span>
             </Link>
 
             {character && (
@@ -243,7 +244,7 @@ export function WeekBoard({ days: initialDays, weekGoals, today }: Props) {
                   setAddingFor(day.date)
                   setDraftTitle('')
                 }}
-                className="text-left text-[10px] text-bone-muted/50 hover:text-bone-muted"
+                className="rounded-full border border-dashed border-border/60 px-2 py-1 text-left text-[10px] text-bone-muted/60 transition-colors hover:border-leather-400/50 hover:text-bone"
               >
                 + Add
               </button>

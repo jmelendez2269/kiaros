@@ -244,7 +244,7 @@ export function DayGrid({
 
       <div
         ref={gridRef}
-        className="relative flex-1 cursor-crosshair rounded-lg border border-border/60 bg-stone-950/40"
+        className="pl-grid relative flex-1 cursor-crosshair rounded-xl border border-border/60 bg-stone-950/40"
         style={{ height: containerHeight }}
         onClick={handleGridClick}
       >
@@ -276,10 +276,10 @@ export function DayGrid({
 
         {nowMinute !== null && (
           <div
-            className="pointer-events-none absolute inset-x-0 z-20 border-t-2 border-ember-300"
+            className="pl-now pointer-events-none absolute inset-x-0 z-20 border-t-2 border-ember-300"
             style={{ top: nowMinute * PX_PER_MINUTE }}
           >
-            <span className="absolute -left-1 -top-1 h-2 w-2 rounded-full bg-ember-300" />
+            <span className="pl-now-dot absolute -left-1.5 -top-[5px] h-2.5 w-2.5 rounded-full bg-ember-300" />
           </div>
         )}
 
