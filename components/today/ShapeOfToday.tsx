@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { OfTheDay } from '@/components/today/OfTheDay'
+import type { OfTheDayItem } from '@/lib/today/get-today-correspondences'
 import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { patternHref, timesWritten, type HomePattern } from '@/lib/insights/home'
 import type { ShapeOfToday, ShapeTone } from '@/lib/today/shape-of-today'
@@ -9,6 +11,10 @@ interface Props {
   dayOfYear: number
   /** Moon and retrograde skies overhead today that the member has written under before. */
   writtenUnder?: HomePattern[]
+  /** Almanac "good today for" tags from the Moon's phase and sign and the day's planet. */
+  goodFor?: string[]
+  /** Colour, stone and herb of the day from the Prismarium feed. */
+  ofTheDay?: OfTheDayItem[]
 }
 
 const TONE_TO_COLOR: Record<ShapeTone['toneKey'], string> = {
@@ -63,7 +69,7 @@ function ToneCard({ tone }: { tone: ShapeTone }) {
   )
 }
 
-export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = [] }: Props) {
+export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = [], goodFor = [], ofTheDay = [] }: Props) {
   return (
     <div>
       <div
@@ -92,6 +98,29 @@ export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = []
         <ToneCard tone={shape.voice} />
         <ToneCard tone={shape.body} />
       </div>
+      {goodFor.length ? (
+        <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, color: K.inkDim, letterSpacing: '0.01em', marginRight: 2 }}>
+            Good today for
+          </span>
+          {goodFor.map((tag) => (
+            <span
+              key={tag}
+              style={{
+                fontFamily: K.fBody,
+                fontSize: 13,
+                color: K.ink,
+                border: `1px solid ${FEATURE_TONE.today}66`,
+                borderRadius: 999,
+                padding: '3px 10px',
+              }}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : null}
+      <OfTheDay items={ofTheDay} />
       {writtenUnder.length ? (
         <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${K.line}` }}>
           <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, color: K.inkDim, letterSpacing: '0.01em' }}>
