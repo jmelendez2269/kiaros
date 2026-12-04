@@ -8,7 +8,8 @@ import { getSabianForDegree } from '@/lib/ephemeris/sabian'
 import { derivePushRestArc } from '@/lib/year/push-rest-arc'
 import { todayISO } from '@/lib/today/get-today-context'
 import { monthChartNavHref } from '@/lib/calendar/calendar-day-routes'
-import { isPeriodReviewEnabled } from '@/lib/feature-flags'
+import { isPeriodReviewEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
+import type { CalendarReadingMark } from '@/components/year/MonthGrid'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { collectiveCycles } from '@/lib/sky-cycles/load'
 import { daysOfMonth, retrogradePlanetsByDay } from '@/lib/year/month-marks'
@@ -97,6 +98,37 @@ export async function MonthChartView({
   for (const row of journalEntries ?? []) {
     const d = Number(row.entry_date?.slice(8, 10))
     if (Number.isFinite(d)) journalDays.add(d)
+  }
+  // Readings brought in, and the days a member expects to hear back after one.
+  const readingsOn = isReadingImportEnabled()
+  const readingsByDay = new Map<number, CalendarReadingMark[]>()
+  const hearBackByDay = new Map<number, CalendarReadingMark[]>()
+  const addMark = (map: Map<number, CalendarReadingMark[]>, date: string, mark: CalendarReadingMark) => {
+    const d = Number(date.slice(8, 10))
+    if (!Number.isFinite(d)) return
+    const marks = map.get(d)
+    if (marks) marks.push(mark)
+    else map.set(d, [mark])
+  }
+  if (readingsOn) {
+    for (const row of journalEntries ?? []) {
+      if (row.entry_source === 'reading_import') addMark(readingsByDay, row.entry_date, { id: row.id, label: row.title?.trim() || 'A reading' })
+    }
+    if (supabaseUserId) {
+      const { data: waiting } = await createAdminSupabase()
+        .from('journal_entries')
+        .select('id, title, follow_up_about, follow_up_on')
+        .eq('user_id', supabaseUserId)
+        .eq('entry_source', 'reading_import')
+        .is('follow_up_closed_at', null)
+        .gte('follow_up_on', monthDates[0])
+        .lte('follow_up_on', monthDates[monthDates.length - 1])
+      for (const row of waiting ?? []) {
+        if (row.follow_up_on) {
+          addMark(hearBackByDay, row.follow_up_on, { id: row.id, label: row.follow_up_about?.trim() || row.title?.trim() || 'A reading' })
+        }
+      }
+    }
   }
   // Marks the grid reads: days checked in, and the retrogrades from the sky cycles (read only).
   const checkInRes = supabaseUserId
@@ -555,6 +587,8 @@ export async function MonthChartView({
               energyByDay={energyByDay}
               checkedInDays={checkedInDays}
               retrogradeByDay={retrogradeByDay}
+              readingsByDay={readingsOn ? readingsByDay : undefined}
+              hearBackByDay={readingsOn ? hearBackByDay : undefined}
             />
           </Frame>
         </div>

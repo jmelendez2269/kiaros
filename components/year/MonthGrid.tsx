@@ -10,6 +10,15 @@ import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.year
 
+/** A reading on the calendar: the day it happened, or the day the member expects to hear back. */
+export interface CalendarReadingMark {
+  id: string
+  label: string
+}
+
+/** Readings belong to the Journal, so their marks wear its colour. */
+const READING_TONE = FEATURE_ACCENT.journal
+
 export interface DayEvent {
   /** Day-of-month, 1-indexed */
   day: number
@@ -32,6 +41,10 @@ interface Props {
   checkedInDays?: Set<number>
   /** Day-of-month to planets retrograde that day. */
   retrogradeByDay?: Map<number, string[]>
+  /** Day-of-month to readings brought in that day. Absent when readings are off. */
+  readingsByDay?: Map<number, CalendarReadingMark[]>
+  /** Day-of-month to readings the member expects to hear back about that day. */
+  hearBackByDay?: Map<number, CalendarReadingMark[]>
 }
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
@@ -57,6 +70,8 @@ export function MonthGrid({
   energyByDay,
   checkedInDays,
   retrogradeByDay,
+  readingsByDay,
+  hearBackByDay,
 }: Props) {
   const offset = (new Date(year, month, 1).getDay() + 6) % 7
   const days = daysInMonth(year, month)
@@ -94,6 +109,8 @@ export function MonthGrid({
           const hasJournal = valid && journalDays?.has(d) === true
           const checkedIn = valid && checkedInDays?.has(d) === true
           const retro = valid ? retrogradeByDay?.get(d) : undefined
+          const readings = valid ? readingsByDay?.get(d) ?? [] : []
+          const hearBacks = valid ? hearBackByDay?.get(d) ?? [] : []
           const planItems = valid ? planItemsByDay?.get(d) ?? [] : []
           const curriculumSessions = valid ? curriculumByDay?.get(d) ?? [] : []
           const character = valid ? energyByDay?.get(d) : undefined
@@ -194,6 +211,63 @@ export function MonthGrid({
                   {event.tag}
                 </div>
               ) : null}
+              {readings.length > 0 || hearBacks.length > 0 ? (
+                <div style={{ marginTop: 6, display: 'grid', gap: 3, minWidth: 0 }}>
+                  {readings.map((mark) => (
+                    <Link
+                      key={`r-${mark.id}`}
+                      href={`/journal?entry=${mark.id}`}
+                      prefetch={false}
+                      title={`A reading: ${mark.label}`}
+                      aria-label={`Open the reading: ${mark.label}`}
+                      style={{
+                        fontFamily: K.fMono,
+                        fontVariantNumeric: 'tabular-nums',
+                        fontSize: 9.5,
+                        color: READING_TONE.hi,
+                        letterSpacing: '0.02em',
+                        borderLeft: `2px solid ${READING_TONE.base}`,
+                        paddingLeft: 5,
+                        lineHeight: 1.3,
+                        minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      ✦ {mark.label}
+                    </Link>
+                  ))}
+                  {hearBacks.map((mark) => (
+                    <Link
+                      key={`h-${mark.id}`}
+                      href={`/journal?entry=${mark.id}`}
+                      prefetch={false}
+                      title={`Expecting to hear: ${mark.label}`}
+                      aria-label={`Expecting to hear back: ${mark.label}`}
+                      style={{
+                        fontFamily: K.fMono,
+                        fontVariantNumeric: 'tabular-nums',
+                        fontSize: 9.5,
+                        color: READING_TONE.hi,
+                        letterSpacing: '0.02em',
+                        borderLeft: `2px dashed ${READING_TONE.base}`,
+                        paddingLeft: 5,
+                        lineHeight: 1.3,
+                        minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        textDecoration: 'none',
+                        opacity: 0.85,
+                      }}
+                    >
+                      ◌ {mark.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
               {checkedIn ? (
                 <span
                   title="Checked in"
@@ -256,6 +330,12 @@ export function MonthGrid({
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ fontFamily: K.fSerif, color: K.starlight }}>✎</span>You wrote</span>
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: ACCENT.base }} />Checked in</span>
         <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ width: 14, height: 10, borderRadius: 2, background: `${K.ember}33`, border: `1px solid ${K.ember}` }} />Retrograde</span>
+        {readingsByDay ? (
+          <>
+            <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ color: READING_TONE.hi }}>✦</span>A reading</span>
+            <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span aria-hidden="true" style={{ color: READING_TONE.hi }}>◌</span>Expecting to hear back</span>
+          </>
+        ) : null}
       </div>
     </div>
   )

@@ -127,6 +127,7 @@ export default async function JournalPage({
       <ReadingView
         key={importedReading.id}
         reading={importedReading}
+        todayISO={resolveTodayDateISO({ timeZone: stampTz, mockToday })}
         skyStampSlot={skyStampSlot}
         photoFailed={value('photo') === 'failed'}
         consentV2Enabled={consentV2Enabled}

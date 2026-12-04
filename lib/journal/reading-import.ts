@@ -18,6 +18,10 @@ export const READING_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as 
 export const READING_CARDS_MAX = 15
 /** Kairos reads a member can ask for each month. Saving is never limited. */
 export const KAIROS_READS_PER_MONTH = 60
+export const FOLLOW_UP_ABOUT_MAX = 200
+export const FOLLOW_UP_OUTCOME_MAX = 4_000
+/** The furthest ahead a member can say they expect to hear back. */
+export const FOLLOW_UP_MAX_DAYS = 366
 
 export type ReadingPhotoType = (typeof READING_PHOTO_TYPES)[number]
 
@@ -108,13 +112,54 @@ export function composeReadingBody(params: {
   source: ReadingSource
   turns: ConversationTurn[]
   cards?: TarotCard[]
+  followUp?: ReadingFollowUp | null
 }): string {
   const parts: string[] = []
   parts.push(params.title.trim() || (params.source === 'other' ? 'A reading brought in' : `A reading brought in from ${sourcePhrase(params.source)}`))
   if (params.cards && params.cards.length > 0) parts.push(`Cards: ${params.cards.map(formatCard).join(' · ')}`)
+  // What happened next comes before the conversation, so a long paste never cuts it off.
+  const followUp = describeFollowUp(params.followUp ?? null)
+  if (followUp) parts.push(followUp)
   const mine = params.turns.filter((turn) => turn.role === 'member').map((turn) => turn.text.trim()).filter(Boolean)
   if (mine.length > 0) parts.push(mine.join('\n\n'))
   return parts.join('\n\n').slice(0, READING_BODY_MAX)
+}
+
+/** What the member is waiting to hear about after a reading, and what came of it. */
+export type ReadingFollowUp = {
+  /** In the member's words, e.g. "whether I got the job". */
+  about: string | null
+  /** YYYY-MM-DD: roughly when they expect to hear. */
+  on: string | null
+  /** In the member's words, once they know. */
+  outcome: string | null
+  /** Set once the member has answered, or let it go. */
+  closedAt: string | null
+}
+
+export function followUpDateLabel(iso: string): string {
+  return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${iso}T12:00:00Z`),
+  )
+}
+
+/** One or two lines for the body and for Stelloquy, or null when there is nothing to say. */
+export function describeFollowUp(followUp: ReadingFollowUp | null): string | null {
+  if (!followUp) return null
+  const lines: string[] = []
+  const about = followUp.about?.trim()
+  const outcome = followUp.outcome?.trim()
+  if (about && !followUp.closedAt && followUp.on) lines.push(`Waiting to hear: ${about}, around ${followUpDateLabel(followUp.on)}.`)
+  else if (about) lines.push(`Waiting to hear: ${about}.`)
+  if (outcome) lines.push(`What happened: ${outcome}`)
+  return lines.length > 0 ? lines.join('\n') : null
+}
+
+/** Adds whole days to a YYYY-MM-DD date. */
+export function addDaysISO(iso: string, days: number): string {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
 }
 
 /** How much of the conversation goes into the Stelloquy message. Start and end matter most. */
@@ -132,6 +177,7 @@ export function buildStelloquyOpener(params: {
   cards: TarotCard[]
   kairosRead: string | null
   turns: ConversationTurn[]
+  followUp?: ReadingFollowUp | null
 }): string {
   const other = otherSpeakerName(params.source)
   const from = sourcePhrase(params.source)
@@ -144,6 +190,8 @@ export function buildStelloquyOpener(params: {
   )
   if (params.cards.length > 0) parts.push(`The cards: ${params.cards.map(formatCard).join(' · ')}`)
   if (params.kairosRead?.trim()) parts.push(`Your read of it:\n${params.kairosRead.trim()}`)
+  const followUp = describeFollowUp(params.followUp ?? null)
+  if (followUp) parts.push(followUp)
   if (params.turns.length > 0) {
     const label = (role: ConversationTurn['role']) => (role === 'member' ? 'Me' : role === 'other' ? other : '')
     let text = params.turns

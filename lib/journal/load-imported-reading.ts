@@ -8,9 +8,11 @@ import {
   isReadingSource,
   tarotCardSchema,
   type ConversationTurn,
+  type ReadingFollowUp,
   type ReadingSource,
   type TarotCard,
 } from '@/lib/journal/reading-import'
+import { followUpFromRow } from '@/lib/journal/reading-follow-up'
 import { JOURNAL_PHOTO_BUCKET } from '@/lib/journal/reading-photo'
 import type { Database } from '@/types/database'
 
@@ -22,6 +24,8 @@ export type ImportedReading = {
   turns: ConversationTurn[]
   cards: TarotCard[]
   kairosRead: string | null
+  /** What the member is waiting to hear about, and what came of it. */
+  followUp: ReadingFollowUp | null
   photoUrls: string[]
   consent: JournalConsentState
 }
@@ -41,7 +45,7 @@ export async function loadImportedReading(
   const { data: entry, error } = await supabase
     .from('journal_entries')
     .select(
-      'id, title, entry_date, entry_source, imported_from, imported_conversation, imported_transcript, tarot_cards, kairos_read, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance',
+      'id, title, entry_date, entry_source, imported_from, imported_conversation, imported_transcript, tarot_cards, kairos_read, follow_up_about, follow_up_on, follow_up_outcome, follow_up_closed_at, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance',
     )
     .eq('id', entryId)
     .maybeSingle()
@@ -83,6 +87,7 @@ export async function loadImportedReading(
     turns,
     cards: cards.success ? cards.data : [],
     kairosRead: entry.kairos_read,
+    followUp: followUpFromRow(entry),
     photoUrls,
     consent: {
       include_in_insights: entry.include_in_insights,

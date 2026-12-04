@@ -9,6 +9,7 @@ import { SkyHeader, Stars } from '@/components/insights/HomeParts'
 import { BRAND } from '@/lib/brand'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import { JournalConsentControls } from '@/components/journal/JournalConsentControls'
+import { ReadingFollowUpPanel } from '@/components/journal/ReadingFollowUp'
 import { journalConsentSaveMessage, type JournalConsentState } from '@/lib/journal/consent'
 import {
   buildStelloquyOpener,
@@ -16,6 +17,7 @@ import {
   otherSpeakerName,
   sourcePhrase,
   type ConversationTurn,
+  type ReadingFollowUp,
   type ReadingSource,
   type TarotCard,
 } from '@/lib/journal/reading-import'
@@ -28,12 +30,15 @@ export type ReadingViewData = {
   turns: ConversationTurn[]
   cards: TarotCard[]
   kairosRead: string | null
+  followUp: ReadingFollowUp | null
   photoUrls: string[]
   consent: JournalConsentState
 }
 
 type Props = {
   reading: ReadingViewData
+  /** The member's today, for the follow-up dates. */
+  todayISO: string
   skyStampSlot?: React.ReactNode
   photoFailed?: boolean
   consentV2Enabled: boolean
@@ -102,6 +107,7 @@ function Turn({ turn, otherName }: { turn: ConversationTurn; otherName: string }
 
 export function ReadingView({
   reading,
+  todayISO,
   skyStampSlot = null,
   photoFailed = false,
   consentV2Enabled,
@@ -118,6 +124,7 @@ export function ReadingView({
   const [readNote, setReadNote] = useState<string | null>(null)
   const [isReading, setIsReading] = useState(false)
   const [readError, setReadError] = useState<string | null>(null)
+  const [followUp, setFollowUp] = useState(reading.followUp)
 
   const conversationChars = reading.turns.reduce((sum, turn) => sum + turn.text.length, 0)
   const foldable = conversationChars > FOLD_AFTER_CHARS && reading.turns.length > FOLDED_TURNS
@@ -174,6 +181,7 @@ export function ReadingView({
         cards,
         kairosRead,
         turns: reading.turns,
+        followUp,
       }),
     )
   }
@@ -311,6 +319,14 @@ export function ReadingView({
         </div>
         <Stars seed={149} count={16} />
       </section>
+
+      <ReadingFollowUpPanel
+        entryId={reading.id}
+        entryDate={reading.entryDate}
+        todayISO={todayISO}
+        value={followUp}
+        onChange={setFollowUp}
+      />
 
       {reading.turns.length > 0 ? (
         <section className="space-y-3" aria-labelledby="reading-conversation-heading">

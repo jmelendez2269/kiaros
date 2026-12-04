@@ -21,6 +21,7 @@ import {
   sniffPhotoType,
   type ConversationTurn,
 } from '@/lib/journal/reading-import'
+import { followUpFromRow } from '@/lib/journal/reading-follow-up'
 import { JOURNAL_PHOTO_BUCKET } from '@/lib/journal/reading-photo'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { BRAND } from '@/lib/brand'
@@ -55,7 +56,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const [{ data: entry, error: entryError }, { data: profile }] = await Promise.all([
     supabase
       .from('journal_entries')
-      .select('id, title, entry_date, entry_source, imported_from, imported_conversation, imported_transcript, transit_context, kairos_read, tarot_cards')
+      .select('id, title, entry_date, entry_source, imported_from, imported_conversation, imported_transcript, transit_context, kairos_read, tarot_cards, follow_up_about, follow_up_on, follow_up_outcome, follow_up_closed_at')
       .eq('id', id)
       .maybeSingle(),
     supabase.from('user_profiles').select('id, natal_chart').maybeSingle(),
@@ -143,7 +144,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       kairos_read_at: new Date().toISOString(),
       tarot_cards: cards.length > 0 ? cards : null,
       // The cards join the body so Stelloquy's recall can find them.
-      body: composeReadingBody({ title: entry.title ?? '', source, turns, cards }),
+      body: composeReadingBody({ title: entry.title ?? '', source, turns, cards, followUp: followUpFromRow(entry) }),
     })
     .eq('id', id)
   if (updateError) {
