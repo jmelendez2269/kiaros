@@ -42,6 +42,9 @@ import { DeeperToday } from '@/components/today/DeeperToday'
 import { PeriodReviewTodayCards } from '@/components/period-review/PeriodReviewTodayCards'
 import { LastWeekTodayCard } from '@/components/reflections/LastWeekTodayCard'
 import { TodayJournalMemoryNotice } from '@/components/today/TodayJournalMemoryNotice'
+import { TodayReadingFollowUps } from '@/components/today/TodayReadingFollowUps'
+import { loadDueFollowUps } from '@/lib/journal/reading-follow-up'
+import { createServerSupabase } from '@/lib/supabase/server'
 import { SkyCyclesTodayCard } from '@/components/sky-cycles/SkyCyclesTodayCard'
 import { SkyTurnMoment } from '@/components/sky-cycles/SkyTurnMoment'
 import { loadSkyTurns } from '@/lib/sky-cycles/load'
@@ -52,7 +55,7 @@ import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodRe
 import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
 import { invitationPhase, thresholdStorageKeys, todayInNewYork } from '@/lib/threshold/state'
-import { isCalendarDayEnabled } from '@/lib/feature-flags'
+import { isCalendarDayEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import type { YearEphemeris } from '@/types/blueprint'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
@@ -173,6 +176,12 @@ export default async function TodayPage({
   const skyTurns = await loadSkyTurns(supabaseUserId, todayDate, timeZone).catch(() => [])
   // From Nov 1, a band leads into next year's look-ahead; Today reads the same without it.
   const lookAhead = await loadLookAheadBand(supabaseUserId, mockToday).catch(() => null)
+  // Optional: readings whose "when do you expect to hear back?" day has come.
+  const dueFollowUps = isReadingImportEnabled()
+    ? await createServerSupabase()
+        .then((supabase) => loadDueFollowUps(supabase, todayDate))
+        .catch(() => [])
+    : []
   const skyTurnDateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${todayDate}T12:00:00Z`))
   const todayPlanItems = todayPlanItemsRes.data ?? []
   // Slow and always-on skies are the backdrop, not something written under: same split as Patterns.
@@ -257,6 +266,8 @@ export default async function TodayPage({
       {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
 
       <TodayJournalMemoryNotice profileId={supabaseUserId} />
+
+      <TodayReadingFollowUps items={dueFollowUps} todayISO={todayDate} />
 
       <SkyCyclesTodayCard profileId={supabaseUserId} todayDate={todayDate} />
       <SkyTurnMoment turns={skyTurns} headline={turnsHeadline(skyTurns)} today={todayDate} dateLabel={skyTurnDateLabel} onToday />

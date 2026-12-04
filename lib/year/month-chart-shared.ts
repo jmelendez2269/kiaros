@@ -128,7 +128,7 @@ export async function loadMonthData(year: number, month: number) {
       yearEphemeris: null,
       curriculumSessions: [] as CurriculumSessionRow[],
       planItems: [] as PlanItemRow[],
-      journalEntries: [] as { entry_date: string }[],
+      journalEntries: [] as { id: string; entry_date: string; title: string | null; entry_source: string }[],
       monthBrief: null,
       plannerContext: null,
       supabaseUserId: null,
@@ -166,7 +166,7 @@ export async function loadMonthData(year: number, month: number) {
         .order('sort_order', { ascending: true }),
       admin
         .from('journal_entries')
-        .select('entry_date')
+        .select('id, entry_date, title, entry_source')
         .eq('user_id', supabaseUserId)
         .gte('entry_date', monthStart)
         .lte('entry_date', monthEnd),
