@@ -39,6 +39,7 @@
     "test:marketing-og": "KIAROS_GUIDE_SOURCE=disk npx tsx scripts/check-marketing-og-metadata.mts && KIAROS_GUIDE_SOURCE=disk npx tsx scripts/check-marketing-og-typography.mts",
     "test:guides": "KIAROS_GUIDE_SOURCE=disk npx tsx scripts/check-guide-copy-verbatim.mts",
     "test:gift": "npx tsx scripts/test-gift.mts",
+    "test:reading-import": "npx tsx scripts/test-reading-import.mts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

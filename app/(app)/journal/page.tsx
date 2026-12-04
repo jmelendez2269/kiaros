@@ -2,7 +2,9 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { JournalComposer } from '@/components/journal/JournalComposer'
 import { memberHasOracleAccess } from '@/lib/commerce/member-oracle-access'
 import type { ProductEntitlementRecord } from '@/lib/commerce/entitlements'
-import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
+import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
+import { loadImportedReading } from '@/lib/journal/load-imported-reading'
+import { ReadingView } from '@/components/journal/ReadingView'
 import { loadJournalMemorySettings } from '@/lib/journal/load-memory-settings'
 import { resolveNewEntryConsent } from '@/lib/journal/memory-defaults'
 import type { JournalConsentState } from '@/lib/journal/consent'
@@ -105,20 +107,42 @@ export default async function JournalPage({
   const rawMock = params[MOCK_TODAY_QUERY_PARAM]
   const mockToday = isMockTodayDateAllowed() ? parseMockTodayDateParam(Array.isArray(rawMock) ? rawMock[0] : rawMock) : null
   const skyStampDate = selectedEntryRes.data?.entry_date ?? dayFilter ?? resolveTodayDateISO({ timeZone: stampTz, mockToday })
-  const [skyStamp, dayLogRes] = await Promise.all([
+  const readingImportEnabled = isReadingImportEnabled()
+  const [skyStamp, dayLogRes, importedReading] = await Promise.all([
     loadSkyStamp(supabase, profileRes.data?.id, skyStampDate).catch(() => null),
     supabase.from('daily_logs').select('energy_level, mood_tag').eq('log_date', skyStampDate).maybeSingle(),
+    readingImportEnabled && selectedEntryRes.data
+      ? loadImportedReading(supabase, selectedEntryRes.data.id).catch(() => null)
+      : Promise.resolve(null),
   ])
   const dayCheckIn = checkInSummary(checkInFromRow(dayLogRes.data))
   const stampIsToday = skyStampDate === resolveTodayDateISO({ timeZone: stampTz, mockToday })
   const skyStampLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${skyStampDate}T12:00:00Z`))
+
+  const skyStampSlot = skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} /> : null
+
+  // A reading brought in from elsewhere opens as the conversation, the cards and Kairos's read.
+  if (importedReading) {
+    return (
+      <ReadingView
+        key={importedReading.id}
+        reading={importedReading}
+        skyStampSlot={skyStampSlot}
+        photoFailed={value('photo') === 'failed'}
+        consentV2Enabled={consentV2Enabled}
+        memoryDefaultsEnabled={memoryDefaultsEnabled}
+        hasOracleAccess={hasOracleAccess}
+        iaJournalShell={iaJournalShell}
+      />
+    )
+  }
 
   return (
     <JournalComposer
       key={selectedEntryRes.data?.id ?? `new-entry:${dayFilter ?? ''}`}
       iaJournalShell={iaJournalShell}
       skyStampDate={skyStampDate}
-      skyStampSlot={skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} /> : null}
+      skyStampSlot={skyStampSlot}
       initialEntry={selectedEntryRes.data}
       entryLoadError={
         selectedEntryId && (selectedEntryRes.error || !selectedEntryRes.data)
@@ -147,6 +171,7 @@ export default async function JournalPage({
       hasOracleAccess={hasOracleAccess}
       recentEntries={recentEntries}
       recentDay={dayFilter && !selectedEntryRes.data ? { date: dayFilter, label: skyStampLabel } : null}
+      readingImportEnabled={readingImportEnabled}
     />
   )
 }
