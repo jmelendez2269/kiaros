@@ -1213,17 +1213,25 @@ export type Database = {
           created_at: string | null
           cycle_phase: string | null
           entry_date: string
+          entry_source: string
           goal_tags: string[] | null
           id: string
+          imported_conversation: Json | null
+          imported_from: string | null
+          imported_reading: string | null
+          imported_transcript: string | null
           include_in_insights: boolean
           include_in_stelloquy: boolean
           is_ritual: boolean | null
+          kairos_read: string | null
+          kairos_read_at: string | null
           lunar_phase: string | null
           lunar_sign: string | null
           memory_importance: number | null
           memory_pinned: boolean
           mood_tag: string | null
           oracle_memory: boolean
+          tarot_cards: Json | null
           title: string | null
           transit_context: Json | null
           updated_at: string | null
@@ -1234,17 +1242,25 @@ export type Database = {
           created_at?: string | null
           cycle_phase?: string | null
           entry_date: string
+          entry_source?: string
           goal_tags?: string[] | null
           id?: string
+          imported_conversation?: Json | null
+          imported_from?: string | null
+          imported_reading?: string | null
+          imported_transcript?: string | null
           include_in_insights?: boolean
           include_in_stelloquy?: boolean
           is_ritual?: boolean | null
+          kairos_read?: string | null
+          kairos_read_at?: string | null
           lunar_phase?: string | null
           lunar_sign?: string | null
           memory_importance?: number | null
           memory_pinned?: boolean
           mood_tag?: string | null
           oracle_memory?: boolean
+          tarot_cards?: Json | null
           title?: string | null
           transit_context?: Json | null
           updated_at?: string | null
@@ -1255,17 +1271,25 @@ export type Database = {
           created_at?: string | null
           cycle_phase?: string | null
           entry_date?: string
+          entry_source?: string
           goal_tags?: string[] | null
           id?: string
+          imported_conversation?: Json | null
+          imported_from?: string | null
+          imported_reading?: string | null
+          imported_transcript?: string | null
           include_in_insights?: boolean
           include_in_stelloquy?: boolean
           is_ritual?: boolean | null
+          kairos_read?: string | null
+          kairos_read_at?: string | null
           lunar_phase?: string | null
           lunar_sign?: string | null
           memory_importance?: number | null
           memory_pinned?: boolean
           mood_tag?: string | null
           oracle_memory?: boolean
+          tarot_cards?: Json | null
           title?: string | null
           transit_context?: Json | null
           updated_at?: string | null
@@ -1340,6 +1364,51 @@ export type Database = {
           },
           {
             foreignKeyName: "journal_entry_consent_audit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_entry_attachments: {
+        Row: {
+          byte_size: number
+          created_at: string
+          id: string
+          journal_entry_id: string
+          mime_type: string
+          storage_path: string
+          user_id: string
+        }
+        Insert: {
+          byte_size: number
+          created_at?: string
+          id?: string
+          journal_entry_id: string
+          mime_type: string
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          byte_size?: number
+          created_at?: string
+          id?: string
+          journal_entry_id?: string
+          mime_type?: string
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_entry_attachments_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entry_attachments_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user_profiles"
