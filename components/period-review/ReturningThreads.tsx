@@ -32,7 +32,7 @@ export function ReturningThreads({ patterns = [], themes = [], onNavigate }: { p
   if (!patterns.length && !themes.length) return null
   return (
     <section aria-label="Threads you have met before" style={{ display: 'grid', gap: 10 }}>
-      <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: '#A4A3B1' }}>
+      <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: 'hsl(var(--bone-muted))' }}>
         Threads you&apos;ve met before
       </div>
       <Row items={patterns} href="/insights/map" label="See in Patterns" onNavigate={onNavigate} />

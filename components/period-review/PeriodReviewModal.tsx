@@ -49,7 +49,7 @@ function SourceChips({ chips }: { chips: string[] }) {
             fontVariantNumeric: 'tabular-nums',
             fontSize: 11,
             letterSpacing: '0.01em',
-            color: '#A4A3B1',
+            color: 'hsl(var(--bone-muted))',
             border: '1px solid rgba(164,163,177,0.35)',
             borderRadius: 999,
             padding: '4px 10px',
@@ -80,7 +80,7 @@ const navButtonStyle = {
   fontVariantNumeric: 'tabular-nums',
   fontSize: 11,
   letterSpacing: '0.01em',
-  color: '#A4A3B1',
+  color: 'hsl(var(--bone-muted))',
   cursor: 'pointer',
 } as const
 
@@ -404,7 +404,7 @@ export function PeriodReviewModal({
           maxWidth: 720,
           maxHeight: '100dvh',
           overflow: 'auto',
-          background: '#0A0C14',
+          background: 'hsl(var(--stone-950))',
           border: '1px solid rgba(164,163,177,0.35)',
           borderRadius: 16,
           display: 'flex',
@@ -428,7 +428,7 @@ export function PeriodReviewModal({
               >
                 {periodLabel(period)}
               </h2>
-              <p style={{ margin: '6px 0 0', fontSize: 13, color: '#A4A3B1' }}>
+              <p style={{ margin: '6px 0 0', fontSize: 13, color: 'hsl(var(--bone-muted))' }}>
                 {formatPeriodDateRange(period.periodStart, period.periodEnd)}
               </p>
               {onNavigate ? (
@@ -462,7 +462,7 @@ export function PeriodReviewModal({
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#A4A3B1',
+                color: 'hsl(var(--bone-muted))',
                 fontSize: 22,
                 lineHeight: 1,
                 cursor: 'pointer',
@@ -497,7 +497,7 @@ export function PeriodReviewModal({
               }}
             >
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: K.ink }}>{periodReviewStorageFullLine1()}</p>
-              <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.65, color: '#A4A3B1' }}>
+              <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.65, color: 'hsl(var(--bone-muted))' }}>
                 {periodReviewStorageFullLine2()}
               </p>
               <button
@@ -513,7 +513,7 @@ export function PeriodReviewModal({
                   borderRadius: 999,
                   border: '1px solid rgba(164,163,177,0.45)',
                   background: 'transparent',
-                  color: '#A4A3B1',
+                  color: 'hsl(var(--bone-muted))',
                   cursor: 'pointer',
                 }}
               >
@@ -533,7 +533,7 @@ export function PeriodReviewModal({
               {preview ? (
                 <LookBackPreview chips={preview} periodNoun={period.kind === 'quarter' ? 'quarter' : 'month'} />
               ) : (
-                <p style={{ fontSize: 14, lineHeight: 1.65, color: '#A4A3B1', marginBottom: 16 }}>
+                <p style={{ fontSize: 14, lineHeight: 1.65, color: 'hsl(var(--bone-muted))', marginBottom: 16 }}>
                   No saved look back for this period yet.
                 </p>
               )}
@@ -550,7 +550,7 @@ export function PeriodReviewModal({
                   borderRadius: 999,
                   border: 'none',
                   background: '#A98AEF',
-                  color: '#0A0C14',
+                  color: 'hsl(var(--stone-950))',
                   cursor: pending ? 'wait' : 'pointer',
                 }}
               >
@@ -587,7 +587,7 @@ export function PeriodReviewModal({
           ) : null}
 
           {showEmptyJournal && period.kind === 'month' && payload ? (
-            <p style={{ marginTop: 20, fontSize: 14, color: '#A4A3B1', lineHeight: 1.65 }}>
+            <p style={{ marginTop: 20, fontSize: 14, color: 'hsl(var(--bone-muted))', lineHeight: 1.65 }}>
               <Link
                 href={writeHref}
                 onClick={onClose}
@@ -645,7 +645,7 @@ export function PeriodReviewModal({
                   border: 'none',
                   padding: 0,
                   fontSize: 13,
-                  color: '#A4A3B1',
+                  color: 'hsl(var(--bone-muted))',
                   textDecoration: 'underline',
                   textUnderlineOffset: 3,
                   cursor: pending ? 'wait' : 'pointer',
@@ -682,7 +682,7 @@ export function PeriodReviewModal({
                         borderRadius: 6,
                         border: 'none',
                         background: '#A98AEF',
-                        color: '#0A0C14',
+                        color: 'hsl(var(--stone-950))',
                         cursor: 'pointer',
                       }}
                     >
@@ -697,7 +697,7 @@ export function PeriodReviewModal({
                         borderRadius: 6,
                         border: '1px solid rgba(164,163,177,0.35)',
                         background: 'transparent',
-                        color: '#A4A3B1',
+                        color: 'hsl(var(--bone-muted))',
                         cursor: 'pointer',
                       }}
                     >
@@ -708,7 +708,7 @@ export function PeriodReviewModal({
               ) : null}
             </div>
             {payload?.generatedAt ? (
-              <span style={{ fontSize: 12, color: '#A4A3B1' }}>
+              <span style={{ fontSize: 12, color: 'hsl(var(--bone-muted))' }}>
                 Generated {formatGeneratedTimestamp(payload.generatedAt)}
               </span>
             ) : null}

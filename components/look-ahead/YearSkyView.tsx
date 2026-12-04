@@ -36,7 +36,7 @@ export function YearSkyView({ sky }: { sky: YearSky }) {
           <span style={{ ...serif, fontWeight: 400, fontSize: 26, lineHeight: 1.2, color: '#ffffff', textShadow: `0 1px 14px ${K.midnight}` }}>
             the sky of next year, already over your chart.
           </span>
-          <span className="self-start rounded-full px-3 py-1.5" style={{ ...mono, fontSize: 10.5, background: `${K.midnight}b3`, color: K.ink }}>
+          <span className="self-start rounded-full px-3 py-1.5" style={{ ...mono, fontSize: 10.5, background: `hsl(var(--stone-950) / 0.7)`, color: K.ink }}>
             Where the planets will be · nothing here is due yet
           </span>
         </div>

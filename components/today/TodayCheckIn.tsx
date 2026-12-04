@@ -28,7 +28,7 @@ function pill(active: boolean, tone: string) {
     borderRadius: 999,
     border: `1px solid ${active ? tone : '#6e6d7c'}`,
     background: active ? tone : 'transparent',
-    color: active ? '#0a0c14' : K.ink,
+    color: active ? 'hsl(var(--stone-950))' : K.ink,
     boxShadow: active ? `0 0 18px ${tone}66` : 'none',
     cursor: 'pointer',
   } as const

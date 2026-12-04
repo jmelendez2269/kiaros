@@ -137,7 +137,7 @@ export function SkyCycleReviewModal({
           maxWidth: 680,
           maxHeight: '100dvh',
           overflow: 'auto',
-          background: '#0A0C14',
+          background: 'hsl(var(--stone-950))',
           border: '1px solid rgba(164,163,177,0.35)',
           borderRadius: 16,
           padding: '20px 20px 24px',
@@ -201,7 +201,7 @@ export function SkyCycleReviewModal({
                 borderRadius: 999,
                 border: 'none',
                 background: '#A98AEF',
-                color: '#0A0C14',
+                color: 'hsl(var(--stone-950))',
                 cursor: pending ? 'wait' : 'pointer',
               }}
             >

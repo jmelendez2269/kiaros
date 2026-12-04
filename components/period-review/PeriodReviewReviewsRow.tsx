@@ -47,7 +47,7 @@ export function PeriodReviewReviewsRow({ planYear, label = 'Reviews' }: { planYe
           fontWeight: 600,
           fontSize: 12,
           letterSpacing: '0.01em',
-          color: '#A4A3B1',
+          color: 'hsl(var(--bone-muted))',
           marginBottom: 10,
         }}
       >
@@ -98,7 +98,7 @@ function chipStyle(filled: boolean, ended: boolean): CSSProperties {
       borderRadius: 999,
       cursor: 'not-allowed',
       background: 'transparent',
-      color: '#A4A3B1',
+      color: 'hsl(var(--bone-muted))',
       border: '1px dashed #6E6D7C',
     }
   }
@@ -111,7 +111,7 @@ function chipStyle(filled: boolean, ended: boolean): CSSProperties {
     borderRadius: 999,
     cursor: 'pointer',
     background: filled ? '#A98AEF' : 'transparent',
-    color: filled ? '#0A0C14' : '#A4A3B1',
+    color: filled ? 'hsl(var(--stone-950))' : 'hsl(var(--bone-muted))',
     border: filled ? '1px solid #A98AEF' : '1px solid rgba(164,163,177,0.45)',
   }
 }

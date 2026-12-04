@@ -30,7 +30,7 @@ export function LookBackPreview({ chips, periodNoun }: { chips: PeriodReviewSour
         background: '#11141f',
       }}
     >
-      <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: '#A4A3B1' }}>
+      <div style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: 'hsl(var(--bone-muted))' }}>
         What we&apos;ll gather
       </div>
       {hasAny ? (
@@ -57,18 +57,18 @@ export function LookBackPreview({ chips, periodNoun }: { chips: PeriodReviewSour
                   </span>
                 ))
               ) : (
-                <span style={{ fontSize: 12.5, color: '#A4A3B1', fontStyle: 'italic' }}>nothing this {periodNoun}</span>
+                <span style={{ fontSize: 12.5, color: 'hsl(var(--bone-muted))', fontStyle: 'italic' }}>nothing this {periodNoun}</span>
               )}
             </div>
           ))}
         </div>
       ) : (
-        <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.6, color: '#A4A3B1' }}>
+        <p style={{ margin: '10px 0 0', fontSize: 14, lineHeight: 1.6, color: 'hsl(var(--bone-muted))' }}>
           A quiet {periodNoun} in the app. This look back will lean on the sky.
         </p>
       )}
       {hasAny && journalEmpty ? (
-        <p style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.6, color: '#A4A3B1' }}>
+        <p style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.6, color: 'hsl(var(--bone-muted))' }}>
           Only entries you&apos;ve included are counted. Private entries stay out of it.
         </p>
       ) : null}

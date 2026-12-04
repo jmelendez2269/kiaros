@@ -152,7 +152,7 @@ export default async function InsightsHomePage({
                 <ul className="grid gap-2.5" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                   {home.overhead.map((p, i) => (
                     <li key={p.label} className="ih-item flex items-center gap-3 rounded-xl px-3 py-2"
-                      style={{ animationDelay: `${(0.25 + i * 0.08).toFixed(2)}s`, background: `${K.bg}66`, border: `1px solid ${K.line}` }}>
+                      style={{ animationDelay: `${(0.25 + i * 0.08).toFixed(2)}s`, background: `hsl(var(--stone-950) / 0.4)`, border: `1px solid ${K.line}` }}>
                       <GlyphBadge glyph={p.glyph} />
                       <span className="min-w-0 flex-1" style={{ ...serif, fontSize: 18, lineHeight: 1.25 }}>{p.label}</span>
                       <span className="flex-none rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
