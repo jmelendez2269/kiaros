@@ -25,7 +25,7 @@ export function MonthBoard({ plan, today }: Props) {
         {SHORT_DAY_NAMES.map((label) => (
           <div
             key={label}
-            className="bg-stone-900/80 py-2 text-xs font-medium text-bone-muted/60"
+            className="bg-stone-900/80 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-bone-muted/70"
           >
             {label}
           </div>
@@ -43,12 +43,12 @@ export function MonthBoard({ plan, today }: Props) {
               key={date}
               href={`/planner?date=${date}`}
               className={cn(
-                'flex min-h-[92px] flex-col gap-1.5 bg-stone-900/60 px-2 py-2 transition-colors hover:bg-stone-900',
-                isToday && 'ring-1 ring-inset ring-leather-400/60'
+                'pl-cell flex min-h-[92px] flex-col gap-1.5 bg-stone-900/60 px-2 py-2 transition-colors hover:bg-stone-900',
+                isToday && 'pl-cell-today'
               )}
             >
               <div className="flex items-center justify-between">
-                <span className={cn('text-sm font-semibold', isToday ? 'text-leather-200' : 'text-bone')}>{dayNum}</span>
+                <span className={cn('font-serif text-[1.05rem] leading-none', isToday ? 'text-leather-100' : 'text-bone')}>{dayNum}</span>
                 {summary?.character && (
                   <span
                     className={cn('h-1.5 w-1.5 shrink-0 rounded-full', ENERGY_DOT[summary.character.energyType])}
@@ -57,8 +57,11 @@ export function MonthBoard({ plan, today }: Props) {
                 )}
               </div>
               {summary && summary.itemCount > 0 && (
-                <span className="text-[10px] text-bone-muted/60">
-                  {summary.doneCount}/{summary.itemCount} done
+                <span className="mt-auto flex items-center gap-1.5 text-[10px] text-bone-muted/70">
+                  <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-stone-800">
+                    <span className="block h-full rounded-full bg-leather-400/80" style={{ width: `${Math.round((summary.doneCount / summary.itemCount) * 100)}%` }} />
+                  </span>
+                  {summary.doneCount}/{summary.itemCount}
                 </span>
               )}
             </Link>

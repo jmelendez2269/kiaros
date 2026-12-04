@@ -40,11 +40,11 @@ export function WeekRow({ week, tone }: WeekRowProps) {
   const accent = TONE_ACCENT[tone]
 
   return (
-    <article className="rounded-[1.15rem] border border-border/55 bg-stone-950/45 px-4 py-4 md:px-5">
+    <article className="ar-card rounded-[1.15rem] border border-border/55 border-l-2 border-l-leather-400/50 bg-stone-950/45 px-4 py-4 md:px-5">
       <div className="grid gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)_minmax(0,1.05fr)]">
         <div className="space-y-3 md:border-r md:border-border/40 md:pr-4">
           <div>
-            <h4 className="font-display text-[1.05rem] text-bone">Week {week.weekNumber}</h4>
+            <h4 className="font-serif text-[1.2rem] text-bone">Week {week.weekNumber}</h4>
             <p className="mt-1 text-xs text-bone-muted/65">{week.startDate}</p>
           </div>
 

@@ -238,7 +238,7 @@ function YearOverview({ blueprint }: { blueprint: BlueprintOutput }) {
         <BlueprintNarrative
           text={blueprint.yearSummary}
           tone="leather"
-          className="max-w-[68ch] text-[1rem] leading-[1.85] text-bone"
+          className="max-w-[68ch] font-serif text-[1.12rem] leading-[1.85] text-bone"
         />
       ) : (
         <p className="text-sm text-bone-muted">No year summary was generated.</p>

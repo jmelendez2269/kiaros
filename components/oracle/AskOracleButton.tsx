@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { MessageSquare, Sparkles, X } from 'lucide-react'
 import { useStelloquy } from './StelloquyProvider'
+import type { CSSProperties } from 'react'
+import { featureAccentVars } from '@/components/almanac/feature-tones'
+
+/** The button and its reading belong to Stelloquy, so they wear its blue on every page. */
+const STELLOQUY_TONE = featureAccentVars('stelloquy') as CSSProperties
 
 interface Props {
   prompt: string
@@ -148,8 +153,8 @@ export function AskOracleButton({ prompt, hasOracleAccess, label, size = 'defaul
           {children}
         </button>
       ) : (
-        <div className={size === 'chip' ? 'mt-1.5' : 'mt-3'}>
-          <button type="button" onClick={handleClick} className={buttonClass}>
+        <div className={size === 'chip' ? 'mt-1.5' : 'mt-3'} style={STELLOQUY_TONE}>
+          <button type="button" onClick={handleClick} className={`ask-st ${buttonClass}`}>
             {hasOracleAccess ? <MessageSquare size={12} /> : <Sparkles size={12} />}
             <span>Ask Stelloquy about {label}</span>
           </button>
@@ -196,6 +201,7 @@ function OracleOverlay({
   return (
     <div
       className="fixed inset-0 z-[300] flex items-center justify-center px-4 py-10 animate-fade-in"
+      style={STELLOQUY_TONE}
       role="dialog"
       aria-modal="true"
       aria-label={`Stelloquy reading on ${label}`}
@@ -206,7 +212,8 @@ function OracleOverlay({
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-almanac-kairos/40 bg-stone-950/95 shadow-[0_24px_60px_rgba(0,0,0,0.5),0_0_40px_-12px_hsl(var(--leather-400)/0.45)]">
+      <div className="pi-panel relative z-10 w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-leather-400/40 bg-stone-950/95 shadow-[0_24px_60px_rgba(0,0,0,0.5),0_0_40px_-12px_hsl(var(--leather-400)/0.45)]"
+        style={{ backgroundImage: 'radial-gradient(80% 50% at 0% 0%, hsl(var(--leather-400) / 0.12), transparent 65%)' }}>
         <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-almanac-kairos/25 bg-stone-950/95 px-6 py-4 backdrop-blur-sm">
           <div>
             <p className="shell-eyebrow text-bone-muted/70">Stelloquy reading · one-shot</p>

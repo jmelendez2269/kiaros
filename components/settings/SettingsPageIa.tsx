@@ -141,7 +141,7 @@ function buildInitialState(profile?: SettingsProfile | null): SettingsState {
 /** Matches SETTINGS_IA_SCROLL_OFFSET_PX (24px) for hash / scroll-margin parity. */
 const SCROLL_MARGIN_CLASS = "scroll-mt-6";
 const FIELD_INPUT_CLASS =
-  "w-full rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] px-4 py-3 text-[#E3E2ED] placeholder:text-bone-muted/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2";
+  "w-full rounded-xl border border-bone/12 bg-stone-950 px-4 py-3 text-bone placeholder:text-bone-muted/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2";
 
 function statesEqual(a: SettingsState, b: SettingsState): boolean {
   return (
@@ -469,11 +469,11 @@ export default function SettingsPageIa() {
   const traditionCardClass = (selected: boolean) =>
     selected
       ? "border-leather-400 bg-leather-500/16 text-bone"
-      : "border-[#E3E2ED]/12 bg-[#0A0C14] text-[#A4A3B1] hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED]";
+      : "border-bone/12 bg-stone-950 text-bone-muted hover:bg-bone/5 hover:text-bone";
 
   return (
 <div
-      className="mx-auto max-w-[1040px] bg-[#0A0C14] px-4 py-8 md:px-8"
+      className="mx-auto max-w-[1040px] bg-stone-950 px-4 py-8 md:px-8"
       style={{
         paddingBottom: `calc(${SETTINGS_IA_PAGE_BOTTOM_PAD_PX}px + ${isMainFormDirty ? SETTINGS_IA_STICKY_SAVE_BAR_HEIGHT_PX : 0}px + env(safe-area-inset-bottom, 0px))`,
       }}
@@ -514,14 +514,14 @@ export default function SettingsPageIa() {
       ) : null}
 
       <div className="mt-6 lg:hidden">
-        <p className="mb-3 text-sm font-medium text-[#A4A3B1]">Jump to</p>
+        <p className="mb-3 text-sm font-medium text-bone-muted">Jump to</p>
         <div className="grid grid-cols-2 gap-2">
           {SETTINGS_IA_GROUPS.map((group) => (
             <button
               key={group.id}
               type="button"
               onClick={() => jumpToSection(group.id)}
-              className="flex h-11 items-center justify-center rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] px-2 text-center text-sm text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2"
+              className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 px-2 text-center text-sm text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2"
             >
               {group.label}
             </button>
@@ -540,7 +540,7 @@ export default function SettingsPageIa() {
                     type="button"
                     onClick={() => jumpToSection(group.id)}
                     aria-current={isActive ? "true" : undefined}
-                    className={`flex h-9 w-full items-center rounded-r-md border-l-2 px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${ isActive ? "border-leather-400 bg-leather-500/16 text-bone" : "border-transparent text-[#A4A3B1] hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED]" }`}
+                    className={`flex h-9 w-full items-center rounded-r-md border-l-2 px-3 text-left text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${ isActive ? "border-leather-400 bg-leather-500/16 text-bone" : "border-transparent text-bone-muted hover:bg-bone/5 hover:text-bone" }`}
                   >
                     {group.label}
                   </button>
@@ -605,7 +605,7 @@ export default function SettingsPageIa() {
                 Need to fully change your birth location coordinates? Use onboarding again so {BRAND.product} can geocode the place and rebuild the chart cleanly.
               </p>
               <div className="border-t border-border/55 pt-5">
-                <h3 className="text-sm font-semibold text-[#E3E2ED]">Where you are now</h3>
+                <h3 className="text-sm font-semibold text-bone">Where you are now</h3>
                 <p className="mt-2 text-sm leading-7 text-bone-muted">
                   If you live or work in a different timezone than your birthplace, set your current location here. Your planner&apos;s energy windows will use this location&apos;s sunrise/sunset times instead of your birth location&apos;s. Leave blank to use your birth timezone.
                 </p>
@@ -645,7 +645,7 @@ export default function SettingsPageIa() {
               <p className="mb-2 text-sm font-medium text-bone">House system</p>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(HOUSE_SYSTEM_LABELS) as HouseSystem[]).map((hs) => (
-                  <button key={hs} type="button" onClick={() => { setField("house_system", hs); setSaved(false); }} className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${form.house_system === hs ? "border-leather-400 bg-leather-500/16 text-bone" : "border-[#E3E2ED]/12 bg-[#0A0C14] text-[#A4A3B1] hover:text-[#E3E2ED]"}`}>
+                  <button key={hs} type="button" onClick={() => { setField("house_system", hs); setSaved(false); }} className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 ${form.house_system === hs ? "border-leather-400 bg-leather-500/16 text-bone" : "border-bone/12 bg-stone-950 text-bone-muted hover:text-bone"}`}>
                     {HOUSE_SYSTEM_LABELS[hs]}
                   </button>
                 ))}
@@ -723,7 +723,7 @@ export default function SettingsPageIa() {
                 </p>
               </div>
             ) : null}
-            <button type="button" onClick={handleBillingPortal} disabled={isBillingPending} className="mt-5 rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] px-4 py-2.5 text-sm font-medium text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-45">{isBillingPending ? "Opening billing..." : "Manage billing"}</button>
+            <button type="button" onClick={handleBillingPortal} disabled={isBillingPending} className="mt-5 rounded-xl border border-bone/12 bg-stone-950 px-4 py-2.5 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-45">{isBillingPending ? "Opening billing..." : "Manage billing"}</button>
             {billingError ? <p className="mt-2 text-sm text-red-200">{billingError}</p> : null}
             {oracleUsage ? (
               <div className="mt-8 border-t border-border/55 pt-6">
@@ -739,7 +739,7 @@ export default function SettingsPageIa() {
                   type="button"
                   aria-expanded={usageDetailsOpen}
                   onClick={() => setUsageDetailsOpen((open) => !open)}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] px-4 py-2 text-sm font-medium text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-bone/12 bg-stone-950 px-4 py-2 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2"
                 >
                   {SETTINGS_IA_USAGE_DETAILS_LABEL}
                   <ChevronDown
@@ -772,10 +772,10 @@ export default function SettingsPageIa() {
             <h2 tabIndex={-1} className="flex items-center gap-3 font-serif text-[1.45rem] font-normal text-bone outline-none"><span aria-hidden className="st-set-glyph">⌘</span>Shortcuts</h2>
             <p className="mt-3 text-sm leading-7 text-bone-muted">Jump to the deeper planner surfaces when you want to work directly in them.</p>
             <div className="mt-5 flex flex-col gap-2">
-              <Link href={shortcutBlueprintHref} className="flex h-11 items-center justify-center rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] text-sm font-medium text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Open blueprint</Link>
-              <Link href={shortcutJournalHref} className="flex h-11 items-center justify-center rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] text-sm font-medium text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Open journal</Link>
-              <Link href={shortcutCurriculumHref} className="flex h-11 items-center justify-center rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] text-sm font-medium text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Set up curriculum</Link>
-              <button type="button" onClick={startTour} className="flex h-11 items-center justify-center rounded-xl border border-[#E3E2ED]/12 bg-[#0A0C14] text-sm font-medium text-[#A4A3B1] transition-colors hover:bg-[#E3E2ED]/5 hover:text-[#E3E2ED] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Restart tour</button>
+              <Link href={shortcutBlueprintHref} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Open blueprint</Link>
+              <Link href={shortcutJournalHref} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Open journal</Link>
+              <Link href={shortcutCurriculumHref} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Set up curriculum</Link>
+              <button type="button" onClick={startTour} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Restart tour</button>
             </div>
           </section>
         </div>
@@ -783,17 +783,17 @@ export default function SettingsPageIa() {
 
       {isMainFormDirty ? (
         <div
-          className="fixed inset-x-0 bottom-0 z-50 flex h-14 items-center justify-between border-t border-[rgba(227,226,237,0.08)] bg-[#0A0C14] px-4 md:px-8"
+          className="fixed inset-x-0 bottom-0 z-50 flex h-14 items-center justify-between border-t border-[hsl(var(--bone) / 0.08)] bg-stone-950 px-4 md:px-8"
           style={{ paddingBottom: "max(0px, env(safe-area-inset-bottom))" }}
         >
-          <p className="text-sm text-[#A4A3B1]">Unsaved changes</p>
+          <p className="text-sm text-bone-muted">Unsaved changes</p>
           <div className="flex items-center gap-3">
             {saved ? <p className="text-sm text-bone-muted">Saved</p> : null}
             <button
               type="button"
               onClick={handleSave}
               disabled={!hydrated || isPending}
-              className="rounded-xl bg-[#A98AEF] px-5 py-2.5 text-sm font-medium text-[#0A0C14] transition hover:bg-[#A98AEF]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-45"
+              className="rounded-xl bg-[#A98AEF] px-5 py-2.5 text-sm font-medium text-stone-950 transition hover:bg-[#A98AEF]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-45"
             >
               {isPending ? "Saving…" : "Save"}
             </button>

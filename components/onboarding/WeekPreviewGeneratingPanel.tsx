@@ -1,5 +1,6 @@
 "use client";
 
+import { BuildingOrrery } from "@/components/onboarding/BuildingOrrery";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -58,9 +59,9 @@ export function WeekPreviewGeneratingPanel() {
 
   return (
     <div className="flex min-h-[65vh] items-center justify-center">
-      <div className="max-w-lg space-y-8 text-center">
-        <div className="mx-auto h-16 w-16 rounded-full border border-leather-400/40 bg-leather-500/10 p-3">
-          <div className="h-full w-full animate-pulse rounded-full bg-gradient-to-br from-leather-300/70 to-plum-400/30" />
+      <div className="ob-head max-w-lg space-y-8 text-center">
+        <div className="flex justify-center">
+          <BuildingOrrery size={170} />
         </div>
         <div>
           <p className="shell-kicker">Personalized Birth-Chart Week Reading</p>

@@ -96,11 +96,11 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
         </div>
       ) : (
         <section aria-label="Star chart mind map" className="mm-chart grid overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_320px]"
-          style={{ background: `radial-gradient(70% 60% at 30% 30%, ${ACCENT.deeper}1f, transparent 70%), radial-gradient(60% 50% at 80% 90%, #2f5e9a1a, transparent 70%), #080a11`, border: `1px solid ${K.line}` }}>
+          style={{ background: `radial-gradient(70% 60% at 30% 30%, ${ACCENT.deeper}1f, transparent 70%), radial-gradient(60% 50% at 80% 90%, #2f5e9a1a, transparent 70%), hsl(var(--stone-950))`, border: `1px solid ${K.line}` }}>
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" style={{ display: 'block' }}
             aria-label={`Star chart of ${stars.length} themes and tags from ${data.captureCount} saved conversations. ${selected ? `${selected.label} is selected.` : ''}`}>
             <defs>
-              <radialGradient id="chart-disc"><stop offset="0%" stopColor="#262444" /><stop offset="45%" stopColor="#151729" /><stop offset="100%" stopColor="#0a0c14" /></radialGradient>
+              <radialGradient id="chart-disc"><stop offset="0%" stopColor="#262444" /><stop offset="45%" stopColor="#151729" /><stop offset="100%" stopColor="hsl(var(--stone-950))" /></radialGradient>
               <radialGradient id="chart-core"><stop offset="0%" stopColor={ACCENT.base} stopOpacity={0.22} /><stop offset="100%" stopColor={ACCENT.base} stopOpacity={0} /></radialGradient>
               <filter id="chart-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3" /></filter>
               <filter id="chart-rim" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
@@ -123,7 +123,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
               })}
             </defs>
             <circle className="mm-rim" cx={CX} cy={CY} r={R} fill="none" stroke={ACCENT.base} strokeOpacity={0.35} strokeWidth={6} filter="url(#chart-rim)" />
-            <circle cx={CX} cy={CY} r={R} fill="url(#chart-disc)" stroke="rgba(227,226,237,0.2)" />
+            <circle cx={CX} cy={CY} r={R} fill="url(#chart-disc)" stroke="hsl(var(--bone) / 0.2)" />
             <g clipPath="url(#chart-clip)">
               {SECTORS.map(([kind]) => <circle key={kind} cx={CX} cy={CY} r={R} fill={`url(#chart-neb-${kind})`} />)}
               <circle className="mm-core" cx={CX} cy={CY} r={R * 0.42} fill="url(#chart-core)" />
@@ -132,22 +132,22 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
                   style={i % 3 === 0 ? { animationDelay: `${(s.t * 6).toFixed(2)}s`, animationDuration: `${(4 + s.t * 4).toFixed(2)}s` } : undefined} />
               ))}
             </g>
-            <circle cx={CX} cy={CY} r={R - 26} fill="none" stroke="rgba(227,226,237,0.16)" />
+            <circle cx={CX} cy={CY} r={R - 26} fill="none" stroke="hsl(var(--bone) / 0.16)" />
             {[70, 140, 210].map((r, i) => (
-              <circle key={r} className="mm-orbit" cx={CX} cy={CY} r={r} fill="none" stroke="rgba(227,226,237,0.09)" strokeDasharray="2 5"
+              <circle key={r} className="mm-orbit" cx={CX} cy={CY} r={r} fill="none" stroke="hsl(var(--bone) / 0.09)" strokeDasharray="2 5"
                 style={{ animationDuration: `${180 + i * 90}s`, animationDirection: i % 2 ? 'reverse' : 'normal' }} />
             ))}
             <g className="mm-spin">
               {Array.from({ length: 120 }, (_, i) => {
                 const t = (i * 3 * Math.PI) / 180, len = i % 5 === 0 ? 9 : 4
-                return <line key={i} x1={CX + Math.cos(t) * (R - 26)} y1={CY + Math.sin(t) * (R - 26)} x2={CX + Math.cos(t) * (R - 26 + len)} y2={CY + Math.sin(t) * (R - 26 + len)} stroke={i % 5 === 0 ? 'rgba(199,179,245,0.45)' : 'rgba(227,226,237,0.22)'} />
+                return <line key={i} x1={CX + Math.cos(t) * (R - 26)} y1={CY + Math.sin(t) * (R - 26)} x2={CX + Math.cos(t) * (R - 26 + len)} y2={CY + Math.sin(t) * (R - 26 + len)} stroke={i % 5 === 0 ? 'rgba(199,179,245,0.45)' : 'hsl(var(--bone) / 0.22)'} />
               })}
             </g>
             {SECTORS.map(([kind, centre], i) => {
               const b = ((centre - 45) * Math.PI) / 180
               return (
                 <g key={kind}>
-                  <line x1={CX + Math.cos(b) * (R - 26)} y1={CY + Math.sin(b) * (R - 26)} x2={CX + Math.cos(b) * R} y2={CY + Math.sin(b) * R} stroke="rgba(227,226,237,0.3)" />
+                  <line x1={CX + Math.cos(b) * (R - 26)} y1={CY + Math.sin(b) * (R - 26)} x2={CX + Math.cos(b) * R} y2={CY + Math.sin(b) * R} stroke="hsl(var(--bone) / 0.3)" />
                   <text fill={KIND_META[kind].color} fontSize={10} letterSpacing={0.5} fontFamily={K.fMono}>
                     <textPath href={`#chart-arc-${i}`} startOffset="50%" textAnchor="middle">{KIND_META[kind].plural}</textPath>
                   </text>
@@ -306,7 +306,7 @@ function Star({ star, index, selected, lit, onSelect }: { star: PlacedStar; inde
           style={{ animationDelay: `${((index * 0.83) % 5).toFixed(2)}s` }} />
         <text x={star.x} y={theme ? star.y - (selected ? 30 : 15) : star.y + 17} textAnchor="middle"
           fill={theme || selected ? K.ink : K.inkDim} fontSize={theme ? 15 : 10.5} fontFamily={theme ? K.fSerif : undefined} fontStyle={theme ? 'italic' : undefined}
-          style={{ paintOrder: 'stroke', stroke: '#080a11', strokeWidth: 3, strokeOpacity: 0.7 }}>
+          style={{ paintOrder: 'stroke', stroke: 'hsl(var(--stone-950))', strokeWidth: 3, strokeOpacity: 0.7 }}>
           {star.label}
         </text>
       </g>

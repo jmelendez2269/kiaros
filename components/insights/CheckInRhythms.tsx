@@ -54,7 +54,7 @@ export async function CheckInRhythms() {
         {phases.map((p, i) => {
           const moon = phaseKey(p.phase)
           return (
-          <li key={p.phase} className="ih-phase grid gap-2.5 rounded-xl p-3.5" style={{ animationDelay: `${(i * 0.07).toFixed(2)}s`, background: `${K.bg}aa`, border: `1px solid ${p.energy === null ? K.line : `${ACCENT.base}33`}` }}>
+          <li key={p.phase} className="ih-phase grid gap-2.5 rounded-xl p-3.5" style={{ animationDelay: `${(i * 0.07).toFixed(2)}s`, background: `hsl(var(--stone-950) / 0.67)`, border: `1px solid ${p.energy === null ? K.line : `${ACCENT.base}33`}` }}>
             <div role="img" aria-label={p.energy === null ? `${p.phase}: still gathering` : `${p.phase}: energy about ${p.energy.toFixed(1)} of 5`} className="flex items-end justify-between gap-2" style={{ height: 64 }}>
               {p.energy === null ? (
                 <div style={{ flex: 1, height: 2, borderTop: `1px dashed ${K.inkSoft}` }} />

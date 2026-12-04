@@ -11,17 +11,20 @@
  * classes, this file goes away.
  */
 export const K = {
-  // ── palette ── Obsidian-equivalent hex
-  bg: "#0a0c14",        // stone-950
-  bg2: "#11131e",       // stone-900
-  bg3: "#181a2a",       // stone-850
-  bg4: "#21243a",       // stone-800
-  line: "rgba(227, 226, 237, 0.10)",
-  lineHi: "rgba(227, 226, 237, 0.18)",
-  ink: "#e3e2ed",       // bone — cool near-white
-  inkDim: "#a4a3b1",    // bone-muted
-  inkSoft: "#6e6d7c",   // borders and non-text only — use inkDim for text
-  inkFaint: "rgba(227, 226, 237, 0.4)",
+  // ── palette ── The neutrals (bg*, ink*, line*, midnight, borderStrong) are
+  // the theme's own CSS variables, so Obsidian, Celestial and Dawn all apply.
+  // Never append hex alpha to them (`${K.bg}88`); write hsl(var(--stone-950) / 0.53).
+  // The accents below stay hex: they are feature and meaning colours, not theme ones.
+  bg: "hsl(var(--stone-950))",        // stone-950: follows the theme
+  bg2: "hsl(var(--stone-900))",       // stone-900
+  bg3: "hsl(var(--stone-850))",       // stone-850
+  bg4: "hsl(var(--stone-800))",       // stone-800
+  line: "hsl(var(--bone) / 0.10)",
+  lineHi: "hsl(var(--bone) / 0.18)",
+  ink: "hsl(var(--bone))",       // bone
+  inkDim: "hsl(var(--bone-muted))",    // bone-muted
+  inkSoft: "hsl(var(--bone-muted) / 0.62)",   // borders and non-text only — use inkDim for text
+  inkFaint: "hsl(var(--bone) / 0.4)",
   // "copper" / "brick" keep their slot names but now resolve to Obsidian's
   // hero violet — same role (primary accent) as leather-* in /calendar.
   brick: "#5a3eba",
@@ -31,11 +34,11 @@ export const K = {
   violetDim: "#bba3f3", // dim violet for labels and glyphs (contrast fix)
   violetOutline: "#7b64c4", // violet outline chips (contrast fix)
   aspectSquare: "#8466e6", // square aspect glyph (design)
-  borderStrong: "#6e6d7c", // strong border for UI controls (contrast fix)
+  borderStrong: "hsl(var(--bone-muted) / 0.62)", // strong border for UI controls (contrast fix)
   ember: "#df9b3f",     // ember-400 — amber, used sparingly for warm signal
   sage: "#6798cb",      // moss-400 — Obsidian's "moss" is steel blue
   plum: "#b08cdc",      // plum-400
-  midnight: "#080a11",  // stone-950 darker — for gradient anchors
+  midnight: "hsl(var(--stone-950))",  // stone-950 — for gradient anchors
   starlight: "#c1dcef", // moss-200 — pale steel
   // ── brand accents ── Stelloquy / Kairos identity, anchored on leather
   kairos: "#704bd2",

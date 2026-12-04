@@ -35,7 +35,7 @@ export function PeriodReviewTodayCard({ period, lookBackHref, showEarlierLink }:
         style={{
           border: '1px solid rgba(164,163,177,0.45)',
           borderLeft: '3px solid #DF9B3F',
-          background: '#0A0C14',
+          background: 'hsl(var(--stone-950))',
           borderRadius: 12,
           padding: '12px 14px',
           display: 'flex',
@@ -57,7 +57,7 @@ export function PeriodReviewTodayCard({ period, lookBackHref, showEarlierLink }:
             right: 10,
             background: 'none',
             border: 'none',
-            color: '#A4A3B1',
+            color: 'hsl(var(--bone-muted))',
             fontSize: 18,
             lineHeight: 1,
             cursor: 'pointer',
@@ -88,7 +88,7 @@ export function PeriodReviewTodayCard({ period, lookBackHref, showEarlierLink }:
                 margin: '6px 0 0',
                 fontFamily: K.fBody,
                 fontSize: 13,
-                color: '#A4A3B1',
+                color: 'hsl(var(--bone-muted))',
                 lineHeight: 1.45,
               }}
             >
@@ -108,7 +108,7 @@ export function PeriodReviewTodayCard({ period, lookBackHref, showEarlierLink }:
               borderRadius: 999,
               border: 'none',
               background: '#A98AEF',
-              color: '#0A0C14',
+              color: 'hsl(var(--stone-950))',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
@@ -123,7 +123,7 @@ export function PeriodReviewTodayCard({ period, lookBackHref, showEarlierLink }:
             style={{
               fontFamily: K.fBody,
               fontSize: 12,
-              color: '#A4A3B1',
+              color: 'hsl(var(--bone-muted))',
               textDecoration: 'underline',
               textUnderlineOffset: 3,
             }}

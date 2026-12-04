@@ -13,10 +13,10 @@ export function HumanDesignView({ chart, displayName, birthCity }: HumanDesignVi
   const { bodyGraph, activationSequence, edgeCases } = chart
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 pb-20 animate-fade-in">
+    <div className="mx-auto max-w-6xl space-y-8 pb-20">
       <header className="space-y-1.5">
         <p className="shell-kicker">Human Design · Gene Keys</p>
-        <h1 className="text-[1.85rem] font-semibold leading-tight text-bone md:text-[2.1rem]">
+        <h1 className="font-serif text-[1.85rem] font-normal leading-tight text-bone md:text-[2.1rem]">
           {displayName ? `${displayName}'s chart` : 'Your chart'}
         </h1>
         <p className="max-w-3xl text-sm leading-7 text-bone-muted">
@@ -88,7 +88,7 @@ function SummaryCard({
   accent: AccentTone
 }) {
   return (
-    <div className={`rounded-2xl border ${ACCENT_BORDER[accent]} px-5 py-4`}>
+    <div className={`hd-card relative overflow-hidden rounded-2xl border ${ACCENT_BORDER[accent]} px-5 py-4`} style={{ background: 'radial-gradient(90% 120% at 0% 0%, hsl(var(--leather-400) / 0.1), transparent 65%)' }}>
       <p className={`shell-kicker mb-1.5 ${ACCENT_KICKER[accent]}`}>{label}</p>
       <p className="font-serif text-[1.35rem] leading-tight text-bone">{value}</p>
       {subValue ? <p className="mt-1 text-xs text-bone-muted">{subValue}</p> : null}
@@ -108,9 +108,9 @@ function SignaturePanel({
   hint: string
 }) {
   return (
-    <div className="shell-panel-soft px-5 py-4">
+    <div className="hd-card shell-panel-soft px-5 py-5">
       <p className={`shell-kicker mb-1.5 ${ACCENT_KICKER[accent]}`}>{label}</p>
-      <p className="font-serif text-[1.5rem] leading-tight text-bone">{body}</p>
+      <p className="font-serif text-[1.6rem] leading-tight text-bone">{body}</p>
       <p className="mt-2 text-xs leading-5 text-bone-muted">{hint}</p>
     </div>
   )
@@ -124,11 +124,11 @@ function CentersPanel({
   undefined: string[]
 }) {
   return (
-    <section className="shell-panel px-6 py-5 md:px-7">
+    <section className="sf-reveal shell-panel px-6 py-6 md:px-7">
       <header className="mb-4 flex items-end justify-between">
         <div>
           <p className="shell-kicker mb-1.5">Centers</p>
-          <h2 className="text-lg font-semibold text-bone">Where you generate vs. where you absorb</h2>
+          <h2 className="font-serif text-[1.35rem] font-normal leading-snug text-bone">Where you generate vs. where you absorb</h2>
         </div>
         <p className="hidden text-xs text-bone-muted md:block">
           Defined centers are reliably available. Undefined centers take in the room.
@@ -155,9 +155,9 @@ function CenterList({ label, centers, tone }: { label: string; centers: string[]
           {centers.map((c) => (
             <li
               key={c}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${ tone === 'leather' ? 'border-leather-400/30 bg-leather-500/8 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted' }`}
+              className={`hd-row flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${ tone === 'leather' ? 'border-leather-400/30 bg-leather-500/8 text-bone' : 'border-border/60 bg-stone-950/50 text-bone-muted' }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${tone === 'leather' ? 'bg-leather-300' : 'bg-bone-muted/40'}`} />
+              <span className={`h-1.5 w-1.5 rounded-full ${tone === 'leather' ? 'bg-leather-300 shadow-[0_0_8px_hsl(var(--leather-300))]' : 'bg-bone-muted/40'}`} />
               {centerLabel(c)}
             </li>
           ))}
@@ -169,10 +169,10 @@ function CenterList({ label, centers, tone }: { label: string; centers: string[]
 
 function ChannelsPanel({ channels }: { channels: { gates: [number, number]; name: string }[] }) {
   return (
-    <section className="shell-panel px-6 py-5 md:px-7">
+    <section className="sf-reveal shell-panel px-6 py-6 md:px-7">
       <header className="mb-4">
         <p className="shell-kicker mb-1.5">Channels</p>
-        <h2 className="text-lg font-semibold text-bone">Reliable circuits in your design</h2>
+        <h2 className="font-serif text-[1.35rem] font-normal leading-snug text-bone">Reliable circuits in your design</h2>
         <p className="mt-1 text-sm text-bone-muted">
           Each activated channel is two gates that connect into a defined wire. Where your energy
           most consistently moves.
@@ -185,7 +185,7 @@ function ChannelsPanel({ channels }: { channels: { gates: [number, number]; name
           {channels.map((ch) => (
             <li
               key={`${ch.gates[0]}-${ch.gates[1]}`}
-              className="flex items-center justify-between rounded-2xl border border-border/60 bg-stone-950/55 px-4 py-3"
+              className="hd-row flex items-center justify-between rounded-2xl border border-border/60 bg-stone-950/55 px-4 py-3"
             >
               <span className="text-sm font-medium text-bone">{ch.name}</span>
               <span className="font-mono text-xs text-bone-muted tabular-nums">
@@ -202,10 +202,10 @@ function ChannelsPanel({ channels }: { channels: { gates: [number, number]; name
 function PrimeGiftsPanel({ sequence }: { sequence: HumanDesignChart['activationSequence'] }) {
   const gifts = [sequence.lifesWork, sequence.evolution, sequence.radiance, sequence.purpose] as const
   return (
-    <section className="shell-panel px-6 py-5 md:px-7">
+    <section className="sf-reveal shell-panel px-6 py-6 md:px-7">
       <header className="mb-4">
         <p className="shell-kicker mb-1.5">Gene Keys · Prime Gifts</p>
-        <h2 className="text-lg font-semibold text-bone">Four contemplations for the year</h2>
+        <h2 className="font-serif text-[1.35rem] font-normal leading-snug text-bone">Four contemplations for the year</h2>
         <p className="mt-1 text-sm text-bone-muted">
           Each gift moves along a spectrum — the Shadow at low frequency, the Gift when engaged,
           the Siddhi at full transmission. Read these slowly; they&apos;re for contemplation, not
@@ -216,7 +216,7 @@ function PrimeGiftsPanel({ sequence }: { sequence: HumanDesignChart['activationS
         {gifts.map((g) => (
           <article
             key={g.sphere}
-            className="rounded-2xl border border-border/60 bg-stone-950/55 px-5 py-4"
+            className="hd-row rounded-2xl border border-border/60 bg-stone-950/55 px-5 py-4"
           >
             <div className="flex items-baseline justify-between">
               <p className="font-serif text-base text-bone">{g.label}</p>
