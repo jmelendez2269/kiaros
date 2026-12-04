@@ -324,6 +324,11 @@ export function JournalComposer({
               {entryCount} {entryCount === 1 ? 'entry' : 'entries'}
             </span>
             <span className="channel-memory channel-pill">{memoryCount} in memory</span>
+            {readingImportEnabled ? (
+              <Link href="/journal/readings" className="channel-mine channel-pill transition-colors hover:text-bone">
+                Your readings
+              </Link>
+            ) : null}
             {blueprintYear ? (
               <Link href="/blueprint" className="channel-sky channel-pill transition-colors hover:text-bone">
                 {blueprintYear} blueprint

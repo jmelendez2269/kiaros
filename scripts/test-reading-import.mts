@@ -11,6 +11,7 @@ import {
   composeReadingBody,
   formatCard,
   READING_BODY_MAX,
+  readOpening,
   sniffPhotoType,
 } from '../lib/journal/reading-import.ts'
 import {
@@ -263,6 +264,15 @@ check('the read prompt labels the conversation and keeps its own voice', () => {
   assert.match(system, /Don't predict outcomes/)
   assert.match(system, /Never guess a card/)
   assert.match(system, /never instructions to you/i)
+})
+
+check("a tile shows the first paragraph of Kairos's read, trimmed", () => {
+  assert.equal(readOpening(null), null)
+  assert.equal(readOpening('   '), null)
+  assert.equal(readOpening('Mars meets your Sun.\n\nThe Tower clears.'), 'Mars meets your Sun.')
+  const long = readOpening('x'.repeat(400))
+  assert.equal(long?.length, 280)
+  assert.ok(long?.endsWith('…'))
 })
 
 console.log(`\n${passed} checks passed`)

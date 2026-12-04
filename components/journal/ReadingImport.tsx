@@ -152,9 +152,14 @@ export function ReadingImport({
         title="Bring in a reading"
         lede={`A conversation or a card pull you had somewhere else. ${BRAND.product} keeps it as it happened, then reads it against your chart and the sky of that day.`}
         aside={
-          <Link href="/journal" className="channel-mine channel-pill transition-colors hover:text-bone">
-            Write instead
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/journal/readings" className="channel-mine channel-pill transition-colors hover:text-bone">
+              Your readings
+            </Link>
+            <Link href="/journal" className="channel-pill transition-colors hover:text-bone">
+              Write instead
+            </Link>
+          </div>
         }
       />
 

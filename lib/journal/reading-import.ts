@@ -158,3 +158,11 @@ export function buildStelloquyOpener(params: {
   parts.push('Where would you take this from here?')
   return parts.join('\n\n')
 }
+
+/** The first paragraph of the read, trimmed for a tile. */
+export function readOpening(read: string | null): string | null {
+  const text = read?.trim()
+  if (!text) return null
+  const firstParagraph = text.split(/\n{2,}/)[0]?.trim() ?? text
+  return firstParagraph.length > 280 ? `${firstParagraph.slice(0, 279).trimEnd()}…` : firstParagraph
+}
