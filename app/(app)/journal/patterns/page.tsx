@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { PatternsUpgradeState } from '@/components/insights/PatternsUpgradeState'
@@ -32,7 +33,7 @@ export default async function JournalPatternsPage({
   // The mind map has its own page now.
   if (subView === 'map') redirect('/insights/mind-map')
 
-  const data = await loadPatternsPageData()
+  const data = await loadPatternsPageData({ captures: subView === 'captures' })
 
   if (!data.hasOracleAccess) {
     // Names and counts only: the readings and the entries behind them stay with Stelloquy access.
@@ -90,7 +91,11 @@ export default async function JournalPatternsPage({
         </header>
         {subView === 'patterns' ? <PageHints page="patterns" /> : null}
         {content}
-        {subView === 'patterns' ? <CheckInRhythms /> : null}
+        {subView === 'patterns' ? (
+          <Suspense fallback={null}>
+            <CheckInRhythms />
+          </Suspense>
+        ) : null}
       </InsightsPollingShell>
     </div>
   )
