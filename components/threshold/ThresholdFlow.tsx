@@ -1,19 +1,12 @@
 'use client'
 
-import { Stars } from '@/components/insights/HomeParts'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useId, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 
-import { UnwrappedStory } from '@/components/reflections/UnwrappedStory'
-import { LookBackPreview } from '@/components/period-review/LookBackPreview'
-import type { StoryFrame } from '@/lib/reflections/story'
-import type { PeriodReviewSourceChips } from '@/lib/period-review/report-schema'
-
-export type ThresholdLookBack =
-  | { kind: 'story'; frames: StoryFrame[]; observedDays: number }
-  | { kind: 'preview'; chips: PeriodReviewSourceChips; through: string; yearEnded: boolean }
-  | { kind: 'none' }
+import { UnwrappedPlayer } from '@/components/threshold/UnwrappedPlayer'
+import type { WrappedCarryItem } from '@/lib/reflections/wrapped'
+import type { ThresholdWrapped } from '@/lib/threshold/load-wrapped'
 
 interface Intentions {
   word: string | null
@@ -32,19 +25,20 @@ export type ThresholdFlowAccess =
 interface Props {
   planYear: number
   priorYear: number
-  displayName: string | null
   prior: Intentions
   /** Intentions from an earlier pass through this year's threshold. */
   saved: Intentions | null
   astroWord: { word: string; rationale: string } | null
-  lookBack: ThresholdLookBack
+  /** Yearly Unwrapped: what its frames show, and whether the written part is prepared. */
+  wrapped: ThresholdWrapped
   access: ThresholdFlowAccess
   blueprint: { status: 'none' | 'generating' | 'ready' | 'error'; canRebuild: boolean }
 }
 
-const STEPS = ['open', 'look-back', 'carry', 'intend', 'build'] as const
-/** A lapsed member looks back, then is pointed to a plan: nothing to build or save yet. */
-const LAPSED_STEPS = ['open', 'look-back', 'renew'] as const
+/** Unwrap the closing year (choosing what to carry is its last frame), then set intentions and build. */
+const STEPS = ['unwrap', 'intend', 'build'] as const
+/** A lapsed member unwraps their year, then is pointed to a plan: nothing to build or save yet. */
+const LAPSED_STEPS = ['unwrap', 'renew'] as const
 type Step = (typeof STEPS)[number] | (typeof LAPSED_STEPS)[number]
 
 const primary =
@@ -70,10 +64,12 @@ function usd(cents: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100)
 }
 
-export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, astroWord, lookBack, access, blueprint }: Props) {
+export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wrapped, access, blueprint }: Props) {
   const router = useRouter()
   const ids = { word: useId(), vision: useId(), release: useId() }
-  const [step, setStep] = useState<Step>('open')
+  const [step, setStep] = useState<Step>('unwrap')
+  /** Set once the member has moved past the Unwrapped, so Back returns to its last frame. */
+  const [unwrapped, setUnwrapped] = useState(false)
   const [carry, setCarry] = useState<Record<CarryKey, boolean>>({ word: false, vision: false, release: false })
   const [draft, setDraft] = useState<Intentions>(saved ?? { word: null, vision: null, release: null })
   const [busy, setBusy] = useState<string | null>(null)
@@ -81,7 +77,11 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
 
   const lapsed = access.kind === 'lapsed'
   const steps: readonly Step[] = lapsed ? LAPSED_STEPS : STEPS
-  const priorItems = (Object.keys(CARRY_LABELS) as CarryKey[]).filter((k) => prior[k])
+  const carryItems = useMemo<WrappedCarryItem[]>(
+    () => (Object.keys(CARRY_LABELS) as CarryKey[]).flatMap((key) => (prior[key] ? [{ key, label: CARRY_LABELS[key], text: prior[key]! }] : [])),
+    [prior]
+  )
+  const onCarry = useCallback((key: CarryKey, value: boolean) => setCarry((c) => ({ ...c, [key]: value })), [])
   const stepIndex = steps.indexOf(step)
   const go = (next: Step) => {
     setError('')
@@ -106,6 +106,39 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
       })
     }
     go('intend')
+  }
+
+  /**
+   * Prepares Yearly Unwrapped (up to about two minutes), then refreshes the
+   * page, which now finds it ready; the player opens it from there.
+   */
+  async function prepare(): Promise<string | null> {
+    try {
+      const res = await fetch('/api/reflections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'generate', kind: 'year', year: priorYear, index: 1 }),
+      })
+      const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string }
+      if (!res.ok || !data.id) return data.error ?? "Your Unwrapped couldn't be prepared just now. Please try again in a moment."
+      router.refresh()
+      return null
+    } catch {
+      return "Couldn't reach the server. Check your connection and try again."
+    }
+  }
+
+  // Being prepared elsewhere (the morning job, or another tab): check back until it's ready.
+  useEffect(() => {
+    if (wrapped.report !== 'preparing') return
+    const timer = window.setInterval(() => router.refresh(), 15_000)
+    return () => window.clearInterval(timer)
+  }, [wrapped.report, router])
+
+  function finishUnwrap() {
+    setUnwrapped(true)
+    if (lapsed) go('renew')
+    else toIntend()
   }
 
   /** Early renewal: Stripe Checkout for a year that starts the day the current one ends. */
@@ -170,123 +203,41 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
         </ol>
       </header>
 
-      {step === 'open' && (
-        <section className="ob-step ob-panel shell-panel-hero relative space-y-6 overflow-hidden px-6 py-12 text-center sm:px-10">
-          <Stars seed={planYear % 97} count={34} />
-          <div aria-hidden className="relative mx-auto flex items-center justify-center gap-4 font-serif text-bone-muted">
-            <span className="text-2xl opacity-60">{priorYear}</span>
-            <svg viewBox="0 0 120 40" className="h-8 w-24"><path d="M4 32 Q60 -8 116 32" fill="none" stroke="hsl(var(--leather-300) / 0.6)" strokeDasharray="3 5" /><circle className="ob-ring-dot" cx="60" cy="12" r="4" fill="hsl(var(--leather-200))" style={{ filter: 'drop-shadow(0 0 6px hsl(var(--leather-300)))' }} /></svg>
-            <span className="text-2xl text-leather-200">{planYear}</span>
-          </div>
-          <h1 className="relative font-serif text-4xl text-bone sm:text-5xl">
-            {displayName ? `${displayName}, your` : 'Your'} {priorYear} is closing
-          </h1>
-          <p className="relative mx-auto max-w-lg leading-relaxed text-bone-muted">
-            {lapsed
-              ? `Take a few minutes with the year you lived. Everything from ${priorYear} stays yours to read, and ${planYear} is here whenever you're ready for it.`
-              : `Before ${planYear} is mapped, take a few minutes with the year you lived. Look back at it, choose what comes with you, and set the intentions your ${planYear} Blueprint will be shaped around.`}
-          </p>
-          <div className="relative flex flex-col items-center gap-3 pt-2 sm:flex-row sm:justify-center">
-            <button type="button" className={primary} onClick={() => go('look-back')}>Begin</button>
-            {!lapsed && blueprint.status === 'none' && (
-              <button type="button" className={secondary} disabled={busy !== null} onClick={() => submit('generate', false)}>
-                {busy === 'generate-as-is' ? 'Starting…' : `Build ${planYear} with my ${priorYear} intentions`}
-              </button>
-            )}
-            <Link href="/today" className={secondary}>Not now</Link>
-          </div>
-          {!lapsed && blueprint.status === 'none' && (
-            <p className="relative text-xs text-bone-muted/70">Nothing is built until you choose to. Everything from {priorYear} stays where it is.</p>
-          )}
-          {error && <p role="alert" className="relative rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{error}</p>}
-        </section>
-      )}
-
-      {step === 'look-back' && (
-        <section className="ob-step space-y-6">
-          {lookBack.kind === 'story' ? (
-            <UnwrappedStory
-              frames={lookBack.frames}
-              title={`${priorYear}, unwrapped`}
-              lede={`Your Yearly Unwrapped, from the ${lookBack.observedDays} days you recorded. Play it, or carry on when you're ready.`}
-            />
-          ) : (
-            <div className="shell-panel space-y-5 px-6 py-8 sm:px-10">
-              <div>
-                <p className="shell-kicker">Looking back</p>
-                <h2 className="mt-2 font-serif text-3xl text-bone">What {priorYear} holds</h2>
-                {lookBack.kind === 'preview' && (
-                  <p className="mt-2 text-sm text-bone-muted">
-                    From January 1 through {longDate(lookBack.through)}.
-                  </p>
+      {step === 'unwrap' && (
+        <div className="ob-step">
+          <UnwrappedPlayer
+            data={wrapped.wrapped}
+            report={wrapped.report}
+            planYear={planYear}
+            prepare={prepare}
+            carryItems={lapsed ? [] : carryItems}
+            carry={carry}
+            onCarry={onCarry}
+            onFinish={finishUnwrap}
+            finishLabel={lapsed ? `Into ${planYear} →` : `Set my ${planYear} intentions →`}
+            resumeAtEnd={unwrapped}
+            answers={wrapped.answers}
+            coverActions={
+              <>
+                <div className="flex flex-wrap justify-center gap-3">
+                  {!lapsed && (
+                    <button type="button" className={secondary} onClick={finishUnwrap}>Skip to {planYear}</button>
+                  )}
+                  {!lapsed && blueprint.status === 'none' && (
+                    <button type="button" className={secondary} disabled={busy !== null} onClick={() => submit('generate', false)}>
+                      {busy === 'generate-as-is' ? 'Starting…' : `Build ${planYear} with my ${priorYear} intentions`}
+                    </button>
+                  )}
+                  <Link href="/today" className={secondary}>Not now</Link>
+                </div>
+                {!lapsed && blueprint.status === 'none' && (
+                  <p className="text-center text-xs text-bone-muted/70">Nothing is built until you choose to. Everything from {priorYear} stays where it is.</p>
                 )}
-              </div>
-              {lookBack.kind === 'preview' ? (
-                <LookBackPreview chips={lookBack.chips} periodNoun="year" />
-              ) : (
-                <p className="leading-relaxed text-bone-muted">
-                  Not much of {priorYear} was written down here, and that&apos;s alright. A quiet year is still a year you lived.
-                </p>
-              )}
-              {!(lookBack.kind === 'preview' && lookBack.yearEnded) && (
-                <p className="text-sm leading-relaxed text-bone-muted">
-                  Your full {priorYear} Unwrapped opens once the year closes on December 31. It will be waiting for you in{' '}
-                  <Link href="/year/unwrapped" className="underline underline-offset-4 hover:text-bone">Yearly Unwrapped</Link>.
-                </p>
-              )}
-            </div>
-          )}
-          <nav className="flex justify-between gap-3">
-            <button type="button" className={secondary} onClick={() => go('open')}>← Back</button>
-            <button type="button" className={primary} onClick={() => go(lapsed ? 'renew' : 'carry')}>Continue</button>
-          </nav>
-        </section>
-      )}
-
-      {step === 'carry' && (
-        <section className="ob-step space-y-6">
-          <div className="shell-panel space-y-6 px-6 py-8 sm:px-10">
-            <div>
-              <p className="shell-kicker">Carry or leave</p>
-              <h2 className="mt-2 font-serif text-3xl text-bone">What you set for {priorYear}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-bone-muted">
-                Some of this may still be true. Some of it may have done its work. Choose what comes with you into {planYear}.
-              </p>
-            </div>
-            {priorItems.length === 0 ? (
-              <p className="leading-relaxed text-bone-muted">
-                You didn&apos;t set intentions for {priorYear}, so there&apos;s nothing to sort here. You&apos;ll start {planYear} fresh.
-              </p>
-            ) : (
-              <ul className="space-y-4">
-                {priorItems.map((key) => (
-                  <li key={key} className="rounded-2xl border border-white/10 bg-stone-950/40 p-5">
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-bone-muted/70">{CARRY_LABELS[key]}</p>
-                    <p className={`mt-2 whitespace-pre-line text-bone ${key === 'word' ? 'font-serif text-2xl italic' : 'leading-relaxed'}`}>{prior[key]}</p>
-                    <div role="radiogroup" aria-label={`${CARRY_LABELS[key]}: carry or leave`} className="mt-4 flex flex-wrap gap-2">
-                      {([true, false] as const).map((value) => (
-                        <button
-                          key={String(value)}
-                          type="button"
-                          role="radio"
-                          aria-checked={carry[key] === value}
-                          onClick={() => setCarry((c) => ({ ...c, [key]: value }))}
-                          className={`rounded-full border px-4 py-1.5 text-sm transition ${carry[key] === value ? 'border-leather-400/70 bg-leather-500/30 text-bone' : 'border-white/15 text-bone-muted hover:text-bone'}`}
-                        >
-                          {value ? `Carry into ${planYear}` : `Leave in ${priorYear}`}
-                        </button>
-                      ))}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <nav className="flex justify-between gap-3">
-            <button type="button" className={secondary} onClick={() => go('look-back')}>← Back</button>
-            <button type="button" className={primary} onClick={toIntend}>Continue</button>
-          </nav>
-        </section>
+                {error && <p role="alert" className="rounded-xl bg-stone-950/60 p-3 text-sm text-bone-muted">{error}</p>}
+              </>
+            }
+          />
+        </div>
       )}
 
       {step === 'intend' && (
@@ -327,7 +278,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
             </div>
           </div>
           <nav className="flex justify-between gap-3">
-            <button type="button" className={secondary} onClick={() => go('carry')}>← Back</button>
+            <button type="button" className={secondary} onClick={() => go('unwrap')}>← Back to {priorYear}</button>
             <button type="button" className={primary} disabled={visionMissing} onClick={() => go('build')}>Continue</button>
           </nav>
         </section>
@@ -354,7 +305,7 @@ export function ThresholdFlow({ planYear, priorYear, displayName, prior, saved, 
             </div>
           </div>
           <nav className="flex justify-start">
-            <button type="button" className={secondary} onClick={() => go('look-back')}>← Back</button>
+            <button type="button" className={secondary} onClick={() => go('unwrap')}>← Back to {priorYear}</button>
           </nav>
         </section>
       )}

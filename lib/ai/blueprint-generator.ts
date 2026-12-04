@@ -31,6 +31,7 @@ import {
 import {
   assembleBlueprintSystemPrompt,
   assembleBlueprintUserPrompt,
+  type PriorYearAnswersForPrompt,
 } from './blueprint-system-prompt'
 import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/types/blueprint'
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
@@ -162,6 +163,25 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       if (!title || !GOAL_YEAR_CHOICES.includes(row.choice)) return []
       return [{ title, choice: row.choice as (typeof GOAL_YEAR_CHOICES)[number], reshapedTitle: (row.reshaped_title as string | null) ?? null }]
     })
+
+    // Last year as the member told it in their Yearly Unwrapped. Optional.
+    const { data: answerRow, error: answerError } = await admin
+      .from('year_unwrapped_answers')
+      .select('best_month, hardest_month, words, transit_title, transit_resonance')
+      .eq('user_id', userId)
+      .eq('year', planYear - 1)
+      .maybeSingle()
+    if (answerError) log(`unwrapped answers unavailable (${answerError.code ?? 'error'})`)
+    const priorYearAnswers = answerRow
+      ? {
+          year: planYear - 1,
+          bestMonth: (answerRow.best_month as string | null) ?? null,
+          hardestMonth: (answerRow.hardest_month as string | null) ?? null,
+          words: (answerRow.words as string[] | null) ?? [],
+          transitTitle: (answerRow.transit_title as string | null) ?? null,
+          resonance: (answerRow.transit_resonance as PriorYearAnswersForPrompt['resonance']) ?? null,
+        }
+      : null
 
     // Courses the member has approved that run into this plan year, so the
     // year's study weeks can be paced around them. Optional.
@@ -303,6 +323,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       goalChoices,
       yearAnchors,
       courses,
+      priorYearAnswers,
     })
 
     // ── 7. Call Claude ────────────────────────────────────────────────

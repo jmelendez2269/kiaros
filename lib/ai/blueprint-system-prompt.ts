@@ -50,6 +50,33 @@ interface BlueprintPromptContext {
   yearAnchors?: BlueprintYearAnchors
   /** Approved courses that run into this plan year (lib/blueprint/courses-for-year). */
   courses?: CourseForPrompt[]
+  /** What the member told last year in their Yearly Unwrapped, when they answered. */
+  priorYearAnswers?: PriorYearAnswersForPrompt | null
+}
+
+export interface PriorYearAnswersForPrompt {
+  year: number
+  bestMonth: string | null
+  hardestMonth: string | null
+  words: string[]
+  transitTitle: string | null
+  resonance: 'yes' | 'not_really' | 'not_sure' | null
+}
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** Last year as the member told it in a few taps; null when they told nothing. */
+export function priorYearAnswersToText(a: PriorYearAnswersForPrompt): string | null {
+  const month = (m: string | null) => (m ? MONTH_NAMES[Number(m.slice(5, 7)) - 1] ?? null : null)
+  const lines = [
+    a.words.length ? `Three words for ${a.year}: ${a.words.join(', ')}` : null,
+    month(a.bestMonth) ? `The month that felt best: ${month(a.bestMonth)}` : null,
+    month(a.hardestMonth) ? `The month that felt hardest: ${month(a.hardestMonth)}` : null,
+    a.transitTitle && a.resonance
+      ? `Asked whether ${a.transitTitle} rang true for them: ${a.resonance === 'yes' ? 'yes' : a.resonance === 'not_really' ? 'not really' : 'not sure'}`
+      : null,
+  ].filter((l): l is string => Boolean(l))
+  return lines.length ? lines.map(l => `  ${l}`).join('\n') : null
 }
 
 export interface GoalChoiceForPrompt {
@@ -465,6 +492,7 @@ export function assembleBlueprintUserPrompt(ctx: BlueprintPromptContext): string
   const goalChoiceText = goalChoicesToText(goalChoices)
   const anchorText = ctx.yearAnchors ? anchorsToPromptText(ctx.yearAnchors) : null
   const courseText = coursesToPromptText(ctx.courses ?? [])
+  const priorYearText = ctx.priorYearAnswers ? priorYearAnswersToText(ctx.priorYearAnswers) : null
 
   const transitSummary = summariseTransitWindows(ephemeris)
   const weeks = generateWeekList(startDate, planYear)
@@ -495,7 +523,11 @@ Year vision: ${yearVision ?? 'Not provided'}
 Word of the year: ${wordOfYear ?? 'Not chosen'}
 What ${userName} wants to release: ${whatToRelease ?? 'Not specified'}
 Study / curriculum focus: ${studyFocus ?? 'Not specified'}
-${courseText ? `
+${priorYearText ? `
+How ${userName} remembers ${ctx.priorYearAnswers!.year} (their own taps at the end of that year, not a record):
+${priorYearText}
+Use this lightly, as context for tone: echo a word of theirs where it fits, and give the months that mirror a hard month extra room for rest. Never treat a hard month as a failure to fix or predict that it will repeat.
+` : ''}${courseText ? `
 Courses already under way (from their Curriculum; real dates):
 ${courseText}
 Let the weeks these courses run through carry them: name a course in a week's intentions only where it fits that week's energy, keep rest weeks light even when a course runs, and do not invent courses or dates.

@@ -6,6 +6,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  unwrappedState,
   dayOfYear,
   daysInYear,
   daysWrittenByMonth,
@@ -92,5 +93,19 @@ describe('calendar maths', () => {
     assert.equal(dayOfYear('2026-11-04'), 308)
     assert.equal(daysInYear(2026), 365)
     assert.equal(daysInYear(2028), 366)
+  })
+})
+
+describe('unwrappedState', () => {
+  it('waits until December 1, counting the days', () => {
+    assert.deepEqual(unwrappedState(2026, '2026-11-28', null), { state: 'waiting', opensOn: '2026-12-01', daysToGo: 3 })
+  })
+  it('is ready from December 1, while the year is still going', () => {
+    assert.deepEqual(unwrappedState(2026, '2026-12-01', null), { state: 'ready', opensOn: '2026-12-01', daysToGo: 0 })
+    assert.equal(unwrappedState(2026, '2027-02-01', 'failed').state, 'ready')
+  })
+  it('reads as read once prepared', () => {
+    assert.equal(unwrappedState(2026, '2026-12-03', 'ready').state, 'read')
+    assert.equal(unwrappedState(2026, '2026-12-03', 'empty').state, 'read')
   })
 })
