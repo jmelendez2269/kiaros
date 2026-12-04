@@ -92,7 +92,7 @@ export async function loadThresholdWrapped(profile: ProfileBits, priorYear: numb
     recordedDates,
     checkIns,
     monthLines,
-    sky: (timeline?.sky ?? []).map(s => ({ id: s.id, title: s.title, subtitle: s.subtitle, start: s.start, end: s.end, personal: s.personal })),
+    sky: (timeline?.sky ?? []).map(s => ({ id: s.id, title: s.title, subtitle: s.subtitle, start: s.start, end: s.end, personal: s.personal, theme: s.theme, meaning: s.meaning })),
     themes,
     storyFrames,
     report: reportCounts,

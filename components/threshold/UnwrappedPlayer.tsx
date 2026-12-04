@@ -75,6 +75,12 @@ function shortDate(date: string) {
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 }
 
+/** "Feb 14 – Apr 4", with years shown when the span crosses one. */
+function dateSpan(start: string, end: string) {
+  if (start.slice(0, 4) === end.slice(0, 4)) return `${shortDate(start)} – ${shortDate(end)}`
+  return `${shortDate(start)}, ${start.slice(0, 4)} – ${shortDate(end)}, ${end.slice(0, 4)}`
+}
+
 function Kicker({ children }: { children: ReactNode }) {
   return <p className="text-[0.8125rem] font-semibold tracking-wide" style={{ color: ACCENT.hi }}>{children}</p>
 }
@@ -197,9 +203,11 @@ function SkyFrame({ data }: { data: WrappedData }) {
                   <span style={{ fontFamily: SERIF, fontSize: 19, color: K.ink }}>{t.title}</span>
                   <span aria-hidden style={{ color: ACCENT.hi }}>{isOpen ? '−' : '+'}</span>
                 </span>
-                <span className="mt-0.5 block text-xs" style={{ color: K.inkDim }}>{shortDate(t.start)} – {shortDate(t.end)}</span>
+                {t.theme ? <span className="mt-1 block text-sm" style={{ color: ACCENT.hi }}>{t.theme}</span> : null}
+                <span className="mt-0.5 block text-xs" style={{ color: K.inkDim }}>{dateSpan(t.start, t.end)}</span>
                 {isOpen ? (
                   <span className="mt-3 block text-sm leading-relaxed" style={{ color: K.inkDim }}>
+                    {t.meaning ? <span className="mb-2 block" style={{ color: K.ink }}>{t.meaning}</span> : null}
                     {t.subtitle ? `${t.subtitle}. ` : ''}
                     {t.daysRecorded > 0
                       ? `You were here on ${t.daysRecorded} ${t.daysRecorded === 1 ? 'day' : 'days'} while it was overhead.`
@@ -211,7 +219,7 @@ function SkyFrame({ data }: { data: WrappedData }) {
           )
         })}
       </ul>
-      <p className="text-xs" style={{ color: K.inkDim }}>Tap one to open it.</p>
+      <p className="text-xs" style={{ color: K.inkDim }}>Tap one to read more.</p>
     </div>
   )
 }

@@ -52,6 +52,10 @@ export interface TimelineSkyEvent {
   end: string
   /** A short glyph for the list view. */
   glyph: string
+  /** One plain line on what it is usually about, for members who don't read astrology. */
+  theme?: string
+  /** The longer read of what it is often taken to mean. */
+  meaning?: string
 }
 
 export interface TimelineUnwrapped {

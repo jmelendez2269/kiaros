@@ -476,9 +476,12 @@ function SkyList({ events, first, monthStart }: { events: TimelineSkyEvent[]; fi
         const underway = first && e.start < monthStart
         const tone = e.kind === 'eclipse' ? K.ember : e.kind === 'retrograde' ? RETRO : e.personal ? (e.glyph === '△' ? K.ember : '#8466e6') : K.inkDim
         return (
-          <li key={e.id} className="flex items-center gap-2.5" style={{ fontSize: 13.5 }} title={e.subtitle}>
+          <li key={e.id} className="flex items-start gap-2.5" style={{ fontSize: 13.5 }} title={e.meaning ?? e.subtitle}>
             <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 16, width: 20, textAlign: 'center', color: tone, flex: 'none' }}>{e.glyph}</span>
-            <span className="min-w-0 flex-1">{e.title}{e.personal ? <span style={{ color: K.inkDim, fontSize: 12 }}> · your chart</span> : null}</span>
+            <span className="min-w-0 flex-1">
+              {e.title}{e.personal ? <span style={{ color: K.inkDim, fontSize: 12 }}> · your chart</span> : null}
+              {e.theme ? <span className="block" style={{ color: K.inkDim, fontSize: 12 }}>{e.theme}</span> : null}
+            </span>
             <span style={mono(9.5)}>{underway ? 'under way' : shortDay(e.start)}</span>
           </li>
         )

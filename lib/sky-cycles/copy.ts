@@ -82,6 +82,57 @@ export function cycleMeaning(cycle: SkyCycle): string {
   }
 }
 
+const PLANET_TOUCH: Record<string, string> = {
+  Mercury: 'Thinking and talk',
+  Venus: 'Love and values',
+  Mars: 'Drive and pace',
+  Jupiter: 'Growth and opportunity',
+  Saturn: 'Structure and commitment',
+  Uranus: 'Change and freedom',
+  Neptune: 'Dreams and intuition',
+  Pluto: 'Deep change',
+  Sun: 'Energy and focus',
+}
+
+const ASPECT_TOUCH: Record<string, string> = {
+  conjunction: 'turning up',
+  square: 'pressing on',
+  opposition: 'pulling at',
+  trine: 'easing',
+}
+
+const POINT_SHORT: Record<NatalPoint, string> = {
+  Sun: 'your sense of self',
+  Moon: 'your feelings and home life',
+  Ascendant: 'how you meet the world',
+  Midheaven: 'your work and direction',
+}
+
+/**
+ * One short line, readable without knowing astrology, on what a cycle is
+ * usually about. Shown under the title wherever the sky is listed for
+ * members; cycleMeaning is the longer read.
+ */
+export function cycleTheme(cycle: SkyCycle): string {
+  switch (cycle.kind) {
+    case 'personal_transit': {
+      const topic = PLANET_TOUCH[cycle.planet ?? ''] ?? 'A slow theme'
+      const how = ASPECT_TOUCH[cycle.aspect ?? ''] ?? 'meeting'
+      return `${topic}, ${how} ${cycle.natalPoint ? POINT_SHORT[cycle.natalPoint] : 'your chart'}`
+    }
+    case 'retrograde':
+      return `A time to review ${PLANET_THEMES[cycle.planet ?? ''] ?? 'what this planet rules'}`
+    case 'eclipse':
+      return 'Turning points, when things begin or wrap up quickly'
+    case 'ingress':
+      return `A new backdrop for ${PLANET_THEMES[cycle.planet ?? ''] ?? 'its themes'}`
+    case 'season': {
+      const line = SEASON_LINES[cycle.seasonName ?? ''] ?? 'a moment to pause and look around'
+      return line.charAt(0).toUpperCase() + line.slice(1)
+    }
+  }
+}
+
 export function phaseLabel(status: SkyCycleStatus): string {
   switch (status.phase) {
     case 'upcoming':

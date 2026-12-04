@@ -4,6 +4,7 @@ import { createAdminSupabase } from '@/lib/supabase/admin'
 import { loadCachedPeriodReview, loadPeriodReviewCacheStatus } from '@/lib/period-review/cache'
 import { cacheKey, periodFor } from '@/lib/period-review/periods'
 import { loadCyclesInRange } from '@/lib/sky-cycles/load'
+import { cycleMeaning, cycleTheme } from '@/lib/sky-cycles/copy'
 import { memberSince } from '@/lib/reflections/service'
 import { reflectionLine } from '@/lib/reflections/report-line'
 import {
@@ -95,6 +96,8 @@ export async function loadYearTimeline(profileId: string, year: number, today: s
       start: c.startDate,
       end: c.endDate,
       glyph: skyGlyph(c.kind, c.planet, c.aspect),
+      theme: cycleTheme(c),
+      meaning: cycleMeaning(c),
     }))
 
   const unwrapped = unwrappedState(year, today, yearReport.data?.status)

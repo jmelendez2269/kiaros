@@ -37,6 +37,10 @@ export interface WrappedTransit {
   start: string
   end: string
   personal: boolean
+  /** One plain line on what it is usually about. */
+  theme?: string
+  /** The longer read of what it is often taken to mean. */
+  meaning?: string
   /** Distinct days recorded while it was overhead. */
   daysRecorded: number
 }
@@ -89,7 +93,7 @@ export interface WrappedInput {
   recordedDates: string[]
   checkIns: CheckInRow[]
   monthLines: Record<string, string | null>
-  sky: Array<{ id: string; title: string; subtitle: string; start: string; end: string; personal: boolean }>
+  sky: Array<{ id: string; title: string; subtitle: string; start: string; end: string; personal: boolean; theme?: string; meaning?: string }>
   themes: WrappedTheme[]
   storyFrames: StoryFrame[]
   /** From the prepared year report: its own counts, which read every kind of record. */
