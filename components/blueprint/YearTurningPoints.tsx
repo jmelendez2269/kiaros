@@ -25,9 +25,9 @@ function EclipseRow({ eclipse, past, index }: { eclipse: ChartEclipse; past: boo
   const deg = Math.floor(eclipse.degree)
   return (
     <li className="bp-turn flex flex-wrap items-start gap-4 rounded-xl px-4 py-3.5"
-      style={{ animationDelay: `${(0.1 + index * 0.08).toFixed(2)}s`, opacity: eclipse.faint || past ? 0.72 : 1, background: `${K.bg}88`, border: `1px solid ${eclipse.faint ? K.line : `${ACCENT.base}33`}` }}>
+      style={{ animationDelay: `${(0.1 + index * 0.08).toFixed(2)}s`, opacity: eclipse.faint || past ? 0.72 : 1, background: `hsl(var(--stone-950) / 0.53)`, border: `1px solid ${eclipse.faint ? K.line : `${ACCENT.base}33`}` }}>
       <span aria-hidden className="grid flex-none place-items-center rounded-full"
-        style={{ width: 40, height: 40, fontSize: 18, color: solar ? K.ink : ACCENT.hi, background: solar ? `radial-gradient(circle, #0a0c14 46%, ${ACCENT.base}66 52%, transparent 72%)` : `radial-gradient(circle, ${ACCENT.base}30, transparent 70%)`, border: `1px solid ${ACCENT.base}55`, boxShadow: eclipse.faint ? 'none' : `0 0 18px ${ACCENT.base}33` }}>
+        style={{ width: 40, height: 40, fontSize: 18, color: solar ? K.ink : ACCENT.hi, background: solar ? `radial-gradient(circle, hsl(var(--stone-950)) 46%, ${ACCENT.base}66 52%, transparent 72%)` : `radial-gradient(circle, ${ACCENT.base}30, transparent 70%)`, border: `1px solid ${ACCENT.base}55`, boxShadow: eclipse.faint ? 'none' : `0 0 18px ${ACCENT.base}33` }}>
         {solar ? '●' : '◐'}
       </span>
       <div className="min-w-0 flex-1">
@@ -85,7 +85,7 @@ export function YearTurningPoints({ anchors, planYear, today }: { anchors: Bluep
                 const now = p.from <= today && today <= p.to
                 return (
                   <article key={p.from} className="bp-turn relative rounded-xl px-5 py-4"
-                    style={{ animationDelay: `${(i * 0.1).toFixed(2)}s`, background: now ? `radial-gradient(80% 120% at 0% 0%, ${ACCENT.base}1f, transparent 65%), ${K.bg}aa` : `${K.bg}88`, border: `1px solid ${now ? `${ACCENT.base}66` : `${ACCENT.base}2a`}`, boxShadow: now ? `0 16px 50px -30px ${ACCENT.base}` : 'none' }}>
+                    style={{ animationDelay: `${(i * 0.1).toFixed(2)}s`, background: now ? `radial-gradient(80% 120% at 0% 0%, ${ACCENT.base}1f, transparent 65%), hsl(var(--stone-950) / 0.67)` : `hsl(var(--stone-950) / 0.53)`, border: `1px solid ${now ? `${ACCENT.base}66` : `${ACCENT.base}2a`}`, boxShadow: now ? `0 16px 50px -30px ${ACCENT.base}` : 'none' }}>
                     <p style={{ ...label, margin: 0 }}>{dayLabel(p.from)} – {dayLabel(p.to)}{now ? ' · now' : ''}</p>
                     <p style={{ margin: '6px 0 0', fontFamily: K.fSerif, fontSize: 20, lineHeight: 1.25, color: K.ink }}>
                       A {ordinal(p.house)}-house year, in {p.sign}

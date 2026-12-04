@@ -25,10 +25,18 @@ import {
 import { collectRpcErrors, resolveEntrySkyDay } from '@/lib/journal/entry-sky'
 import { computeNatalChart, computeYearEphemeris } from '@/lib/ephemeris'
 import { createServerSupabase } from '@/lib/supabase/server'
+import type { ConversationTurn, ReadingSource } from '@/lib/journal/reading-import'
 import type { HouseSystem, NatalChart, YearEphemeris } from '@/types/blueprint'
 import type { Database, Json, Tables, TablesInsert } from '@/types/database'
 
-export type JournalEntrySource = 'journal_api' | 'today_quick_entry'
+export type JournalEntrySource = 'journal_api' | 'today_quick_entry' | 'reading_import'
+
+/** A reading brought in from elsewhere: the original paste and its cleaned turns, never reworded. */
+export type ImportedReadingInput = {
+  from: ReadingSource
+  transcript: string | null
+  turns: ConversationTurn[]
+}
 
 export type CreateJournalEntryInput = {
   title?: string | null
@@ -38,6 +46,7 @@ export type CreateJournalEntryInput = {
   transitContext?: Json | null
   consent?: JournalConsentCompatibilityInput
   source: JournalEntrySource
+  imported?: ImportedReadingInput
 }
 
 export type CreatedJournalEntry = Pick<
@@ -210,6 +219,17 @@ export async function createJournalEntry(
     cycle_phase: cyclePhase,
     transit_context: transitContext,
     mood_tag: dayLog?.mood_tag ?? null,
+    ...(input.imported
+      ? {
+          entry_source: 'reading_import',
+          imported_from: input.imported.from,
+          imported_transcript: input.imported.transcript?.trim() || null,
+          imported_conversation:
+            input.imported.turns.length > 0
+              ? input.imported.turns.map((turn) => ({ role: turn.role, text: turn.text }))
+              : null,
+        }
+      : {}),
   }
 
   const entryInsert: TablesInsert<'journal_entries'> | JournalEntryV2Insert = consent.persistV2Fields

@@ -104,7 +104,7 @@ export function PatternBackdrop({ backdrop }: { backdrop: BackdropSky[] }) {
             const delay = i * 0.12
             return (
               <li key={sky.id} className="lb-card flex min-w-0 items-center gap-4 rounded-xl px-4 py-3"
-                style={{ animationDelay: `${delay}s`, background: `${K.bg3}cc`, border: `1px solid ${K.line}` }}>
+                style={{ animationDelay: `${delay}s`, background: `hsl(var(--stone-850) / 0.8)`, border: `1px solid ${K.line}` }}>
                 <BackdropOrb sky={sky} delay={delay} />
                 <div className="min-w-0">
                   <p style={{ margin: 0, fontFamily: K.fSerif, fontSize: 17, lineHeight: 1.25, color: K.ink }}>

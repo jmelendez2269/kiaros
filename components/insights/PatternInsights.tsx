@@ -251,7 +251,7 @@ function FeaturedPattern({
           </div>
         </header>
 
-        <div className="relative rounded-xl px-4 py-3" style={{ background: `${K.bg}88`, border: `1px solid ${K.line}` }}>
+        <div className="relative rounded-xl px-4 py-3" style={{ background: `hsl(var(--stone-950) / 0.53)`, border: `1px solid ${K.line}` }}>
           <PatternStrip pattern={pattern} strip={strip} legend />
         </div>
 
@@ -264,7 +264,7 @@ function FeaturedPattern({
       {/* Right: the entries behind it and where to go next. */}
       <div className="relative grid min-w-0 content-start gap-5 lg:border-l lg:pl-8" style={{ borderColor: K.line }}>
         {shown.length ? (
-          <div className="grid gap-3 rounded-xl p-4" style={{ background: `${K.bg3}cc`, border: `1px solid ${K.sage}44` }}>
+          <div className="grid gap-3 rounded-xl p-4" style={{ background: `hsl(var(--stone-850) / 0.8)`, border: `1px solid ${K.sage}44` }}>
             <EvidenceList evidence={shown} bodyByEntryId={bodyByEntryId} compact />
             {evidence.length > shown.length ? (
               <Link href="/journal" className="text-sm underline underline-offset-4" style={{ color: K.stelloBlueSoft }}>All {evidence.length} entries →</Link>
@@ -311,7 +311,7 @@ function CompactPattern({
         </span>
         <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open:rotate-90">›</span>
       </summary>
-      <div className="pcompact-body mx-3 mb-3 space-y-4 rounded-xl p-4" style={{ background: `radial-gradient(70% 90% at 100% 0%, ${color}14, transparent 70%), ${K.bg3}aa`, border: `1px solid ${K.line}` }}>
+      <div className="pcompact-body mx-3 mb-3 space-y-4 rounded-xl p-4" style={{ background: `radial-gradient(70% 90% at 100% 0%, ${color}14, transparent 70%), hsl(var(--stone-850) / 0.67)`, border: `1px solid ${K.line}` }}>
         <PatternRead pattern={pattern} />
         <EvidenceList evidence={evidence} bodyByEntryId={bodyByEntryId} compact />
       </div>

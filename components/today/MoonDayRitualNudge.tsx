@@ -21,8 +21,8 @@ import {
 } from '@/lib/settings/ia-settings-routes'
 
 const VIOLET = '#A98AEF'
-const INK = '#E3E2ED'
-const MUTED = '#A4A3B1'
+const INK = 'hsl(var(--bone))'
+const MUTED = 'hsl(var(--bone-muted))'
 
 export interface MoonDayRitualNudgeProps {
   phase: MoonDayNudgePhase
@@ -208,7 +208,7 @@ export function MoonDayRitualNudge({
               <DismissButton label={copy.dismiss} onClick={persistDismiss} />
             </div>
             <p
-              className="moon-day-nudge-body-phone mt-1 text-sm leading-snug text-[#A4A3B1]"
+              className="moon-day-nudge-body-phone mt-1 text-sm leading-snug text-bone-muted"
               style={{ marginTop: 4 }}
             >
               {copy.bodyPhone}
@@ -233,7 +233,7 @@ export function MoonDayRitualNudge({
           {iaSettingsOn ? (
             <Link
               href={reminderSettingsHref}
-              className="mt-2 block text-center text-xs text-[#A4A3B1] underline-offset-2 hover:text-[#E3E2ED] hover:underline"
+              className="mt-2 block text-center text-xs text-bone-muted underline-offset-2 hover:text-bone hover:underline"
             >
               {MOON_DAY_NUDGE_REMINDER_SETTINGS_LABEL}
             </Link>
@@ -256,7 +256,7 @@ export function MoonDayRitualNudge({
           >
             {copy.headline}
           </p>
-          <p className="mt-1 text-sm leading-snug text-[#A4A3B1]" style={{ marginTop: 4 }}>
+          <p className="mt-1 text-sm leading-snug text-bone-muted" style={{ marginTop: 4 }}>
             {copy.body}
           </p>
         </div>
@@ -281,7 +281,7 @@ export function MoonDayRitualNudge({
         <div className="mt-2 hidden text-center sm:block">
           <Link
             href={reminderSettingsHref}
-            className="text-xs text-[#A4A3B1] underline-offset-2 hover:text-[#E3E2ED] hover:underline"
+            className="text-xs text-bone-muted underline-offset-2 hover:text-bone hover:underline"
           >
             {MOON_DAY_NUDGE_REMINDER_SETTINGS_LABEL}
           </Link>

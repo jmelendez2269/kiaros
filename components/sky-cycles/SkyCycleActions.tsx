@@ -60,7 +60,7 @@ export function SkyCycleActions({
         <button
           type="button"
           onClick={() => setReviewOpen(true)}
-          style={{ ...PILL, background: '#A98AEF', color: '#0A0C14' }}
+          style={{ ...PILL, background: '#A98AEF', color: 'hsl(var(--stone-950))' }}
         >
           Read the look back →
         </button>

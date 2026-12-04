@@ -69,6 +69,8 @@ interface JournalComposerProps {
   recentEntries?: RecentEntryRow[]
   /** Set when opened on one day (e.g. from the calendar): its entries are listed, and a new entry is dated that day. */
   recentDay?: { date: string; label: string } | null
+  /** Offer "Bring in a reading" beside a new entry. */
+  readingImportEnabled?: boolean
 }
 
 const PRIVATE_CONSENT: JournalConsentState = {
@@ -112,6 +114,7 @@ export function JournalComposer({
   skyStampDate,
   recentEntries = [],
   recentDay = null,
+  readingImportEnabled = false,
 }: JournalComposerProps) {
   const iaJournal = iaJournalShell || iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
   const isEditing = Boolean(initialEntry)
@@ -321,6 +324,11 @@ export function JournalComposer({
               {entryCount} {entryCount === 1 ? 'entry' : 'entries'}
             </span>
             <span className="channel-memory channel-pill">{memoryCount} in memory</span>
+            {readingImportEnabled ? (
+              <Link href="/journal/readings" className="channel-mine channel-pill transition-colors hover:text-bone">
+                Your readings
+              </Link>
+            ) : null}
             {blueprintYear ? (
               <Link href="/blueprint" className="channel-sky channel-pill transition-colors hover:text-bone">
                 {blueprintYear} blueprint
@@ -345,6 +353,13 @@ export function JournalComposer({
                 className="inline-flex items-center rounded-xl border border-border/70 px-4 py-2 text-sm text-bone-muted transition-colors hover:text-bone"
               >
                 New entry
+              </Link>
+            ) : readingImportEnabled ? (
+              <Link
+                href="/journal/bring-in"
+                className="inline-flex items-center rounded-xl border border-border/70 px-4 py-2 text-sm text-bone-muted transition-colors hover:text-bone"
+              >
+                Bring in a reading
               </Link>
             ) : null}
             <button

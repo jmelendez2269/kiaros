@@ -17,7 +17,7 @@ export function YearlyReflectionBanner({ year, unwrapped }: { year: number; unwr
       <StarField count={28} seed={3} opacity={0.55} />
       <span aria-hidden className="ih-breathe pointer-events-none absolute rounded-full" style={{ right: -60, top: -60, width: 260, height: 260, background: `radial-gradient(circle, ${ACCENT.base}33, transparent 65%)` }} />
       <div aria-hidden className="ih-horizon pointer-events-none absolute inset-x-0 bottom-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${ACCENT.base}88, transparent)` }} />
-      <div className="relative grid max-w-xl gap-2 rounded-2xl p-5" style={{ background: '#080a11b3', border: `1px solid ${ACCENT.base}22`, backdropFilter: 'blur(2px)' }}>
+      <div className="relative grid max-w-xl gap-2 rounded-2xl p-5" style={{ background: 'hsl(var(--stone-950) / 0.7)', border: `1px solid ${ACCENT.base}22`, backdropFilter: 'blur(2px)' }}>
         <span style={mono}>Yearly reflection · {year}</span>
         <span style={{ fontFamily: K.fSerif, fontWeight: 500, fontSize: 32, lineHeight: 1.15 }}>
           {waiting ? 'the whole year, told once it has closed.' : `your ${year}, told once.`}

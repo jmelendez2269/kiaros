@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { StoryFrame } from '@/lib/reflections/story'
 
-const INK = '#e3e2ed', DIM = '#a4a3b1', VIOLET_HI = '#c7b3f5', EMBER = '#df9b3f'
+const INK = 'hsl(var(--bone))', DIM = 'hsl(var(--bone-muted))', VIOLET_HI = '#c7b3f5', EMBER = '#df9b3f'
 const SERIF = 'var(--font-display), Georgia, serif'
 const MONO = 'var(--font-body), ui-sans-serif, system-ui, sans-serif'
 const STEP_MS = 6500
@@ -20,25 +20,25 @@ function Stars({ seed, count }: { seed: number; count: number }) {
 
 function FrameCard({ frame, index, total, large, onShare, active }: { frame: StoryFrame; index: number; total: number; large?: boolean; onShare?: () => void; active?: number }) {
   const opening = frame.key === 'year'
-  const background = opening ? 'linear-gradient(170deg,#2a1f5c 0%,#1a1640 45%,#11131e 100%)' : frame.key === 'carry' ? 'linear-gradient(180deg,#11131e,#21243a)' : '#11131e'
+  const background = opening ? 'linear-gradient(170deg,#2a1f5c 0%,#1a1640 45%,hsl(var(--stone-900)) 100%)' : frame.key === 'carry' ? 'linear-gradient(180deg,hsl(var(--stone-900)),hsl(var(--stone-800)))' : 'hsl(var(--stone-900))'
   return (
     <article className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-5 sm:p-6"
-      style={{ background, border: '1px solid rgba(227,226,237,0.10)', minHeight: large ? 480 : 420 }}>
+      style={{ background, border: '1px solid hsl(var(--bone) / 0.10)', minHeight: large ? 480 : 420 }}>
       <Stars seed={index * 31 + 7} count={opening ? 70 : 40} />
       {opening ? (
         <svg aria-hidden viewBox="0 0 340 440" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-0 h-full w-full">
           <circle cx={250} cy={110} r={40} fill={VIOLET_HI} opacity={0.12} />
           <circle cx={250} cy={110} r={22} fill={VIOLET_HI} opacity={0.85} />
-          <path d="M0 440 L0 360 L60 320 L110 345 L170 300 L240 340 L300 315 L340 330 L340 440 Z" fill="#080a11" opacity={0.85} />
+          <path d="M0 440 L0 360 L60 320 L110 345 L170 300 L240 340 L300 315 L340 330 L340 440 Z" fill="hsl(var(--stone-950))" opacity={0.85} />
         </svg>
       ) : null}
       <div className="relative">
         {active !== undefined ? (
           <div className="mb-4 flex gap-1" aria-hidden>
-            {Array.from({ length: total }, (_, i) => <i key={i} className="h-0.5 flex-1 rounded" style={{ background: i <= active ? INK : '#e3e2ed44' }} />)}
+            {Array.from({ length: total }, (_, i) => <i key={i} className="h-0.5 flex-1 rounded" style={{ background: i <= active ? INK : 'hsl(var(--bone) / 0.27)' }} />)}
           </div>
         ) : null}
-        <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: '#e3e2edcc' }}>{index + 1} / {total} · {frame.kicker}</div>
+        <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: 'hsl(var(--bone) / 0.8)' }}>{index + 1} / {total} · {frame.kicker}</div>
       </div>
       <div className="relative">
         {frame.meta ? <div style={{ fontFamily: MONO, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: EMBER, marginBottom: 10 }}>{frame.meta}</div> : null}

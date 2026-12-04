@@ -84,6 +84,9 @@ export function SkyNow({ data }: Props) {
     if (!canvas || !wrap || !tooltip) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    // Canvas can't read CSS variables, so the theme's colours are looked up once here.
+    const rootStyle = getComputedStyle(document.documentElement)
+    const cv = (color: string) => color.replace(/var\((--[a-z0-9-]+)\)/g, (_, name: string) => rootStyle.getPropertyValue(name).trim())
 
     let raf = 0
     let t0: number | null = null
@@ -151,8 +154,8 @@ export function SkyNow({ data }: Props) {
 
     const drawBg = () => {
       const bg = ctx.createRadialGradient(cx, cy * 0.6, 0, cx, cy * 0.6, S * 0.55)
-      bg.addColorStop(0, '#181a2a')
-      bg.addColorStop(1, '#0a0c14')
+      bg.addColorStop(0, cv('hsl(var(--stone-850))'))
+      bg.addColorStop(1, cv('hsl(var(--stone-950))'))
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, S, S)
     }
@@ -169,9 +172,9 @@ export function SkyNow({ data }: Props) {
 
     const drawZodiac = () => {
       ctx.beginPath(); ctx.arc(cx, cy, Ro, 0, Math.PI * 2)
-      ctx.strokeStyle = 'rgba(227, 226, 237, 0.10)'; ctx.lineWidth = 1; ctx.stroke()
+      ctx.strokeStyle = cv('hsl(var(--bone) / 0.10)'); ctx.lineWidth = 1; ctx.stroke()
       ctx.beginPath(); ctx.arc(cx, cy, Ri, 0, Math.PI * 2)
-      ctx.strokeStyle = 'rgba(227, 226, 237, 0.10)'; ctx.lineWidth = 1; ctx.stroke()
+      ctx.strokeStyle = cv('hsl(var(--bone) / 0.10)'); ctx.lineWidth = 1; ctx.stroke()
 
       for (let i = 0; i < 12; i++) {
         const sa = (i * 30 - 90) * Math.PI / 180
@@ -207,7 +210,7 @@ export function SkyNow({ data }: Props) {
         ctx.beginPath()
         ctx.moveTo(cx + Ro * Math.cos(a), cy + Ro * Math.sin(a))
         ctx.lineTo(cx + (Ro - tl) * Math.cos(a), cy + (Ro - tl) * Math.sin(a))
-        ctx.strokeStyle = maj ? 'rgba(227, 226, 237, 0.16)' : 'rgba(227, 226, 237, 0.07)'
+        ctx.strokeStyle = cv(maj ? 'hsl(var(--bone) / 0.16)' : 'hsl(var(--bone) / 0.07)')
         ctx.lineWidth = maj ? 0.7 : 0.35
         ctx.stroke()
       }

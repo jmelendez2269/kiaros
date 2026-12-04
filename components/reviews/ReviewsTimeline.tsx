@@ -191,7 +191,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                   aria-pressed={isSel} onClick={() => setSelected(m.index)} onKeyDown={onKey(m)} style={{ cursor: 'pointer', outline: 'none' }}>
                   <rect x={x0 + 3} y={48} width={x1 - x0 - 6} height={H - 70} rx={10}
                     fill={isSel ? `${ACCENT.base}0d` : 'transparent'} stroke={isSel ? `${ACCENT.base}55` : 'transparent'} />
-                  {m.index > 1 ? <line x1={x0} y1={52} x2={x0} y2={H - 26} stroke="rgba(227,226,237,0.06)" /> : null}
+                  {m.index > 1 ? <line x1={x0} y1={52} x2={x0} y2={H - 26} stroke="hsl(var(--bone) / 0.06)" /> : null}
                   <text x={cx} y={66} fill={m.state === 'future' ? INK_SOFT : K.inkDim} fontSize={10} textAnchor="middle" fontFamily={K.fMono}>
                     {monthName(m.index).slice(0, 3)}
                   </text>
@@ -268,7 +268,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
           {waiting.length ? (
             <ul className="relative grid gap-2" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }}>
               {waiting.map((w, i) => (
-                <li key={w.key} className="ih-item rv-row flex items-center gap-3 rounded-xl px-3 py-3" style={{ animationDelay: `${(0.2 + i * 0.07).toFixed(2)}s`, background: `${K.bg}66`, border: `1px solid ${K.line}` }}>
+                <li key={w.key} className="ih-item rv-row flex items-center gap-3 rounded-xl px-3 py-3" style={{ animationDelay: `${(0.2 + i * 0.07).toFixed(2)}s`, background: `hsl(var(--stone-950) / 0.4)`, border: `1px solid ${K.line}` }}>
                   <span aria-hidden className="rv-pulse-dot flex-none rounded-full" style={{ width: 10, height: 10, background: VIOLET, boxShadow: `0 0 10px ${VIOLET}` }} />
                   <div className="min-w-0 flex-1">
                     <div style={{ fontSize: 16 }}>{w.title}</div>

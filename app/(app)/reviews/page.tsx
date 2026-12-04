@@ -128,7 +128,7 @@ export default async function ReviewsPage({
             {OTHER_LINKS.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="ih-cta rv-link flex h-full items-center gap-4 rounded-xl px-4 py-3.5"
-                  style={{ color: K.ink, background: `${K.bg}88`, border: `1px solid ${K.line}` }}>
+                  style={{ color: K.ink, background: `hsl(var(--stone-950) / 0.53)`, border: `1px solid ${K.line}` }}>
                   <span aria-hidden className="grid flex-none place-items-center rounded-full"
                     style={{ width: 38, height: 38, fontFamily: K.fSerif, fontSize: 17, color: ACCENT.hi, background: `radial-gradient(circle, ${ACCENT.base}26, transparent 70%)`, border: `1px solid ${ACCENT.base}44` }}>
                     {link.glyph}

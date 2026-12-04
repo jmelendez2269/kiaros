@@ -215,7 +215,7 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
               lineHeight: 1.5,
               borderRadius: 10,
               border: `1px solid ${K.kairosHi}40`,
-              background: `${K.midnight}b3`,
+              background: `hsl(var(--stone-950) / 0.7)`,
               padding: '10px 14px',
             }}
           >
@@ -287,7 +287,7 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
             className="group mt-3 rounded-xl p-5 text-left sm:p-6"
             style={{
               border: `1px solid ${K.kairosHi}55`,
-              background: `linear-gradient(110deg, ${K.midnight}e8, ${K.kairos}2e)`,
+              background: `linear-gradient(110deg, hsl(var(--stone-950) / 0.91), ${K.kairos}2e)`,
               boxShadow: `inset 0 1px 0 ${K.starlight}12`,
             }}
           >
@@ -388,7 +388,7 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
               className="group mt-3 rounded-lg p-4 text-left"
               style={{
                 border: `1px solid ${K.lineHi}`,
-                background: `${K.midnight}b0`,
+                background: `hsl(var(--stone-950) / 0.69)`,
               }}
             >
               <AskOracleButton
@@ -479,7 +479,7 @@ const placementChipStyle: React.CSSProperties = {
   borderRadius: 4,
   transition: 'background 0.15s, border-color 0.15s',
   border: `1px solid ${K.lineHi}`,
-  background: 'rgba(227, 226, 237, 0.04)',
+  background: 'hsl(var(--bone) / 0.04)',
   cursor: 'pointer',
 }
 

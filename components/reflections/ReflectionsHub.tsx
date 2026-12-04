@@ -366,7 +366,7 @@ export function ReflectionsHub({
               onCarry={text => action({ action: 'intention', report_id: report.id, suggestion_index: i, text }, 'Your intention is saved. You can note how it goes below.')} />)}
           </section>
           {content.letter && <section id="reflection-letter" className={kind === 'year' ? 'scroll-mt-6 space-y-4 rounded-[18px] border border-white/15 p-7 sm:p-9' : 'space-y-3 border-t border-white/10 pt-6'}
-            style={kind === 'year' ? { background: `radial-gradient(80% 90% at 100% 0%, ${ACCENT.base}1a, transparent 60%), linear-gradient(170deg,#21243a,#11131e)` } : undefined}>
+            style={kind === 'year' ? { background: `radial-gradient(80% 90% at 100% 0%, ${ACCENT.base}1a, transparent 60%), linear-gradient(170deg,hsl(var(--stone-800)),hsl(var(--stone-900)))` } : undefined}>
             {kind === 'year' ? <p className="text-sm tracking-wide text-leather-200">A letter to carry with you</p> : <h3 className="rf-h font-display text-2xl">A letter to carry with you</h3>}
             {kind === 'year' ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-xl leading-relaxed">{content.letter.text}</p><EvidenceView ids={content.letter.sources} report={report} /></div> : <PassageView passage={content.letter} report={report} />}
           </section>}
