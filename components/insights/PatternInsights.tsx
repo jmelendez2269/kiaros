@@ -6,6 +6,7 @@ import { patternGlyph, patternTitle, TYPE_COLOR } from '@/lib/insights/pattern-s
 import { K } from '@/components/almanac'
 import { AskStelloquyButton } from './AskStelloquyButton'
 import { PatternBackdrop } from './PatternBackdrop'
+import { RevealHash } from './RevealHash'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { monthLabel, monthReviewHref } from '@/lib/insights/star-chart'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
@@ -52,6 +53,17 @@ const TYPE_LABEL: Record<PatternType, string> = {
  * two-entry coincidences can't crowd out a real signal.
  */
 const MAX_FEATURED = 2
+/** How many of a featured pattern's entries are shown, with their opening lines. */
+export const FEATURED_EVIDENCE_SHOWN = 3
+
+/**
+ * The patterns that earn the featured slot. Rows arrive sorted by sample_size
+ * then recency, so this is the strongest few that clear the evidence bar.
+ * Shared with the loader, which only needs entry text for these.
+ */
+export function selectFeatured<T extends { sample_size: number }>(patterns: T[]): T[] {
+  return patterns.filter((p) => p.sample_size >= ESTABLISHED_PATTERN_MIN_SAMPLE).slice(0, MAX_FEATURED)
+}
 
 export function parseEvidence(value: Json): EvidenceEntry[] {
   if (!Array.isArray(value)) return []
@@ -209,53 +221,56 @@ function FeaturedPattern({
   const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
   const forming = pattern.sample_size < ESTABLISHED_PATTERN_MIN_SAMPLE
   const title = patternTitle(pattern.pattern_type, pattern.pattern_key)
-  const shown = evidence.slice(0, 3)
+  const shown = evidence.slice(0, FEATURED_EVIDENCE_SHOWN)
   return (
-    <article id={`pattern-${pattern.id}`} className="pcard relative flex scroll-mt-24 flex-col gap-6 overflow-hidden rounded-2xl p-6 sm:p-7"
+    <article id={`pattern-${pattern.id}`} className="pcard relative grid scroll-mt-24 gap-6 overflow-hidden rounded-2xl p-6 sm:p-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8"
       style={{
         animationDelay: `${index * 0.15}s`,
         ['--pcard-glow' as string]: `${color}55`,
         background: `radial-gradient(80% 70% at 100% 0%, ${color}24, transparent 60%), radial-gradient(60% 60% at 0% 100%, ${ACCENT.deeper}14, transparent 70%), ${K.bg2}`,
         border: `1px solid ${K.line}`,
       }}>
-      <div aria-hidden className="pointer-events-none absolute right-0 top-0 w-[40%] max-w-[260px] opacity-60 sm:w-[46%] sm:opacity-90">
-        <MiniConstellation id={pattern.id} stars={pattern.sample_size} color={color} forming={forming} />
+      {/* Left: what the pattern is and how it reads. */}
+      <div className="relative grid min-w-0 content-start gap-6">
+        <div aria-hidden className="pointer-events-none absolute right-0 top-0 w-[40%] max-w-[220px] opacity-60 sm:w-[44%] sm:opacity-90">
+          <MiniConstellation id={pattern.id} stars={pattern.sample_size} color={color} forming={forming} />
+        </div>
+
+        <header className="relative grid gap-3 sm:max-w-[70%]">
+          <p className="channel-kicker" style={{ color: ACCENT.hi, margin: 0 }}>{TYPE_LABEL[pattern.pattern_type as PatternType] ?? 'Pattern'}</p>
+          <div className="flex items-center gap-4">
+            <GlyphRing pattern={pattern} size={52} />
+            <h3 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 'clamp(24px, 4.6vw, 30px)', lineHeight: 1.12 }}>{title}</h3>
+          </div>
+          <div className="flex flex-wrap gap-2" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
+            <span className="rounded-full px-3 py-1" style={{ border: `1px solid ${color}55`, color: K.ink, background: `${color}14` }}>
+              {pattern.sample_size} {pattern.sample_size === 1 ? 'entry' : 'entries'}
+            </span>
+            <span className="rounded-full px-3 py-1" style={{ border: `1px solid ${K.line}` }}>{formatRange(pattern.first_seen, pattern.last_seen)}</span>
+            {forming ? <span className="rounded-full px-3 py-1" style={{ border: `1px dashed ${K.line}` }}>Forming</span> : null}
+          </div>
+        </header>
+
+        <div className="relative rounded-xl px-4 py-3" style={{ background: `${K.bg}88`, border: `1px solid ${K.line}` }}>
+          <PatternStrip pattern={pattern} strip={strip} legend />
+        </div>
+
+        <div className="relative pl-4" style={{ borderLeft: `2px solid ${color}88` }}>
+          <PatternRead pattern={pattern} />
+          <p className="mt-3 text-sm text-bone-muted">An observation from your recorded entries, not a measure of certainty.</p>
+        </div>
       </div>
 
-      <header className="relative grid gap-3 sm:max-w-[70%]">
-        <p className="channel-kicker" style={{ color: ACCENT.hi, margin: 0 }}>{TYPE_LABEL[pattern.pattern_type as PatternType] ?? 'Pattern'}</p>
-        <div className="flex items-center gap-4">
-          <GlyphRing pattern={pattern} size={52} />
-          <h3 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 'clamp(24px, 4.6vw, 30px)', lineHeight: 1.12 }}>{title}</h3>
-        </div>
-        <div className="flex flex-wrap gap-2" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
-          <span className="rounded-full px-3 py-1" style={{ border: `1px solid ${color}55`, color: K.ink, background: `${color}14` }}>
-            {pattern.sample_size} {pattern.sample_size === 1 ? 'entry' : 'entries'}
-          </span>
-          <span className="rounded-full px-3 py-1" style={{ border: `1px solid ${K.line}` }}>{formatRange(pattern.first_seen, pattern.last_seen)}</span>
-          {forming ? <span className="rounded-full px-3 py-1" style={{ border: `1px dashed ${K.line}` }}>Forming</span> : null}
-        </div>
-      </header>
-
-      <div className="relative rounded-xl px-4 py-3" style={{ background: `${K.bg}88`, border: `1px solid ${K.line}` }}>
-        <PatternStrip pattern={pattern} strip={strip} legend />
-      </div>
-
-      <div className="relative pl-4" style={{ borderLeft: `2px solid ${color}88` }}>
-        <PatternRead pattern={pattern} />
-        <p className="mt-3 text-sm text-bone-muted">An observation from your recorded entries, not a measure of certainty.</p>
-      </div>
-
-      {shown.length ? (
-        <div className="relative grid gap-3 rounded-xl p-4" style={{ background: `${K.bg3}cc`, border: `1px solid ${K.sage}44` }}>
-          <EvidenceList evidence={shown} bodyByEntryId={bodyByEntryId} compact />
-          {evidence.length > shown.length ? (
-            <Link href="/journal" className="text-sm underline underline-offset-4" style={{ color: K.stelloBlueSoft }}>All {evidence.length} entries →</Link>
-          ) : null}
-        </div>
-      ) : null}
-
-      <div className="relative grid gap-4">
+      {/* Right: the entries behind it and where to go next. */}
+      <div className="relative grid min-w-0 content-start gap-5 lg:border-l lg:pl-8" style={{ borderColor: K.line }}>
+        {shown.length ? (
+          <div className="grid gap-3 rounded-xl p-4" style={{ background: `${K.bg3}cc`, border: `1px solid ${K.sage}44` }}>
+            <EvidenceList evidence={shown} bodyByEntryId={bodyByEntryId} compact />
+            {evidence.length > shown.length ? (
+              <Link href="/journal" className="text-sm underline underline-offset-4" style={{ color: K.stelloBlueSoft }}>All {evidence.length} entries →</Link>
+            ) : null}
+          </div>
+        ) : null}
         <PatternMonths evidence={evidence} />
         <div className="flex flex-wrap gap-2.5">
           <AskStelloquyButton question={`In my journal, I have written ${pattern.sample_size} ${pattern.sample_size === 1 ? 'entry' : 'entries'} under ${title}. What do you notice about it?`}>
@@ -304,6 +319,27 @@ function CompactPattern({
   )
 }
 
+function CompactList({
+  rows,
+  bodyByEntryId,
+  strip,
+  bare,
+}: {
+  rows: PatternRow[]
+  bodyByEntryId: Map<string, string>
+  strip: StripContext
+  /** Already inside a framed container. */
+  bare?: boolean
+}) {
+  return (
+    <div className={bare ? 'space-y-1' : 'space-y-1 rounded-2xl p-1.5'} style={bare ? undefined : { background: K.bg2, border: `1px solid ${K.line}` }}>
+      {rows.map((pattern) => (
+        <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} />
+      ))}
+    </div>
+  )
+}
+
 export const MIN_ENTRIES_FOR_INSIGHTS = 10
 
 interface PatternInsightsProps {
@@ -337,14 +373,7 @@ export function PatternInsights({
     count: p.sample_size,
     forming: p.sample_size < ESTABLISHED_PATTERN_MIN_SAMPLE,
   }))
-  // Rows arrive sorted by sample_size then recency, so the featured slice is
-  // simply the strongest few that clear the evidence bar.
-  const featured = patterns
-    .filter(
-      (p) =>
-        p.sample_size >= ESTABLISHED_PATTERN_MIN_SAMPLE,
-    )
-    .slice(0, MAX_FEATURED)
+  const featured = selectFeatured(patterns)
 
   const featuredIds = new Set(featured.map((p) => p.id))
   const rest = patterns.filter((p) => !featuredIds.has(p.id))
@@ -353,6 +382,9 @@ export function PatternInsights({
     type,
     rows: rest.filter((p) => p.pattern_type === type),
   })).filter((group) => group.rows.length > 0)
+  // Transit aspects run long, so they close behind a "see more" at the end of the list.
+  const openGroups = restByType.filter((group) => group.type !== 'aspect')
+  const aspectGroup = restByType.find((group) => group.type === 'aspect')
 
   if (patterns.length === 0) {
     const early = journalEntriesCount < MIN_ENTRIES_FOR_INSIGHTS
@@ -396,8 +428,6 @@ export function PatternInsights({
         </p>
       </div>
 
-      <PatternBackdrop backdrop={backdrop} />
-
       {featured.length > 0 ? (
         <section className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -411,7 +441,7 @@ export function PatternInsights({
               Voice · {voiceLabel}
             </Link>
           </div>
-          <div className={featured.length > 1 ? 'grid gap-4 lg:grid-cols-2' : ''}>
+          <div className="grid gap-4">
             {featured.map((pattern, index) => (
               <FeaturedPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} index={index} />
             ))}
@@ -433,16 +463,26 @@ export function PatternInsights({
             ) : null}
           </div>
           <div className="space-y-6">
-            {restByType.map(({ type, rows }) => (
+            {openGroups.map(({ type, rows }) => (
               <div key={type}>
                 <p className="channel-kicker mb-2">{TYPE_LABEL[type]}</p>
-                <div className="space-y-1 rounded-2xl p-1.5" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
-                  {rows.map((pattern) => (
-                    <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} />
-                  ))}
-                </div>
+                <CompactList rows={rows} bodyByEntryId={bodyByEntryId} strip={strip} />
               </div>
             ))}
+            {aspectGroup ? (
+              <details className="group rounded-2xl" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
+                <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                  <span className="channel-kicker min-w-0 flex-1" style={{ margin: 0 }}>{TYPE_LABEL.aspect}</span>
+                  <span className="shrink-0 rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
+                    {aspectGroup.rows.length} {aspectGroup.rows.length === 1 ? 'pattern' : 'patterns'}
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open:rotate-90">›</span>
+                </summary>
+                <div className="px-1.5 pb-1.5">
+                  <CompactList rows={aspectGroup.rows} bodyByEntryId={bodyByEntryId} strip={strip} bare />
+                </div>
+              </details>
+            ) : null}
           </div>
         </section>
       ) : null}
@@ -451,6 +491,9 @@ export function PatternInsights({
         <p className="channel-kicker mb-3" style={{ color: ACCENT.hi }}>Every pattern across {strip.year}</p>
         <PatternYearStrips patterns={skyPatterns} year={strip.year} today={strip.today} skyDaysByPatternId={skyDaysByPatternId} />
       </section>
+
+      <PatternBackdrop backdrop={backdrop} />
+      <RevealHash />
     </div>
   )
 }
