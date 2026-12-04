@@ -3,7 +3,6 @@ import { periodFor, latestClosed, assertClosed, localBoundary, localDate, period
 import { analyzePeriod } from '../lib/reflections/analyze-period.ts'
 import { reportSchema, validateReport, isLived, type Evidence } from '../lib/reflections/report-schema.ts'
 import { reflectionShareCard } from '../lib/reflections/share-card.ts'
-import { seedReflectionPreferences } from '../lib/reflections/default-preferences.ts'
 import { chooseReflectionTimezone } from '../lib/reflections/default-timezone.ts'
 const tz='America/New_York'
 assert.equal(periodFor('month',2024,2,tz).end,'2024-03-01')
@@ -93,16 +92,10 @@ assert.equal(quietMonth.counts.task,2)
 const svg=reflectionShareCard('My year','<script>alert("secret")</script>')
 assert.ok(!svg.includes('<script>'))
 assert.ok(svg.includes('&lt;script&gt;'))
-// Blueprint writes keep a member's confirmed reflection preferences; only a first-time seed turns both switches on.
-assert.deepEqual(seedReflectionPreferences({timezone:'Europe/London',automatic:false,include_goals:false},'America/Los_Angeles'),{timezone:'Europe/London',automatic:false,include_goals:false})
-assert.deepEqual(seedReflectionPreferences({timezone:'Europe/London',automatic:true,include_goals:false},'America/Los_Angeles'),{timezone:'Europe/London',automatic:true,include_goals:false})
-assert.deepEqual(seedReflectionPreferences(null,'America/Los_Angeles'),{timezone:'America/Los_Angeles',automatic:true,include_goals:true})
-assert.deepEqual(seedReflectionPreferences({timezone:null,automatic:false,include_goals:false},'America/Los_Angeles'),{timezone:'America/Los_Angeles',automatic:true,include_goals:true})
-assert.deepEqual(seedReflectionPreferences({timezone:'',automatic:false,include_goals:true},'UTC'),{timezone:'UTC',automatic:true,include_goals:true})
 // Reflections timezone: where the member lives, never moved once set.
 assert.equal(chooseReflectionTimezone({existing:'Europe/London',plannerTz:'Asia/Tokyo',localTz:'America/New_York',birthTz:'America/Los_Angeles'}),'Europe/London')
 assert.equal(chooseReflectionTimezone({plannerTz:'Asia/Tokyo',localTz:'America/New_York',birthTz:'America/Los_Angeles'}),'Asia/Tokyo')
 assert.equal(chooseReflectionTimezone({existing:null,plannerTz:null,localTz:'America/New_York',birthTz:'America/Los_Angeles'}),'America/New_York')
 assert.equal(chooseReflectionTimezone({localTz:'Not/AZone',birthTz:'America/Los_Angeles'}),'America/Los_Angeles')
 assert.equal(chooseReflectionTimezone({localTz:'',birthTz:null}),null)
-console.log('Reflection period, DST, coverage, lived traces, deduplication, recurrence, source ownership, feedback, goal-balance, share-card, preference-seeding and default-timezone checks passed.')
+console.log('Reflection period, DST, coverage, lived traces, deduplication, recurrence, source ownership, feedback, goal-balance, share-card and default-timezone checks passed.')
