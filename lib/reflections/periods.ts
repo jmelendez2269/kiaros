@@ -9,6 +9,14 @@ export function localDate(instant: Date, timezone: string): string {
   return `${get('year')}-${get('month')}-${get('day')}`
 }
 const DAY = 86400000
+/**
+ * Yearly Unwrapped covers January 1 to November 30 and opens on December 1,
+ * while the year is still fresh. December is read by its own month look back
+ * and by Q4.
+ */
+export const UNWRAPPED_END_MONTH = 12
+/** The day a year's Unwrapped opens (also the day after its last day). */
+export function unwrappedOpensOn(year: number): string { return `${year}-12-01` }
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 export function addDays(date: string, days: number): string { return isoDay(Date.parse(date + 'T00:00:00Z') + days * DAY) }
 // Weeks run Monday to Sunday and are numbered as ISO weeks: week 1 is the week holding January 4.
@@ -33,7 +41,7 @@ export function periodFor(kind: PeriodKind, year: number, index: number, timezon
     return { kind, start: isoDay(start), end: isoDay(start + 7 * DAY), timezone }
   }
   const month = kind === 'month' ? index - 1 : kind === 'quarter' ? (index - 1) * 3 : 0
-  const length = kind === 'month' ? 1 : kind === 'quarter' ? 3 : 12
+  const length = kind === 'month' ? 1 : kind === 'quarter' ? 3 : UNWRAPPED_END_MONTH - 1
   return { kind, start: new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10),
     end: new Date(Date.UTC(year, month + length, 1)).toISOString().slice(0, 10), timezone }
 }
@@ -45,7 +53,7 @@ export function latestClosed(kind: PeriodKind, timezone: string, now = new Date(
     return periodFor(kind, last.year, last.index, timezone)
   }
   const [year, month] = today.split('-').map(Number)
-  if (kind === 'year') return periodFor(kind, year - 1, 1, timezone)
+  if (kind === 'year') return periodFor(kind, month >= UNWRAPPED_END_MONTH ? year : year - 1, 1, timezone)
   if (kind === 'month') return periodFor(kind, month === 1 ? year - 1 : year, month === 1 ? 12 : month - 1, timezone)
   const quarter = Math.ceil(month / 3)
   return periodFor(kind, quarter === 1 ? year - 1 : year, quarter === 1 ? 4 : quarter - 1, timezone)

@@ -7,45 +7,12 @@ import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { deriveAstrologicalYearWord } from '@/lib/astrology/year-word'
 import { plannerAccessForYear, loadThresholdRow } from '@/lib/threshold/load'
 import { todayInNewYork } from '@/lib/threshold/state'
-import { reports } from '@/lib/reflections/repository'
-import { buildStoryFrames } from '@/lib/reflections/story'
-import { loadLookBackPreview } from '@/lib/period-review/preview'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
-import { ThresholdFlow, type ThresholdLookBack } from '@/components/threshold/ThresholdFlow'
+import { ThresholdFlow } from '@/components/threshold/ThresholdFlow'
+import { loadThresholdWrapped } from '@/lib/threshold/load-wrapped'
 import type { NatalChart } from '@/types/blueprint'
 
 export const metadata = { title: 'Cross into the new year · Kairos' }
-
-function dayBefore(date: string): string {
-  const d = new Date(`${date}T12:00:00Z`)
-  d.setUTCDate(d.getUTCDate() - 1)
-  return d.toISOString().slice(0, 10)
-}
-
-async function loadLookBack(profileId: string, priorYear: number, todayET: string): Promise<ThresholdLookBack> {
-  // The finished Yearly Unwrapped, once the closing year has ended and it has been prepared.
-  try {
-    const yearReport = (await reports(profileId)).find(
-      (r) => r.kind === 'year' && r.period_start === `${priorYear}-01-01` && r.status === 'ready' && r.content
-    )
-    if (yearReport?.content) {
-      const frames = buildStoryFrames(yearReport.content, yearReport.analysis, yearReport.sources)
-      if (frames.length) return { kind: 'story', frames, observedDays: yearReport.analysis?.observedDays ?? 0 }
-    }
-  } catch (err) {
-    console.error('[threshold] year report lookup failed', err instanceof Error ? err.message : err)
-  }
-
-  // Otherwise the year so far: what it holds, with no model call.
-  const through = [dayBefore(todayET), `${priorYear}-12-31`].sort()[0]
-  if (through < `${priorYear}-01-01`) return { kind: 'none' }
-  const chips = await loadLookBackPreview(
-    profileId,
-    { kind: 'month', periodStart: `${priorYear}-01-01`, periodEnd: through, planYear: priorYear, index: 1 },
-    (sources) => ({ ...sources, monthBlueprintTheme: null, quarterBlueprintTheme: null })
-  )
-  return chips ? { kind: 'preview', chips, through, yearEnded: through === `${priorYear}-12-31` } : { kind: 'none' }
-}
 
 export default async function ThresholdPage() {
   const { userId } = await auth()
@@ -65,7 +32,7 @@ export default async function ThresholdPage() {
   const priorYear = planYear - 1
   const todayET = todayInNewYork(now)
 
-  const [access, threshold, blueprintsResult, lookBack] = await Promise.all([
+  const [access, threshold, blueprintsResult] = await Promise.all([
     plannerAccessForYear(profile.id, planYear, now),
     loadThresholdRow(admin, profile.id, planYear),
     admin
@@ -76,7 +43,6 @@ export default async function ThresholdPage() {
       .order('version', { ascending: false })
       .limit(1)
       .maybeSingle(),
-    loadLookBack(profile.id, priorYear, todayET),
   ])
   if (access === null || blueprintsResult.error) return <DataUnavailable />
 
@@ -104,6 +70,7 @@ export default async function ThresholdPage() {
   const prior = threshold.row
     ? { word: threshold.row.prior_word, vision: threshold.row.prior_vision, release: threshold.row.prior_release }
     : { word: profile.word_of_year, vision: profile.year_vision, release: profile.what_to_release }
+  const wrapped = await loadThresholdWrapped(profile, priorYear, prior.word, todayET)
   const astroWord = deriveAstrologicalYearWord({
     birthDate: profile.birth_date,
     natalChart: (profile.natal_chart as NatalChart | null) ?? null,
@@ -114,7 +81,6 @@ export default async function ThresholdPage() {
     <ThresholdFlow
       planYear={planYear}
       priorYear={priorYear}
-      displayName={profile.display_name}
       prior={prior}
       saved={
         threshold.row
@@ -122,7 +88,7 @@ export default async function ThresholdPage() {
           : null
       }
       astroWord={astroWord ? { word: astroWord.word, rationale: astroWord.rationale } : null}
-      lookBack={lookBack}
+      wrapped={wrapped}
       access={
         access.covered
           ? access.renewal
