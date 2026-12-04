@@ -89,3 +89,34 @@ describe('buildWrapped', () => {
     assert.equal(w.months[0].days, 12)
   })
 })
+
+describe('a year mostly lived off the page', () => {
+  const sky = [
+    { id: 'pluto', title: 'Pluto squares your Moon', subtitle: '', start: '2026-11-13', end: '2026-12-01', personal: true, theme: 'Deep change, pressing on your feelings and home life' },
+    { id: 'jup', title: 'Jupiter trines your rising', subtitle: '', start: '2026-02-14', end: '2026-04-04', personal: true, theme: 'Growth and opportunity, easing how you meet the world' },
+    { id: 'merc', title: 'Mercury retrograde', subtitle: '', start: '2026-03-10', end: '2026-03-31', personal: false, theme: 'A time to review conversations, plans, travel and tech' },
+    { id: 'season', title: 'Spring equinox', subtitle: '', start: '2026-03-20', end: '2026-03-20', personal: false },
+  ]
+  const base: WrappedInput = {
+    year: 2026, displayName: null, word: null, bigThree: null, through: '2026-11-30',
+    recordedDates: ['2026-10-02', '2026-10-09'], checkIns: [], monthLines: {}, sky, themes: [], storyFrames: [],
+  }
+  it('is led by the sky under ten recorded days, and by the record from ten', () => {
+    assert.equal(buildWrapped(base).mode, 'sky')
+    assert.equal(buildWrapped({ ...base, recordedDates: days('2026-05', 10) }).mode, 'record')
+  })
+  it('notes the month they arrived, only when it was after January of that year', () => {
+    assert.equal(buildWrapped({ ...base, joinedOn: '2026-09-18' }).arrived, '2026-09')
+    assert.equal(buildWrapped({ ...base, joinedOn: '2026-01-04' }).arrived, null)
+    assert.equal(buildWrapped({ ...base, joinedOn: '2025-06-01' }).arrived, null)
+    assert.equal(buildWrapped({ ...base, joinedOn: '2026-12-02' }).arrived, null)
+  })
+  it('features the longest personal transit', () => {
+    assert.equal(buildWrapped(base).feature?.id, 'jup')
+  })
+  it('gives each month its sky, personal first, with plain themes only', () => {
+    const march = buildWrapped(base).months[2]
+    assert.deepEqual(march.sky.map(s => s.title), ['Jupiter trines your rising', 'Mercury retrograde'])
+    assert.deepEqual(buildWrapped(base).months[5].sky, [])
+  })
+})

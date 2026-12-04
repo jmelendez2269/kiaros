@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 import { K } from '@/components/almanac/tokens'
 import { reflectionShareCard } from '@/lib/reflections/share-card'
-import { monthName, type WrappedCarryItem, type WrappedData } from '@/lib/reflections/wrapped'
+import { EMPTY_ANSWERS, monthName, type TransitResonance, type UnwrappedAnswers, type WrappedCarryItem, type WrappedData, type WrappedMonth } from '@/lib/reflections/wrapped'
 import type { WrappedReportState } from '@/lib/threshold/load-wrapped'
 
 /** Yearly Unwrapped is an Insights card: it wears Insights cyan wherever it plays. */
@@ -36,7 +36,19 @@ interface Props {
   coverActions?: ReactNode
   /** Coming back from the next step: start on the last frame, already unwrapped. */
   resumeAtEnd?: boolean
+  /** What the member already told their year, when they have answered before. */
+  answers?: UnwrappedAnswers | null
 }
+
+/** A change to the member's answers, as the answers API takes it. */
+interface AnswersPatch {
+  bestMonth?: string | null
+  hardestMonth?: string | null
+  words?: string[]
+  transit?: { id: string; title: string; resonance: TransitResonance } | null
+}
+
+type SaveAnswers = (patch: AnswersPatch) => void
 
 interface Frame {
   key: string
@@ -378,6 +390,170 @@ function CarryFrame({ items, carry, onCarry, year, planYear, onDone }: {
   )
 }
 
+/* ── Frames for a year mostly lived off the page (mode: 'sky') ──────────── */
+
+function ArrivalFrame({ data }: { data: WrappedData }) {
+  const big3 = data.bigThree
+  return (
+    <div className="space-y-3">
+      <Kicker>Your {data.year}</Kicker>
+      <Big size={32}>
+        {data.arrived ? `You arrived in ${monthName(data.arrived)}. The sky was moving through your chart long before that.` : `Most of ${data.year} was lived off the page.`}
+      </Big>
+      <Small>That&apos;s all right. The sky kept its own record of your year, and you can tell the rest in a few taps.</Small>
+      {big3 ? (
+        <p className="pt-2 text-sm" style={{ color: ACCENT.hi }}>{big3.sun} Sun · {big3.moon} Moon{big3.rising ? ` · ${big3.rising} Rising` : ''}</p>
+      ) : null}
+    </div>
+  )
+}
+
+const RESONANCE: Array<{ value: TransitResonance; label: string; reply: string }> = [
+  { value: 'yes', label: 'Yes, it did', reply: 'Then it was part of your year. It will be part of how next year is planned, too.' },
+  { value: 'not_really', label: 'Not really', reply: 'Fair enough. The sky offers a lens, not a verdict.' },
+  { value: 'not_sure', label: 'Not sure', reply: 'That is honest. Some of these only make sense later.' },
+]
+
+function FeatureFrame({ data, answers, save }: { data: WrappedData; answers: UnwrappedAnswers; save: SaveAnswers }) {
+  const t = data.feature!
+  const picked = answers.transitId === t.id ? answers.resonance : null
+  return (
+    <div className="space-y-4">
+      <Kicker>The biggest one in your chart</Kicker>
+      <Big size={30}>{t.title}</Big>
+      <p className="text-base" style={{ color: ACCENT.hi }}>{t.theme}</p>
+      <p className="text-xs" style={{ color: K.inkDim }}>{dateSpan(t.start, t.end)}</p>
+      {t.meaning ? <Small>{t.meaning}</Small> : null}
+      <p className="pt-2" style={{ fontFamily: SERIF, fontSize: 21, color: K.ink }}>Does that ring true for your {data.year}?</p>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Does it ring true?">
+        {RESONANCE.map(r => (
+          <button key={r.value} type="button" aria-pressed={picked === r.value}
+            onClick={() => save({ transit: { id: t.id, title: t.title, resonance: r.value } })}
+            className={chip}
+            style={{ borderColor: picked === r.value ? ACCENT.base : `${ACCENT.base}55`, color: picked === r.value ? K.bg : K.ink, background: picked === r.value ? ACCENT.hi : `${ACCENT.deeper}22` }}>
+            {r.label}
+          </button>
+        ))}
+      </div>
+      <p className="min-h-[1.5rem] text-sm" style={{ color: K.inkDim }} aria-live="polite">{RESONANCE.find(r => r.value === picked)?.reply ?? ''}</p>
+    </div>
+  )
+}
+
+function MonthSky({ label, month }: { label: string; month: WrappedMonth }) {
+  return (
+    <div className="rounded-2xl border p-4" style={{ borderColor: `${ACCENT.base}44`, background: `${K.bg}99` }}>
+      <p className="text-xs" style={{ color: K.inkDim }}>{label}</p>
+      <p style={{ fontFamily: SERIF, fontSize: 24, color: K.ink }}>{month.name}</p>
+      {month.sky.length ? (
+        <ul className="mt-2 space-y-1.5" style={{ listStyle: 'none' }}>
+          {month.sky.map(e => (
+            <li key={e.title} className="text-sm leading-snug">
+              <span style={{ color: K.ink }}>{e.title}</span>
+              <span className="block" style={{ color: ACCENT.hi }}>{e.theme}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-2 text-sm" style={{ color: K.inkDim }}>A quiet sky that month.</p>}
+    </div>
+  )
+}
+
+function PickMonthsFrame({ data, answers, save }: { data: WrappedData; answers: UnwrappedAnswers; save: SaveAnswers }) {
+  const best = data.months.find(m => m.month === answers.bestMonth) ?? null
+  const hardest = data.months.find(m => m.month === answers.hardestMonth) ?? null
+  const [step, setStep] = useState<'best' | 'hardest' | 'reveal'>(best && hardest ? 'reveal' : best ? 'hardest' : 'best')
+  if (step === 'reveal' && best && hardest) {
+    return (
+      <div className="space-y-4">
+        <Kicker>What the sky was doing</Kicker>
+        <Big size={28}>Your best month and your hardest, under the sky</Big>
+        <div className="grid gap-2.5">
+          <MonthSky label="Felt best" month={best} />
+          <MonthSky label="Felt hardest" month={hardest} />
+        </div>
+        <button type="button" onClick={() => setStep('best')} className="text-sm underline underline-offset-4" style={{ color: K.inkDim }}>Choose again</button>
+      </div>
+    )
+  }
+  const choosingBest = step === 'best'
+  return (
+    <div className="space-y-5">
+      <Kicker>Tell it your way</Kicker>
+      <Big size={30}>{choosingBest ? `Which month of ${data.year} felt best?` : 'And which one felt hardest?'}</Big>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label={choosingBest ? 'Month that felt best' : 'Month that felt hardest'}>
+        {data.months.map(m => {
+          const taken = !choosingBest && m.month === answers.bestMonth
+          return (
+            <button key={m.month} type="button" disabled={taken}
+              onClick={() => {
+                if (choosingBest) { save({ bestMonth: m.month, ...(answers.hardestMonth === m.month ? { hardestMonth: null } : {}) }); setStep('hardest') }
+                else { save({ hardestMonth: m.month }); setStep('reveal') }
+              }}
+              className={`${chip} py-2.5`}
+              style={{ borderColor: `${ACCENT.base}55`, color: K.ink, background: `${ACCENT.deeper}22`, opacity: taken ? 0.35 : 1 }}>
+              {m.name.slice(0, 3)}
+            </button>
+          )
+        })}
+      </div>
+      {!choosingBest ? (
+        <button type="button" onClick={() => setStep('best')} className="text-sm underline underline-offset-4" style={{ color: K.inkDim }}>← Back to the best month</button>
+      ) : null}
+    </div>
+  )
+}
+
+const WORD_IDEAS = ['Rest', 'Change', 'Growth', 'Courage', 'Home', 'Healing', 'Love', 'Grief', 'Work', 'Play', 'Patience', 'Becoming']
+
+function WordsFrame({ data, answers, save }: { data: WrappedData; answers: UnwrappedAnswers; save: SaveAnswers }) {
+  const [words, setWords] = useState<string[]>(answers.words)
+  const [draft, setDraft] = useState('')
+  const [kept, setKept] = useState(answers.words.length > 0)
+  const add = (w: string) => {
+    const word = w.trim().replace(/\s+/g, ' ').slice(0, 24)
+    if (!word || words.length >= 3 || words.some(x => x.toLowerCase() === word.toLowerCase())) return
+    setWords([...words, word]); setKept(false)
+  }
+  const remove = (w: string) => { setWords(words.filter(x => x !== w)); setKept(false) }
+  return (
+    <div className="space-y-4">
+      <Kicker>Three words</Kicker>
+      <Big size={30}>If {data.year} had three words, what would they be?</Big>
+      <div className="flex min-h-[2.75rem] flex-wrap gap-2" aria-live="polite">
+        {words.map(w => (
+          <button key={w} type="button" onClick={() => remove(w)} aria-label={`Remove ${w}`} className={chip}
+            style={{ borderColor: ACCENT.base, color: K.bg, background: ACCENT.hi }}>{w} ×</button>
+        ))}
+        {words.length === 0 ? <span className="self-center text-sm" style={{ color: K.inkDim }}>Tap a word below, or write your own.</span> : null}
+      </div>
+      {words.length < 3 ? (
+        <>
+          <form className="flex gap-2" onSubmit={e => { e.preventDefault(); add(draft); setDraft('') }}>
+            <label className="sr-only" htmlFor="uw-word">A word for your year</label>
+            <input id="uw-word" value={draft} onChange={e => setDraft(e.target.value)} maxLength={24} placeholder="Your own word"
+              className="min-w-0 flex-1 rounded-full border bg-transparent px-4 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              style={{ borderColor: K.lineHi, color: K.ink }} />
+            <button type="submit" className={chip} style={{ borderColor: K.lineHi, color: K.ink }}>Add</button>
+          </form>
+          <div className="flex flex-wrap gap-1.5">
+            {WORD_IDEAS.filter(w => !words.includes(w)).map(w => (
+              <button key={w} type="button" onClick={() => add(w)} className="rounded-full border px-3 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                style={{ borderColor: `${ACCENT.base}44`, color: K.inkDim }}>{w}</button>
+            ))}
+          </div>
+        </>
+      ) : null}
+      {words.length > 0 ? (
+        <button type="button" disabled={kept} onClick={() => { save({ words }); setKept(true) }} className={chip}
+          style={{ borderColor: ACCENT.base, color: kept ? ACCENT.hi : K.bg, background: kept ? 'transparent' : ACCENT.hi }}>
+          {kept ? 'Kept ✓' : words.length === 3 ? 'Keep these three' : `Keep ${words.length === 1 ? 'this one' : 'these two'}`}
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
 async function downloadCard(title: string, text: string) {
   const svgUrl = URL.createObjectURL(new Blob([reflectionShareCard(title, text)], { type: 'image/svg+xml' }))
   try {
@@ -406,17 +582,24 @@ async function downloadCard(title: string, text: string) {
   }
 }
 
-function FinaleFrame({ data, planYear, onFinish, finishLabel }: { data: WrappedData; planYear: number; onFinish: () => void; finishLabel: string }) {
+function FinaleFrame({ data, answers, planYear, onFinish, finishLabel }: { data: WrappedData; answers: UnwrappedAnswers; planYear: number; onFinish: () => void; finishLabel: string }) {
   const [shareError, setShareError] = useState('')
+  const sky = data.mode === 'sky'
+  const best = answers.bestMonth ? monthName(answers.bestMonth) : null
   const shareText = data.story.carry?.big
-    ?? [data.word ? `My word was ${data.word}.` : null, data.observedDays ? `I showed up on ${data.observedDays} days.` : null].filter(Boolean).join(' ')
+    ?? (sky
+      ? [answers.words.length ? `${data.year} in ${answers.words.length === 3 ? 'three words' : 'a word or two'}: ${answers.words.join(', ')}.` : null, best ? `${best} felt best.` : null, data.word ? `My word was ${data.word}.` : null].filter(Boolean).join(' ')
+      : [data.word ? `My word was ${data.word}.` : null, data.observedDays ? `I showed up on ${data.observedDays} days.` : null].filter(Boolean).join(' '))
   return (
     <div className="space-y-5">
       <Kicker>That was {data.year}</Kicker>
       <Big size={38}>{data.displayName ? `${data.displayName}, your` : 'Your'} {data.year}, unwrapped.</Big>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         {data.word ? <div><dt style={{ color: K.inkDim }}>Your word</dt><dd className="italic" style={{ fontFamily: SERIF, fontSize: 22, color: K.ink }}>{data.word}</dd></div> : null}
-        {data.observedDays ? <div><dt style={{ color: K.inkDim }}>Days you showed up</dt><dd style={{ fontFamily: SERIF, fontSize: 22, color: ACCENT.hi }}>{data.observedDays}</dd></div> : null}
+        {sky && answers.words.length ? <div><dt style={{ color: K.inkDim }}>In your words</dt><dd className="italic" style={{ fontFamily: SERIF, fontSize: 19, color: K.ink }}>{answers.words.join(' · ')}</dd></div> : null}
+        {sky && best ? <div><dt style={{ color: K.inkDim }}>Felt best</dt><dd style={{ fontFamily: SERIF, fontSize: 22, color: ACCENT.hi }}>{best}</dd></div> : null}
+        {sky && data.feature ? <div className="col-span-2"><dt style={{ color: K.inkDim }}>Your biggest sky</dt><dd style={{ color: K.ink }}>{data.feature.title}<span className="block text-xs" style={{ color: ACCENT.hi }}>{data.feature.theme}</span></dd></div> : null}
+        {!sky && data.observedDays ? <div><dt style={{ color: K.inkDim }}>Days you showed up</dt><dd style={{ fontFamily: SERIF, fontSize: 22, color: ACCENT.hi }}>{data.observedDays}</dd></div> : null}
         {data.themes[0] ? <div><dt style={{ color: K.inkDim }}>Your thread</dt><dd style={{ color: K.ink }}>{data.themes[0].label}</dd></div> : null}
         {data.rhythm?.brightest ? <div><dt style={{ color: K.inkDim }}>Brightest moon</dt><dd style={{ color: K.ink }}>{data.rhythm.brightest} Moon</dd></div> : null}
       </dl>
@@ -445,8 +628,23 @@ function FinaleFrame({ data, planYear, onFinish, finishLabel }: { data: WrappedD
  * frames to tap, guess and swipe, ending with carry or leave and a share
  * card. Frames without data are left out rather than padded.
  */
-export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, carry, onCarry, onFinish, finishLabel, coverActions, resumeAtEnd = false }: Props) {
+export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, carry, onCarry, onFinish, finishLabel, coverActions, resumeAtEnd = false, answers: savedAnswers = null }: Props) {
   const reduced = usePrefersReducedMotion()
+  const [answers, setAnswers] = useState<UnwrappedAnswers>(savedAnswers ?? EMPTY_ANSWERS)
+  const [saveError, setSaveError] = useState('')
+  const save = useCallback<SaveAnswers>(patch => {
+    setAnswers(a => ({
+      ...a,
+      ...(patch.bestMonth !== undefined ? { bestMonth: patch.bestMonth } : {}),
+      ...(patch.hardestMonth !== undefined ? { hardestMonth: patch.hardestMonth } : {}),
+      ...(patch.words !== undefined ? { words: patch.words } : {}),
+      ...(patch.transit !== undefined ? { transitId: patch.transit?.id ?? null, transitTitle: patch.transit?.title ?? null, resonance: patch.transit?.resonance ?? null } : {}),
+    }))
+    setSaveError('')
+    fetch('/api/reflections/wrapped/answers', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ year: data.year, ...patch }) })
+      .then(res => { if (!res.ok) throw new Error(String(res.status)) })
+      .catch(() => setSaveError("Your answer is here, but it couldn't be saved just now. Try it again in a moment."))
+  }, [data.year])
   const [opened, setOpened] = useState(resumeAtEnd)
   const [opening, setOpening] = useState(false)
   const [waiting, setWaiting] = useState(report === 'preparing')
@@ -461,9 +659,14 @@ export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, c
     if (story.year) list.push({ key: 'year', label: 'Your year', interactive: false, render: () => (
       <div className="space-y-2"><Kicker>Your year</Kicker><Big size={story.year!.big.length > 90 ? 28 : 34}>{story.year!.big}</Big>{story.year!.small ? <Small>{story.year!.small}</Small> : null}</div>
     ) })
-    if (data.guess) list.push({ key: 'guess', label: 'Guess your month', interactive: true, render: () => <GuessFrame data={data} /> })
-    if (data.observedDays > 0) list.push({ key: 'stars', label: 'Your year in stars', interactive: false, render: () => <StarsFrame data={data} reduced={reduced} /> })
+    const sky = data.mode === 'sky'
+    if (sky) list.push({ key: 'arrival', label: `Your ${data.year}`, interactive: false, render: () => <ArrivalFrame data={data} /> })
+    if (!sky && data.guess) list.push({ key: 'guess', label: 'Guess your month', interactive: true, render: () => <GuessFrame data={data} /> })
+    if (!sky && data.observedDays > 0) list.push({ key: 'stars', label: 'Your year in stars', interactive: false, render: () => <StarsFrame data={data} reduced={reduced} /> })
     if (data.transits.length) list.push({ key: 'sky', label: 'Your sky', interactive: true, render: () => <SkyFrame data={data} /> })
+    if (sky && data.feature) list.push({ key: 'feature', label: 'The biggest one', interactive: true, render: () => <FeatureFrame data={data} answers={answers} save={save} /> })
+    if (sky && data.months.length) list.push({ key: 'pick-months', label: 'Best and hardest', interactive: true, render: () => <PickMonthsFrame data={data} answers={answers} save={save} /> })
+    if (sky) list.push({ key: 'words', label: 'Three words', interactive: true, render: () => <WordsFrame data={data} answers={answers} save={save} /> })
     if (data.rhythm) list.push({ key: 'rhythm', label: 'Your rhythm', interactive: true, render: () => <RhythmFrame data={data} /> })
     if (data.themes.length) list.push({ key: 'themes', label: 'What kept showing up', interactive: true, render: () => <ThemesFrame data={data} /> })
     else if (story.showed) list.push({ key: 'showed', label: 'What showed up', interactive: false, render: () => (
@@ -472,16 +675,16 @@ export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, c
     if (story.turning) list.push({ key: 'turning', label: 'Turning point', interactive: false, render: () => (
       <div className="space-y-2"><Kicker>Turning point</Kicker>{story.turning!.meta ? <p className="text-sm" style={{ color: K.ember }}>{story.turning!.meta}</p> : null}<Big size={30}>{story.turning!.big}</Big></div>
     ) })
-    if (data.months.length) list.push({ key: 'months', label: 'Month by month', interactive: true, render: () => <MonthsFrame data={data} /> })
+    if (!sky && data.months.length) list.push({ key: 'months', label: 'Month by month', interactive: true, render: () => <MonthsFrame data={data} /> })
     if (story.carry) list.push({ key: 'carry-forward', label: 'Carry forward', interactive: false, render: () => (
       <div className="space-y-2"><Kicker>Carry forward</Kicker><Big size={32}>{story.carry!.big}</Big></div>
     ) })
     if (carryItems.length) list.push({ key: 'carry', label: 'Carry or leave', interactive: true, render: () => (
       <CarryFrame items={carryItems} carry={carry} onCarry={onCarry} year={data.year} planYear={planYear} onDone={() => setIndex(i => i + 1)} />
     ) })
-    list.push({ key: 'finale', label: 'Your year, unwrapped', interactive: true, render: () => <FinaleFrame data={data} planYear={planYear} onFinish={onFinish} finishLabel={finishLabel} /> })
+    list.push({ key: 'finale', label: 'Your year, unwrapped', interactive: true, render: () => <FinaleFrame data={data} answers={answers} planYear={planYear} onFinish={onFinish} finishLabel={finishLabel} /> })
     return list
-  }, [data, reduced, carryItems, carry, onCarry, planYear, onFinish, finishLabel])
+  }, [data, reduced, carryItems, carry, onCarry, planYear, onFinish, finishLabel, answers, save])
 
   const total = frames.length
   const at = Math.min(index, total - 1)
@@ -557,7 +760,7 @@ export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, c
                 ? 'Gathering your days, your words and the sky you moved through. A minute or two; stay right here.'
                 : data.bigThree
                   ? `${data.bigThree.sun} Sun · ${data.bigThree.moon} Moon${data.bigThree.rising ? ` · ${data.bigThree.rising} Rising` : ''}${data.word ? ` · “${data.word}”` : ''}`
-                  : 'The days you showed up, what kept returning, and what to carry forward.'}
+                  : data.mode === 'sky' ? 'The sky you moved through, and the year as you remember it.' : 'The days you showed up, what kept returning, and what to carry forward.'}
             </p>
           </div>
           <div className="relative mt-8 flex flex-col items-center gap-3">
@@ -626,6 +829,7 @@ export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, c
           <button type="button" onClick={() => go(1)} className={chip} style={{ borderColor: K.lineHi, color: K.ink }}>{frame.key === 'carry' ? 'Skip →' : 'Next →'}</button>
         ) : <span className="w-[72px]" />}
       </div>
+      {saveError ? <p role="alert" className="text-center text-xs" style={{ color: K.inkDim }}>{saveError}</p> : null}
     </section>
   )
 }

@@ -5,11 +5,12 @@ import { preferences, reports } from '@/lib/reflections/repository'
 import { hasReflectionAccess } from '@/lib/reflections/service'
 import { addDays, localDate, unwrappedOpensOn } from '@/lib/reflections/periods'
 import { buildStoryFrames, type StoryFrame } from '@/lib/reflections/story'
-import { buildWrapped, type WrappedData } from '@/lib/reflections/wrapped'
+import { buildWrapped, type UnwrappedAnswers, type WrappedData } from '@/lib/reflections/wrapped'
 import { loadYearTimeline } from '@/lib/reviews/load-year-timeline'
 import type { CheckInRow } from '@/lib/insights/check-in-rhythms'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { loadThresholdRow } from '@/lib/threshold/load'
+import { loadUnwrappedAnswers } from '@/lib/threshold/unwrapped-answers'
 import { todayInNewYork } from '@/lib/threshold/state'
 import type { NatalChart } from '@/types/blueprint'
 
@@ -27,6 +28,8 @@ export type WrappedReportState = 'ready' | 'preparing' | 'can-prepare' | 'unavai
 export interface ThresholdWrapped {
   wrapped: WrappedData
   report: WrappedReportState
+  /** What the member has already told their year, so the taps come back as they left them. */
+  answers: UnwrappedAnswers | null
 }
 
 interface ProfileBits {
@@ -65,13 +68,15 @@ export async function loadThresholdWrapped(profile: ProfileBits, priorYear: numb
   }
 
   // Dates and counts only: no entry text crosses into these frames.
-  const [entries, logs, timeline] = await Promise.all([
+  const [entries, logs, timeline, joined, answers] = await Promise.all([
     admin.from('journal_entries').select('entry_date').eq('user_id', profile.id).gte('entry_date', from).lte('entry_date', through),
     admin.from('daily_logs').select('log_date, energy_level, mood_tag, lunar_phase').eq('user_id', profile.id).gte('log_date', from).lte('log_date', through),
     loadYearTimeline(profile.id, priorYear, todayET, [priorYear]).catch(err => {
       console.error('[threshold] year timeline unavailable', err instanceof Error ? err.message : err)
       return null
     }),
+    admin.from('user_profiles').select('created_at').eq('id', profile.id).maybeSingle(),
+    loadUnwrappedAnswers(admin, profile.id, priorYear),
   ])
   const checkIns = (logs.data ?? []) as CheckInRow[]
   const recordedDates = [
@@ -96,8 +101,9 @@ export async function loadThresholdWrapped(profile: ProfileBits, priorYear: numb
     themes,
     storyFrames,
     report: reportCounts,
+    joinedOn: typeof joined.data?.created_at === 'string' ? joined.data.created_at.slice(0, 10) : null,
   })
-  return { wrapped, report }
+  return { wrapped, report, answers }
 }
 
 /**

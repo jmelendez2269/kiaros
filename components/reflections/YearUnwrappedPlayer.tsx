@@ -64,6 +64,7 @@ export function YearUnwrappedPlayer({ year, reportKey, reportAnchor, fallback }:
           onFinish={toReport}
           finishLabel="Read the full report ↓"
           coverActions={skip}
+          answers={state.wrapped.answers}
         />
       )}
     </section>

@@ -216,6 +216,7 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
             onFinish={finishUnwrap}
             finishLabel={lapsed ? `Into ${planYear} →` : `Set my ${planYear} intentions →`}
             resumeAtEnd={unwrapped}
+            answers={wrapped.answers}
             coverActions={
               <>
                 <div className="flex flex-wrap justify-center gap-3">
