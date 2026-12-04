@@ -7,8 +7,10 @@ import assert from 'node:assert/strict'
 
 import { cleanConversation, splitAtBoundaries, normalizePaste } from '../lib/journal/conversation-cleanup.ts'
 import {
+  addDaysISO,
   buildStelloquyOpener,
   composeReadingBody,
+  describeFollowUp,
   formatCard,
   READING_BODY_MAX,
   readOpening,
@@ -273,6 +275,54 @@ check("a tile shows the first paragraph of Kairos's read, trimmed", () => {
   const long = readOpening('x'.repeat(400))
   assert.equal(long?.length, 280)
   assert.ok(long?.endsWith('…'))
+})
+
+check('what the member waits on, and what came of it, join the body in their words', () => {
+  const turns = [{ role: 'member' as const, text: 'Will I get it?' }, { role: 'other' as const, text: 'The Star says hope.' }]
+  const waiting = composeReadingBody({
+    title: 'Second interview',
+    source: 'chatgpt',
+    turns,
+    followUp: { about: 'whether I got the job', on: '2026-12-11', outcome: null, closedAt: null },
+  })
+  assert.match(waiting, /Waiting to hear: whether I got the job, around Friday, December 11\./)
+  assert.ok(!waiting.includes('The Star says hope'))
+  const heard = composeReadingBody({
+    title: 'Second interview',
+    source: 'chatgpt',
+    turns,
+    followUp: { about: 'whether I got the job', on: '2026-12-11', outcome: 'I got the offer!', closedAt: '2026-12-10T10:00:00Z' },
+  })
+  assert.match(heard, /Waiting to hear: whether I got the job\.\nWhat happened: I got the offer!/)
+  assert.ok(!heard.includes('around'))
+  // What happened sits before a long paste, so the body's cap never cuts it.
+  const long = composeReadingBody({
+    title: 'x',
+    source: 'chatgpt',
+    turns: [{ role: 'member', text: 'y'.repeat(20_000) }],
+    followUp: { about: null, on: null, outcome: 'Yes.', closedAt: '2026-12-10T10:00:00Z' },
+  })
+  assert.ok(long.includes('What happened: Yes.'))
+  assert.equal(describeFollowUp(null), null)
+  assert.equal(describeFollowUp({ about: null, on: '2026-12-11', outcome: null, closedAt: null }), null)
+})
+
+check('the Stelloquy opener says what the member is waiting on', () => {
+  const opener = buildStelloquyOpener({
+    title: 'Second interview',
+    dateLabel: 'Thursday, December 3, 2026',
+    source: 'chatgpt',
+    cards: [],
+    kairosRead: null,
+    turns: [],
+    followUp: { about: 'whether I got the job', on: '2026-12-11', outcome: null, closedAt: null },
+  })
+  assert.match(opener, /Waiting to hear: whether I got the job/)
+})
+
+check('days add across months and years', () => {
+  assert.equal(addDaysISO('2026-12-30', 3), '2027-01-02')
+  assert.equal(addDaysISO('2026-02-27', 2), '2026-03-01')
 })
 
 console.log(`\n${passed} checks passed`)

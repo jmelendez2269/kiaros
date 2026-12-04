@@ -1225,6 +1225,10 @@ export type Database = {
           is_ritual: boolean | null
           kairos_read: string | null
           kairos_read_at: string | null
+          follow_up_about: string | null
+          follow_up_closed_at: string | null
+          follow_up_on: string | null
+          follow_up_outcome: string | null
           lunar_phase: string | null
           lunar_sign: string | null
           memory_importance: number | null
@@ -1254,6 +1258,10 @@ export type Database = {
           is_ritual?: boolean | null
           kairos_read?: string | null
           kairos_read_at?: string | null
+          follow_up_about?: string | null
+          follow_up_closed_at?: string | null
+          follow_up_on?: string | null
+          follow_up_outcome?: string | null
           lunar_phase?: string | null
           lunar_sign?: string | null
           memory_importance?: number | null
@@ -1283,6 +1291,10 @@ export type Database = {
           is_ritual?: boolean | null
           kairos_read?: string | null
           kairos_read_at?: string | null
+          follow_up_about?: string | null
+          follow_up_closed_at?: string | null
+          follow_up_on?: string | null
+          follow_up_outcome?: string | null
           lunar_phase?: string | null
           lunar_sign?: string | null
           memory_importance?: number | null
