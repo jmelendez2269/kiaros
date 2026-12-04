@@ -10,6 +10,7 @@ import { PageHints } from '@/components/tour/PageHints'
 import { REFLECTIONS_SEEN_EVENT } from '@/lib/reflections/notification'
 import { journalPromptHref, SkyReadingView } from '@/components/reflections/SkyReading'
 import { UnwrappedStory } from '@/components/reflections/UnwrappedStory'
+import { YearUnwrappedPlayer } from '@/components/reflections/YearUnwrappedPlayer'
 import { buildStoryFrames } from '@/lib/reflections/story'
 import { LookBackPreview } from '@/components/period-review/LookBackPreview'
 import type { PeriodReviewSourceChips } from '@/lib/period-review/report-schema'
@@ -303,10 +304,11 @@ export function ReflectionsHub({
         </section>
       })()}
       {!report && !focusCard && <div className="ih-card relative flex items-start gap-5 overflow-hidden rounded-2xl border border-dashed border-leather-300/25 p-8" style={{ background: `radial-gradient(60% 90% at 0% 0%, ${ACCENT.base}10, transparent 65%)` }}><Stars seed={89} count={16} /><BrightStar size={44} /><div className="relative"><h2 className="font-display text-2xl">Your story has room here.</h2><p className="mt-3 text-bone-muted">{cards.some(c => c.state === 'available') ? `Choose a ${unit} marked “Ready to prepare” above.` : `Once your first ${unit} as a member has ended, it will be ready here.`} We’ll read the sky you moved through and bring in whatever you chose to share.</p></div></div>}
-      {report && content && kind === 'year' && <UnwrappedStory frames={buildStoryFrames(content, report.analysis, report.sources)}
-        title={`${report.period_start.slice(0, 4)}, unwrapped`}
-        lede={`Written for you from the ${report.analysis?.observedDays ?? 0} days you recorded and the conversations you chose to include. Start with the story, or skip to the full report.`}
-        reportAnchor="unwrapped-report" onShare={openShare} />}
+      {report && content && kind === 'year' && <YearUnwrappedPlayer year={Number(report.period_start.slice(0, 4))} reportKey={`${report.id}:${report.generated_at ?? ''}`} reportAnchor="unwrapped-report"
+        fallback={<UnwrappedStory frames={buildStoryFrames(content, report.analysis, report.sources)}
+          title={`${report.period_start.slice(0, 4)}, unwrapped`}
+          lede={`Written for you from the ${report.analysis?.observedDays ?? 0} days you recorded and the conversations you chose to include. Start with the story, or skip to the full report.`}
+          reportAnchor="unwrapped-report" onShare={openShare} />} />}
       {report && <article key={report.id} data-print-root id={kind === 'year' ? 'unwrapped-report' : undefined} className="ih-card relative scroll-mt-6 space-y-7 overflow-hidden rounded-2xl border border-leather-300/20 p-6 sm:p-9" aria-label={title}
         style={{ background: `radial-gradient(80% 50% at 100% 0%, ${ACCENT.base}16, transparent 60%), radial-gradient(60% 40% at 0% 100%, ${ACCENT.deeper}10, transparent 70%), rgba(255,255,255,.02)`, ['--ih-glow' as string]: `${ACCENT.base}44` }}>
         <header className="relative flex flex-wrap items-start justify-between gap-4"><div><p className="text-[0.8125rem] text-leather-200 font-semibold">{kind === 'year' ? 'The full report' : report.status === 'empty' && sky ? 'A look back, read from the sky' : 'A reflection, in perspective'}</p><h2 className="mt-2 font-display text-3xl">{title}</h2>

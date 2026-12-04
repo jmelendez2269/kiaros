@@ -21,8 +21,9 @@ assert.deepEqual(lookBackWindow(periodFor('month', 2024, 2, tz)),
   { kind: 'month', periodStart: '2024-02-01', periodEnd: '2024-02-29', planYear: 2024, index: 2 })
 assert.deepEqual(lookBackWindow(periodFor('quarter', 2026, 3, tz)),
   { kind: 'quarter', periodStart: '2026-07-01', periodEnd: '2026-09-30', planYear: 2026, index: 3 })
+// Yearly Unwrapped reads January through November; it opens on December 1.
 assert.deepEqual(lookBackWindow(periodFor('year', 2026, 1, tz)),
-  { kind: 'month', periodStart: '2026-01-01', periodEnd: '2026-12-31', planYear: 2026, index: 1 })
+  { kind: 'month', periodStart: '2026-01-01', periodEnd: '2026-11-30', planYear: 2026, index: 1 })
 assert.equal(usesCalendarThemes('year'), false, 'no single month or quarter theme describes a year')
 assert.equal(usesCalendarThemes('week'), true)
 

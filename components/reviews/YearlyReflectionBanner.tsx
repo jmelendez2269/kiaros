@@ -20,12 +20,12 @@ export function YearlyReflectionBanner({ year, unwrapped }: { year: number; unwr
       <div className="relative grid max-w-xl gap-2 rounded-2xl p-5" style={{ background: 'hsl(var(--stone-950) / 0.7)', border: `1px solid ${ACCENT.base}22`, backdropFilter: 'blur(2px)' }}>
         <span style={mono}>Yearly reflection · {year}</span>
         <span style={{ fontFamily: K.fSerif, fontWeight: 500, fontSize: 32, lineHeight: 1.15 }}>
-          {waiting ? 'the whole year, told once it has closed.' : `your ${year}, told once.`}
+          {waiting ? `your ${year}, unwrapped on ${shortDay(unwrapped.opensOn)}.` : `your ${year}, unwrapped.`}
         </span>
         <span style={{ fontSize: 14, lineHeight: 1.6, color: K.inkDim }}>
           {waiting
-            ? `Story, full report and a card to share. It gathers itself from these look backs when the year ends, on ${shortDay(unwrapped.opensOn)}.`
-            : unwrapped.state === 'ready' ? 'Your year has ended. Its story is ready to prepare.' : 'Your year’s story is waiting to be read again.'}
+            ? `Story, full report and a card to share, from January through November. It opens on ${shortDay(unwrapped.opensOn)}, while the year is still fresh.`
+            : unwrapped.state === 'ready' ? `January through November, gathered into one story. Your ${year} Unwrapped is ready to open.` : 'Your year’s story is waiting to be read again.'}
         </span>
       </div>
       {!waiting ? (
