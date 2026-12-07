@@ -7,6 +7,7 @@ import {
   setMonthBriefText,
 } from '@/lib/ai/month-brief-generator'
 import { getUserProfileId } from '@/lib/ai/usage'
+import { defaultProviderFor } from '@/lib/ai/models'
 import { requireActivePlannerAccess } from '@/lib/commerce/access'
 
 export const maxDuration = 90
@@ -101,6 +102,7 @@ export async function POST(req: Request) {
         planYear: year,
         month,
         forceRegen: Boolean(body.regen),
+        provider: defaultProviderFor(userId),
       })
       return NextResponse.json(result)
     } catch (error) {
