@@ -14,7 +14,9 @@ import {
 import type { YearEphemeris } from '@/types/blueprint'
 import type { Tables } from '@/types/database'
 import { recallJournalMemories } from '@/lib/journal/memory-retrieval'
-import { isRelevanceMemoryEnabled } from '@/lib/feature-flags'
+import { isMemoryImportEnabled, isRelevanceMemoryEnabled } from '@/lib/feature-flags'
+import { recallImportedMemories } from '@/lib/memory-import/recall'
+import type { RecalledImportedMemory } from '@/lib/memory-import/recall-selection'
 import { resolveOracleJournalEntriesForPrompt } from '@/lib/journal/oracle-journal-recall'
 import { loadCurrentBlueprint, toBlueprintPromptRecord } from '@/lib/blueprint/load'
 import { loadStelloquyPatternInsightsForPrompt } from '@/lib/journal/load-stelloquy-pattern-insights'
@@ -113,6 +115,15 @@ export async function POST(req: Request) {
         console.error('[oracle-chat] Journal relevance recall failed; using recent allowed entries:', recallError)
         recalledMemories = null
         journalRecallOutcome = 'error_fallback'
+      }
+    }
+    // Imported ChatGPT memories: question-relevant only, never a recency fallback.
+    let importedMemories: RecalledImportedMemory[] = []
+    if (isMemoryImportEnabled()) {
+      try {
+        importedMemories = await recallImportedMemories(profileId, latestQuestion)
+      } catch (importRecallError) {
+        console.error('[oracle-chat] Imported memory recall failed; continuing without it:', importRecallError)
       }
     }
     const journalRecallColumn = 'include_in_stelloquy'
@@ -291,6 +302,7 @@ export async function POST(req: Request) {
         'log_date' | 'energy_level' | 'mood_tag' | 'notes'
       >[],
       journalEntries: oracleJournalEntries,
+      importedMemories,
       oracleCaptures: (oracleCapturesRes.data ?? []) as Pick<
         Tables<'oracle_captures'>,
         'captured_text' | 'source_role' | 'include_in_insights' | 'include_in_planner' | 'created_at'
@@ -379,6 +391,13 @@ export async function POST(req: Request) {
           ? {
               'X-Kairos-Memory-Sources': encodeURIComponent(
                 JSON.stringify(relevanceSources.map((e) => ({ id: e.id, date: e.entry_date, title: e.title }))),
+              ),
+            }
+          : {}),
+        ...(importedMemories.length > 0
+          ? {
+              'X-Kairos-Imported-Memory-Sources': encodeURIComponent(
+                JSON.stringify(importedMemories.map((m) => ({ id: m.id, imported_on: m.imported_on }))),
               ),
             }
           : {}),

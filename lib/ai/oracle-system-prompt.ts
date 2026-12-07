@@ -3,6 +3,7 @@ import type { Json, Tables } from '@/types/database'
 import { parseStoredHumanDesign } from '@/lib/human-design'
 import { parsePatternInsightEvidence } from '@/lib/journal/stelloquy-pattern-context'
 import { BRAND } from '@/lib/brand'
+import type { RecalledImportedMemory } from '@/lib/memory-import/recall-selection'
 
 export interface AreaGoalForPrompt {
   title: string
@@ -96,6 +97,8 @@ export interface OraclePromptContext {
   >[]
   dailyLogs: Pick<Tables<'daily_logs'>, 'log_date' | 'energy_level' | 'mood_tag' | 'notes'>[]
   journalEntries: Pick<Tables<'journal_entries'>, 'entry_date' | 'title' | 'body' | 'mood_tag' | 'is_ritual'>[]
+  /** Facts the member brought over from ChatGPT and chose to include. Optional so other callers are unaffected. */
+  importedMemories?: Pick<RecalledImportedMemory, 'body' | 'imported_on'>[]
   oracleCaptures: Pick<
     Tables<'oracle_captures'>,
     'captured_text' | 'source_role' | 'include_in_insights' | 'include_in_planner' | 'created_at'
@@ -636,6 +639,15 @@ function buildLayer5(ctx: OraclePromptContext): string {
       if (entry.is_ritual) parts.push('ritual')
       if (summary) parts.push(summary)
       lines.push(`- ${parts.join(' | ')}`)
+    })
+  }
+
+  if (ctx.importedMemories && ctx.importedMemories.length > 0) {
+    lines.push(
+      '\nThings the user brought over from ChatGPT (their own saved facts, not journal entries; the date is when they imported them, not when it happened):',
+    )
+    ctx.importedMemories.forEach((memory) => {
+      lines.push(`- imported ${memory.imported_on}: ${memory.body}`)
     })
   }
 

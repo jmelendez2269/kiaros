@@ -44,6 +44,11 @@ export function isRelevanceMemoryEnabled(): boolean {
   return enabled(process.env.KIAROS_RELEVANCE_MEMORY);
 }
 
+/** ChatGPT memory import (paste-in). Off unless KIAROS_MEMORY_IMPORT is set. */
+export function isMemoryImportEnabled(): boolean {
+  return enabled(process.env.KIAROS_MEMORY_IMPORT);
+}
+
 export function isPaidSamplerEnabled(): boolean {
   return enabled(process.env.KIAROS_PAID_SAMPLER);
 }
