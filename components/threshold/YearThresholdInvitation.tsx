@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Frame, K, Kicker } from '@/components/almanac'
-import { quietUntil, SNOOZE_DAYS, stillQuiet, type ThresholdAccess } from '@/lib/threshold/state'
+import { quietUntil, REMIND_DAYS, stillQuiet, type ThresholdAccess } from '@/lib/threshold/state'
 
 interface Props {
   planYear: number
@@ -33,8 +33,8 @@ function write(key: string, value: string) {
 
 /**
  * The invitation to cross into the new planner year. It pops up at most once
- * a week, waits as a card on Today, and "Remind me later" quiets both for a
- * week. Jan 1 starts fresh, since the closing year is then whole. The sidebar
+ * a week, waits as a card on Today, and "Remind me in a day" quiets both
+ * until tomorrow. Closing it (✕, Escape or outside) leaves the card on Today. Jan 1 starts fresh, since the closing year is then whole. The sidebar
  * keeps the way in open throughout. It never builds anything: Begin opens /threshold.
  */
 export function YearThresholdInvitation({ planYear, priorYear, pending, phase, access, storageKeys, children }: Props) {
@@ -72,7 +72,7 @@ export function YearThresholdInvitation({ planYear, priorYear, pending, phase, a
   }
 
   function remindLater() {
-    const until = quietUntil(Date.now())
+    const until = quietUntil(Date.now(), REMIND_DAYS)
     write(storageKeys.hide, until)
     write(storageKeys.pop, until)
     setMode('hidden')
@@ -93,7 +93,7 @@ export function YearThresholdInvitation({ planYear, priorYear, pending, phase, a
     ? closed ? `${priorYear} has closed` : `Your ${priorYear} is closing`
     : closed ? `${planYear} is here` : pending ? `Your ${priorYear} is closing` : `Cross into ${planYear}`
   const cta = lapsed ? `Look back at ${priorYear} →` : pending ? `Cross into ${planYear} →` : 'Set my intentions →'
-  const remindLabel = `Remind me in ${SNOOZE_DAYS === 7 ? 'a week' : `${SNOOZE_DAYS} days`}`
+  const remindLabel = REMIND_DAYS === 1 ? 'Remind me in a day' : `Remind me in ${REMIND_DAYS} days`
 
   return (
     <>
@@ -126,7 +126,15 @@ export function YearThresholdInvitation({ planYear, priorYear, pending, phase, a
           style={{ background: 'rgba(8,10,17,0.86)' }}
           onClick={(e) => { if (e.target === e.currentTarget) closeToCard() }}
         >
-          <div className="shell-panel w-full max-w-md space-y-5 px-7 py-9 text-center">
+          <div className="shell-panel relative w-full max-w-md space-y-5 px-7 py-9 text-center">
+            <button
+              type="button"
+              onClick={closeToCard}
+              aria-label="Close"
+              className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full text-xl leading-none text-bone-muted transition-colors hover:bg-white/5 hover:text-bone"
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
             <p className="shell-kicker">{priorYear} → {planYear}</p>
             <h2 id="threshold-invite-title" className="font-serif text-3xl text-bone">
               {lapsed ? title : closed || !pending ? `${planYear} is here` : `Your ${priorYear} is closing`}

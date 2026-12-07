@@ -12,6 +12,7 @@ import type { Tables } from '@/types/database'
 import { Frame, Kicker, K } from '@/components/almanac'
 import { YearPlannerPageHeader } from '@/components/year/YearPlannerPageHeader'
 import { MonthChartView } from '@/components/year/MonthChartView'
+import { ForecastCalendarStrip } from '@/components/forecasts/ForecastCalendarStrip'
 import { isCalendarDayEnabled, isPeriodReviewEnabled } from '@/lib/feature-flags'
 import { formQuarterStatus, isFormQuarterlyReviewRow } from '@/lib/reviews/quarter-review-row'
 import { activityStatsSnapshotFromReviewRow, indexFormQuarterlyReviewsByQuarter } from '@/lib/reviews/quarterly-review-get'
@@ -517,6 +518,14 @@ async function YearChartView() {
             </div>
           )}
 
+          <ForecastCalendarStrip
+            profileId={supabaseUserId}
+            from={`${loaded.planYear}-01-01`}
+            to={`${loaded.planYear}-12-31`}
+            groupBy="month"
+            heading={`Your ${loaded.planYear} in the forecasts you follow`}
+          />
+
           <CosmicPlanView blueprint={loaded.blueprint} planYear={loaded.planYear} />
         </div>
       ) : (
@@ -643,6 +652,13 @@ async function WeekChartView({ searchParams }: { searchParams: SearchParams }) {
         areaGoals={areaGoals}
         energyByDate={energyByDate}
         today={todayIso}
+      />
+      <ForecastCalendarStrip
+        profileId={supabaseUserId}
+        from={weekDates[0]!}
+        to={weekDates[6]!}
+        groupBy="day"
+        heading="This week in the forecasts you follow"
       />
     </div>
   )

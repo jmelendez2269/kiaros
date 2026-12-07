@@ -118,3 +118,8 @@ export function isPeriodReviewEnabled(): boolean {
 export function isBlueprintSplitEnabled(): boolean {
   return enabled(process.env.KIAROS_BLUEPRINT_SPLIT);
 }
+
+/** Followed forecasts: YouTube forecast videos saved privately, pinned to the year's sky. */
+export function isForecastsEnabled(): boolean {
+  return enabled(process.env.KIAROS_FORECASTS);
+}

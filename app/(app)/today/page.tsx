@@ -41,6 +41,7 @@ import { YearChartShell } from '@/components/year/YearChartShell'
 import { DeeperToday } from '@/components/today/DeeperToday'
 import { PeriodReviewTodayCards } from '@/components/period-review/PeriodReviewTodayCards'
 import { LastWeekTodayCard } from '@/components/reflections/LastWeekTodayCard'
+import { ForecastMomentsTodayCard } from '@/components/forecasts/ForecastMomentsTodayCard'
 import { TodayJournalMemoryNotice } from '@/components/today/TodayJournalMemoryNotice'
 import { TodayReadingFollowUps } from '@/components/today/TodayReadingFollowUps'
 import { loadDueFollowUps } from '@/lib/journal/reading-follow-up'
@@ -331,6 +332,7 @@ export default async function TodayPage({
             <WeekRibbon week={context.week} />
           </Frame>
           <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+          <ForecastMomentsTodayCard todayDate={todayDate} profileId={supabaseUserId} />
         </div>
       </div>
 
