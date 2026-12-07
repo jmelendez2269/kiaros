@@ -8,7 +8,7 @@ export const metadata: Metadata = homeMarketingMetadata;
 
 export default async function HomePage() {
   const { userId } = await auth();
-  if (userId) redirect("/insights");
+  if (userId) redirect("/today");
 
   return <KairosHome isSignedIn={false} />;
 }

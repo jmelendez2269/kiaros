@@ -14,7 +14,6 @@ import { TourOverlay } from '@/components/tour/TourOverlay'
 import { FeedbackButton } from '@/components/feedback/FeedbackButton'
 import { FloatingNoticeStack } from '@/components/overlays/FloatingNotices'
 import { ReflectionNotification } from '@/components/reflections/ReflectionNotification'
-import { PatternDiscoveryNotifier } from '@/components/insights/PatternDiscoveryNotifier'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
 import { shouldRollOver } from '@/lib/commerce/capabilities'
 import { rolloverAction } from '@/lib/season/turn-of-year'
@@ -23,7 +22,6 @@ import { loadThresholdInvitation } from '@/lib/threshold/load'
 import { inCrossingSeason, shouldSendToThreshold, todayInNewYork } from '@/lib/threshold/state'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
-import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
 import {
   isCalendarDayEnabled,
   isIaGoalsEnabled,
@@ -55,19 +53,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const admin = createAdminSupabase()
 
-  const [entitlementsResult, establishedPatternsResult] = await Promise.all([
-    admin
-      .from('product_entitlements')
-      .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
-      .eq('user_id', profile.id)
-      .neq('status', 'revoked'),
-    admin
-      .from('user_pattern_insights')
-      .select('id')
-      .eq('user_id', profile.id)
-      .gte('sample_size', ESTABLISHED_PATTERN_MIN_SAMPLE)
-      .limit(250),
-  ])
+  const entitlementsResult = await admin
+    .from('product_entitlements')
+    .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
+    .eq('user_id', profile.id)
+    .neq('status', 'revoked')
 
   // An entitlements query that *failed* looks exactly like a user who owns
   // nothing. Don't tell a paying subscriber their access lapsed because the
@@ -81,7 +71,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   const entitlementsUnknown = Boolean(entitlementsResult.error)
   const entitlements = entitlementsResult.data
-  const initialPatternIds = (establishedPatternsResult.data ?? []).map((pattern) => pattern.id)
 
   // Load subscription info for Stripe entitlements
   const orderIds = extractStripeOrderIds(entitlements ?? []);
@@ -177,7 +166,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const memoryDefaultsCaptureEnabled =
     isMemoryDefaultsEnabled() && isJournalConsentV2Enabled()
   const iaOverlaysEnabled = isIaOverlaysEnabled()
-  const showPatternDiscovery = isAppAdmin || access.hasOracleAccess
 
   return (
     <StelloquyProvider
@@ -196,9 +184,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             journalIaEnabled={isIaJournalEnabled()}
             goalsIaEnabled={isIaGoalsEnabled()}
             iaOverlaysEnabled={iaOverlaysEnabled}
-            showPatternDiscovery={showPatternDiscovery}
-            patternScope={profile.id}
-            initialPatternIds={initialPatternIds}
             crossing={thresholdInvite ? { planYear: thresholdInvite.planYear, pending: thresholdInvite.pending, lapsed: thresholdInvite.access === 'lapsed' } : null}
           />
           </div>
@@ -286,9 +271,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         {/* Floating helpers never reach paper (see the print styles in globals.css). */}
         <div data-print-hide style={{ display: 'contents' }}>
           <TourOverlay />
-          {!iaOverlaysEnabled && showPatternDiscovery ? (
-            <PatternDiscoveryNotifier scope={profile.id} initialPatternIds={initialPatternIds} />
-          ) : null}
           {!iaOverlaysEnabled ? <FeedbackButton /> : null}
           <FloatingNoticeStack />
         </div>

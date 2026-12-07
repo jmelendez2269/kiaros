@@ -52,6 +52,7 @@ export default async function JournalPatternsPage({
         skyYear={data.skyYear}
         skyDaysByPatternId={data.skyDaysByPatternId}
         backdrop={data.backdrop}
+        newPatterns={data.newPatterns}
       />
     )
 

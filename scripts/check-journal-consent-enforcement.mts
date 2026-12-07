@@ -50,7 +50,7 @@ assert.doesNotMatch(cleanupSql, /(?:DELETE FROM|UPDATE) public\.journal_entries/
 assert.doesNotMatch(cleanupSql, /(?:DELETE FROM|UPDATE) public\.blueprints/)
 
 assert.match(entryService, /shouldRefreshPatterns = !consentV2Enabled \|\| consentState\.include_in_insights/)
-assert.match(entryService, /if \(!shouldRefreshPatterns\) return \{ success: true, data \}/)
+assert.match(entryService, /if \(!shouldRefreshPatterns\) return \{ success: true, data, joinedPatterns: \[\] \}/)
 assert.match(synthesis, /\.eq\('include_in_insights', true\)/)
 assert.match(synthesis, /No consented journal evidence is available for synthesis/)
 assert.match(oracleChat, /journalRecallColumn = 'include_in_stelloquy'/)
