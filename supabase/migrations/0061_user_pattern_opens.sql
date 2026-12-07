@@ -1,5 +1,5 @@
 -- ============================================================
--- 0063_user_pattern_opens.sql
+-- 0061_user_pattern_opens.sql
 --
 -- Which patterns a member has opened, so a newly formed pattern shows as
 -- "new" on Insights and Patterns until they open it, on every device.

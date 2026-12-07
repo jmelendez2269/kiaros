@@ -1,5 +1,5 @@
 -- ============================================================
--- 0069_forecast_moment_takes.sql
+-- 0062_forecast_moment_takes.sql
 --
 -- A followed forecast's moments now follow the astrologer's own topics,
 -- each with a short note of their take (one or two sentences, credited

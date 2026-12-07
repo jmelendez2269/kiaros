@@ -1,4 +1,4 @@
--- 0061_seed_reflection_preferences.sql
+-- 0068_seed_reflection_preferences.sql
 --
 -- Blueprint generation used to read reflection_preferences and then call
 -- save_reflection_preferences with what it read. A member who saved new choices

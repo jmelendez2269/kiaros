@@ -1,5 +1,5 @@
 -- ============================================================
--- 0068_followed_forecasts.sql
+-- 0061_followed_forecasts.sql
 --
 -- Forecasts a member follows: YouTube forecast videos by astrologers,
 -- saved privately to their own planner, with moments that point back to

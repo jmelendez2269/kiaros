@@ -1,5 +1,5 @@
 -- ============================================================
--- 0062_correspondence_feed.sql
+-- 0060_correspondence_feed.sql
 --
 -- Kairos's copy of the approved Prismarium correspondences it can
 -- show (colour, stone, herb, metal, celebration), refreshed by the

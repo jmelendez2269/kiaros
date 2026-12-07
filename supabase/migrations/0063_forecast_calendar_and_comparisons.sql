@@ -1,5 +1,5 @@
 -- ============================================================
--- 0070_forecast_calendar_and_comparisons.sql
+-- 0063_forecast_calendar_and_comparisons.sql
 --
 -- 1. followed_forecasts.show_on_calendar: a member can hide a forecast's
 --    moments from their calendar and Today without unfollowing it.

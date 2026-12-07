@@ -1,6 +1,6 @@
 # Sky timing and almanac layer — build plan
 
-**Status:** Phases 0, 1 and 2 (sky lines) committed; Phase 1b code written 2026-12-01 (uncommitted; migration 0062 (first numbered 0060) applied to production 2026-12-01; Prismarium side uncommitted on its feature branch). All twelve open decisions are settled on the recommendations (see "Decisions" below). Next: Phase 1b (feed), then the Phase 2 of-the-day strip.
+**Status:** Phases 0, 1 and 2 (sky lines) committed; Phase 1b code written 2026-12-01 (uncommitted; migration 0060 applied to production 2026-12-01; Prismarium side uncommitted on its feature branch). All twelve open decisions are settled on the recommendations (see "Decisions" below). Next: Phase 1b (feed), then the Phase 2 of-the-day strip.
 **Mockup:** `docs/mockups/kairos-today-planner.html` (published: https://claude.ai/artifact/XRc6vGvRXsgs7qiwCzyvZT)
 **Research:** `reports/Ritual timing scoring research.md` (scoring spec, sources, open questions) and `research_notes/Ritual timing scoring research/`
 
@@ -105,7 +105,7 @@ Prismarium already stores what Kairos needs:
 - **Lines built:** the current-hour line, the void-of-course line under Sky now, the good-for tags, week voids, next sabbat, and the lunar-return row.
 - **Checked:** in the browser on 1 Dec, and on 2 Dec (a void day) via `?mockToday=`. `npm run test:sky-almanac` covers the loader: midnight-crossing voids, no chart, and the Southern Hemisphere.
 - **Dev config:** `.claude/launch.json` has a `kairos-dev-almanac` config on port 3701 with the flag on.
-- **Of-the-day strip:** built 2026-12-01 (`lib/today/get-today-correspondences.ts`, `components/today/OfTheDay.tsx`), inside Shape of today. It hides itself until migration 0062 (first numbered 0060) is applied and the first sync has run. Without the table, Today logs one warning and renders normally (checked in the browser).
+- **Of-the-day strip:** built 2026-12-01 (`lib/today/get-today-correspondences.ts`, `components/today/OfTheDay.tsx`), inside Shape of today. It hides itself until migration 0060 is applied and the first sync has run. Without the table, Today logs one warning and renders normally (checked in the browser).
 - **Not built yet:** sabbat days in the moon-day nudge, and the funnel event on Prismarium link clicks. The links carry `utm_source=kairos` meanwhile; the event waits on `LOCK-METRICS`.
 
 Matches the mockup, in the page's existing order (`app/(app)/today/page.tsx`):
