@@ -7,6 +7,10 @@ const ACCENT = FEATURE_ACCENT.year
 
 interface Props {
   week: TodayContext['week']
+  /** Date → start time of the first void-of-course Moon that day ("4:12am"). */
+  voids?: Record<string, string>
+  /** The next sabbat, from the almanac. */
+  nextSabbat?: { name: string; daysUntil: number; dateLabel: string }
 }
 
 function rangeLabel(week: TodayContext['week']): string {
@@ -40,7 +44,7 @@ function phaseHint(phase: TodayContext['week'][number]['moonPhase']): string {
   }
 }
 
-export function WeekRibbon({ week }: Props) {
+export function WeekRibbon({ week, voids, nextSabbat }: Props) {
   return (
     <div>
       <div
@@ -119,10 +123,54 @@ export function WeekRibbon({ week }: Props) {
               >
                 {day.isToday ? 'today' : phaseHint(day.moonPhase)}
               </div>
+              {voids ? (
+                <div
+                  title={voids[day.date] ? `Moon void of course from ${voids[day.date]}` : undefined}
+                  style={{
+                    minHeight: 14,
+                    fontFamily: K.fMono,
+                    fontVariantNumeric: 'tabular-nums',
+                    fontSize: 10.5,
+                    color: K.ember,
+                    letterSpacing: '0.01em',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {voids[day.date] ? `void ${voids[day.date]}` : ''}
+                </div>
+              ) : null}
             </div>
           )
         })}
       </div>
+      {nextSabbat ? (
+        <div
+          style={{
+            marginTop: 12,
+            paddingTop: 10,
+            borderTop: `1px solid ${K.line}`,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'baseline',
+            gap: '4px 10px',
+          }}
+        >
+          <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, color: K.inkDim, letterSpacing: '0.01em' }}>
+            Next sabbat
+          </span>
+          <span style={{ fontFamily: K.fSerif, fontSize: 18, color: K.ink }}>
+            {nextSabbat.name}{' '}
+            {nextSabbat.daysUntil === 0
+              ? 'is today'
+              : nextSabbat.daysUntil === 1
+                ? 'tomorrow'
+                : `in ${nextSabbat.daysUntil} days`}
+          </span>
+          <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, color: K.inkDim }}>
+            {nextSabbat.dateLabel}
+          </span>
+        </div>
+      ) : null}
     </div>
   )
 }

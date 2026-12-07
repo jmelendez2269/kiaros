@@ -15,6 +15,8 @@ interface Props {
   /** Entries the member has written under each transit, keyed "Planet:aspect:NatalPlanet", with the pattern each links to. */
   writtenUnder?: Record<string, TransitWritten>
   data: ActiveTransitsResult
+  /** Almanac: the user's lunar return when one falls in the next 48 hours. */
+  lunarReturn?: { atLabel: string; natalMoonLabel: string } | null
 }
 
 const PLANET_GLYPH: Record<Planet, string> = {
@@ -54,7 +56,24 @@ const RARITY_TONE: Record<string, string> = {
   'once-in-lifetime': K.ember,
 }
 
-export function ActiveTransits({ data, writtenUnder = {} }: Props) {
+function LunarReturnNote({ atLabel, natalMoonLabel }: { atLabel: string; natalMoonLabel: string }) {
+  return (
+    <div style={{ marginTop: 10, paddingBottom: 10, borderBottom: `1px solid ${K.line}` }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '2px 10px' }}>
+        <span style={{ fontFamily: K.fSerif, fontSize: 17, color: K.ink }}>
+          <span aria-hidden style={{ color: FEATURE_TONE.today, marginRight: 6 }}>☽ ☌ ☽</span>
+          Your lunar return
+        </span>
+        <span style={{ fontFamily: K.fMono, fontVariantNumeric: 'tabular-nums', fontSize: 12, color: K.inkDim }}>{atLabel}</span>
+      </div>
+      <p style={{ margin: '4px 0 0', fontFamily: K.fBody, fontSize: 13.5, color: K.inkDim, lineHeight: 1.5 }}>
+        The Moon comes back to {natalMoonLabel}, where it was when you were born. A natural time to set this month&rsquo;s intention.
+      </p>
+    </div>
+  )
+}
+
+export function ActiveTransits({ data, writtenUnder = {}, lunarReturn = null }: Props) {
   const { hasOracleAccess } = useStelloquy()
   const [lifetimeOpen, setLifetimeOpen] = useState(false)
 
@@ -85,6 +104,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
     return (
       <Frame tone="umber" padding={20}>
         <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
+        {lunarReturn ? <LunarReturnNote {...lunarReturn} /> : null}
         <p
           style={{
             marginTop: 10,
@@ -104,6 +124,7 @@ export function ActiveTransits({ data, writtenUnder = {} }: Props) {
   return (
     <Frame tone="umber" padding={20}>
       <Kicker color={FEATURE_TONE.today} opacity={1}>Active transits</Kicker>
+      {lunarReturn ? <LunarReturnNote {...lunarReturn} /> : null}
 
       {/* Current / short-wave transits */}
       {current.length > 0 ? (

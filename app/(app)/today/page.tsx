@@ -56,9 +56,11 @@ import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodRe
 import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
 import { invitationPhase, thresholdStorageKeys, todayInNewYork } from '@/lib/threshold/state'
-import { isCalendarDayEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
+import { isAlmanacTodayEnabled, isCalendarDayEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
+import { getAlmanacToday, type AlmanacToday } from '@/lib/today/get-almanac-today'
+import { getTodayCorrespondences } from '@/lib/today/get-today-correspondences'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
-import type { YearEphemeris } from '@/types/blueprint'
+import type { NatalChart, YearEphemeris } from '@/types/blueprint'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import {
   isMockTodayDateAllowed,
@@ -116,14 +118,34 @@ export default async function TodayPage({
 
   const { data: locationProfile } = await admin
     .from('user_profiles')
-    .select('birth_lat, birth_lng, birth_tz, planner_lat, planner_lng, planner_tz')
+    .select('birth_lat, birth_lng, birth_tz, planner_lat, planner_lng, planner_tz, natal_chart')
     .eq('id', supabaseUserId)
     .maybeSingle()
 
-  const { timeZone } = resolvePlannerLocation(locationProfile)
+  const plannerLocation = resolvePlannerLocation(locationProfile)
+  const { timeZone } = plannerLocation
   const todayDate = resolveTodayDateISO({ timeZone, mockToday })
 
   const context = getTodayContext({ dateISO: todayDate, timeZone })
+  // Optional: the almanac lines are extras; Today reads the same without them.
+  let almanac: AlmanacToday | null = null
+  if (isAlmanacTodayEnabled()) {
+    try {
+      const natalMoon = (locationProfile?.natal_chart as unknown as NatalChart | null)?.moon ?? null
+      almanac = getAlmanacToday({
+        date: todayDate,
+        lat: plannerLocation.lat,
+        lng: plannerLocation.lng,
+        timeZone,
+        weekDates: context.week.map((d) => d.date),
+        natalMoonLon: typeof natalMoon?.longitude === 'number' ? natalMoon.longitude : null,
+        natalMoonSign: natalMoon?.sign ?? null,
+        natalMoonDegree: natalMoon?.degree ?? null,
+      })
+    } catch (error) {
+      console.error('[today] almanac lines unavailable', error)
+    }
+  }
   const shape = getShapeOfToday({
     moonPhase: context.today.moonPhase,
     moonSign: context.today.moon.sign,
@@ -185,6 +207,17 @@ export default async function TodayPage({
     : []
   const skyTurnDateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${todayDate}T12:00:00Z`))
   const todayPlanItems = todayPlanItemsRes.data ?? []
+  // Optional: hides itself until the Prismarium feed has synced.
+  const ofTheDay = almanac
+    ? await getTodayCorrespondences({
+        dayRuler: almanac.dayRuler,
+        moonSign: almanac.moonSign,
+        phase: almanac.phase,
+        favouredIntentions: almanac.goodFor.favouredIntentions,
+        transitPlanets: activeTransits.status === 'ok' ? activeTransits.current.map((t) => t.planet) : [],
+        seed: `${todayDate}:${supabaseUserId}`,
+      })
+    : []
   // Slow and always-on skies are the backdrop, not something written under: same split as Patterns.
   const { patterns: patternRows } = await separateBackdrop(admin, supabaseUserId, patternRowsRes.data ?? [])
 
@@ -279,7 +312,7 @@ export default async function TodayPage({
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
           <TodayIntention result={intention} />
           <Frame tone="umber" padding={18}>
-            <RightNowCard windows={nowEnergyWindows} />
+            <RightNowCard windows={nowEnergyWindows} hours={almanac?.hours} />
           </Frame>
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -301,6 +334,8 @@ export default async function TodayPage({
               isoWeek={context.meta.isoWeek}
               dayOfYear={context.meta.dayOfYear}
               writtenUnder={overheadMoonAndRetrogrades(patternRows, todaySky)}
+              goodFor={almanac?.goodFor.tags}
+              ofTheDay={ofTheDay}
             />
           </Frame>
           <LineForToday streak={journalStreak} />
@@ -309,7 +344,22 @@ export default async function TodayPage({
         {/* Right column */}
         <div className="td-col td-col-right flex flex-col gap-4 min-w-0">
           {skyNow.status === 'ok' ? (
-            <SkyNow data={skyNow.data} />
+            <SkyNow
+              data={skyNow.data}
+              moonNote={
+                almanac
+                  ? {
+                      sign: almanac.moonSign,
+                      isVoidToday: almanac.voidsToday.length > 0,
+                      voidText: almanac.voidsToday.length
+                        ? `Void of course ${almanac.voidsToday.map((v) => v.label).join(', ')}`
+                        : almanac.nextVoidLabel
+                          ? `Not void today · next void ${almanac.nextVoidLabel}`
+                          : 'Not void today',
+                    }
+                  : undefined
+              }
+            />
           ) : (
             <Frame tone="cocoa" padding={20} stars>
               <Kicker color={FEATURE_TONE.today}>Sky now</Kicker>
@@ -327,9 +377,9 @@ export default async function TodayPage({
               </p>
             </Frame>
           )}
-          <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} />
+          <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} lunarReturn={almanac?.lunarReturn} />
           <Frame tone="umber" padding={20} feature="year">
-            <WeekRibbon week={context.week} />
+            <WeekRibbon week={context.week} voids={almanac?.weekVoids} nextSabbat={almanac?.nextSabbat} />
           </Frame>
           <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
           <ForecastMomentsTodayCard todayDate={todayDate} profileId={supabaseUserId} />
