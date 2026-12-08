@@ -7,7 +7,7 @@ import { loadReadingTiles } from '@/lib/journal/load-readings'
 import { formatCard, sourcePhrase } from '@/lib/journal/reading-import'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-export const metadata = { title: 'Your readings' }
+export const metadata = { title: 'Brought in' }
 
 const MAX_CARDS_ON_TILE = 3
 
@@ -30,15 +30,15 @@ export default async function ReadingsPage() {
         feature="journal"
         level={iaJournalShell ? 2 : 1}
         kicker={iaJournalShell ? null : 'Journal'}
-        title="Your readings"
-        lede={`Every reading and conversation you've brought in, with the cards you drew and ${BRAND.product}'s read of each.`}
+        title="Brought in"
+        lede={`Every conversation and reading you've brought in, from ChatGPT, another AI or a reader, with ${BRAND.product}'s read of each.`}
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/journal/bring-in"
               className="jr-save rounded-xl border border-moss-400/50 bg-moss-500/30 px-4 py-2 text-sm font-medium text-bone transition-colors hover:bg-moss-500/40"
             >
-              Bring in a reading
+              Bring in a conversation
             </Link>
             <Link href="/journal" className="channel-pill transition-colors hover:text-bone">
               Journal
@@ -54,14 +54,14 @@ export default async function ReadingsPage() {
       ) : readings.data.length === 0 ? (
         <section className="channel-panel px-6 py-6">
           <p className="text-sm leading-7 text-bone-muted">
-            Nothing brought in yet. When you pull cards or talk a question through somewhere else, bring it here and it will
-            keep its place in your year.
+            Nothing brought in yet. When you talk a question through in ChatGPT or another AI, or pull cards with a reader,
+            bring it here and it will keep its place in your year. Cards are optional.
           </p>
           <Link
             href="/journal/bring-in"
             className="mt-4 inline-block text-sm text-bone underline decoration-border underline-offset-4 hover:text-bone"
           >
-            Bring in your first reading →
+            Bring in your first conversation →
           </Link>
         </section>
       ) : (

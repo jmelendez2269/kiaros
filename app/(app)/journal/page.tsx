@@ -108,13 +108,18 @@ export default async function JournalPage({
   const mockToday = isMockTodayDateAllowed() ? parseMockTodayDateParam(Array.isArray(rawMock) ? rawMock[0] : rawMock) : null
   const skyStampDate = selectedEntryRes.data?.entry_date ?? dayFilter ?? resolveTodayDateISO({ timeZone: stampTz, mockToday })
   const readingImportEnabled = isReadingImportEnabled()
-  const [skyStamp, dayLogRes, importedReading] = await Promise.all([
+  const [skyStamp, dayLogRes, importedReading, importedCountRes] = await Promise.all([
     loadSkyStamp(supabase, profileRes.data?.id, skyStampDate).catch(() => null),
     supabase.from('daily_logs').select('energy_level, mood_tag').eq('log_date', skyStampDate).maybeSingle(),
     readingImportEnabled && selectedEntryRes.data
       ? loadImportedReading(supabase, selectedEntryRes.data.id).catch(() => null)
       : Promise.resolve(null),
+    readingImportEnabled && !selectedEntryId
+      ? supabase.from('journal_entries').select('id', { count: 'exact', head: true }).eq('entry_source', 'reading_import')
+      : Promise.resolve({ count: null, error: null }),
   ])
+  // Unknown counts as "has some", so a failed count never shows the first-import invitation.
+  const importedCount = importedCountRes.error ? 1 : (importedCountRes.count ?? 1)
   const dayCheckIn = checkInSummary(checkInFromRow(dayLogRes.data))
   const stampIsToday = skyStampDate === resolveTodayDateISO({ timeZone: stampTz, mockToday })
   const skyStampLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${skyStampDate}T12:00:00Z`))
@@ -173,6 +178,7 @@ export default async function JournalPage({
       recentEntries={recentEntries}
       recentDay={dayFilter && !selectedEntryRes.data ? { date: dayFilter, label: skyStampLabel } : null}
       readingImportEnabled={readingImportEnabled}
+      importedCount={importedCount}
     />
   )
 }
