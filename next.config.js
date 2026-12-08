@@ -3,7 +3,6 @@ const { featureFlagEnabled } = require('./lib/calendar/feature-flag-enabled.cjs'
 
 const calendarDayOn = featureFlagEnabled(process.env.KIAROS_CALENDAR_DAY)
 const iaJournalOn = featureFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
-const iaOverlaysOn = featureFlagEnabled(process.env.NEXT_PUBLIC_IA_OVERLAYS)
 
 const periodReviewPreviewBranch =
   ['cursor/period-review-01-3c9a', 'cursor/auto-open-period-review-91e3'].includes(
@@ -48,13 +47,6 @@ const nextConfig = {
               destination: '/year',
               permanent: true,
             },
-          ]
-        : []),
-      ...(!iaOverlaysOn
-        ? [
-            // /oracle's legacy full-page chat is superseded by the Stelloquy
-            // drawer when IA overlays are off — old links land on /today.
-            { source: '/oracle', destination: '/today', permanent: true },
           ]
         : []),
       // Curriculum setup moved from onboarding flow to /curriculum/setup.
