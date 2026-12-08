@@ -35,7 +35,9 @@ export function renderCelestialYearMapSvg(artifact: YearAheadArtifact): string {
   const quarterRings = artifact.calculation.quarters.map((quarter, index) => {
     const day = dayOffset(start, quarter.startDate);
     const [x, y] = polar(day, 40);
-    return `<line x1="50" y1="50" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}" class="quarter"/><text x="${x.toFixed(2)}" y="${y.toFixed(2)}" class="quarter-label">Q${index + 1}</text>`;
+    // The label sits outside the outer ring, clear of the ranked markers on the inner orbit.
+    const [lx, ly] = polar(day, 46.2);
+    return `<line x1="50" y1="50" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}" class="quarter"/><text x="${lx.toFixed(2)}" y="${(ly + 1.05).toFixed(2)}" class="quarter-label">Q${index + 1}</text>`;
   }).join("");
   const points = artifact.calculation.activationWindows.map((window) => {
     const day = dayOffset(start, window.peakDate);

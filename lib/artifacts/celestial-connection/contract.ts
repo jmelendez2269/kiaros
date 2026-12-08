@@ -36,6 +36,8 @@ export interface ConnectionPersonInput { displayName: string; date: string; time
 export interface CelestialConnectionInput { artifactId: string; relationshipType: ConnectionRelationshipType; personA: ConnectionPersonInput; personB: ConnectionPersonInput; }
 export type ConnectionPointName = Planet | "Ascendant" | "Midheaven" | "NorthNode";
 export type CompositePointName = Planet | "NorthNode" | "Ascendant" | "Midheaven";
+/** How a point is printed: "North Node", never the identifier "NorthNode". */
+export function connectionPointLabel(point: ConnectionPointName | CompositePointName): string { return point === "NorthNode" ? "North Node" : point; }
 export interface ConnectionPlacement { point: ConnectionPointName; longitude: number; sign: ZodiacSign; degree: number; house: number | null; timeSensitive: boolean; }
 export type ConnectionTone = "flowing" | "growth_edge" | "blended";
 export type ConnectionDomain =
@@ -60,7 +62,7 @@ export interface CelestialConnectionCalculation {
   provenance: {
     zodiac: "tropical"; houseSystem: "whole_sign"; compositeMethod: "short_arc_midpoint";
     calculationVersion: typeof CELESTIAL_CONNECTION_SCHEMA_VERSION;
-    ephemerisProvider: "astronomia"; ephemerisVersion: "4.2.0"; chartFingerprint: string;
+    ephemerisProvider: "astronomia"; ephemerisVersion: string; chartFingerprint: string;
   };
 }
 export const CONNECTION_DOMAIN_SECTION_IDS = ["emotional_rhythm", "communication", "affection_and_values", "friction_and_repair", "shared_growth"] as const;

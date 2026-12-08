@@ -14,6 +14,7 @@
  *     --import ./scripts/register-alias.mjs scripts/check-star-origin-generator.mts [N]
  */
 import { computeNatalChart, type BirthData } from "../lib/ephemeris/astronomia-adapter.ts";
+import { ASTRONOMIA_VERSION } from "../lib/artifacts/ephemeris-version.ts";
 import { starPositionsForYear, type CatalogStar } from "../lib/artifacts/star-origin/stars.ts";
 import { scoreChart } from "../lib/artifacts/star-origin/scoring.ts";
 import { buildBaseline, isNotable, DECIDING_MARKERS } from "../lib/artifacts/star-origin/baseline.ts";
@@ -84,7 +85,7 @@ console.log("done.\n");
 
 const common = {
   baseline, baselineVersion: "generator-check",
-  ephemerisProvider: "astronomia", ephemerisVersion: "4.2.0",
+  ephemerisProvider: "astronomia", ephemerisVersion: ASTRONOMIA_VERSION,
 };
 
 // --- 1. every chart generates ----------------------------------------------

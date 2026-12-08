@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { ASTRONOMIA_VERSION } from "../ephemeris-version.ts";
 
 import {
   computeNatalChart,
@@ -20,7 +21,7 @@ import {
 import { validateAnchorPrintInput } from "./generator.ts";
 
 export const ANCHOR_CALCULATION_VERSION = "anchor-calculation.astronomia.v1" as const;
-export const ANCHOR_EPHEMERIS_VERSION = "4.2.0" as const;
+export const ANCHOR_EPHEMERIS_VERSION = ASTRONOMIA_VERSION;
 
 const PLANET_KEYS: Record<Exclude<Planet, "Moon">, keyof ReturnType<typeof getDailyLongitudesForDate>> = {
   Sun: "sun",

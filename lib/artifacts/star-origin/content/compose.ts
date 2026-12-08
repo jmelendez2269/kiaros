@@ -53,7 +53,7 @@ export interface WorkingsRow {
   starPosition: string;
   /** Where the marker sat. */
   markerPosition: string;
-  /** "0 deg 21'" */
+  /** "0° 21′" */
   separation: string;
 }
 
@@ -62,23 +62,23 @@ function signAndDegree(longitude: number): { sign: ZodiacSign; degree: number } 
   return { sign: ZODIAC_SIGNS[Math.floor(norm / 30)], degree: norm % 30 };
 }
 
-/** "29 Leo 42'" — the form an astrologer expects, not a decimal. */
+/** "29° Leo 42′" — the form an astrologer expects, not a decimal. */
 export function formatPosition(longitude: number): string {
   const { sign, degree } = signAndDegree(longitude);
   const whole = Math.floor(degree);
   const minutes = Math.round((degree - whole) * 60);
   return minutes === 60
-    ? `${whole + 1} ${sign} 00'`
-    : `${whole} ${sign} ${String(minutes).padStart(2, "0")}'`;
+    ? `${whole + 1}° ${sign} 00′`
+    : `${whole}° ${sign} ${String(minutes).padStart(2, "0")}′`;
 }
 
-/** "0 deg 21'" */
+/** "0° 21′" */
 export function formatSeparation(orb: number): string {
   const whole = Math.floor(orb);
   const minutes = Math.round((orb - whole) * 60);
   return minutes === 60
-    ? `${whole + 1} deg 00'`
-    : `${whole} deg ${String(minutes).padStart(2, "0")}'`;
+    ? `${whole + 1}° 00′`
+    : `${whole}° ${String(minutes).padStart(2, "0")}′`;
 }
 
 export class MissingContentError extends Error {}
@@ -110,7 +110,7 @@ export function composeFinding(finding: Finding): ComposedFinding {
 
   return {
     findingId: finding.findingId,
-    title: `${spoken} on ${body.display}`,
+    title: capitalise(`${spoken} on ${body.display}`),
     subtitle: body.arena,
     body: paragraphs,
     source: star.lore,

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { ASTRONOMIA_VERSION } from "../ephemeris-version.ts";
 
 import { computeNatalChart, lonToDegreeInSign, lonToSign, normalizeDeg, type BirthData } from "../../ephemeris/astronomia-adapter.ts";
 import { ZODIAC_SIGNS, type AspectType, type NatalChart, type Planet } from "../../../types/blueprint.ts";
@@ -155,5 +156,5 @@ export function calculateCelestialConnection(input: CelestialConnectionInput): C
   const chartFingerprint = `sha256:${createHash("sha256").update(JSON.stringify(canonicalJson({ input, signatures, compositePlacements, note }))).digest("hex")}`;
   return { personAPlacements, personBPlacements, signatures, supportingAspects, compositePlacements,
     precision: { personATimeKnown: !input.personA.timeUnknown, personBTimeKnown: !input.personB.timeUnknown, housesAvailable: bothKnown, moonAspectsAvailable: bothKnown, note }, facts,
-    provenance: { zodiac: "tropical", houseSystem: "whole_sign", compositeMethod: "short_arc_midpoint", calculationVersion: CELESTIAL_CONNECTION_SCHEMA_VERSION, ephemerisProvider: "astronomia", ephemerisVersion: "4.2.0", chartFingerprint } };
+    provenance: { zodiac: "tropical", houseSystem: "whole_sign", compositeMethod: "short_arc_midpoint", calculationVersion: CELESTIAL_CONNECTION_SCHEMA_VERSION, ephemerisProvider: "astronomia", ephemerisVersion: ASTRONOMIA_VERSION, chartFingerprint } };
 }

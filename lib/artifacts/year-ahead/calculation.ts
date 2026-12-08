@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { ASTRONOMIA_VERSION } from "../ephemeris-version.ts";
 
 import {
   computeNatalChart,
@@ -448,7 +449,7 @@ export function calculateYearAhead(input: YearAheadInput): YearAheadCalculation 
       solarReturnHouseSystem: "whole_sign",
       calculationVersion: YEAR_AHEAD_SCHEMA_VERSION,
       ephemerisProvider: "astronomia",
-      ephemerisVersion: "4.2.0",
+      ephemerisVersion: ASTRONOMIA_VERSION,
       chartFingerprint: `sha256:${createHash("sha256").update(JSON.stringify(canonicalJson(fingerprintPayload))).digest("hex")}`,
     },
   };

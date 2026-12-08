@@ -1,3 +1,4 @@
+import { ASTRONOMIA_VERSION } from "../ephemeris-version.ts";
 import type {
   AnchorNarrative,
   AnchorNarrativeSection,
@@ -374,7 +375,7 @@ export function knownTimeAnchorFixture(): AnchorPrintInput {
         houseSystem: "whole_sign",
         calculationVersion: "anchor-calculation.fixture.v1",
         ephemerisProvider: "astronomia",
-        ephemerisVersion: "4.2.0",
+        ephemerisVersion: ASTRONOMIA_VERSION,
         timezoneProvenance: "IANA:America/Los_Angeles",
         chartFingerprint: "a".repeat(64),
       },
@@ -421,7 +422,7 @@ export function unknownTimeAnchorFixture(): AnchorPrintInput {
         houseSystem: "whole_sign",
         calculationVersion: "anchor-calculation.fixture.v1",
         ephemerisProvider: "astronomia",
-        ephemerisVersion: "4.2.0",
+        ephemerisVersion: ASTRONOMIA_VERSION,
         timezoneProvenance: "IANA:America/Los_Angeles",
         chartFingerprint: "b".repeat(64),
       },

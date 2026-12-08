@@ -31,6 +31,15 @@ function shortDate(value: string): string {
     .format(new Date(`${value}T12:00:00Z`));
 }
 
+/** "June 8, 2026 · 4:39 pm UTC" */
+function exactUtcLabel(value: string): string {
+  const at = new Date(value);
+  if (Number.isNaN(at.getTime())) return `${value} UTC`;
+  const day = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(at);
+  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "UTC" }).format(at).toLowerCase();
+  return `${day} · ${time} UTC`;
+}
+
 function page(content: string, className = ""): string {
   return `<section class="page ${className}">${content}<footer><span>KAIROS · YEAR AHEAD</span><span class="star">✦</span></footer></section>`;
 }
@@ -83,7 +92,7 @@ export function renderYearAheadReportHtml(artifact: YearAheadArtifact, paperSize
   </style></head><body>
   ${page(`${starField()}<div class="cover-inner"><div class="seal">☉</div><p class="kicker">Kairos · Birthday-to-birthday astrology</p><h1>Year Ahead</h1><h2>Solar Return & Transit Forecast</h2><p class="name">${escapeHtml(name)}</p><p class="span">${dateLabel(artifact.calculation.forecastStart)} — ${dateLabel(artifact.calculation.forecastEnd)}</p></div>`, "cover")}
   ${page(`<div class="intro"><p class="eyebrow">A letter for the threshold</p><h2>Meeting the year with agency</h2><div class="letter">${narrative.openingLetter.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}</div><div class="theme-card"><span>Your profection word</span><strong>${escapeHtml(profection.theme)}</strong><span>${profection.house}${profection.house === 1 ? "st" : profection.house === 2 ? "nd" : profection.house === 3 ? "rd" : "th"} house in ${profection.sign} · ${profection.lord} as Lord of the Year</span></div></div>`, "intro")}
-  ${page(`<div class="reference"><p class="eyebrow">The astronomical foundation</p><h2>Your year at a glance</h2><div class="tables">${placementTable("Natal reference", artifact.calculation.natalPlacements)}${placementTable("Solar-return chart", artifact.calculation.solarReturnPlacements)}</div><div class="method"><strong>Solar return</strong> ${escapeHtml(artifact.calculation.solarReturnExactUtc)} UTC · cast for ${escapeHtml(artifact.input.returnPlace.city)}, ${escapeHtml(artifact.input.returnPlace.country)}<br><strong>Angles</strong> ${artifact.calculation.solarReturnAngles.ascendantSign} Ascendant · ${artifact.calculation.solarReturnAngles.midheavenSign} Midheaven<br><strong>Method</strong> Tropical zodiac · Whole Sign houses · astronomia 4.2.0</div></div>`, "reference")}
+  ${page(`<div class="reference"><p class="eyebrow">The astronomical foundation</p><h2>Your year at a glance</h2><div class="tables">${placementTable("Natal reference", artifact.calculation.natalPlacements)}${placementTable("Solar-return chart", artifact.calculation.solarReturnPlacements)}</div><div class="method"><strong>Solar return</strong> ${escapeHtml(exactUtcLabel(artifact.calculation.solarReturnExactUtc))} · cast for ${escapeHtml(artifact.input.returnPlace.city)}, ${escapeHtml(artifact.input.returnPlace.country)}<br><strong>Angles</strong> ${artifact.calculation.solarReturnAngles.ascendantSign} Ascendant · ${artifact.calculation.solarReturnAngles.midheavenSign} Midheaven<br><strong>Method</strong> Tropical zodiac · Whole Sign houses · astronomia ${escapeHtml(artifact.calculation.provenance.ephemerisVersion)}</div></div>`, "reference")}
   ${chapterPage("The annual threshold", narrative.annualTheme)}
   ${page(`<p class="eyebrow">The timing hierarchy</p><h2 style="font-size:31pt;color:#302345;margin:4mm 0">Your Top 3 activation windows</h2><p style="font-size:12pt;line-height:1.65;max-width:70ch">These are the three strongest distinct patterns selected from the full birthday-to-birthday transit scan. Read the whole range as a season of emphasis; the closest date marks greatest geometric precision, not a promised event.</p><ol class="top-three">${topThree}</ol><div class="method">Ranking weighs planetary duration, aspect geometry, the natal point contacted, exactness, and direct relevance to the profected house or Lord of the Year. Color is decorative; rank, dates, and labels carry the meaning.</div>`)}
   ${windowPages}${lifePages}${quarterPages}

@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { ASTRONOMIA_VERSION } from "../ephemeris-version.ts";
 
 import { computeNatalChart, type BirthData } from "@/lib/ephemeris/astronomia-adapter";
 import { buildBaseline, type Baseline } from "./baseline.ts";
@@ -161,6 +162,6 @@ export function generateProductionStarOrigin(
     baselineVersion: STAR_ORIGIN_BASELINE_VERSION,
     chartFingerprint: starOriginChartFingerprint(normalizedBirth, chart),
     ephemerisProvider: "astronomia",
-    ephemerisVersion: "4.2.0",
+    ephemerisVersion: ASTRONOMIA_VERSION,
   });
 }

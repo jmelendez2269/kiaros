@@ -152,7 +152,7 @@ export interface YearAheadCalculation {
     solarReturnHouseSystem: "whole_sign";
     calculationVersion: typeof YEAR_AHEAD_SCHEMA_VERSION;
     ephemerisProvider: "astronomia";
-    ephemerisVersion: "4.2.0";
+    ephemerisVersion: string;
     chartFingerprint: string;
   };
 }

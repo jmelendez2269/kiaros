@@ -65,7 +65,10 @@ function paragraphCost(
   section: StarOriginArtifact["sections"][number],
   paragraph: string,
 ): number {
-  const textLines = Math.max(1, Math.ceil(paragraph.trim().length / 78));
+  // Measured against the printed page, in body lines (5.3mm): body text runs
+  // about 90 characters a line plus its paragraph gap; highlighted lines are
+  // set larger in a padded box.
+  const length = paragraph.trim().length;
   const isSignal =
     section.id === "your_strongest_markers" &&
     paragraph.includes(" — ") &&
@@ -77,7 +80,10 @@ function paragraphCost(
   const isProfileDivider =
     section.id === "the_twelve_families" &&
     (paragraph === "How the three work together" || paragraph === "The wider field");
-  return textLines + (isSignal || isProfileDivider ? 1.8 : isFamily ? 0.7 : 1.1);
+  if (isProfileDivider) return 3.75;
+  if (isSignal) return Math.max(1, Math.ceil(length / 72)) + 2.8;
+  const textLines = Math.max(1, Math.ceil(length / 90));
+  return textLines + (isFamily ? 1.05 : 0.7);
 }
 
 function paginateSection(
@@ -85,37 +91,59 @@ function paginateSection(
   sectionIndex: number,
   paperSize: StarOriginPaperSize,
 ): NarrativePage[] {
-  const firstPageBudget = paperSize === "letter" ? 31 : 34;
-  const continuationBudget = paperSize === "letter" ? 38 : 42;
-  const pages: NarrativePage[] = [];
-  let current: Array<{ text: string; sourceIndex: number }> = [];
-  let used = 0;
-  let budget = firstPageBudget;
+  const firstPageBudget = paperSize === "letter" ? 36.3 : 39.6;
+  const continuationBudget = paperSize === "letter" ? 37.6 : 41;
+  const costs = section.paragraphs.map((paragraph) => paragraphCost(section, paragraph));
+  const budgetFor = (pageIndex: number) => (pageIndex === 0 ? firstPageBudget : continuationBudget);
 
-  section.paragraphs.forEach((paragraph, sourceIndex) => {
-    const cost = paragraphCost(section, paragraph);
-    if (current.length > 0 && used + cost > budget) {
-      pages.push({
-        section,
-        sectionIndex,
-        continuationIndex: pages.length,
-        paragraphs: current,
-      });
-      current = [];
+  // Fewest pages first: fill greedily to learn how many pages the section needs.
+  let pageCount = 1;
+  let used = 0;
+  costs.forEach((cost, index) => {
+    if (index > 0 && used + cost > budgetFor(pageCount - 1)) {
+      pageCount += 1;
       used = 0;
-      budget = continuationBudget;
     }
-    current.push({ text: paragraph, sourceIndex });
     used += cost;
   });
 
-  if (current.length > 0) {
-    pages.push({
-      section,
-      sectionIndex,
-      continuationIndex: pages.length,
-      paragraphs: current,
-    });
+  // Then share the paragraphs across those pages as evenly as each page's room
+  // allows, so a section never ends on a "continued" page holding two lines.
+  // best[k][i] = the smallest worst-page fill when paragraphs [0, i) fill k pages.
+  const n = costs.length;
+  const prefix = [0];
+  costs.forEach((cost) => prefix.push(prefix[prefix.length - 1] + cost));
+  const best: number[][] = Array.from({ length: pageCount + 1 }, () => new Array<number>(n + 1).fill(Infinity));
+  const cut: number[][] = Array.from({ length: pageCount + 1 }, () => new Array<number>(n + 1).fill(0));
+  best[0][0] = 0;
+  for (let k = 1; k <= pageCount; k++) {
+    for (let i = k; i <= n; i++) {
+      for (let j = k - 1; j < i; j++) {
+        if (best[k - 1][j] === Infinity) continue;
+        const fill = (prefix[i] - prefix[j]) / budgetFor(k - 1);
+        // A single paragraph larger than a page still has to go somewhere.
+        if (fill > 1 && i - j > 1) continue;
+        const worst = Math.max(best[k - 1][j], fill);
+        if (worst < best[k][i]) {
+          best[k][i] = worst;
+          cut[k][i] = j;
+        }
+      }
+    }
+  }
+
+  const bounds: number[] = [n];
+  for (let k = pageCount, i = n; k > 0; k--) {
+    i = best[k][i] === Infinity ? 0 : cut[k][i];
+    bounds.unshift(i);
+  }
+  const pages: NarrativePage[] = [];
+  for (let k = 0; k < pageCount; k++) {
+    const paragraphs = section.paragraphs
+      .slice(bounds[k], bounds[k + 1])
+      .map((text, offset) => ({ text, sourceIndex: bounds[k] + offset }));
+    if (paragraphs.length === 0) continue;
+    pages.push({ section, sectionIndex, continuationIndex: pages.length, paragraphs });
   }
   return pages;
 }
@@ -280,7 +308,7 @@ function renderWorkings(artifact: StarOriginArtifact, pageNumber: number): strin
     </aside>
     <footer class="disclosure">
       <p>This is a reflective fixed-star astrology report, not medical, legal, financial, or predictive advice.</p>
-      <p>${escapeHtml(artifact.provenance.chartFingerprint)}</p>
+      <p>Chart reference ${escapeHtml(artifact.provenance.chartFingerprint.replace(/^sha256:/, "").slice(0, 12))}</p>
     </footer>
   </section>`;
 }
@@ -373,6 +401,7 @@ export function renderStarOriginHtml(
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="generator" content="Kairos ${escapeHtml(artifact.templateVersion)}" />
+    <meta name="kairos-chart-fingerprint" content="${escapeHtml(artifact.provenance.chartFingerprint)}" />
     <title>${escapeHtml(`Star Origin · ${artifact.displayName ?? "Private report"}`)}</title>
     <style>${styles(paperSize)}</style>
   </head><body><main aria-label="Star Origin report">
