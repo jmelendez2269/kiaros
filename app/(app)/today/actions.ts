@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { auth } from '@clerk/nextjs/server'
 import { createJournalEntry } from '@/lib/journal/entry-service'
+import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
 import { requireActivePlannerAccess } from '@/lib/commerce/access'
 import { localDateInTimeZone } from '@/lib/journal/entry-sky'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
@@ -16,7 +17,7 @@ const MAX_TAGS = 6
 const MAX_TAG_LEN = 32
 
 export type SaveLineResult =
-  | { ok: true; entryId: string }
+  | { ok: true; entryId: string; joinedPatterns: JoinedPattern[] }
   | { ok: false; error: string }
 
 /** Server action for Today's quick-line composer. */
@@ -69,7 +70,7 @@ export async function saveLineForToday(
 
   revalidatePath('/today')
   revalidatePath('/insights')
-  return { ok: true, entryId: result.data.id }
+  return { ok: true, entryId: result.data.id, joinedPatterns: result.joinedPatterns }
 }
 
 export type SaveCheckInResult = { ok: true; checkIn: CheckIn } | { ok: false; error: string }

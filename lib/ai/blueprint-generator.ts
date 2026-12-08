@@ -6,7 +6,8 @@
  *  2. Compute natal chart (from stored data or fresh calculation)
  *  3. Compute year ephemeris (or load from cache)
  *  4. Assemble prompt
- *  5. Call Claude via AI SDK generateText (JSON mode)
+ *  5. Call Claude: one generateText call, or (KIAROS_BLUEPRINT_SPLIT) a frame
+ *     call plus one call per quarter (blueprint-split-generator.ts)
  *  6. Parse + validate output
  *  7. Write result to blueprints table
  *
@@ -32,11 +33,13 @@ import {
   assembleBlueprintSystemPrompt,
   assembleBlueprintUserPrompt,
   type PriorYearAnswersForPrompt,
+  type BlueprintPromptContext,
 } from './blueprint-system-prompt'
+import { generateSplitBlueprint } from './blueprint-split-generator'
+import { isBlueprintSplitEnabled } from '@/lib/feature-flags'
 import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/types/blueprint'
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
 import { chooseReflectionTimezone } from '@/lib/reflections/default-timezone'
-import { seedReflectionPreferences } from '@/lib/reflections/default-preferences'
 
 const GOAL_YEAR_CHOICES = ['carry', 'reshape', 'release'] as const
 
@@ -109,6 +112,34 @@ function validateFullYearBlueprint(blueprint: BlueprintOutput, planYear: number)
   }
   if (lastEnd > nextJan06) {
     throw new Error(`Blueprint last week ends implausibly late: ${lastEnd}`)
+  }
+}
+
+/** The original path: the whole Blueprint as one JSON response. */
+async function generateInOneCall(systemPrompt: string, userPrompt: string, log: (msg: string) => void): Promise<BlueprintOutput> {
+  const model = anthropic('claude-sonnet-4-6')
+  log(`calling Claude (systemPrompt ${systemPrompt.length}c, userPrompt ${userPrompt.length}c)`)
+
+  const { text, usage, finishReason } = await generateText({
+    model,
+    system: systemPrompt,
+    prompt: userPrompt,
+    maxOutputTokens: 16000,
+    temperature: 0.7,
+    abortSignal: AbortSignal.timeout(290_000), // just under the 300s function maxDuration
+  })
+  log(`Claude responded: finishReason=${finishReason}, output ${text.length}c, usage=${JSON.stringify(usage)}`)
+
+  // Strip any markdown code fences Claude might add
+  const jsonStr = text
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```\s*$/i, '')
+    .trim()
+
+  try {
+    return JSON.parse(jsonStr) as BlueprintOutput
+  } catch {
+    throw new Error(`Blueprint JSON parse failed. Raw output (first 500 chars): ${text.slice(0, 500)}`)
   }
 }
 
@@ -306,7 +337,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
 
     // ── 6. Assemble prompt ────────────────────────────────────────────
     const systemPrompt = assembleBlueprintSystemPrompt(profile.tradition ?? null)
-    const userPrompt = assembleBlueprintUserPrompt({
+    const promptContext: BlueprintPromptContext = {
       userName: profile.display_name ?? 'there',
       natalChart,
       humanDesign,
@@ -324,35 +355,17 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       yearAnchors,
       courses,
       priorYearAnswers,
-    })
+    }
 
-    // ── 7. Call Claude ────────────────────────────────────────────────
-    const model = anthropic('claude-sonnet-4-6')
-    log(`calling Claude (systemPrompt ${systemPrompt.length}c, userPrompt ${userPrompt.length}c)`)
-
-    const { text, usage, finishReason } = await generateText({
-      model,
-      system: systemPrompt,
-      prompt: userPrompt,
-      maxOutputTokens: 16000,
-      temperature: 0.7,
-      abortSignal: AbortSignal.timeout(290_000), // just under the 300s function maxDuration
-    })
-    log(`Claude responded: finishReason=${finishReason}, output ${text.length}c, usage=${JSON.stringify(usage)}`)
-
-    // ── 8. Parse JSON output ──────────────────────────────────────────
     let blueprint: BlueprintOutput
-
-    // Strip any markdown code fences Claude might add
-    const jsonStr = text
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/\s*```\s*$/i, '')
-      .trim()
-
-    try {
-      blueprint = JSON.parse(jsonStr) as BlueprintOutput
-    } catch {
-      throw new Error(`Blueprint JSON parse failed. Raw output (first 500 chars): ${text.slice(0, 500)}`)
+    if (isBlueprintSplitEnabled()) {
+      // ── 7–8 (split). Frame, then the weeks one quarter at a time ──────
+      log('generating in parts (frame, then 4 quarters)')
+      const split = await generateSplitBlueprint({ ctx: promptContext, systemPrompt, startedAt: t0, log })
+      blueprint = split.blueprint
+      log(`parts merged, usage=${JSON.stringify(split.usage)}`)
+    } else {
+      blueprint = await generateInOneCall(systemPrompt, assembleBlueprintUserPrompt(promptContext), log)
     }
 
     // Basic validation
@@ -396,39 +409,25 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       console.error('[blueprint-generator] Failed to set onboarding_completed_at:', completionError)
     }
 
-    // Turn reflections on by default — no separate opt-in screen. A member
-    // who already has preferences keeps them: rollovers, write-aheads and
-    // regenerations never move their timezone or switch automatic reflections
-    // or goals back on. For a first-time seed the timezone is where the member
-    // lives, not where they were born: their planner timezone, then the
+    // Turn reflections on by default — no separate opt-in screen. The RPC only
+    // fills in defaults for a member with no timezone yet, under a row lock, so
+    // rollovers, write-aheads and regenerations never move a member's timezone
+    // or switch automatic reflections or goals back on, even if they save new
+    // choices while this runs. For a first-time seed the timezone is where the
+    // member lives, not where they were born: their planner timezone, then the
     // browser's from onboarding, and only then the birthplace's.
-    const { data: existingPrefs, error: existingPrefsError } = await admin
-      .from('reflection_preferences')
-      .select('timezone, automatic, include_goals')
-      .eq('user_id', userId)
-      .maybeSingle()
-    if (existingPrefsError) {
-      // Without the current row we can't tell a first-time member from one
-      // with saved choices, so leave their preferences untouched.
-      console.error('[blueprint-generator] Failed to read reflection preferences:', existingPrefsError)
-    } else {
-      const fallbackTimezone =
-        chooseReflectionTimezone({
-          existing: existingPrefs?.timezone ?? null,
-          plannerTz: profile.planner_tz,
-          localTz: localTimezone ?? null,
-          birthTz: profile.birth_tz,
-        }) ?? FALLBACK_TZ
-      const seeded = seedReflectionPreferences(existingPrefs ?? null, fallbackTimezone)
-      const { error: reflectionPrefsError } = await admin.rpc('save_reflection_preferences', {
-        p_user_id: userId,
-        p_timezone: seeded.timezone,
-        p_automatic: seeded.automatic,
-        p_include_goals: seeded.include_goals,
-      })
-      if (reflectionPrefsError) {
-        console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
-      }
+    const firstTimeTimezone =
+      chooseReflectionTimezone({
+        plannerTz: profile.planner_tz,
+        localTz: localTimezone ?? null,
+        birthTz: profile.birth_tz,
+      }) ?? FALLBACK_TZ
+    const { error: reflectionPrefsError } = await admin.rpc('seed_reflection_preferences', {
+      p_user_id: userId,
+      p_timezone: firstTimeTimezone,
+    })
+    if (reflectionPrefsError) {
+      console.error('[blueprint-generator] Failed to seed reflection preferences:', reflectionPrefsError)
     }
 
     log('written to DB — done')

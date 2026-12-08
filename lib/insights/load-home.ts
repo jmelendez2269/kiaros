@@ -2,6 +2,8 @@ import 'server-only'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { separateBackdrop } from './load-backdrop'
+import type { NewPatternCandidate } from './opened-patterns'
+import { loadOpenedSkies, newPatternCandidates } from './pattern-opens'
 import { loadCachedPeriodReview } from '@/lib/period-review/cache'
 import { latestClosedMonth, periodLabel } from '@/lib/period-review/periods'
 import { addDays } from '@/lib/reflections/periods'
@@ -23,6 +25,8 @@ export interface InsightsHome {
   patternCount: number
   /** The member's patterns as constellations. Empty before any pattern has formed. */
   sky: HomeSkyPattern[]
+  /** Established patterns not yet opened on any device: names and counts only. */
+  newPatterns: NewPatternCandidate[]
   /** null without Stelloquy access, or before any conversation is saved. */
   star: HomeStar | null
 }
@@ -61,7 +65,10 @@ export async function loadInsightsHome(profileId: string, today: string, opts: {
     line: monthText ? firstSentence(monthText, 200) : null,
   }
 
-  const { patterns } = await separateBackdrop(admin, profileId, (patternsRes.data ?? []) as PatternRowForSky[])
+  const [{ patterns }, opened] = await Promise.all([
+    separateBackdrop(admin, profileId, (patternsRes.data ?? []) as PatternRowForSky[]),
+    loadOpenedSkies(admin, profileId),
+  ])
   const days = (ephemerisRes.data?.data as unknown as YearEphemeris | null)?.days
   const todayDay = Array.isArray(days) ? days.find((d) => d.date === today) : null
 
@@ -72,6 +79,7 @@ export async function loadInsightsHome(profileId: string, today: string, opts: {
     strongest: strongestPattern(patterns),
     patternCount: patterns.length,
     sky: skyPatternsForHome(patterns, { withDates: opts.patternDates }),
+    newPatterns: newPatternCandidates(patterns, opened),
     star: topicsRes?.data ? brightestTheme(topicsRes.data.map((t) => ({ capture_id: String(t.capture_id), kind: String(t.kind), label: String(t.label) }))) : null,
   }
 }

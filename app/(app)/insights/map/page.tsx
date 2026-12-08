@@ -26,6 +26,7 @@ import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
 import { CheckInRhythms } from '@/components/insights/CheckInRhythms'
 import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
+import { loadOpenedSkies, newPatternCandidates } from '@/lib/insights/pattern-opens'
 import { todayISO } from '@/lib/today/get-today-context'
 import { K, Kicker } from '@/components/almanac'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
@@ -117,7 +118,10 @@ export default async function PatternsPage() {
       .limit(12),
   ])
 
-  const { patterns, backdrop } = await separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[])
+  const [{ patterns, backdrop }, openedSkies] = await Promise.all([
+    separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[]),
+    loadOpenedSkies(supabase, profile?.id),
+  ])
   const settingsRow = settingsRes.data
   const journalEntriesCount = entryCountRes.error ? 0 : entryCountRes.count ?? 0
   const includedEntriesCount = includedCountRes.error ? 0 : includedCountRes.count ?? 0
@@ -190,6 +194,7 @@ export default async function PatternsPage() {
                 skyYear={skyYear}
                 skyDaysByPatternId={skyDaysByPatternId}
                 backdrop={backdrop}
+                newPatterns={newPatternCandidates(patterns, openedSkies)}
               />
             )
           }

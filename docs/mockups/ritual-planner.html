@@ -1,0 +1,440 @@
+<title>Kairos Ritual Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Kairos app surface, two columns. Left = intention + palette from your shelf; right = timing finder + composed ritual. Deliberately single-theme (Kairos Obsidian, dark-first). */
+:root{
+  color-scheme: dark;
+  --bg:#0a0c14; --bg2:#12141f; --bg3:#1a1c2c; --bg4:#21243a;
+  --line:rgba(227,226,237,.10); --line2:rgba(227,226,237,.18);
+  --ink:#e3e2ed; --dim:#a3a2b8; --faint:#6f6e86;
+  --violet:#704bd2; --violet-lt:#a98aef; --lav:#c7b3f5;
+  --own:#6798cb; --swap:#df9b3f; --hard:#e07a7a; --star:#c1dcef;
+  --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  background-image:radial-gradient(900px 420px at 20% -10%, rgba(112,75,210,.20), transparent 70%),radial-gradient(700px 380px at 95% 0%, rgba(103,152,203,.12), transparent 70%);
+  background-attachment:fixed}
+.wrap{max-width:1320px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.proto{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lav)}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+h1{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(34px,4.4vw,50px);line-height:1.05;margin:6px 0 0;text-wrap:balance}
+.sub{color:var(--dim);max-width:62ch;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.frame{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.fhead h2{font-family:var(--serif);font-style:italic;font-weight:500;font-size:26px;margin:0;line-height:1.1}
+.step{font-family:var(--mono);font-size:11px;color:var(--violet-lt);letter-spacing:.16em}
+/* intention */
+.intent-box{display:flex;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:12px 14px}
+.intent-box input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font-family:var(--serif);font-style:italic;font-size:22px;outline:none}
+.intent-box:focus-within{border-color:rgba(169,138,239,.6)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:500 13px var(--sans);color:var(--dim);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;cursor:pointer;transition:color .2s,background .2s,border-color .2s}
+.chip:hover{color:var(--ink)}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:rgba(169,138,239,.55);background:rgba(112,75,210,.16)}
+.chip:focus-visible,.btn:focus-visible,.win:focus-visible,.bar:focus-visible,.shelf-item:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+.resolved{margin-top:14px;font-size:13.5px;color:var(--dim)}
+.resolved b{font-family:var(--mono);font-weight:400;font-size:12px;color:var(--lav);background:rgba(112,75,210,.14);border-radius:4px;padding:2px 7px;margin-right:4px}
+/* shelf */
+.shelf{display:flex;flex-wrap:wrap;gap:7px}
+.shelf-item{font:13px var(--sans);border-radius:8px;padding:6px 11px;cursor:pointer;border:1px dashed var(--line2);background:transparent;color:var(--faint);transition:all .2s}
+.shelf-item[aria-pressed="true"]{border:1px solid rgba(103,152,203,.5);background:rgba(103,152,203,.12);color:var(--ink)}
+.hint{font-size:12.5px;color:var(--faint);margin:10px 0 0}
+/* palette */
+.pal-group{margin-top:18px}
+.pal-group .kicker{margin-bottom:8px;display:block}
+.pal{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.item .mark{font-family:var(--serif);font-size:18px;line-height:1.2;text-align:center}
+.item .nm{font-weight:500}
+.item .why{color:var(--dim);font-size:13px;line-height:1.45}
+.item .swapline{font-size:12.5px;color:var(--swap);margin-top:3px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-radius:4px;padding:3px 7px;white-space:nowrap}
+.t-own{color:var(--own);border:1px solid rgba(103,152,203,.45)}
+.t-swap{color:var(--swap);border:1px solid rgba(223,155,63,.45)}
+.t-hold{color:var(--faint);border:1px solid var(--line2)}
+.caution{font-size:12.5px;color:var(--hard);margin-top:3px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--dim)}
+.legend span b{font-family:var(--serif);font-weight:500;margin-right:4px}
+/* timing */
+.wins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.wins{grid-template-columns:minmax(0,1fr)}}
+.win{text-align:left;cursor:pointer;background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);font-family:var(--sans);display:flex;flex-direction:column;gap:6px;transition:border-color .2s, background .2s}
+.win:hover{border-color:var(--line2)}
+.win[aria-pressed="true"]{border-color:rgba(169,138,239,.6);background:linear-gradient(90deg, rgba(112,75,210,.16), rgba(112,75,210,.04))}
+.win .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet-lt)}
+.win .when{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.15}
+.win .hr{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.win .score{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.meter{flex:1;height:4px;background:var(--bg4);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--violet-lt);border-radius:999px}
+.strip-wrap{margin-top:18px;overflow-x:auto}
+.strip{display:grid;grid-template-columns:repeat(31,minmax(14px,1fr));gap:3px;align-items:end;height:96px;min-width:520px}
+.bar{position:relative;border:0;padding:0;cursor:pointer;background:var(--bg4);border-radius:3px 3px 1px 1px;transition:background .2s}
+.bar:hover{background:#3a3560}
+.bar.hi{background:var(--violet)}
+.bar.sel{background:var(--lav)}
+.bar.veto{background:repeating-linear-gradient(135deg,var(--bg4) 0 3px,#2a1c26 3px 6px)}
+.bar em{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font:normal 10px var(--mono);color:var(--lav)}
+.axis{display:grid;grid-template-columns:repeat(31,minmax(14px,1fr));gap:3px;min-width:520px;margin-top:6px;font-family:var(--mono);font-size:9.5px;color:var(--faint);text-align:center}
+.axis span.moon{color:var(--star)}
+.daynote{margin-top:10px;font-size:13px;color:var(--dim);min-height:2.6em}
+.daynote b{color:var(--ink);font-weight:500}
+.factors{margin-top:16px;display:flex;flex-direction:column;gap:6px}
+.f{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;font-size:13.5px;align-items:baseline}
+.f .pts{font-family:var(--mono);font-size:12px;text-align:right}
+.f.plus .pts{color:var(--own)} .f.minus .pts{color:var(--swap)} .f.veto .pts{color:var(--hard)}
+.f .src{color:var(--faint);font-size:12px}
+.toggle-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+/* ritual */
+.ritual{font-size:15px}
+.ritual h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:30px;line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.ritual h4{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--violet-lt);margin:20px 0 6px}
+.ritual p{margin:0 0 8px;max-width:66ch}
+.ritual ul,.ritual ol{margin:0;padding-left:20px;max-width:66ch}
+.ritual li{margin-bottom:5px}
+.ritual .say{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--lav)}
+.ritual .gath-own{color:var(--own);font-family:var(--mono);font-size:10px;letter-spacing:.1em;margin-left:6px}
+.ritual .gath-swap{color:var(--swap);font-family:var(--mono);font-size:10px;letter-spacing:.1em;margin-left:6px}
+.arc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+@media (max-width:620px){.arc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arc div{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px}
+.arc .ph{font-family:var(--serif);font-size:22px;line-height:1}
+.arc .v{font-family:var(--serif);font-style:italic;font-size:18px}
+.arc .d{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.arc .n{font-size:12.5px;color:var(--dim);margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.btn{font:500 14px var(--sans);border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--ink);transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(112,75,210,.12)}
+.btn.primary{background:var(--violet);border-color:var(--violet)}
+.btn.primary:hover{background:#7d58de}
+.btn[disabled]{opacity:.5;cursor:default}
+.planner{margin-top:16px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pday{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:88px;font-size:12px;min-width:0}
+.pday .dn{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.pday .dd{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.1}
+.pblock{margin-top:6px;border-radius:6px;padding:5px 6px;background:rgba(112,75,210,.22);border:1px solid rgba(169,138,239,.45);font-size:11.5px;line-height:1.3;overflow-wrap:anywhere}
+.pblock.goal{background:rgba(103,152,203,.12);border-color:rgba(103,152,203,.35)}
+.stamp{margin-top:16px;background:var(--bg3);border:1px solid rgba(103,152,203,.35);border-radius:12px;padding:14px;font-size:13.5px}
+.stamp .row{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:12px;color:var(--dim);margin:6px 0 10px}
+.stamp .row b{color:var(--ink);font-weight:400}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--bg4);border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:14px;transition:all .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12.5px;color:var(--faint);margin-top:28px;max-width:90ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="proto">Prototype · sample chart</span>
+      <h1>Plan a ritual with your sky</h1>
+      <p class="sub">Say what you're working on. Kairos checks the correspondences against what's on your shelf, then searches your actual sky for when to do it.</p>
+    </div>
+    <div class="kicker" style="text-align:right">Week 49 · Tue 1 Dec 2026<br>☽ Last quarter in ♍ Virgo · ♂ Mars day</div>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="frame" aria-labelledby="h-int">
+        <div class="fhead"><h2 id="h-int">What are you working on?</h2><span class="step">I · INTENTION</span></div>
+        <label class="intent-box" for="intent">
+          <span style="font-family:var(--serif);font-size:22px;color:var(--violet-lt)">✦</span>
+          <input id="intent" type="text" autocomplete="off">
+        </label>
+        <div class="chips" id="intentChips" role="group" aria-label="Example intentions"></div>
+        <p class="resolved" id="resolved"></p>
+      </section>
+
+      <section class="frame" aria-labelledby="h-shelf">
+        <div class="fhead"><h2 id="h-shelf">Your shelf</h2><span class="step">II · WHAT YOU HAVE</span></div>
+        <div class="shelf" id="shelf" role="group" aria-label="Items you own"></div>
+        <p class="hint">Tap to mark what you own. The palette below reorders and offers swaps from your shelf.</p>
+      </section>
+
+      <section class="frame" aria-labelledby="h-pal">
+        <div class="fhead"><h2 id="h-pal">What fits</h2><span class="step">FROM PRISMARIUM</span></div>
+        <div class="legend"><span><b style="color:var(--own)">✦</b>On your shelf</span><span><b style="color:var(--swap)">◇</b>Strong fit, swap offered</span><span><b style="color:var(--faint)">○</b>Hold in mind</span></div>
+        <div id="palette"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="frame" aria-labelledby="h-time">
+        <div class="fhead"><h2 id="h-time">When your sky supports it</h2><span class="step">III · TIMING</span></div>
+        <div class="wins" id="wins" role="group" aria-label="Suggested times"></div>
+        <div class="strip-wrap">
+          <div class="kicker" style="margin-bottom:22px">December fit for this intention · tap a day</div>
+          <div class="strip" id="strip"></div>
+          <div class="axis" id="axis"></div>
+        </div>
+        <p class="daynote" id="daynote"></p>
+        <div class="kicker" style="margin-top:6px">Why this time</div>
+        <div class="factors" id="factors"></div>
+      </section>
+
+      <section class="frame" aria-labelledby="h-rit">
+        <div class="fhead"><h2 id="h-rit">Your working</h2><span class="step">IV · COMPOSED</span></div>
+        <div class="toggle-row" role="group" aria-label="Shape">
+          <button class="chip" id="shapeSingle" aria-pressed="true">One working</button>
+          <button class="chip" id="shapeArc" aria-pressed="false">Across the moon cycle</button>
+        </div>
+        <div id="arcBox" hidden></div>
+        <article class="ritual" id="ritual" style="margin-top:18px"></article>
+        <div class="actions">
+          <button class="btn primary" id="addBtn">Add to planner →</button>
+          <button class="btn" id="castBtn">Mark as cast</button>
+          <button class="btn" id="askBtn">Unpack this with Stelloquy →</button>
+        </div>
+        <div id="plannerBox" hidden></div>
+        <div id="stampBox" hidden></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="note">Prototype. Moon signs and phases for December 2026 are real Kairos ephemeris output. The natal chart (Venus 14° Taurus, Scorpio on the 7th house, Mars 3° Aries), the shelf, the correspondence notes and the planetary-hour clock times (New York) are sample data. The ritual text stands in for what the Prismarium synthesis prompt would write.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const MOON_SIGN = ["","Virgo","Virgo","Libra","Libra","Scorpio","Scorpio","Scorpio","Sagittarius","Sagittarius","Capricorn","Capricorn","Capricorn","Aquarius","Aquarius","Pisces","Pisces","Pisces","Aries","Aries","Taurus","Taurus","Gemini","Gemini","Cancer","Cancer","Leo","Leo","Virgo","Virgo","Libra","Libra"];
+const GLYPH = {Aries:"♈",Taurus:"♉",Gemini:"♊",Cancer:"♋",Leo:"♌",Virgo:"♍",Libra:"♎",Scorpio:"♏",Sagittarius:"♐",Capricorn:"♑",Aquarius:"♒",Pisces:"♓"};
+const PHASE_DAYS = {1:"◗",9:"●",17:"◖",24:"○",30:"◗"};
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const RULER = ["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+const dow = d => (d+1)%7;
+const waning = d => d<9 || d>=24;
+
+const SHELF = ["Obsidian","Black tourmaline","Clear quartz","Amethyst","Carnelian","Rose quartz","Rosemary","Bay leaf","Lavender","Sea salt","White candle","Red candle","Cedar"];
+const owned = new Set(["Obsidian","Clear quartz","Amethyst","Carnelian","Rosemary","Bay leaf","Sea salt","White candle"]);
+
+const INTENTS = {
+  release:{
+    chip:"Let go of a relationship that ended",
+    resolved:["release","heartbreak","healing"],
+    interp:"Read as letting go of a bond while tending the grief, so the timing favours a waning Moon and Saturn, with Venus for the heart.",
+    groups:[
+      {t:"Materials",items:[
+        {n:"Obsidian",why:"Volcanic glass, long used for cutting cords and seeing plainly what was."},
+        {n:"Rose quartz",why:"Kept close to the heart so release doesn't harden into bitterness.",swap:"Clear quartz",swapWhy:"clear quartz takes on the intention you give it"},
+        {n:"Sea salt",why:"Draws out and clears. The simplest cleansing material there is."},
+        {n:"Rosemary",why:"Remembrance and clearing, burned or steeped to mark an ending."},
+        {n:"Black candle",why:"Absorbs and closes. Burned down to mark that something is complete.",swap:"White candle",swapWhy:"white can stand in for any colour"}
+      ]},
+      {t:"Symbols & beings",items:[
+        {n:"Saturn",why:"Endings, boundaries, the patience of letting time finish what it started.",being:true},
+        {n:"The Moon (waning)",why:"Decrease. What shrinks in the sky can shrink in you.",being:true},
+        {n:"Isa (rune)",why:"Ice and stillness. A pause before the thaw.",being:true}
+      ]}
+    ],
+    score(d){ let s=30; if(waning(d)) s+=32; if(d===9) s-=10; const sg=MOON_SIGN[d];
+      if(sg==="Scorpio") s+=18; if(sg==="Virgo"||sg==="Capricorn") s+=9; if(sg==="Pisces") s+=6; if(sg==="Aries"||sg==="Leo") s-=8;
+      if(RULER[dow(d)]==="Saturn") s+=14; if(RULER[dow(d)]==="Venus") s+=6; return Math.max(6,Math.min(96,s)); },
+    veto:[9,10],
+    wins:{
+      strong:{d:5,label:"Strongest",when:"Sat 5 Dec",hr:"6:56–8:09pm · ♄ Saturn hour",score:91,
+        factors:[["plus","+3","Waning Moon, four days from new: the light is decreasing","Moon phase"],
+                 ["plus","+2","Saturn's day and Saturn's hour: endings and boundaries","Planetary day & hour"],
+                 ["plus","+2","Moon moves through your 7th house of partnership, applying to oppose natal Venus 14° ♉","Your chart"],
+                 ["minus","−1","Moon is in its fall in ♏ Scorpio. Traditional sources count this against; modern release practice favours it, so it's weighted lightly","Where traditions disagree"],
+                 ["plus","ok","Moon is not void of course during this window (that starts Sun 7:40am)","Checked"]]},
+      soon:{d:3,label:"Soonest good",when:"Thu 3 Dec",hr:"10:35–11:48pm · ♀ Venus hour",score:74,
+        factors:[["plus","+3","Waning Moon: decreasing light","Moon phase"],
+                 ["plus","+2","Venus is in its own sign ♎ Libra for one more day, so the heart side of this is well supported","Dignity"],
+                 ["plus","+1","Venus hour, for healing what the ending hurt","Planetary hour"],
+                 ["minus","−1","Jupiter's day leans towards growth, not release","Planetary day"]]},
+      tonight:{d:1,label:"Tonight",when:"Tue 1 Dec",hr:"4:30–5:43pm · ♄ Saturn hour",score:63,
+        factors:[["plus","+3","Last quarter this morning: the Moon has turned towards release","Moon phase"],
+                 ["plus","+1","♍ Virgo Moon suits sorting and clearing out, a practical way to let go","Moon sign"],
+                 ["plus","+1","First hour after sunset is Saturn's","Planetary hour"],
+                 ["minus","−1","Mars day: more heat than this needs. A cooling cleanse first helps","Planetary day"]]}
+    },
+    arc:[["◗","Name it","Tue 1 Dec","Write what you're releasing. Last quarter."],["◗","Cut","Sat 5 Dec","The main working. Waning in ♏."],["●","Rest","Wed 9 Dec","New Moon in ♐. Do nothing, let the space be empty."],["◖","Tend","Thu 17 Dec","First quarter. Plant one thing in the space it left."]],
+    title:"The quiet closing of a door",
+    say:["What we were is finished. I keep what it taught me and I let the rest go.","I close this door gently, and I don't stand at it."],
+    begin:"Sprinkle a line of salt across the threshold of the room you're working in and step over it. Breathe out longer than you breathe in, three times.",
+    name:"Say out loud, in your own words, who this was and what you're still carrying. Be specific. The name, the habit, the thing you still reach for at night.",
+    rite:["Light the {candle}. Hold the {stone} and look at it for a while, the way you'd look at something you're finally seeing clearly.","Write the bond on a slip of paper: what it was, and what it is now.","Burn a sprig of rosemary in the flame and speak the first line:","Fold the paper away from you three times and set it under the salt.","Hold the {heart} over your heart for a slow count of nine.","Speak the second line as the candle burns down. Let it finish if you can safely do so; snuff it if not."],
+    close:"Thank Saturn for the boundary and the Moon for the decrease. Brush the salt and the folded paper out of the door the next morning. Write tonight down in your journal, and notice in the coming days where your attention stops going."
+  },
+  courage:{
+    chip:"Courage for the job interview",
+    resolved:["courage","success","confidence"],
+    interp:"Read as drawing in nerve and visibility for one specific day, so the timing favours a waxing Moon, Mars and the Sun.",
+    groups:[
+      {t:"Materials",items:[
+        {n:"Carnelian",why:"An orange stone long carried for nerve and for speaking up."},
+        {n:"Red candle",why:"Mars's colour, the heat that gets you through the door.",swap:"White candle",swapWhy:"white can stand in for any colour"},
+        {n:"Bay leaf",why:"Laurel crowned victors. Write the outcome you want on one."},
+        {n:"Tiger's eye",why:"Steadies the nerves while sharpening focus.",swap:"Carnelian",swapWhy:"your carnelian already covers nerve"},
+        {n:"Cedar",why:"Strength and steadiness. Burned to clear the room before you begin.",caution:"Burn only small amounts with good airflow."}
+      ]},
+      {t:"Symbols & beings",items:[
+        {n:"Mars",why:"Courage, decisiveness, the will to act.",being:true},
+        {n:"The Sun",why:"Visibility and being recognised for what you can do.",being:true},
+        {n:"Strength (tarot)",why:"Gentle courage. Composure, not force.",being:true}
+      ]}
+    ],
+    score(d){ let s=28; if(!waning(d)) s+=30; if(d===9) s-=12; const sg=MOON_SIGN[d];
+      if(sg==="Aries") s+=22; if(sg==="Leo"||sg==="Sagittarius") s+=13; if(sg==="Capricorn") s+=9; if(sg==="Pisces"||sg==="Cancer") s-=6;
+      if(RULER[dow(d)]==="Mars") s+=14; if(RULER[dow(d)]==="Sun") s+=9; return Math.max(6,Math.min(96,s)); },
+    veto:[8,9],
+    wins:{
+      strong:{d:18,label:"Strongest",when:"Fri 18 Dec",hr:"11:00–11:47am · ♂ Mars hour",score:88,
+        factors:[["plus","+3","Waxing Moon just past first quarter: light is growing","Moon phase"],
+                 ["plus","+3","Moon in ♈ Aries, Mars's own sign, crossing your natal Mars 3° ♈ in the 12th house","Your chart"],
+                 ["plus","+1","Mars hour","Planetary hour"],
+                 ["minus","−1","Venus's day is softer than this wants","Planetary day"]]},
+      soon:{d:10,label:"Soonest good",when:"Thu 10 Dec",hr:"7:52–8:39am · ♂ Mars hour",score:71,
+        factors:[["plus","+2","First full day after the New Moon: light is starting to grow","Moon phase"],
+                 ["plus","+2","Moon in ♑ Capricorn, where Mars is exalted, for nerve that doesn't rush","Dignity"],
+                 ["plus","+1","Jupiter's day, for opportunity","Planetary day"],
+                 ["minus","−1","Moon is very new and faint, so keep this working short","Moon phase"]]},
+      tonight:{d:1,label:"Tonight",when:"Tue 1 Dec",hr:"6:56–8:09pm · ♂ Mars hour",score:58,
+        factors:[["plus","+2","Mars's day and Mars's hour","Planetary day & hour"],
+                 ["minus","−2","The Moon is waning, so frame this as releasing the fear rather than drawing in courage","Moon phase"],
+                 ["plus","+1","Mars in ♍ Virgo, for preparing carefully","Planet sign"]]}
+    },
+    arc:[["●","Seed","Wed 9 Dec","New Moon. Write the outcome on the bay leaf."],["◖","Commit","Thu 17 Dec","First quarter. Rehearse your answers out loud."],["◖","Charge","Fri 18 Dec","The main working. Moon in ♈."],["○","Reveal","Thu 24 Dec","Full Moon. Notice what came of it."]],
+    title:"A coal carried in the pocket",
+    say:["I walk in as myself, and that's enough.","My voice is steady. My worth was here before I walked in."],
+    begin:"Burn a pinch of cedar or open a window. Stand up straight, plant your feet, and breathe in for four counts and out for four, until your shoulders drop.",
+    name:"Say out loud which job, which room, which person you'll be facing, and what you're actually afraid will happen. Naming the fear takes a little of its grip away.",
+    rite:["Light the {candle} and set the {stone} in front of it.","On a bay leaf, write one sentence of the outcome, in the past tense, as if it already happened.","Hold the {stone} in your dominant hand and speak the first line:","Pass the bay leaf through the warmth above the flame (not in it) and fold it into your wallet or pocket.","Look into the flame and rehearse your opening answer once, out loud, at full volume.","Speak the second line and let the candle burn a while longer."],
+    close:"Thank Mars and the Sun. Carry the {stone} and the bay leaf to the interview. Afterwards, write down what happened and how it felt to walk in. Come back to the page in a week."
+  }
+};
+
+let state = { key:"release", win:"strong", arc:false, added:false, cast:false, day:null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"),2600); }
+
+function itemStatus(it){
+  if(owned.has(it.n)) return {k:"own",mark:"✦",tag:"On your shelf",use:it.n};
+  if(it.swap && owned.has(it.swap)) return {k:"swap",mark:"◇",tag:"Swap",use:it.swap};
+  return {k:"hold",mark:"○",tag:it.being?"Invoke":"Hold in mind",use:it.n};
+}
+
+function renderIntent(){
+  const I=INTENTS[state.key];
+  $("intent").value=I.chip;
+  $("intentChips").innerHTML=Object.entries(INTENTS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${k===state.key}">${esc(v.chip)}</button>`).join("");
+  $("resolved").innerHTML=I.resolved.map(r=>`<b>${r}</b>`).join("")+" "+esc(I.interp);
+}
+function renderShelf(){
+  $("shelf").innerHTML=SHELF.map(n=>`<button class="shelf-item" data-n="${esc(n)}" aria-pressed="${owned.has(n)}">${esc(n)}</button>`).join("");
+}
+function renderPalette(){
+  const I=INTENTS[state.key];
+  $("palette").innerHTML=I.groups.map(g=>{
+    const items=[...g.items].sort((a,b)=>{const o={own:0,swap:1,hold:2};return o[itemStatus(a).k]-o[itemStatus(b).k];});
+    return `<div class="pal-group"><span class="kicker">${g.t}</span><div class="pal">${items.map(it=>{const s=itemStatus(it);
+      const col=s.k==="own"?"var(--own)":s.k==="swap"?"var(--swap)":"var(--faint)";
+      return `<div class="item"><span class="mark" style="color:${col}">${s.mark}</span><div style="min-width:0"><div class="nm">${esc(it.n)}</div><div class="why">${esc(it.why)}</div>${s.k==="swap"?`<div class="swapline">Use your ${esc(it.swap)}: ${esc(it.swapWhy)}.</div>`:""}${it.caution?`<div class="caution">${esc(it.caution)}</div>`:""}</div><span class="tag t-${s.k}">${s.tag}</span></div>`;}).join("")}</div></div>`;
+  }).join("");
+}
+function renderTiming(){
+  const I=INTENTS[state.key]; const W=I.wins;
+  $("wins").innerHTML=["strong","soon","tonight"].map(k=>{const w=W[k];return `<button class="win" data-w="${k}" aria-pressed="${state.win===k}"><span class="lbl">${w.label}</span><span class="when">${w.when}</span><span class="hr">${w.hr}</span><span class="hr">☽ ${GLYPH[MOON_SIGN[w.d]]} ${MOON_SIGN[w.d]} · ${waning(w.d)?"waning":"waxing"}</span><span class="score"><span class="meter"><i style="width:${w.score}%"></i></span>${w.score}</span></button>`;}).join("");
+  const winDays={}; Object.entries(W).forEach(([k,w])=>winDays[w.d]=k);
+  const selDay=W[state.win].d;
+  let bars="",ax="";
+  for(let d=1;d<=31;d++){
+    const v=I.veto.includes(d); const s=I.score(d);
+    const cls=["bar"]; if(v) cls.push("veto"); else if(winDays[d]) cls.push(d===selDay?"sel":"hi");
+    const letter=winDays[d]?({strong:"S",soon:"G",tonight:"T"})[winDays[d]]:"";
+    bars+=`<button class="${cls.join(" ")}" data-d="${d}" style="height:${v?18:s}%" aria-label="${DOW[dow(d)]} ${d} December, fit ${v?"skipped":s}">${letter?`<em>${letter}</em>`:""}</button>`;
+    ax+=`<span class="${PHASE_DAYS[d]?"moon":""}">${PHASE_DAYS[d]||d}</span>`;
+  }
+  $("strip").innerHTML=bars; $("axis").innerHTML=ax;
+  renderDayNote(state.day??selDay);
+  $("factors").innerHTML=W[state.win].factors.map(([c,p,t,src])=>`<div class="f ${c}"><span class="pts">${p}</span><span>${esc(t)} <span class="src">· ${src}</span></span></div>`).join("");
+}
+function renderDayNote(d){
+  const I=INTENTS[state.key]; const v=I.veto.includes(d);
+  const sg=MOON_SIGN[d];
+  let txt=`<b>${DOW[dow(d)]} ${d} Dec</b> · ☽ ${GLYPH[sg]} ${sg}, ${waning(d)?"waning":"waxing"} · ${RULER[dow(d)]}'s day · fit ${v?"—":I.score(d)}. `;
+  if(v) txt+= state.key==="release" ? "Skipped as a main date: the New Moon is dark and the Moon is void for most of the day. It suits rest, not the working itself." : "Skipped as a main date: the Moon is at its darkest, with too little light to draw something in.";
+  else if(d===I.wins[state.win].d) txt+="This is the window you've picked.";
+  else txt+="Possible, though not one of the top windows.";
+  $("daynote").innerHTML=txt;
+}
+function renderArc(){
+  const I=INTENTS[state.key];
+  $("shapeSingle").setAttribute("aria-pressed",!state.arc); $("shapeArc").setAttribute("aria-pressed",state.arc);
+  $("arcBox").hidden=!state.arc;
+  $("arcBox").innerHTML=`<div class="arc" style="margin-top:14px">${I.arc.map(a=>`<div><div class="ph">${a[0]}</div><div class="v">${a[1]}</div><div class="d">${a[2]}</div><div class="n">${esc(a[3])}</div></div>`).join("")}</div>`;
+}
+function renderRitual(){
+  const I=INTENTS[state.key]; const w=I.wins[state.win];
+  const all=I.groups.flatMap(g=>g.items);
+  const mats=I.groups[0].items.map(it=>({it,s:itemStatus(it)}));
+  const pick=(names)=>{for(const n of names){const m=mats.find(x=>x.it.n===n);if(m&&m.s.k!=="hold")return m.s.use;} for(const n of names){const m=mats.find(x=>x.it.n===n); if(m) return m.s.use;} return names[0];};
+  const fill=s=>s.replace("{candle}",pick(state.key==="release"?["Black candle"]:["Red candle"]).toLowerCase())
+                .replace(/\{stone\}/g,pick(state.key==="release"?["Obsidian"]:["Carnelian","Tiger's eye"]).toLowerCase())
+                .replace("{heart}",pick(["Rose quartz"]).toLowerCase());
+  const timing = w.label==="Tonight"
+    ? `Tonight works. ${esc(w.factors[0][2])}. The ${w.hr.split("·")[1].trim()} begins at ${w.hr.split("–")[0]}. If you'd rather wait, ${I.wins.strong.when} is the strongest window this month.`
+    : `${w.when}, ${w.hr.replace(" · "," during the ")}. ${esc(w.factors[0][2])}; ${esc(w.factors[1][2].charAt(0).toLowerCase()+w.factors[1][2].slice(1))}. Any ${state.key==="release"?"waning-moon Saturday":"waxing-moon Tuesday"} also carries this, and you can do it tonight if it can't wait.`;
+  const gather = mats.filter(m=>m.s.k!=="hold"||!m.it.swap).map(m=>{
+    const tag=m.s.k==="own"?`<span class="gath-own">ON YOUR SHELF</span>`:m.s.k==="swap"?`<span class="gath-swap">SWAP FOR ${esc(m.it.n.toUpperCase())}</span>`:"";
+    return `<li><b>${esc(m.s.use)}</b>${tag}: ${esc(m.it.why.charAt(0).toLowerCase()+m.it.why.slice(1))}</li>`;}).join("");
+  let say=0;
+  const rite = I.rite.map(r=>{const t=fill(r); if(t.endsWith(":")||/second line/.test(t)){const line=I.say[say++]||""; return `<li>${esc(t)}${line?`<div class="say">“${esc(line)}”</div>`:""}</li>`;} return `<li>${esc(t)}</li>`;}).join("");
+  $("ritual").innerHTML=`<div class="kicker">${w.when} · ${w.hr}</div><h3>${esc(I.title)}</h3>
+    <h4>Timing</h4><p>${timing}</p>
+    <h4>Gather</h4><ul>${gather}</ul><p style="margin-top:8px;color:var(--dim);font-size:13.5px">Use what you have. Anything you can't get, you can simply hold in mind.</p>
+    <h4>Begin</h4><p>${esc(fill(I.begin))}</p>
+    <h4>Name your intent</h4><p>${esc(I.name)}</p>
+    <h4>The rite</h4><ol>${rite}</ol>
+    <h4>Close</h4><p>${esc(fill(I.close))}</p>`;
+}
+function renderPlanner(){
+  const box=$("plannerBox"); box.hidden=!state.added; if(!state.added) return;
+  const I=INTENTS[state.key]; const w=I.wins[state.win];
+  const days=state.arc? I.arc.map(a=>a[2]) : [w.when];
+  const startD = Math.max(1, Math.min(...days.map(s=>parseInt(s.split(" ")[1],10))) - 1);
+  let html=`<div class="kicker" style="margin-top:18px">Planner · added</div><div class="planner">`;
+  for(let i=0;i<7;i++){ const d=startD+i; if(d>31) break; const lab=`${DOW[dow(d)]} ${d} Dec`;
+    const hits = days.includes(lab);
+    const arcItem = state.arc ? I.arc.find(a=>a[2]===lab) : null;
+    html+=`<div class="pday"><div class="dn">${DOW[dow(d)]}</div><div class="dd">${d}</div>${hits?`<div class="pblock">✦ ${esc(arcItem?arcItem[1]:I.title)}${!arcItem?`<br><span style="color:var(--dim)">${w.hr.split(" · ")[0]}</span>`:""}</div>`:""}${(i===2 && state.key==="courage")?`<div class="pblock goal">Goal: new role</div>`:""}</div>`;
+  }
+  box.innerHTML=html+"</div>";
+}
+function renderStamp(){
+  const box=$("stampBox"); box.hidden=!state.cast; if(!state.cast) return;
+  const I=INTENTS[state.key]; const w=I.wins[state.win]; const sg=MOON_SIGN[w.d];
+  box.innerHTML=`<div class="stamp"><div class="kicker" style="color:var(--own)">Cast · stamped from the real sky</div>
+    <div class="row"><span>☽ <b>${GLYPH[sg]} ${sg}</b> ${waning(w.d)?"waning":"waxing"}</span><span>Day <b>${RULER[dow(w.d)]}</b></span><span>Hour <b>${w.hr.split("· ")[1]}</b></span><span>☉ <b>${w.d>=22?"♑ Capricorn":"♐ Sagittarius"}</b></span></div>
+    A journal page is waiting for you on ${DOW[dow(Math.min(31,w.d+3))]} ${Math.min(31,w.d+3)} Dec: <i style="font-family:var(--serif);font-size:17px">“What has shifted since the working?”</i> Your entries there will show up in your quarterly review.</div>`;
+}
+function renderAll(){ renderIntent(); renderShelf(); renderPalette(); renderTiming(); renderArc(); renderRitual(); renderPlanner(); renderStamp(); }
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-k]"); if(c){ state={...state,key:c.dataset.k,win:"strong",day:null,added:false,cast:false}; renderAll(); return; }
+  const s=e.target.closest("[data-n]"); if(s){ const n=s.dataset.n; owned.has(n)?owned.delete(n):owned.add(n); renderShelf(); renderPalette(); renderRitual(); return; }
+  const w=e.target.closest("[data-w]"); if(w){ state.win=w.dataset.w; state.day=null; state.cast=false; renderTiming(); renderRitual(); renderPlanner(); renderStamp(); return; }
+  const b=e.target.closest("[data-d]"); if(b){ state.day=+b.dataset.d; renderDayNote(state.day); return; }
+});
+$("shapeSingle").onclick=()=>{state.arc=false;renderArc();renderPlanner();};
+$("shapeArc").onclick=()=>{state.arc=true;renderArc();renderPlanner();};
+$("addBtn").onclick=()=>{state.added=true;renderPlanner();toast(state.arc?"Four dates added to your planner":"Added to your planner");};
+$("castBtn").onclick=()=>{state.cast=true;renderStamp();toast("Marked as cast. Conditions stamped.");};
+$("askBtn").onclick=()=>toast("Stelloquy would open with this working already in the conversation");
+$("intent").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); const v=e.target.value.toLowerCase(); state.key=/(courage|interview|job|confiden|brave)/.test(v)?"courage":"release"; state.win="strong"; state.day=null; renderAll(); toast("Prototype: two example intentions are wired up"); }});
+
+renderAll();
+})();
+</script>

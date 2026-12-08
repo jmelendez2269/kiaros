@@ -87,6 +87,11 @@ export function patternsPageHref(iaJournalEnabled: boolean, view?: PatternsSubVi
   return journalTabPatternsHref(view)
 }
 
+/** One pattern on the Patterns page: the page opens it and scrolls to it. */
+export function patternDetailHref(iaJournalEnabled: boolean, patternId: string): string {
+  return `${patternsPageHref(iaJournalEnabled)}?pattern=${encodeURIComponent(patternId)}`
+}
+
 export function journalEntriesListHref(iaJournalEnabled: boolean): string {
   return iaJournalEnabled ? journalTabEntriesHref() : '/insights/map'
 }

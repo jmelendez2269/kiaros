@@ -1,7 +1,9 @@
 # Kiaros — Technical Wiki (Internal Only)
 
-> Not for public/user-facing use. Written from a live code read on 2026-07-01 (schema at migration 0025+,
-> branch `main`). Verifies/corrects claims in `PRODUCT_BIBLE.md` and `CLAUDE.md` where they've drifted.
+> Not for public/user-facing use. First written from a live code read on 2026-07-01 (schema at migration
+> 0025+). **Updated 2026-12-02**: §2–§8 carry dated status notes where the July findings have changed, and
+> **§14 covers everything added since July** (migrations 0026–0063, switches, scheduled jobs, new modules).
+> Git history on `main` starts 2026-10-21, so July–October work is documented from the code itself.
 > Companion doc: [wiki-end-user.md](./wiki-end-user.md).
 
 ---
@@ -20,6 +22,10 @@ Route groups: `(onboarding)`, `(auth)`, `(app)`, `(admin)`, plus ungrouped publi
 ## 2. ⚠️ Urgent / Time-Sensitive Findings
 
 ### 2.1 Ascendant calculation bug — fixed in working tree, not yet applied to existing data
+
+> **Status 2026-12-02:** the fix is committed (`lib/ephemeris/astronomia-adapter.ts`).
+> `scripts/recompute-all-charts.ts` is in the repo; `scripts/backfill-house-cusps.ts` has been removed.
+> Whether `recompute-all-charts.ts --apply` ran against production is still not recorded anywhere.
 
 `lib/ephemeris/astronomia-adapter.ts` (currently **uncommitted**) fixes a real bug: both
 `computePlacidusCusps` and `computeNatalChart` were computing the **Descendant** where the **Ascendant** was
@@ -47,6 +53,9 @@ itself, only the profile's cached chart.
    script — does it need separate invalidation?
 
 ### 2.2 Default house system silently changed: Whole Sign → Placidus
+
+> **Status 2026-12-02: resolved.** The null-fallback is `'whole_sign'` again in both
+> `lib/ai/blueprint-generator.ts` and `app/api/profile/route.ts`, matching CLAUDE.md and the Product Bible.
 
 Same uncommitted diff changes the default house system everywhere it's referenced:
 `computeNatalChart`'s default param, `blueprint-generator.ts`'s null-fallback, and `app/api/profile/route.ts`
@@ -153,8 +162,7 @@ against MyBodyGraph/Jovian Archive "before the math is trusted for production pr
 **Files:** `app/api/oracle/chat/route.ts`, `lib/ai/oracle-system-prompt.ts`,
 `components/oracle/OracleConversation.tsx`.
 
-Model: `claude-sonnet-4.6` (note: dot, not hyphen — inconsistent slug format vs. blueprint's `4-6`, presumably
-each is correct for its own API-side model ID, but worth double-checking these aren't typos of each other).
+Model: `claude-sonnet-4-6` (`ORACLE_MODEL_ID`; the dotted `4.6` slug noted in July is gone).
 `streamText` + `maxDuration = 60`, streamed via `toUIMessageStreamResponse()`, consumed client-side by
 `useChat` (`@ai-sdk/react`).
 
@@ -171,6 +179,13 @@ conceptual content layers folded into those 2 segments:
 **Usage limits found in code:** `ORACLE_MONTHLY_MESSAGE_LIMIT = 200`/month, `ORACLE_EXPLAIN_MONTHLY_LIMIT = 20`/month
 for one-shot "Ask Oracle" deep links (`lib/ai/usage.ts`). No per-conversation token/cost ceiling beyond the
 monthly message gate.
+
+**Memory (updated 2026-12-02):** with `KIAROS_RELEVANCE_MEMORY` on (confirmed on in production 2026-09-23),
+journal entries are chosen by relevance to the latest question (`lib/journal/memory-retrieval.ts`, RPC
+`recall_journal_memories`), with the newest allowed entries as fallback. Imported ChatGPT facts are recalled
+separately (§14.6). Both re-check consent after ranking. Sources go back in the `X-Kairos-Memory-Sources` and
+`X-Kairos-Imported-Memory-Sources` response headers. The side panel (`lib/oracle/holding.ts`) names the
+conversation's recurring themes.
 
 **Captures:** `POST /api/oracle/captures` inserts into `oracle_captures`, fires `tagCaptureInBackground` via
 `after()` — async, non-blocking.
@@ -223,17 +238,18 @@ same route, different request body shapes.
 (`components/almanac/`: Frame, Kicker, Seal, Divider, Stat, StarField, MoonGlyph, EphemerisWheel, color/font
 tokens), imported by Today and Year/Calendar. If any doc implies it's a user-facing page, that's inaccurate.
 
-**Year Unwrapped:** confirmed zero scaffolding anywhere in the codebase (`grep` for "unwrapped" across
-app/lib/components returns nothing) — CLAUDE.md's "not built" claim is accurate, not even a stub route.
+**Year Unwrapped (updated 2026-12-02):** now built as the yearly reflection (`/year/unwrapped`, or
+`/journal/look-back?view=year` with `NEXT_PUBLIC_IA_JOURNAL`) — see §14.4. The Recharts charts are not.
 
-**Loose thread:** `app/(app)/dashboard/page.tsx` exists as a real route (`DashboardOverview`, 1250 lines,
-called with hardcoded `firstName={null}`) separate from `/today`, which `app/page.tsx` redirects
-authenticated users to. This looks like it may be legacy/superseded by `/today` as the actual landing page —
-worth confirming whether `/dashboard` is still linked from anywhere live or is dead weight.
+**`/dashboard` (updated 2026-12-02):** removed. `app/page.tsx` now redirects signed-in members to `/insights`.
 
 ---
 
 ## 8. Daily Tracker & Journal
+
+> **Status 2026-12-02:** the Daily Tracker below is **not in the code** — no `/tracker` route, no tracker API,
+> nothing reads or writes `tracker_metrics`. `daily_logs` is now written by the daily check-in on Today
+> (§14.4). The Journal notes below still hold, with consent and memory changes in §14.5.
 
 **Files:** `app/(app)/tracker/**`, `app/api/tracker/**`, `app/(app)/journal/**`, `app/api/journal/**`,
 `lib/journal/intelligence.ts`, `lib/ai/journal-insight-synthesis.ts`.
@@ -422,6 +438,10 @@ approval, and settings save/billing-portal all call real Supabase/Clerk/Stripe i
 
 ## 13. Consolidated Open Questions For The Founder
 
+> **Status 2026-12-02:** #3 is resolved (Whole Sign is the default again) and #8 is resolved (`/dashboard` was
+> removed). #5 still stands: cycle data is unused, and five-screen onboarding drops the step. New questions
+> are in §14.9.
+
 1. Has `scripts/recompute-all-charts.ts --apply` run against production? (§2.1 — highest priority)
 2. Is `scripts/backfill-house-cusps.ts` now redundant, or is there an intended run order? (§2.1)
 3. Was the Whole Sign → Placidus default house system switch intentional, or should it revert? Either way,
@@ -440,3 +460,182 @@ approval, and settings save/billing-portal all call real Supabase/Clerk/Stripe i
 10. Etsy/homepage marketing gaps — see `wiki-end-user.md` §18 for the full list (naming, under-sold features,
     stale pricing in `docs/etsy-listing-prep.md`, empty Privacy/Terms pages). None of these were changed;
     all need a founder decision before publishing new assets.
+
+---
+
+## 14. Added Since 2026-07-01 (updated 2026-12-02)
+
+Read from the code on `main` (head `4640795`) plus branch `claude/youthful-pascal-xzgsby` for the ChatGPT
+memory import. User-facing descriptions are in [wiki-end-user.md](./wiki-end-user.md).
+
+### 14.1 Switches (feature flags)
+
+All read in `lib/feature-flags.ts` (plus `lib/ia-*-flag.ts`). Production values were not checked for this
+update; read them in Vercel before relying on one. Only `KIAROS_RELEVANCE_MEMORY=true` is recorded as
+confirmed (roadmap, 2026-09-23).
+
+| Switch | Turns on |
+|---|---|
+| `KIAROS_JOURNAL_CONSENT_V2` | Separate Insights / Stelloquy include switches per entry |
+| `KIAROS_MEMORY_DEFAULTS` | Journal memory presets ("use my entries" / "choose each"). **On unless set to false** |
+| `KIAROS_RELEVANCE_MEMORY` | Question-relevant journal recall in Stelloquy |
+| `KIAROS_MEMORY_IMPORT` | ChatGPT memory import (paste-in), §14.6 |
+| `KIAROS_PAID_SAMPLER` | $1 Stelloquy sampler (`/sampler`) |
+| `KIAROS_MONTHLY_BLUEPRINT_WINDOW` | Monthly members see current week + next four |
+| `KIAROS_PERIOD_REVIEW` / `NEXT_PUBLIC_KIAROS_PERIOD_REVIEW` | Month/quarter look backs and `/reviews` (Reviews needs the public one too) |
+| `KIAROS_CALENDAR_DAY` | `/calendar` day view; `/planner` redirects into it |
+| `NEXT_PUBLIC_IA_JOURNAL` | Journal tab row; `/reflections` and `/year/unwrapped` redirect to `/journal/look-back` |
+| `NEXT_PUBLIC_IA_GOALS` | Areas + Curriculum as "Goals and study" |
+| `NEXT_PUBLIC_IA_OVERLAYS` | Stelloquy tab, notice area, help feedback |
+| `NEXT_PUBLIC_IA_SETTINGS` | Regrouped Settings |
+| `NEXT_PUBLIC_IA_ONBOARDING5` | Five-screen onboarding (tradition preselected as Evolutionary, no cycle step) |
+| `KIAROS_RETENTION_EMAILS_ENABLED` | Retention emails (must be exactly `true`) |
+| `KIAROS_FUNNEL_EVENTS` | First-party funnel events |
+| `KIAROS_META_CAPI` | Meta Conversions API |
+| `KIAROS_PERSONALIZED_WEEK_EXPERIMENT` | Personalized free-week experiment |
+| `KIAROS_ETSY_ARTIFACT_ADMIN` / `_PERSISTENCE` / `_REAL_INTAKE` | Etsy artifact admin, durable storage, real intake (gated; see roadmap) |
+| `ONE_TIME_ANNUAL_ROLLS_FORWARD` | One-time and Etsy annual access follows the subscriber window instead of its purchased year |
+
+### 14.2 Scheduled jobs (`vercel.json`)
+
+| Path | UTC | Does |
+|---|---|---|
+| `/api/cron/emails` | 13:00 daily | Retention emails (when switched on) and sky cycle emails (`lib/email/send-*.ts`) |
+| `/api/cron/reflections` | 13:15 daily | Prepares due reflections, including missed periods (`lib/reflections/schedule.ts`) |
+
+### 14.3 Migrations 0026–0063
+
+| # | What |
+|---|---|
+| 0026–0028 | Tradition + house system on profiles, feedback table, tradition per blueprint; defaults removed so no one carries a tradition they didn't choose |
+| 0029 | Jupiter season read cache on `user_settings` |
+| 0030, 0033 | `plan_items`; times of day and a link to `area_goals` |
+| 0031 | `marketing_consent` on profiles |
+| 0032 | Pausing a course |
+| 0034 | Planner location override (`planner_lat/lng/tz`) |
+| 0035 | Free week preview: `preview_access` (7 days), `profile_setup_completed_at` |
+| 0036 | `retention_email_log`, `last_seen_at` |
+| 0037 | `oracle_captures.thread_messages`, `tradition` |
+| 0038, 0051 | `first_party_funnel_events`, field notes submit event |
+| 0039–0041 | Journal consent: `include_in_insights` / `include_in_stelloquy`, audit table, pattern layer rebuilt from consented entries only |
+| 0043 | Raw Blueprint rows server-only; monthly access is a projection (`lib/blueprint/access-projection.ts`) |
+| 0045–0046 | Etsy artifact fulfillment tables (`artifact_*`), natal report package |
+| 0047, 0055, 0056 | Reflections tables; weekly reflections; automatic preparation on by default for everyone |
+| 0048 | `stelloquy_sampler_purchases` (one per account, 3 credits, no entitlement row) |
+| 0049 | Journal memory defaults on `user_settings` |
+| 0050 | Revoked anon/authenticated EXECUTE on SECURITY DEFINER functions (reconstructed from production) |
+| 0052 | `period_reviews` |
+| 0053, 0054 | `sky_cycle_reviews`; `sky_cycle_email_log` + opt-in on profiles |
+| 0057 | `year_thresholds` |
+| 0058 | `goal_year_choices` (carry / reshape / release for next year) |
+| 0059 | `gift_purchases` |
+| 0060 | `curriculum_plans.area_goal_id` |
+| 0063 | `memory_imports`, `imported_memories`, RPC `recall_imported_memories` (applied 2026-12-02) |
+
+**Migration history caution.** Production's history does not match `main`. It also holds
+`0057_open_year_reflection`, `0060_correspondence_feed`, `0061_followed_forecasts` and
+`0062_forecast_moment_takes` from branches not yet merged (`claude/sweet-lovelace-j341ed`,
+`ccr-410419ea-go8x43`), and the 0045/0046 artifact migrations are applied even though their headers say not
+to apply them remotely. There is no 0042 or 0044. Check `list_migrations` before choosing a number.
+
+### 14.4 Insights, look backs, reflections, check-in, sky cycles
+
+- **Landing page** is `/insights` (`app/page.tsx`); `lib/insights/load-home.ts`, `new-member-sky.ts`,
+  `pattern-sky.ts`. No AI on the home page.
+- **Daily check-in** — `components/today/TodayCheckIn.tsx`, `lib/today/check-in.ts`, one `daily_logs` row
+  per member per day in the planner timezone. A journal entry takes the day's mood into
+  `journal_entries.mood_tag`, and later check-ins update that day's entries.
+- **Look backs** (`lib/period-review/`, `period_reviews`, Sonnet) for months, quarters and sky cycles;
+  **Reflections** (`lib/reflections/`, `reflection_reports`, Sonnet + Haiku) for weeks, months, quarters
+  and years. Every reflection carries a sky reading (`lib/reflections/sky-reading.ts`). One `isLived` rule
+  (`lib/reflections/report-schema.ts`). Cross-period data is limited to names, counts and dates
+  (`lib/period-review/returning-threads.ts`).
+- **Patterns** constellations and year strips (`lib/insights/pattern-sky.ts`); slow and always-on skies are
+  excluded. **Under each moon**: `lib/insights/check-in-rhythms.ts`, no AI.
+- **Mind map** star chart: `components/insights/StarChart.tsx`, `lib/insights/star-chart.ts`.
+- **Sky cycles** (`lib/sky-cycles/`): detection is pure over a daily longitude series (`detect.ts`) —
+  retrogrades Mercury–Pluto, eclipse seasons by node distance (18° solar, 12° lunar, grouped within 20
+  days), slow ingresses Jupiter–Pluto, seasons, and personal slow transits. `turns.ts` drives the
+  "sky turned today" popup; `email-selection.ts` caps an email at four items, personal first.
+- **Year anchors** for the Blueprint (`lib/blueprint/year-anchors.ts`): eclipses via astronomia's Meeus
+  ch. 54 module (checked against 2024–2027; one known miss, the faint 2027-07-18 lunar eclipse) and the
+  annual profection with Lord of the Year. Computed server-side, so existing Blueprints show them.
+
+### 14.5 Journal, planner, curriculum, turn of the year, commerce
+
+- **Journal consent and memory** — two switches per entry; presets in `lib/journal/memory-defaults.ts`;
+  bulk "include past entries" in `lib/journal/past-entries-consent.ts`; changes audited in
+  `journal_entry_consent_audit`. Entry context (area, week, theme) is saved inside `transit_context`
+  (`lib/journal/entry-context.ts`). `?date=`, `?prompt=` and `?ritual=1` open the composer pre-filled.
+- **Planner** — `plan_items`, `/api/plan-items/*`. Import from text, URL or PDF (≤ 8 MB) via
+  `lib/ai/plan-import-generator.ts` (Sonnet); `place` suggests times for unscheduled items
+  (`lib/ai/plan-placement-generator.ts`).
+- **Curriculum** — sky-aware scheduling (`lib/curriculum/schedule.ts`, `schedule-sky.ts`), learner context
+  from Mercury and the 3rd/9th houses (`learner-context.ts`), course look back
+  (`lib/ai/course-look-back-generator.ts`), course → goal link (`course-goal.ts`, tolerates the column
+  being absent), approved courses fed into Blueprint generation (`lib/blueprint/courses-for-year.ts`).
+- **Turn of the year** — look-ahead window Nov 1–30 in America/New_York (`lib/look-ahead/`); write ahead,
+  December 1 roll for early writers, early renewal, monthly → yearly switch (`lib/season/turn-of-year.ts`,
+  `/api/blueprint/write-ahead`, `/api/billing/renew`, `/api/billing/switch-to-yearly`); threshold flow
+  (`lib/threshold/`, `/threshold`, `year_thresholds`). Nothing generates without the member choosing to.
+- **Commerce** — gifts (`lib/commerce/gift*.ts`, `/gift`, `/gift/redeem`, entitlement source `gift`,
+  closed on `charge.refunded`); sampler (`/sampler`, `stelloquy_sampler_purchases`); free week preview
+  (`preview_access`, `/onboarding/generating-week`, `lib/ai/week-preview-generator.ts`). Prices unchanged:
+  Planner $14/$140, Planner + Oracle $22/$220 (`lib/commerce/config.ts`).
+- **Emails** — `lib/email/`: retention (`templates.ts`), sky cycles (with signed unsubscribe tokens), gifts.
+- **Public** — `/guides` + four guides (`lib/marketing/guides-constants.ts`), `robots.txt`, `sitemap.xml`,
+  `/field-notes`, `/stelloquy`.
+- **Admin** — `/admin/metrics` (funnel and retention metrics from the roadmap), `/admin/artifacts/*`
+  (Etsy artifact workflows: Star Origin, Year Ahead, Celestial Connection; gated).
+- **Feature colours** — one per section in `components/almanac/feature-tones.ts`, applied by
+  `FeatureToneScope` (see CLAUDE.md).
+
+### 14.6 ChatGPT memory import (paste-in)
+
+On branch `claude/youthful-pascal-xzgsby`, behind `KIAROS_MEMORY_IMPORT`. Migration 0063 is applied.
+
+- **Flow:** `POST /api/memory-import/extract` → Haiku 4.5 splits pasted text into facts (category,
+  sensitive). Nothing stored; capped at 20,000 characters in, 150 facts out, 10 extractions a month
+  (`ai_usage` feature `memory_import`). `POST /api/memory-import` saves only the facts the member ticks.
+  `GET`/`DELETE /api/memory-import` and `PATCH`/`DELETE /api/memory-import/[id]` manage them.
+- **Access:** adding or switching a fact on needs active planner access with Stelloquy; listing, editing,
+  switching off and deleting don't (`lib/memory-import/route-guard.ts`).
+- **Storage:** `memory_imports` (one per import) and `imported_memories`, separate from `journal_entries` so
+  they never touch reflections or patterns. RLS on, own-row reads only, writes through the service role.
+  `occurred_on` / `date_precision` are reserved for a later dated import.
+- **Recall:** `recall_imported_memories` (SECURITY DEFINER, service role only) → `lib/memory-import/recall.ts`
+  → at most 2 facts, 900 characters, relevance ≥ 0.05, consent re-checked; labelled in the prompt as brought
+  over from ChatGPT (`lib/ai/oracle-system-prompt.ts`). No recency fallback.
+- **Tests:** `npm run test:memory-import`. Not yet verified in a browser or with a second account.
+
+### 14.7 AI models in use (corrects §4 / §6 and the Product Bible table)
+
+| Model | Used by |
+|---|---|
+| Sonnet 4.6 | Blueprint, Stelloquy chat and explain, month briefs, quarterly check-in, look backs, reflections, curriculum plans, course look back, plan import and placement, week preview, admin cards, Etsy artifact narratives |
+| Haiku 4.5 | Capture topics, journal pattern voice, season read, Jupiter season, life arc, curriculum detector and sessions, reflections (alongside Sonnet), ChatGPT import |
+
+Season read is Haiku, not Sonnet as the Product Bible says.
+
+### 14.8 Data map additions
+
+| Table | Written by | Read by |
+|---|---|---|
+| `daily_logs` | Today check-in | Patterns (Under each moon), reflections, look backs, Stelloquy, journal mood |
+| `plan_items` | Planner, plan import | Today, Calendar, reflections |
+| `reflection_*`, `period_reviews`, `sky_cycle_reviews` | Reflection cron/on request, look back modal | Reflections, Reviews, Today, Insights home |
+| `sky_cycle_email_log`, `retention_email_log` | Email cron | Email cron (dedupe) |
+| `year_thresholds`, `goal_year_choices` | Threshold, look-ahead goal review | Threshold, Blueprint generation |
+| `gift_purchases` | Stripe webhook | Gift redeem |
+| `stelloquy_sampler_purchases` | Stripe webhook | Stelloquy access |
+| `preview_access` | Free week onboarding | Preview, conversion |
+| `memory_imports`, `imported_memories` | ChatGPT import | Settings, Stelloquy recall |
+
+### 14.9 Open questions added 2026-12-02
+
+11. Which switches in §14.1 are on in production? Nothing in the repo records it.
+12. Merge or renumber the branches that own production's `0057_open_year_reflection`,
+    `0060_correspondence_feed`, `0061` and `0062`, so the repo matches production again.
+13. Were the 0045/0046 artifact migrations meant to be in production, given their "do not apply remotely"
+    headers?
+14. Still open from July: has `recompute-all-charts.ts --apply` run in production (§2.1)?

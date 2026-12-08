@@ -4,10 +4,30 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import type { EnergyWindow } from '@/lib/planetary/energy-windows'
+import type { PlanetaryHourBand, PlanetaryHourRuler } from '@/lib/planetary/planetary-hours'
 import type { EnergyType } from '@/types/blueprint'
 
 interface Props {
   windows: EnergyWindow[]
+  /** Today's planetary hours; when given, the card names the current hour. */
+  hours?: PlanetaryHourBand[]
+}
+
+const HOUR_GLYPH: Record<PlanetaryHourRuler, string> = {
+  Saturn: '♄',
+  Jupiter: '♃',
+  Mars: '♂',
+  Sun: '☉',
+  Venus: '♀',
+  Mercury: '☿',
+  Moon: '☽',
+}
+
+function minuteClock(minute: number): string {
+  const m = ((Math.round(minute) % 1440) + 1440) % 1440
+  const h = Math.floor(m / 60)
+  const mm = String(m % 60).padStart(2, '0')
+  return `${h % 12 || 12}:${mm}${h < 12 ? 'am' : 'pm'}`
 }
 
 const ENERGY_TONE: Record<EnergyType, string> = {
@@ -33,7 +53,7 @@ function formatClock(): string {
   return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
 
-export function RightNowCard({ windows }: Props) {
+export function RightNowCard({ windows, hours }: Props) {
   // Computed client-side only, after mount — reading Date.now() during SSR
   // would produce a different value at hydration and trigger a mismatch.
   const [minute, setMinute] = useState<number | null>(null)
@@ -51,6 +71,9 @@ export function RightNowCard({ windows }: Props) {
 
   const current = minute !== null ? windows.find((w) => minute >= w.startMinute && minute < w.endMinute) : null
   const tone = current ? ENERGY_TONE[current.energyType] : K.inkDim
+  const hourIndex = minute !== null && hours ? hours.findIndex((h) => minute >= h.startMinute && minute < h.endMinute) : -1
+  const hour = hourIndex >= 0 && hours ? hours[hourIndex] : null
+  const nextHour = hour && hours ? hours.slice(hourIndex + 1).find((h) => h.ruler !== hour.ruler) ?? null : null
 
   return (
     <div>
@@ -103,6 +126,24 @@ export function RightNowCard({ windows }: Props) {
                 </span>
               )}
             </div>
+            {hour && (
+              <div
+                style={{
+                  marginTop: 6,
+                  fontFamily: K.fMono,
+                  fontVariantNumeric: 'tabular-nums',
+                  fontSize: 12,
+                  color: K.inkDim,
+                  letterSpacing: '0.01em',
+                }}
+              >
+                <span aria-hidden style={{ fontFamily: K.fSerif, fontSize: 15, color: K.ink, marginRight: 6 }}>
+                  {HOUR_GLYPH[hour.ruler]}
+                </span>
+                {hour.ruler} hour until {minuteClock(hour.endMinute)}
+                {nextHour ? ` · next ${HOUR_GLYPH[nextHour.ruler]} ${nextHour.ruler}` : ''}
+              </div>
+            )}
             {current?.reason && (
               <div
                 style={{

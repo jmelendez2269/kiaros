@@ -58,6 +58,8 @@ interface Star { x: number; y: number; size: number; base: number; speed: number
 
 interface Props {
   data: SkyNowData
+  /** Almanac line under the wheel: the Moon's sign today and its void-of-course state. */
+  moonNote?: { sign: string; voidText: string; isVoidToday: boolean }
 }
 
 /**
@@ -67,7 +69,7 @@ interface Props {
  * SkyPortrait, retokenized to Kiaros' Obsidian palette and slimmed for the
  * /today right-column slot.
  */
-export function SkyNow({ data }: Props) {
+export function SkyNow({ data, moonNote }: Props) {
   const { transit, natal, retrogradePlanets, aspects } = data
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -550,6 +552,25 @@ export function SkyNow({ data }: Props) {
           pointerEvents: 'none',
         }}
       />
+
+      {moonNote ? (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '4px 16px',
+            marginTop: 12,
+            fontFamily: K.fMono,
+            fontVariantNumeric: 'tabular-nums',
+            fontSize: 12,
+            letterSpacing: '0.01em',
+            color: K.inkDim,
+          }}
+        >
+          <span>☽ in {moonNote.sign}</span>
+          <span style={{ color: moonNote.isVoidToday ? K.ember : K.inkDim }}>{moonNote.voidText}</span>
+        </div>
+      ) : null}
 
       <div
         style={{

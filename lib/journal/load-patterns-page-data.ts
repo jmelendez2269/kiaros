@@ -14,11 +14,15 @@ import type { OracleCaptureRow } from '@/components/insights/CaptureHistoryList'
 import { DEFAULT_VOICE_KEY, VOICE_PRESETS } from '@/lib/ai/journal-insight-synthesis'
 import { isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
 import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
+import { loadOpenedSkies, newPatternCandidates } from '@/lib/insights/pattern-opens'
+import type { NewPatternCandidate } from '@/lib/insights/opened-patterns'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { todayISO } from '@/lib/today/get-today-context'
 
 export type PatternsPageData = {
+  /** Established patterns not yet opened on any device. */
+  newPatterns: NewPatternCandidate[]
   isAppAdmin: boolean
   hasOracleAccess: boolean
   consentV2Enabled: boolean
@@ -112,9 +116,10 @@ export async function loadPatternsPageData(options: { captures?: boolean } = {})
   // The ephemeris read only needs the pattern rows, so it runs beside the
   // backdrop split rather than after it. Backdrop skies are never drawn as
   // patterns, so their rows are simply left unused.
-  const [{ patterns, backdrop }, skyDaysByPatternId] = await Promise.all([
+  const [{ patterns, backdrop }, skyDaysByPatternId, openedSkies] = await Promise.all([
     separateBackdrop(supabase, profileId, rawPatterns),
     loadPatternSkyDays(supabase, profileId, skyYear, rawPatterns).catch(() => ({})),
+    loadOpenedSkies(supabase, profileId),
   ])
 
   const settingsRow = settingsRes.data
@@ -153,6 +158,7 @@ export async function loadPatternsPageData(options: { captures?: boolean } = {})
   const savedVoiceLabel = settingsRow?.journal_insight_voice_label ?? VOICE_PRESETS[DEFAULT_VOICE_KEY].label
 
   return {
+    newPatterns: newPatternCandidates(patterns, openedSkies),
     isAppAdmin,
     hasOracleAccess,
     consentV2Enabled,

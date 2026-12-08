@@ -23,6 +23,10 @@ import {
   humanizeLunarPhase,
 } from '@/lib/journal/intelligence'
 import { collectRpcErrors, resolveEntrySkyDay } from '@/lib/journal/entry-sky'
+import { joinedPatterns } from '@/lib/journal/joined-patterns'
+import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
+import { isSlowAspect, NEAR_EXACT_ORB } from '@/lib/insights/backdrop'
+import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { computeNatalChart, computeYearEphemeris } from '@/lib/ephemeris'
 import { createServerSupabase } from '@/lib/supabase/server'
 import type { ConversationTurn, ReadingSource } from '@/lib/journal/reading-import'
@@ -68,7 +72,12 @@ export type CreatedJournalEntry = Pick<
 >
 
 export type CreateJournalEntryResult =
-  | { success: true; data: CreatedJournalEntry }
+  | {
+      success: true
+      data: CreatedJournalEntry
+      /** The patterns this entry was written under, for the composer to show. Empty if they could not be read. */
+      joinedPatterns: JoinedPattern[]
+    }
   | {
       success: false
       code: 'profile_not_found' | 'profile_read_failed' | 'entry_write_failed'
@@ -288,7 +297,7 @@ export async function createJournalEntry(
     }
 
     const shouldRefreshPatterns = !consentV2Enabled || consentState.include_in_insights
-    if (!shouldRefreshPatterns) return { success: true, data }
+    if (!shouldRefreshPatterns) return { success: true, data, joinedPatterns: [] }
 
     const refreshTargets = getPatternRefreshTargets(ephemerisDay)
     try {
@@ -314,6 +323,18 @@ export async function createJournalEntry(
       console.error(`[journal/create:${input.source}] Failed to refresh pattern insights:`, patternError)
     }
 
+    const nearExactSlowKeys = new Set(
+      aspectInserts
+        .filter((a) => isSlowAspect('aspect', a.aspect_key) && Math.abs(a.orb) <= NEAR_EXACT_ORB)
+        .map((a) => a.aspect_key),
+    )
+    const joined = await loadJoinedPatterns(supabase, profile.id, refreshTargets, nearExactSlowKeys).catch(
+      (error: unknown) => {
+        console.error(`[journal/create:${input.source}] Failed to read joined patterns:`, error)
+        return []
+      },
+    )
+
     after(() =>
       resyncPatternSynthesisForTargets({ userProfileId: profile.id, targets: refreshTargets }).catch(
         (error: unknown) =>
@@ -323,7 +344,30 @@ export async function createJournalEntry(
           ),
       ),
     )
+
+    return { success: true, data, joinedPatterns: joined }
   }
 
-  return { success: true, data }
+  return { success: true, data, joinedPatterns: [] }
+}
+
+/** The refreshed rows for this entry's skies, split from the backdrop as Patterns shows them. */
+async function loadJoinedPatterns(
+  supabase: SupabaseClient<Database>,
+  profileId: string,
+  targets: ReadonlyArray<{ patternType: string; patternKey: string }>,
+  nearExactSlowKeys: ReadonlySet<string>,
+): Promise<JoinedPattern[]> {
+  if (targets.length === 0) return []
+  const wanted = new Set(targets.map((t) => `${t.patternType}|${t.patternKey}`))
+  const { data, error } = await supabase
+    .from('user_pattern_insights')
+    .select('id, pattern_type, pattern_key, sample_size, evidence, first_seen, last_seen')
+    .eq('user_id', profileId)
+    .in('pattern_type', [...new Set(targets.map((t) => t.patternType))])
+    .in('pattern_key', [...new Set(targets.map((t) => t.patternKey))])
+  if (error) throw error
+  const rows = (data ?? []).filter((row) => wanted.has(`${row.pattern_type}|${row.pattern_key}`))
+  const { patterns } = await separateBackdrop(supabase, profileId, rows)
+  return joinedPatterns(patterns, nearExactSlowKeys)
 }
