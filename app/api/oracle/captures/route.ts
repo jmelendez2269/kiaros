@@ -4,8 +4,13 @@ import { z } from 'zod'
 
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
-import { tagCaptureInBackground } from '@/lib/ai/capture-topic-extractor'
+import { tagCaptureInBackground, type CaptureTopic } from '@/lib/ai/capture-topic-extractor'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
+
+// A thread save waits this long for its topics so the confirmation can name
+// them; past it, tagging finishes in the background and the save returns
+// without them.
+const THREAD_TOPICS_WAIT_MS = 12_000
 
 const uiMessageSchema = z.object({
   id: z.string(),
@@ -103,16 +108,36 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    after(() =>
-      tagCaptureInBackground({
-        userProfileId: profile.id,
-        captureId: data.id,
-        capturedText: data.captured_text,
-        precedingPrompt: data.source_excerpt ?? null,
-      }).catch((err) => console.error('[oracle-captures] tag extraction failed:', err))
-    )
+    const tagging = tagCaptureInBackground({
+      userProfileId: profile.id,
+      captureId: data.id,
+      capturedText: data.captured_text,
+      precedingPrompt: data.source_excerpt ?? null,
+    }).catch((err) => {
+      console.error('[oracle-captures] tag extraction failed:', err)
+      return null
+    })
 
-    return NextResponse.json(data, { status: 201 })
+    // Single moments return at once. A full thread waits briefly so the
+    // member can see what was picked up; `topics: null` means not known yet.
+    let topics: CaptureTopic[] | null = null
+    if (data.thread_messages) {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const timedOut = new Promise<'timeout'>((resolve) => {
+        timer = setTimeout(() => resolve('timeout'), THREAD_TOPICS_WAIT_MS)
+      })
+      const outcome = await Promise.race([tagging, timedOut])
+      clearTimeout(timer)
+      if (outcome === 'timeout') {
+        after(() => tagging)
+      } else {
+        topics = outcome
+      }
+    } else {
+      after(() => tagging)
+    }
+
+    return NextResponse.json({ ...data, topics }, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues[0]?.message ?? 'Invalid capture' }, { status: 400 })

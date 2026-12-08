@@ -11,6 +11,7 @@ import { useStelloquy } from './StelloquyProvider'
 import { useStelloquySharedChat } from './StelloquySharedChat'
 import { consumeOraclePreseed } from '@/lib/oracle/preseed'
 import { buildCaptureOptions, capturePanelCopy, captureSavedLabel, type CaptureMode as ThreadCaptureMode } from '@/lib/oracle/capture-options'
+import { summarizeCaptureTopics, type CaptureTopic } from '@/lib/oracle/capture-topic-summary'
 
 const ROLE_LABEL: Record<string, string> = {
   user: 'YOU',
@@ -105,6 +106,7 @@ export function OracleConversation({
   const [savingThread, setSavingThread] = useState(false)
   const [threadSavedMode, setThreadSavedMode] = useState<ThreadCaptureMode | null>(null)
   const [threadError, setThreadError] = useState<string | null>(null)
+  const [threadTopicLine, setThreadTopicLine] = useState<string | null>(null)
   const { preseedNonce, memoryDefaultsCaptureEnabled } = useStelloquy()
   const captureCopy = capturePanelCopy(memoryDefaultsCaptureEnabled)
   const threadOptions = useMemo(
@@ -161,6 +163,7 @@ export function OracleConversation({
     setShowThreadPanel(true)
     setThreadError(null)
     setThreadSavedMode(null)
+    setThreadTopicLine(null)
   }
 
   async function saveThread(option: ReturnType<typeof buildCaptureOptions>[number]) {
@@ -191,10 +194,11 @@ export function OracleConversation({
           tradition: tradition ?? null,
         }),
       })
-      const payload = (await response.json()) as { error?: string }
+      const payload = (await response.json()) as { error?: string; topics?: CaptureTopic[] | null }
       if (!response.ok) {
         throw new Error(payload.error || 'Failed to save thread.')
       }
+      setThreadTopicLine(summarizeCaptureTopics(payload.topics ?? null))
       setThreadSavedMode(option.mode)
       setShowThreadPanel(false)
     } catch (err) {
@@ -339,6 +343,12 @@ export function OracleConversation({
             </button>
           </div>
 
+          {threadSavedMode && threadTopicLine ? (
+            <p role="status" className="max-w-md text-right text-xs leading-5 text-bone-muted">
+              {threadTopicLine}
+            </p>
+          ) : null}
+
           {threadError ? (
             <p className="max-w-md text-right text-xs text-red-300">{threadError}</p>
           ) : null}
@@ -376,6 +386,11 @@ export function OracleConversation({
                   </button>
                 ))}
               </div>
+              {savingThread ? (
+                <p role="status" className="mt-2 text-xs text-bone-muted">
+                  Saving, and reading the thread for topics…
+                </p>
+              ) : null}
             </div>
           ) : null}
         </div>
