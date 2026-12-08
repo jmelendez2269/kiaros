@@ -1,0 +1,460 @@
+<title>Kairos Almanac</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a datebook spread. Week ribbon on top; left = today's almanac page; right = live planetary-hours dial and wheel of the year; full width below = "When should I…" finder. Prismarium opens as a drawer from the right. Single deliberate dark theme (Kairos Obsidian). */
+:root{
+  color-scheme: dark;
+  --bg:#0a0c14; --bg2:#12141f; --bg3:#1a1c2c; --bg4:#21243a;
+  --line:rgba(227,226,237,.10); --line2:rgba(227,226,237,.18);
+  --ink:#e3e2ed; --dim:#a3a2b8; --faint:#75748c;
+  --violet:#704bd2; --violet-lt:#a98aef; --lav:#c7b3f5;
+  --own:#6798cb; --amber:#df9b3f; --star:#c1dcef; --hard:#e48a8a;
+  --prism:#4ee7fd; --prism-bg:#0b1519; --prism-bg2:#10202a;
+  --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --sans:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+  background-image:radial-gradient(900px 420px at 15% -10%, rgba(112,75,210,.20), transparent 70%),radial-gradient(700px 380px at 95% 0%, rgba(103,152,203,.12), transparent 70%);background-attachment:fixed}
+.wrap{max-width:1320px;margin:0 auto;padding-block:26px 80px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.proto{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:4px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--lav)}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px}
+h1{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(34px,4.2vw,48px);line-height:1.05;margin:6px 0 0}
+.sub{color:var(--dim);margin:6px 0 0;max-width:60ch}
+.frame{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}
+h2{font-family:var(--serif);font-style:italic;font-weight:500;font-size:26px;line-height:1.1;margin:0}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+button{font-family:var(--sans)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+/* week ribbon */
+.ribbon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:20px}
+.rday{cursor:pointer;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;color:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .2s, background .2s}
+.rday:hover{border-color:var(--line2)}
+.rday[aria-pressed="true"]{border-color:rgba(169,138,239,.6);background:linear-gradient(180deg, rgba(112,75,210,.20), rgba(112,75,210,.04))}
+.rday .dn{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.rday .dd{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1}
+.rday .ms{font-family:var(--serif);font-size:14px;color:var(--dim)}
+.rday .today{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--lav)}
+/* spread */
+.spread{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:960px){.spread{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.page{position:relative;overflow:hidden}
+.page .datehead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.bigdate{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(40px,5vw,56px);line-height:.95}
+.bigdate small{display:block;font-size:22px;color:var(--dim);margin-top:6px}
+.moonbox{display:flex;align-items:center;gap:14px}
+.moonbox .txt{font-size:13.5px;color:var(--dim);line-height:1.4}
+.moonbox .txt b{display:block;color:var(--ink);font-family:var(--serif);font-style:italic;font-weight:500;font-size:20px}
+.rows{display:flex;flex-direction:column;margin-top:18px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.row .v{font-size:14.5px;min-width:0}
+.row .v .g{font-family:var(--serif);font-size:17px}
+.void{color:var(--amber)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;border:1px solid rgba(169,138,239,.35);color:var(--lav);border-radius:999px;padding:3px 10px}
+.yours{color:var(--own)}
+.otd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+@media (max-width:560px){.otd{grid-template-columns:minmax(0,1fr)}}
+.otd button{cursor:pointer;text-align:left;background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);display:flex;flex-direction:column;gap:5px;transition:border-color .2s}
+.otd button:hover{border-color:rgba(78,231,253,.45)}
+.otd .sw{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2)}
+.otd .nm{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.1}
+.otd .why{font-size:12.5px;color:var(--dim);line-height:1.4}
+.otd .go{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--prism);text-transform:uppercase;margin-top:auto}
+.keep{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+/* dial */
+.dialwrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.dial{width:100%;max-width:320px;aspect-ratio:1;height:auto}
+.dialtxt{text-align:center}
+.dialtxt .now{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.15}
+.dialtxt .nx{font-size:13px;color:var(--dim)}
+.dialtxt .gf{font-size:13px;color:var(--lav);margin-top:4px}
+.scrub{width:100%;display:flex;align-items:center;gap:10px}
+.scrub input{flex:1;accent-color:var(--violet-lt)}
+.scrub span{font-family:var(--mono);font-size:12px;color:var(--dim);min-width:64px;text-align:right}
+/* wheel */
+.wheel{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.wheel svg{width:150px;height:150px;flex:none}
+.wheel .info{flex:1;min-width:180px}
+.wheel .next{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.1}
+.wheel .meta{font-size:13px;color:var(--dim)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin-top:10px}
+.seg button{background:transparent;border:0;color:var(--dim);font-size:12px;padding:5px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:rgba(112,75,210,.25);color:var(--ink)}
+/* finder */
+.finder{margin-top:20px}
+.ask{display:flex;gap:10px;align-items:center;background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:12px 14px}
+.ask span{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--dim);white-space:nowrap}
+.ask input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font-family:var(--serif);font-style:italic;font-size:22px;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:500 13px var(--sans);color:var(--dim);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:6px 13px;cursor:pointer}
+.chip:hover{color:var(--ink)}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:rgba(169,138,239,.55);background:rgba(112,75,210,.16)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+@media (max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card.top{border-color:rgba(169,138,239,.5);background:linear-gradient(180deg, rgba(112,75,210,.14), rgba(112,75,210,.02))}
+.card .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet-lt)}
+.card .when{font-family:var(--serif);font-style:italic;font-size:24px;line-height:1.1}
+.card .hr{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.tier{align-self:flex-start;font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid}
+.tier.t1{color:var(--lav);border-color:rgba(169,138,239,.5)}
+.tier.t2{color:var(--own);border-color:rgba(103,152,203,.5)}
+.tier.t3{color:var(--amber);border-color:rgba(223,155,63,.5)}
+.reasons{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.reasons li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:7px}
+.reasons li::before{content:"+";color:var(--own);font-family:var(--mono)}
+.reasons li.m::before{content:"−";color:var(--amber)}
+.reasons li.c::before{content:"!";color:var(--hard)}
+.reasons .src{color:var(--faint);font-size:12px}
+.adapt{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:8px}
+.bridge{margin-top:auto;cursor:pointer;text-align:left;background:transparent;border:1px solid rgba(78,231,253,.35);color:var(--prism);border-radius:8px;padding:9px 12px;font-size:13.5px;font-weight:500;transition:background .2s}
+.bridge:hover{background:rgba(78,231,253,.08)}
+.btn{font:500 14px var(--sans);border-radius:8px;padding:9px 15px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--ink)}
+.btn:hover{background:rgba(112,75,210,.12)}
+.btn.primary{background:var(--violet);border-color:var(--violet)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--prism-bg);border-left:1px solid rgba(78,231,253,.25);transform:translateX(102%);transition:transform .3s cubic-bezier(.16,1,.3,1);z-index:21;overflow-y:auto;
+  padding-top:calc(24px + env(safe-area-inset-top, 0px));padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px));padding-left:24px;padding-right:max(24px, env(safe-area-inset-right, 0px))}
+.drawer.on{transform:none}
+.drawer .brand{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.drawer .mark{font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--prism)}
+.drawer .x{background:transparent;border:1px solid rgba(78,231,253,.3);color:var(--ink);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:16px}
+.drawer h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:32px;line-height:1.1;margin:18px 0 4px}
+.drawer .lead{color:var(--dim);margin:0 0 16px}
+.pbox{background:var(--prism-bg2);border:1px solid rgba(78,231,253,.18);border-radius:12px;padding:14px;margin-bottom:12px}
+.pbox .kicker{color:#8fdbe8;margin-bottom:6px;display:block}
+.pbox p{margin:0}
+.pbox ul{margin:0;padding-left:18px}
+.pbox li{margin-bottom:4px}
+.carried{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.carried div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px}
+.carried b{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding-top:2px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pchips span{font-size:12.5px;border:1px solid rgba(78,231,253,.3);color:#b8f1fa;border-radius:999px;padding:3px 10px}
+.pcta{width:100%;margin-top:8px;cursor:pointer;background:var(--prism);color:#061015;border:0;border-radius:8px;padding:12px;font-weight:600;font-size:15px}
+.pcta:hover{background:#7cefff}
+.later{width:100%;margin-top:8px;cursor:pointer;background:transparent;color:var(--dim);border:1px solid var(--line2);border-radius:8px;padding:10px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--bg4);border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:14px;transition:all .3s;pointer-events:none;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.note{font-size:12.5px;color:var(--faint);margin-top:28px;max-width:92ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="proto">Prototype · sample chart · New York</span>
+      <h1>Almanac</h1>
+      <p class="sub">The sky for each day, worked out for you: the Moon, the hours, what the day is good for, and when to do the thing you have in mind.</p>
+    </div>
+    <div class="kicker" style="text-align:right">Week 49 · 30 Nov — 6 Dec 2026</div>
+  </header>
+
+  <nav class="ribbon" id="ribbon" aria-label="Days of this week"></nav>
+
+  <div class="spread">
+    <div class="col">
+      <article class="frame page" aria-live="polite" id="page"></article>
+    </div>
+    <div class="col">
+      <section class="frame" aria-labelledby="h-hours">
+        <div class="fhead"><h2 id="h-hours">Planetary hours</h2><span class="kicker" id="sunline"></span></div>
+        <div class="dialwrap">
+          <svg class="dial" id="dial" viewBox="0 0 320 320" role="img" aria-label="Planetary hours for the selected day"></svg>
+          <div class="dialtxt" id="dialtxt"></div>
+          <label class="scrub" for="scrub"><span style="text-align:left;min-width:0" class="kicker">Time</span><input id="scrub" type="range" min="0" max="1439" step="5"><span id="scrubv"></span></label>
+        </div>
+      </section>
+      <section class="frame" aria-labelledby="h-wheel">
+        <div class="fhead"><h2 id="h-wheel">Wheel of the year</h2></div>
+        <div class="wheel">
+          <svg id="wheelsvg" viewBox="0 0 150 150" role="img" aria-label="Wheel of the year"></svg>
+          <div class="info" id="wheelinfo"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="frame finder" aria-labelledby="h-find">
+    <div class="fhead"><h2 id="h-find">When should I…</h2><span class="kicker">Searches the next five weeks against your chart</span></div>
+    <label class="ask" for="askin"><span>When should I</span><input id="askin" type="text" autocomplete="off"></label>
+    <div class="chips" id="askchips" role="group" aria-label="Examples"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <p class="note">Prototype. Moon signs, phases, void-of-course times and ingresses for this week are real Kairos ephemeris output (New York time). The natal chart (Taurus rising, Moon 26° Virgo, Venus 14° Taurus, Mars 3° Aries, Saturn 8° Scorpio), sunrise and sunset, and the "of the day" correspondences are sample data. Prismarium opens here as a preview of the handoff.</p>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dtitle"></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const GL={Aries:"♈",Taurus:"♉",Gemini:"♊",Cancer:"♋",Leo:"♌",Virgo:"♍",Libra:"♎",Scorpio:"♏",Sagittarius:"♐",Capricorn:"♑",Aquarius:"♒",Pisces:"♓"};
+const PG={Saturn:"♄",Jupiter:"♃",Mars:"♂",Sun:"☉",Venus:"♀",Mercury:"☿",Moon:"☽"};
+const CHALDEAN=["Saturn","Jupiter","Mars","Sun","Venus","Mercury","Moon"];
+const DAYRULER=["Sun","Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
+const HOURGOOD={Saturn:"endings, boundaries, clearing out",Jupiter:"asking, growth, generosity",Mars:"courage, hard conversations, exercise",Sun:"being seen, confidence, vitality",Venus:"love, beauty, mending, art",Mercury:"writing, study, messages",Moon:"home, dreams, the body, intuition"};
+const HOURTONE={Saturn:"#3c4a63",Jupiter:"#3f3b78",Mars:"#6a3341",Sun:"#7a5a2a",Venus:"#2f5a4c",Mercury:"#5a4a2a",Moon:"#3d5566"};
+const OTD={
+  Sun:[{n:"Gold",c:"#d9b049",why:"The Sun's colour, for warmth and being seen."},{n:"Citrine",c:"#e3b341",why:"A sunny quartz kept for confidence and good cheer."},{n:"Chamomile",c:"#efe2a6",why:"A small sun of a flower. Calm that still shines."}],
+  Moon:[{n:"Silver",c:"#c9ccd6",why:"The Moon's metal and colour, for the inner tide."},{n:"Moonstone",c:"#dfe3ee",why:"Holds the Moon's sheen. Kept for intuition and dreams."},{n:"Mugwort",c:"#8fa38c",why:"A dreaming herb, laid under the pillow.",caution:"Avoid during pregnancy."}],
+  Mars:[{n:"Red",c:"#b8423f",why:"Mars's colour. Heat, nerve and forward motion."},{n:"Carnelian",c:"#c8643a",why:"An orange-red stone carried for courage and speaking up."},{n:"Ginger",c:"#d9a95b",why:"A warming root for getting things moving."}],
+  Mercury:[{n:"Orange",c:"#d98a3a",why:"Traditionally Mercury's colour. Quick, bright, curious."},{n:"Agate",c:"#a88c74",why:"A banded stone for steady speech and clear thinking."},{n:"Lavender",c:"#9b8fc8",why:"Clears the head. Good before writing or study."}],
+  Jupiter:[{n:"Royal blue",c:"#3d55a8",why:"Jupiter's colour, for generosity and wide horizons."},{n:"Lapis lazuli",c:"#2f4d9c",why:"A deep blue stone kept for wisdom and good counsel."},{n:"Sage",c:"#9aab8f",why:"Jupiter's herb, for wisdom and asking well."}],
+  Venus:[{n:"Green",c:"#4f9a6e",why:"Venus's colour. Growth, ease and tenderness."},{n:"Rose quartz",c:"#e3aab8",why:"Kept for the heart: love given and received."},{n:"Rose",c:"#c9677e",why:"Venus's flower, for beauty and affection."}],
+  Saturn:[{n:"Black",c:"#26262e",why:"Saturn's colour. Absorbs, protects and closes."},{n:"Obsidian",c:"#1f1d26",why:"Volcanic glass for cutting cords and seeing plainly."},{n:"Rosemary",c:"#7f9a7a",why:"Remembrance and clearing, burned to mark an ending."}]
+};
+// real ephemeris (NY time), sample natal lines
+const DAYS=[
+ {d:30,m:11,dow:1,label:"Mon",sign:"Virgo",phase:"Waning gibbous",illum:.68,waxing:false,sunrise:7*60+3,sunset:16*60+29,
+  moon:"Moon enters ♍ Virgo at 9:15am", voc:"Void 5:10am – 9:15am", good:["finishing","tidying up","health routines"],
+  events:[], yours:"The Moon enters Virgo, your 5th house of creativity and play."},
+ {d:1,m:12,dow:2,label:"Tue",sign:"Virgo",phase:"Last quarter",illum:.5,waxing:false,sunrise:7*60+4,sunset:16*60+29,today:true,
+  moon:"Last quarter at 1:09am · ☽ in ♍ Virgo all day", voc:null, good:["sorting","clearing out","editing"],
+  events:[], yours:"Your lunar return tonight, around 8pm. The Moon is back at 26° Virgo, where it was when you were born. A good night to set this month's intention."},
+ {d:2,m:12,dow:3,label:"Wed",sign:"Libra",phase:"Waning crescent",illum:.37,waxing:false,sunrise:7*60+5,sunset:16*60+28,
+  moon:"Moon enters ♎ Libra at 3:05pm", voc:"Void 4:10am – 3:05pm", good:["rest until the void ends","then mending","making peace"],
+  events:[], yours:"Libra is your 6th house: the routines that keep you well. Pick one to simplify."},
+ {d:3,m:12,dow:4,label:"Thu",sign:"Libra",phase:"Waning crescent",illum:.27,waxing:false,sunrise:7*60+6,sunset:16*60+28,
+  moon:"☽ in ♎ Libra all day", voc:null, good:["apologies","rebalancing","shared decisions"],
+  events:["♀ Venus enters ♏ Scorpio this evening"], yours:"Venus moves into your 7th house of partners for the rest of the year."},
+ {d:4,m:12,dow:5,label:"Fri",sign:"Libra",phase:"Waning crescent",illum:.18,waxing:false,sunrise:7*60+7,sunset:16*60+28,
+  moon:"Moon enters ♏ Scorpio at 11:40pm", voc:"Void 5:45pm – 11:40pm", good:["letting go of what's lopsided","quiet evenings"],
+  events:[], yours:"An easy day. The evening goes void, so leave it unplanned."},
+ {d:5,m:12,dow:6,label:"Sat",sign:"Scorpio",phase:"Waning crescent",illum:.11,waxing:false,sunrise:7*60+8,sunset:16*60+28,
+  moon:"☽ in ♏ Scorpio all day", voc:null, good:["release","boundaries","cord-cutting"],
+  events:[], yours:"The Moon crosses your natal Saturn before dawn, then opposes your natal Venus around 2:40pm. The strongest release day this month."},
+ {d:6,m:12,dow:0,label:"Sun",sign:"Scorpio",phase:"Balsamic",illum:.05,waxing:false,sunrise:7*60+9,sunset:16*60+28,
+  moon:"☽ in ♏ Scorpio all day", voc:null, good:["rest","dreamwork","honest journaling"],
+  events:[], yours:"The Moon spends the day in your 7th house. A day for honest conversations, or none."}
+];
+const SABBATS=[["Samhain",10,31],["Yule",12,21],["Imbolc",2,1],["Ostara",3,20],["Beltane",5,1],["Litha",6,21],["Lammas",8,1],["Mabon",9,22]];
+const SH={Samhain:"Beltane",Yule:"Litha",Imbolc:"Lammas",Ostara:"Mabon",Beltane:"Samhain",Litha:"Yule",Lammas:"Imbolc",Mabon:"Ostara"};
+
+const ASKS={
+ release:{chip:"let go of something",text:"let go of something that's over",
+  cards:[
+   {lbl:"Strongest",when:"Sat 5 Dec",hr:"6:56 – 8:09pm · ♄ Saturn hour",tier:["t1","Very supportive"],
+    r:[["","Waning Moon, three days before new","Moon phase"],["","Saturn's day and Saturn's hour","Planetary day & hour"],["","Moon opposes your natal Venus this afternoon","Your chart"],["m","Moon is in its fall in Scorpio; modern release practice favours it","Traditions differ"]],
+    intent:"Let go of something that's over",tradeoff:null},
+   {lbl:"Soonest good",when:"Thu 3 Dec",hr:"10:35 – 11:48pm · ♀ Venus hour",tier:["t2","Good"],
+    r:[["","Waning Moon","Moon phase"],["","Venus in her own sign Libra, for the heart side of it","Planet strength"],["m","Jupiter's day leans toward growth, not release","Planetary day"]],
+    intent:"Let go of something that's over"},
+   {lbl:"Tonight",when:"Tue 1 Dec",hr:"4:29 – 5:42pm · ♄ Saturn hour",tier:["t2","Good"],
+    r:[["","Last quarter this morning: the Moon has turned toward release","Moon phase"],["","Virgo Moon suits sorting and clearing out","Moon sign"],["m","Mars's day runs hot for this","Planetary day"]],
+    adapt:"Tonight's hour is Saturn's, which suits this. Start with a cooling cleanse to take the Mars edge off.",intent:"Let go of something that's over"}
+  ]},
+ raise:{chip:"ask for a raise",text:"ask for a raise",
+  cards:[
+   {lbl:"Strongest",when:"Thu 10 Dec",hr:"12:37 – 1:23pm · ♃ Jupiter hour",tier:["t1","Very supportive"],
+    r:[["","Waxing Moon, the first full day after new","Moon phase"],["","Jupiter's day and Jupiter's hour","Planetary day & hour"],["","Moon in Capricorn, your 9th house of prospects","Your chart"],["","Moon is not void (void ends Wed 10:10pm)","Checked"]],intent:"Ask for a raise"},
+   {lbl:"Also good",when:"Fri 11 Dec",hr:"10:17 – 11:04am · ♃ Jupiter hour",tier:["t2","Good"],
+    r:[["","Waxing Moon","Moon phase"],["","Jupiter hour on Venus's day, for asking warmly","Planetary day & hour"],["","Moon still in Capricorn","Moon sign"]],
+    note:"The soonest good window is the strongest one, so here's the next best.",intent:"Ask for a raise"},
+   {lbl:"Tonight",when:"Tue 1 Dec",hr:"5:42 – 6:56pm · ♃ Jupiter hour",tier:["t3","Workable"],
+    r:[["","Jupiter's hour","Planetary hour"],["m","Waning Moon: better for clearing what's in the way than for asking","Moon phase"]],
+    adapt:"Use tonight to write your case and clear doubts. Make the ask on the 10th.",intent:"Ask for a raise"}
+  ]},
+ cleanse:{chip:"cleanse my home",text:"cleanse my home",
+  cards:[
+   {lbl:"Strongest · tonight",when:"Tue 1 Dec",hr:"4:29 – 5:42pm · ♄ Saturn hour",tier:["t1","Very supportive"],
+    r:[["","Last quarter: the Moon is decreasing","Moon phase"],["","Virgo Moon, the sign of cleaning and order","Moon sign"],["","Saturn's hour, for clearing out","Planetary hour"]],
+    note:"Tonight is the strongest window this week.",intent:"Cleanse my home"},
+   {lbl:"Also good",when:"Sat 5 Dec",hr:"7:08 – 7:54am · ♄ Saturn hour",tier:["t2","Good"],
+    r:[["","Waning Moon","Moon phase"],["","Saturn's day and hour","Planetary day & hour"]],intent:"Cleanse my home"},
+   {lbl:"Workable",when:"Mon 7 Dec",hr:"after 10:10am · ☽ Moon day",tier:["t3","Workable"],
+    r:[["","Waning Moon, nearly dark","Moon phase"],["","Moon's day, ruled by the home","Planetary day"],["c","Moon is void until 10:10am, so start after","Void of course"]],intent:"Cleanse my home"}
+  ]},
+ create:{chip:"start a creative project",text:"start a creative project",
+  cards:[
+   {lbl:"Strongest",when:"Sun 13 Dec",hr:"12:42 – 1:28pm · ☉ Sun hour",tier:["t1","Very supportive"],
+    r:[["","Waxing crescent, five days after new","Moon phase"],["","Sun's day and hour, for work you want seen","Planetary day & hour"],["","Moon in Aquarius, for original ideas","Moon sign"],["m","Older sources say never begin at the New Moon itself; five days on is fine","Traditions differ"]],intent:"Start a creative project"},
+   {lbl:"Soonest good",when:"Thu 10 Dec",hr:"9:31 – 10:17am · ♀ Venus hour",tier:["t2","Good"],
+    r:[["","First full day of the waxing Moon","Moon phase"],["","Venus hour, for making something beautiful","Planetary hour"],["","Capricorn Moon, for a project you'll build steadily","Moon sign"]],intent:"Start a creative project"},
+   {lbl:"Tonight",when:"Tue 1 Dec",hr:"9:23 – 10:36pm · ♀ Venus hour",tier:["t3","Workable"],
+    r:[["","Venus hour","Planetary hour"],["","Your lunar return in your 5th house of creativity","Your chart"],["m","Waning Moon: better for making room than beginning","Moon phase"]],
+    adapt:"Clear your desk and your calendar tonight. Make the first mark on the 10th or the 13th.",intent:"Start a creative project"}
+  ]}
+};
+
+let st={day:1,minute:16*60+45,hemi:"N",ask:"release"};
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2800);}
+const fmtMin=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mm=Math.round(m%60);if(mm===60){h++;mm=0}const ap=h>=12?"pm":"am";const h12=h%12||12;return `${h12}:${String(mm).padStart(2,"0")}${ap}`;};
+
+function hours(D){
+  // previous night tail + today's day + tonight, minutes since midnight
+  const rise=D.sunrise,set=D.sunset,dayLen=(set-rise)/12,nightLen=(1440-(set-rise))/12;
+  const first=CHALDEAN.indexOf(DAYRULER[D.dow]);
+  const prevFirst=CHALDEAN.indexOf(DAYRULER[(D.dow+6)%7]);
+  const out=[];
+  // yesterday's night hours 13..24 that fall after midnight
+  for(let i=0;i<12;i++){const s=set-1440+i*nightLen; const e=s+nightLen; if(e>0) out.push({s:Math.max(0,s),e,ruler:CHALDEAN[(prevFirst+12+i)%7],night:true});}
+  for(let i=0;i<12;i++){out.push({s:rise+i*dayLen,e:rise+(i+1)*dayLen,ruler:CHALDEAN[(first+i)%7],night:false});}
+  for(let i=0;i<12;i++){const s=set+i*nightLen,e=s+nightLen; if(s<1440) out.push({s,e:Math.min(1440,e),ruler:CHALDEAN[(first+12+i)%7],night:true});}
+  return out;
+}
+function moonSVG(illum,waxing,size){
+  const r=size/2-2,c=size/2; const k=Math.cos(illum*Math.PI); // terminator ellipse
+  const rx=Math.abs(k)*r; const lit=waxing?1:0;
+  // lit half side: waxing = right, waning = left
+  const sweepOuter=waxing?1:0;
+  const sweepInner=(illum>.5)===waxing?1:0;
+  const d=`M ${c} ${c-r} A ${r} ${r} 0 0 ${sweepOuter} ${c} ${c+r} A ${rx} ${r} 0 0 ${sweepInner} ${c} ${c-r} Z`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#21243a" stroke="rgba(227,226,237,.18)"/><path d="${d}" fill="#e3e2ed"/></svg>`;
+}
+
+function renderRibbon(){
+  $("ribbon").innerHTML=DAYS.map(D=>`<button class="rday" data-day="${D.d}" aria-pressed="${D.d===st.day}"><span class="dn">${D.label}</span><span class="dd">${D.d}</span><span class="ms">☽ ${GL[D.sign]}</span>${D.today?'<span class="today">TODAY</span>':'<span class="today" style="visibility:hidden">·</span>'}</button>`).join("");
+}
+function curDay(){return DAYS.find(D=>D.d===st.day);}
+function renderPage(){
+  const D=curDay(); const ruler=DAYRULER[D.dow]; const o=OTD[ruler];
+  const month=D.m===11?"November":"December";
+  const longDay={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"}[D.label];
+  $("page").innerHTML=`
+    <div class="datehead">
+      <div class="bigdate">${longDay}<small>${D.d} ${month} · ${PG[ruler]} ${ruler}'s day</small></div>
+      <div class="moonbox">${moonSVG(D.illum,D.waxing,64)}<div class="txt"><b>${D.phase}</b>☽ in ${GL[D.sign]} ${D.sign} · ${Math.round(D.illum*100)}% lit</div></div>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="k">Moon</span><span class="v">${esc(D.moon)}</span></div>
+      <div class="row"><span class="k">Void of course</span><span class="v ${D.voc?"void":""}">${D.voc?esc(D.voc)+". Good for rest and routine; hold off on beginnings.":"Not today"}</span></div>
+      ${D.events.length?`<div class="row"><span class="k">In the sky</span><span class="v">${D.events.map(esc).join("<br>")}</span></div>`:""}
+      <div class="row"><span class="k">Good for</span><span class="v"><span class="tags">${D.good.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</span></span></div>
+      <div class="row"><span class="k">Your sky</span><span class="v yours">${esc(D.yours)}</span></div>
+    </div>
+    <div class="kicker" style="margin-top:20px">Of the day · from Prismarium</div>
+    <div class="otd">${o.map((x,i)=>`<button data-otd="${i}"><span class="sw" style="background:${x.c}"></span><span class="kicker" style="font-size:9.5px">${["Colour","Stone","Herb"][i]}</span><span class="nm">${esc(x.n)}</span><span class="why">${esc(x.why)}</span><span class="go">Open in Prismarium ↗</span></button>`).join("")}</div>
+    <div class="keep"><button class="btn primary" id="keepBtn">Keep this page</button><span style="font-size:13px;color:var(--faint)">Kept pages become your almanac for the year, and show up in Year Unwrapped.</span></div>`;
+  $("keepBtn").onclick=()=>toast(`${longDay}'s page is kept. 214 pages in your almanac so far.`);
+}
+function renderDial(){
+  const D=curDay(); const H=hours(D); const cx=160,cy=160,R=146,r=104;
+  const ang=m=>(m/1440)*2*Math.PI-Math.PI/2;
+  const pt=(m,rad)=>[cx+rad*Math.cos(ang(m)),cy+rad*Math.sin(ang(m))];
+  let svg=`<circle cx="${cx}" cy="${cy}" r="${R+6}" fill="#12141f" stroke="rgba(227,226,237,.10)"/>`;
+  const cur=H.find(h=>st.minute>=h.s&&st.minute<h.e)||H[0];
+  H.forEach(h=>{
+    const [x1,y1]=pt(h.s,R),[x2,y2]=pt(h.e,R),[x3,y3]=pt(h.e,r),[x4,y4]=pt(h.s,r);
+    const large=(h.e-h.s)>720?1:0;
+    const on=h===cur;
+    svg+=`<path d="M${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${large} 0 ${x4},${y4} Z" fill="${HOURTONE[h.ruler]}" fill-opacity="${on?1:(h.night?.45:.75)}" stroke="#0a0c14" stroke-width="1.2"/>`;
+    if(h.e-h.s>30){const [gx,gy]=pt((h.s+h.e)/2,(R+r)/2); svg+=`<text x="${gx}" y="${gy}" text-anchor="middle" dominant-baseline="central" font-family="Cormorant Garamond, Georgia, serif" font-size="${on?17:13}" fill="${on?"#ffffff":"#c9c8da"}">${PG[h.ruler]}</text>`;}
+  });
+  // sunrise/sunset ticks
+  [[D.sunrise,"rise"],[D.sunset,"set"]].forEach(([m,l])=>{const [a,b]=pt(m,R+6),[c2,d2]=pt(m,r-8);svg+=`<line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="#df9b3f" stroke-width="1.5"/>`;});
+  ["12am","6am","12pm","6pm"].forEach((t,i)=>{const [x,y]=pt(i*360,r-20);svg+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="JetBrains Mono, monospace" font-size="9" fill="#75748c">${t}</text>`;});
+  const [nx,ny]=pt(st.minute,R+4);
+  svg+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#c7b3f5" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#c7b3f5"/>`;
+  svg+=`<text x="${cx}" y="${cy+30}" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="22" fill="#e3e2ed">${fmtMin(st.minute)}</text>`;
+  $("dial").innerHTML=svg;
+  const idx=H.indexOf(cur); const nxt=H[idx+1];
+  $("dialtxt").innerHTML=`<div class="now">${PG[cur.ruler]} ${cur.ruler} hour</div><div class="nx">${fmtMin(cur.s)} – ${fmtMin(cur.e)}${nxt?` · next ${PG[nxt.ruler]} ${nxt.ruler} at ${fmtMin(nxt.s)}`:""}</div><div class="gf">Good for ${HOURGOOD[cur.ruler]}</div>`;
+  $("sunline").textContent=`Sunrise ${fmtMin(D.sunrise)} · Sunset ${fmtMin(D.sunset)}`;
+  $("scrub").value=st.minute; $("scrubv").textContent=fmtMin(st.minute);
+}
+function renderWheel(){
+  const today=new Date(2026,11,1);
+  const list=SABBATS.map(([n,m,d])=>{const name=st.hemi==="S"?SH[n]:n;let dt=new Date(2026,m-1,d);if(dt<today)dt=new Date(2027,m-1,d);return {n:name,dt};}).sort((a,b)=>a.dt-b.dt);
+  const nx=list[0]; const days=Math.round((nx.dt-today)/864e5);
+  // ring
+  const cx=75,cy=75,R=58; let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(227,226,237,.18)"/>`;
+  const yearAng=dt=>{const start=new Date(dt.getFullYear(),0,1);return ((dt-start)/864e5/365)*2*Math.PI-Math.PI/2;};
+  SABBATS.forEach(([n,m,d])=>{const a=yearAng(new Date(2026,m-1,d));const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const name=st.hemi==="S"?SH[n]:n;const isN=name===nx.n;s+=`<circle cx="${x}" cy="${y}" r="${isN?6:4}" fill="${isN?"#c7b3f5":"#21243a"}" stroke="${isN?"#c7b3f5":"rgba(227,226,237,.35)"}"/>`;});
+  const ta=yearAng(today);s+=`<line x1="${cx}" y1="${cy}" x2="${cx+(R-10)*Math.cos(ta)}" y2="${cy+(R-10)*Math.sin(ta)}" stroke="#df9b3f" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3" fill="#df9b3f"/>`;
+  s+=`<text x="${cx}" y="${cy+22}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#75748c">TODAY</text>`;
+  $("wheelsvg").innerHTML=s;
+  const sol=st.hemi==="N"?"the longest night, and the return of the light":"the longest day, the height of the light";
+  $("wheelinfo").innerHTML=`<div class="kicker">Next sabbat</div><div class="next">${nx.n} in ${days} days</div><div class="meta">${nx.dt.toLocaleDateString("en-US",{weekday:"short",day:"numeric",month:"short"})} · ${sol}</div>
+  <div class="meta" style="margin-top:8px">Next esbat: Full Moon in ♋ Cancer, Wed 23 Dec, 8:29pm</div>
+  <div class="seg" role="group" aria-label="Hemisphere"><button data-h="N" aria-pressed="${st.hemi==="N"}">Northern</button><button data-h="S" aria-pressed="${st.hemi==="S"}">Southern</button></div>`;
+}
+function renderFinder(){
+  const A=ASKS[st.ask];
+  $("askin").value=A.text;
+  $("askchips").innerHTML=Object.entries(ASKS).map(([k,v])=>`<button class="chip" data-ask="${k}" aria-pressed="${k===st.ask}">${esc(v.chip)}</button>`).join("");
+  $("cards").innerHTML=A.cards.map((c,i)=>`<div class="card ${i===0?"top":""}"><span class="lbl">${esc(c.lbl)}</span><span class="when">${esc(c.when)}</span><span class="hr">${esc(c.hr)}</span><span class="tier ${c.tier[0]}">${c.tier[1]}</span>
+    <ul class="reasons">${c.r.map(([k,t,s])=>`<li class="${k}"><span>${esc(t)} <span class="src">· ${esc(s)}</span></span></li>`).join("")}</ul>
+    ${c.note?`<div class="adapt">${esc(c.note)}</div>`:""}${c.adapt?`<div class="adapt">${esc(c.adapt)}</div>`:""}
+    <button class="bridge" data-card="${i}">Build this working in Prismarium →</button></div>`).join("");
+}
+function openDrawer(html){$("drawer").innerHTML=html;$("drawer").classList.add("on");$("drawer").setAttribute("aria-hidden","false");$("scrim").classList.add("on");const x=$("drawer").querySelector(".x");x&&x.focus();
+  $("drawer").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeDrawer);
+  const cta=$("drawer").querySelector(".pcta"); if(cta) cta.onclick=()=>{closeDrawer();toast("Prototype: this would open Prismarium with everything above filled in");};}
+function closeDrawer(){$("drawer").classList.remove("on");$("drawer").setAttribute("aria-hidden","true");$("scrim").classList.remove("on");}
+const brand=`<div class="brand"><span class="mark">PRISMARIUM</span><button class="x" data-close aria-label="Close">✕</button></div>`;
+function drawerWorking(i){
+  const c=ASKS[st.ask].cards[i];
+  openDrawer(`${brand}<h3 id="dtitle">The Working</h3><p class="lead">Prismarium composes the ritual. Kairos has already found the time.</p>
+   <div class="pbox"><span class="kicker">Carried over from Kairos</span><div class="carried">
+     <div><b>Intention</b><span>${esc(c.intent)}</span></div>
+     <div><b>When</b><span>${esc(c.when)}, ${esc(c.hr)}</span></div>
+     <div><b>Why</b><span>${c.r.slice(0,3).map(x=>esc(x[1])).join(". ")}.</span></div>
+     <div><b>Your chart</b><span>Taurus rising · sample chart</span></div></div></div>
+   <div class="pbox"><span class="kicker">What Prismarium adds</span><ul>
+     <li>Checks the correspondences for this intention against <b>your shelf</b>, with swaps for anything you don't own</li>
+     <li>Composes the working: timing, gather, begin, name your intent, the rite, close</li>
+     <li>Records the real sky when you cast it, and keeps a follow-up log</li></ul></div>
+   <div class="pbox"><span class="kicker">Comes back to Kairos</span><p>The working goes onto your Planner at that time, and your follow-up notes appear in your journal and quarterly review.</p></div>
+   <button class="pcta">Continue in Prismarium →</button><button class="later" data-close>Not now</button>`);
+}
+const ENTRY={Gold:"Gold has stood for the Sun across most traditions that use colour at all: warmth, kingship, the source of light. On a Sunday it's worn or lit for confidence and for being recognised.",
+ Citrine:"A yellow quartz, often heat-treated amethyst. Modern practice ties it to the Sun and to plenty. It's kept in a pocket or on a desk for cheer and confidence.",
+ Chamomile:"A small daisy-like flower under the Sun. Brewed for calm and for sleep, and added to workings for gentle good fortune.",
+ Silver:"The Moon's metal in nearly every planetary system. Silver is worn for intuition and used in moon water and dream work.",
+ Moonstone:"A feldspar with a blue-white sheen like moonlight on water. Kept for intuition and for the body's own rhythms.",
+ Mugwort:"An old dreaming herb under the Moon, tucked under the pillow or brewed lightly before sleep. Avoid during pregnancy.",
+ Red:"Mars's colour: blood, heat and forward motion. Lit on a Tuesday for courage and for starting something difficult.",
+ Carnelian:"An orange-red chalcedony carried since antiquity for nerve and for speaking up. Ruled by Mars, with a share of the Sun.",
+ Ginger:"A warming root under Mars. Added to workings to speed them up, or simply drunk hot to get yourself moving.",
+ Orange:"Traditionally Mercury's colour in planetary magic. Quick and bright, for messages, study and trade.",
+ Agate:"A banded chalcedony long given to Mercury. Kept for clear speech and steady thinking.",
+ Lavender:"Mercury's herb in many lists, and loved for calm. It clears the head before writing or study.",
+ "Royal blue":"Jupiter's colour, for generosity, wisdom and wide horizons. Lit on a Thursday when asking for something.",
+ "Lapis lazuli":"A deep blue stone flecked with gold, prized since ancient Egypt. Given to Jupiter, for wisdom and good counsel.",
+ Sage:"Jupiter's herb in the Renaissance lists, for wisdom and long life. Garden sage works fine.",
+ Green:"Venus's colour: growth, ease and tenderness. Lit on a Friday for love and for mending.",
+ "Rose quartz":"A pink quartz kept for the heart in modern practice, under Venus. For love given and received, self-love included.",
+ Rose:"Venus's flower. Its petals go into baths, sachets and love workings in many traditions.",
+ Black:"Saturn's colour. It absorbs, protects and closes. Lit on a Saturday to end something cleanly.",
+ Obsidian:"Volcanic glass, used for mirrors and blades since the Stone Age. In practice it's kept for seeing plainly and cutting cords.",
+ Rosemary:"Remembrance and clearing. Burned or steeped to mark an ending, and hung by doors for protection."};
+function drawerEntry(i){
+  const D=curDay(); const ruler=DAYRULER[D.dow]; const x=OTD[ruler][i];
+  openDrawer(`${brand}<h3 id="dtitle">${esc(x.n)}</h3><p class="lead">${["Colour","Stone","Herb"][i]} · from the Prismarium library</p>
+   <div class="pbox"><p>${esc(ENTRY[x.n]||x.why)}</p>${x.caution?`<p style="color:var(--hard);margin-top:8px">${esc(x.caution)}</p>`:""}
+   <div class="pchips"><span>${PG[ruler]} ${ruler}</span><span>${({Sun:"Fire",Moon:"Water",Mars:"Fire",Mercury:"Air",Jupiter:"Air",Venus:"Earth",Saturn:"Earth"})[ruler]}</span>${D.good.slice(0,2).map(g=>`<span>${esc(g)}</span>`).join("")}</div></div>
+   <div class="pbox"><span class="kicker">In Prismarium you can</span><ul><li>Read the full entry, its sources and where traditions disagree</li><li>See what it connects to on the correspondence map</li><li>Add it to your shelf and use it in a working</li></ul></div>
+   <button class="pcta">Read the full entry in Prismarium →</button><button class="later" data-close>Back to the almanac</button>`);
+}
+
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-day]"); if(d){st.day=+d.dataset.day; renderRibbon(); renderPage(); renderDial(); return;}
+  const h=e.target.closest("[data-h]"); if(h){st.hemi=h.dataset.h; renderWheel(); return;}
+  const a=e.target.closest("[data-ask]"); if(a){st.ask=a.dataset.ask; renderFinder(); return;}
+  const c=e.target.closest("[data-card]"); if(c){drawerWorking(+c.dataset.card); return;}
+  const o=e.target.closest("[data-otd]"); if(o){drawerEntry(+o.dataset.otd); return;}
+});
+$("scrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+$("scrub").addEventListener("input",e=>{st.minute=+e.target.value;renderDial();});
+$("askin").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const v=e.target.value.toLowerCase();
+  st.ask=/(raise|money|salary|pay|job)/.test(v)?"raise":/(clean|cleans|clear|home|house)/.test(v)?"cleanse":/(creat|art|write|project|start)/.test(v)?"create":"release";renderFinder();toast("Prototype: four example questions are wired up");});
+
+renderRibbon();renderPage();renderDial();renderWheel();renderFinder();
+})();
+</script>

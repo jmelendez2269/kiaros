@@ -7,7 +7,6 @@
  */
 
 import { generateText } from 'ai'
-import { anthropic } from '@ai-sdk/anthropic'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { isJournalConsentV2Enabled } from '@/lib/feature-flags'
@@ -22,8 +21,13 @@ import { recordUsage } from './usage'
 import { loadBlueprintForYear } from '@/lib/blueprint/load'
 import type { NatalChart } from '@/types/blueprint'
 import { isFormQuarterlyReviewRow } from '@/lib/reviews/quarter-review-row'
+import {
+  cacheTokenUsage,
+  providerCallSettings,
+  resolveModel,
+  type AiProvider,
+} from './models'
 
-const MODEL_ID = 'claude-sonnet-4-6'
 const MAX_OUTPUT_TOKENS = 700
 
 const MONTH_NAMES = [
@@ -55,12 +59,14 @@ interface FetchOrGenerateOptions {
    * Used by the regen action on the Month panel.
    */
   forceRegen?: boolean
+  /** Which provider writes a fresh brief. Defaults to Claude. */
+  provider?: AiProvider
 }
 
 export async function fetchOrGenerateMonthBrief(
   opts: FetchOrGenerateOptions,
 ): Promise<MonthBriefResult> {
-  const { userProfileId, planYear, month, forceRegen = false } = opts
+  const { userProfileId, planYear, month, forceRegen = false, provider = 'anthropic' } = opts
 
   if (month < 1 || month > 12) {
     throw new Error(`Invalid month: ${month}`)
@@ -90,6 +96,54 @@ export async function fetchOrGenerateMonthBrief(
     throw new MonthBriefPinnedError()
   }
 
+  const { systemPrompt, userPrompt, blueprintId } = await loadMonthBriefPrompts(
+    admin,
+    userProfileId,
+    planYear,
+    month,
+  )
+  const draft = await writeMonthBrief({ userProfileId, provider, systemPrompt, userPrompt })
+  const { briefText, modelId } = draft
+
+  const generatedAt = new Date().toISOString()
+
+  await admin
+    .from('month_briefs')
+    .upsert(
+      {
+        user_id: userProfileId,
+        blueprint_id: blueprintId,
+        plan_year: planYear,
+        month,
+        brief_text: briefText,
+        model_used: modelId,
+        generated_at: generatedAt,
+      },
+      { onConflict: 'user_id,plan_year,month' },
+    )
+
+  return {
+    briefText,
+    modelUsed: modelId,
+    generatedAt,
+    fromCache: false,
+    pinned: false,
+  }
+}
+
+interface MonthBriefPrompts {
+  systemPrompt: string
+  userPrompt: string
+  blueprintId: string
+}
+
+/** Load everything the brief reads and assemble its prompts. Writes nothing. */
+async function loadMonthBriefPrompts(
+  admin: ReturnType<typeof createAdminSupabase>,
+  userProfileId: string,
+  planYear: number,
+  month: number,
+): Promise<MonthBriefPrompts> {
   // Prior month coordinates — wraps to December of prior year for January.
   const priorMonth = month === 1 ? 12 : month - 1
   const priorMonthYear = month === 1 ? planYear - 1 : planYear
@@ -218,13 +272,31 @@ export async function fetchOrGenerateMonthBrief(
   const systemPrompt = assembleMonthBriefSystemPrompt()
   const userPrompt = assembleMonthBriefUserPrompt(ctx)
 
-  const model = anthropic(MODEL_ID)
+  return { systemPrompt, userPrompt, blueprintId: blueprintRes.blueprintId }
+}
+
+interface MonthBriefDraft {
+  provider: AiProvider
+  modelId: string
+  briefText: string
+  inputTokens: number
+  outputTokens: number
+}
+
+/** Ask one model for the brief and record its usage. Does not save the brief. */
+async function writeMonthBrief(opts: {
+  userProfileId: string
+  provider: AiProvider
+  systemPrompt: string
+  userPrompt: string
+}): Promise<MonthBriefDraft> {
+  const { model, modelId } = resolveModel('month_brief', opts.provider)
 
   const { text, usage, providerMetadata } = await generateText({
     model,
-    system: systemPrompt,
-    prompt: userPrompt,
-    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    system: opts.systemPrompt,
+    prompt: opts.userPrompt,
+    ...providerCallSettings(opts.provider, MAX_OUTPUT_TOKENS),
     temperature: 0.75,
     abortSignal: AbortSignal.timeout(60_000),
   })
@@ -234,44 +306,88 @@ export async function fetchOrGenerateMonthBrief(
     throw new Error('Empty brief returned from model')
   }
 
-  const generatedAt = new Date().toISOString()
-
-  await admin
-    .from('month_briefs')
-    .upsert(
-      {
-        user_id: userProfileId,
-        blueprint_id: blueprintRes.blueprintId,
-        plan_year: planYear,
-        month,
-        brief_text: briefText,
-        model_used: MODEL_ID,
-        generated_at: generatedAt,
-      },
-      { onConflict: 'user_id,plan_year,month' },
-    )
-
-  const anthropicMeta = providerMetadata?.anthropic as
-    | { cacheReadInputTokens?: number; cacheCreationInputTokens?: number }
-    | undefined
   await recordUsage({
-    userId: userProfileId,
+    userId: opts.userProfileId,
     feature: 'month_brief',
-    model: MODEL_ID,
+    model: modelId,
     messages: 1,
     inputTokens: usage.inputTokens ?? 0,
-    inputTokensCached: anthropicMeta?.cacheReadInputTokens ?? 0,
-    cacheCreationTokens: anthropicMeta?.cacheCreationInputTokens ?? 0,
+    ...cacheTokenUsage(opts.provider, usage, providerMetadata),
     outputTokens: usage.outputTokens ?? 0,
   })
 
   return {
+    provider: opts.provider,
+    modelId,
     briefText,
-    modelUsed: MODEL_ID,
-    generatedAt,
-    fromCache: false,
-    pinned: false,
+    inputTokens: usage.inputTokens ?? 0,
+    outputTokens: usage.outputTokens ?? 0,
   }
+}
+
+export interface MonthBriefComparison {
+  provider: AiProvider
+  modelId: string | null
+  briefText: string | null
+  error: string | null
+  durationMs: number
+  inputTokens: number
+  outputTokens: number
+}
+
+/**
+ * Model trial: write the same month brief with Claude and with OpenAI from
+ * identical prompts, side by side. Nothing is saved to month_briefs.
+ */
+export async function compareMonthBriefs(opts: {
+  userProfileId: string
+  planYear: number
+  month: number
+}): Promise<MonthBriefComparison[]> {
+  if (opts.month < 1 || opts.month > 12) {
+    throw new Error(`Invalid month: ${opts.month}`)
+  }
+  const admin = createAdminSupabase()
+  const { systemPrompt, userPrompt } = await loadMonthBriefPrompts(
+    admin,
+    opts.userProfileId,
+    opts.planYear,
+    opts.month,
+  )
+
+  const providers: AiProvider[] = ['anthropic', 'openai']
+  return Promise.all(
+    providers.map(async (provider): Promise<MonthBriefComparison> => {
+      const started = Date.now()
+      try {
+        const draft = await writeMonthBrief({
+          userProfileId: opts.userProfileId,
+          provider,
+          systemPrompt,
+          userPrompt,
+        })
+        return {
+          provider,
+          modelId: draft.modelId,
+          briefText: draft.briefText,
+          error: null,
+          durationMs: Date.now() - started,
+          inputTokens: draft.inputTokens,
+          outputTokens: draft.outputTokens,
+        }
+      } catch (error) {
+        return {
+          provider,
+          modelId: null,
+          briefText: null,
+          error: error instanceof Error ? error.message : String(error),
+          durationMs: Date.now() - started,
+          inputTokens: 0,
+          outputTokens: 0,
+        }
+      }
+    }),
+  )
 }
 
 interface SetPinnedOptions {

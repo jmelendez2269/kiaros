@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
 import { FEATURE_TONE, K, Kicker } from '@/components/almanac'
 import { saveLineForToday } from '@/app/(app)/today/actions'
-import { PATTERN_DISCOVERY_CHECK_EVENT } from '@/lib/journal/pattern-discoveries'
+import { JoinedPatternsNote } from '@/components/insights/JoinedPatternsNote'
+import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
 
 interface Props {
   /** Optional starting streak. Bumps by 1 on a successful save when the user
@@ -22,6 +23,7 @@ export function LineForToday({ streak = 0 }: Props) {
   const [tags, setTags] = useState<TagKey[]>([])
   const [streakNow, setStreakNow] = useState(streak)
   const [savedFlash, setSavedFlash] = useState(false)
+  const [joined, setJoined] = useState<JoinedPattern[]>([])
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -33,13 +35,14 @@ export function LineForToday({ streak = 0 }: Props) {
   function handleSave() {
     if (!draft.trim() || pending) return
     setError(null)
+    setJoined([])
     startTransition(async () => {
       const result = await saveLineForToday(draft, tags)
       if (!result.ok) {
         setError(result.error)
         return
       }
-      window.dispatchEvent(new Event(PATTERN_DISCOVERY_CHECK_EVENT))
+      setJoined(result.joinedPatterns)
       setDraft('')
       setTags([])
       setStreakNow((s) => s + 1)
@@ -205,6 +208,12 @@ export function LineForToday({ streak = 0 }: Props) {
           </button>
         </div>
       </div>
+
+      {joined.length > 0 ? (
+        <div style={{ marginTop: 12 }}>
+          <JoinedPatternsNote patterns={joined} />
+        </div>
+      ) : null}
 
       {error ? (
         <div

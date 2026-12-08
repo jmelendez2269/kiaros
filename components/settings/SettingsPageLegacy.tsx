@@ -7,6 +7,7 @@ import { CalendarDays, MessageCircle, Palette, Sparkles, UserRound } from "lucid
 import { ThemePicker } from "@/components/shared/ThemePicker";
 import { VoicePanel } from "@/components/journal/VoicePanel";
 import { JournalMemorySettingsPanel } from "@/components/settings/JournalMemorySettingsPanel";
+import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
 import { startTour } from "@/lib/tour/config";
@@ -452,6 +453,8 @@ export default function SettingsPageLegacy() {
       <MoonDayRemindersSettingsPanel />
 
       <JournalMemorySettingsPanel />
+
+      <MemoryImportPanel />
 
       <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
         <section className="st-set-section sf-reveal shell-panel px-6 py-6 md:px-8">

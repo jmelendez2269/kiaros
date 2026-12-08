@@ -5,6 +5,7 @@ import { FEATURE_TONE, K } from '@/components/almanac'
 import { AddToSkyPanel } from '@/components/insights/AddToSkyPanel'
 import { BrightStar, GlyphBadge, HomeCard, HomeHero, LookBackRow, MoonDisc, ShareRing } from '@/components/insights/HomeParts'
 import { NewMemberSky } from '@/components/insights/NewMemberSky'
+import { NewPatterns } from '@/components/insights/NewPatterns'
 import { PatternConstellations } from '@/components/insights/PatternSky'
 import { SeasonBand } from '@/components/look-ahead/SeasonBand'
 import { SkyTurnBand } from '@/components/sky-cycles/SkyTurnBand'
@@ -108,6 +109,8 @@ export default async function InsightsHomePage({
       />
 
       <PageHints page="insights" />
+
+      <NewPatterns patterns={home.newPatterns} />
 
       {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
 

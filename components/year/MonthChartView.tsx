@@ -33,6 +33,7 @@ import {
   type SearchParams,
 } from '@/lib/year/month-chart-shared'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+import { ForecastCalendarStrip } from '@/components/forecasts/ForecastCalendarStrip'
 
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.year
@@ -333,6 +334,14 @@ export async function MonthChartView({
               <span style={{ fontFamily: K.fSerif, fontSize: 20, lineHeight: 1.3 }}>Read the look back for {periodLabel(closedMonth)} →</span>
             </Link>
           ) : null}
+
+          <ForecastCalendarStrip
+            profileId={supabaseUserId}
+            from={`${selected.year}-${String(selected.month + 1).padStart(2, '0')}-01`}
+            to={new Date(Date.UTC(selected.year, selected.month + 1, 0)).toISOString().slice(0, 10)}
+            groupBy="day"
+            heading="This month in the forecasts you follow"
+          />
 
           {isPeriodReviewEnabled() ? (
             <PeriodReviewLookBackLinks

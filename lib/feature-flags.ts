@@ -32,6 +32,15 @@ export function isReadingImportEnabled(): boolean {
   return enabled(process.env.KIAROS_READING_IMPORT);
 }
 
+/**
+ * Almanac lines on Today: current planetary hour, void-of-course Moon, "good
+ * today for", week voids, next sabbat and the lunar return. Off unless set.
+ * Plan: docs/planning/sky-timing-almanac-plan.md (Phase 2).
+ */
+export function isAlmanacTodayEnabled(): boolean {
+  return enabled(process.env.KIAROS_ALMANAC_TODAY);
+}
+
 export function isFunnelEventsEnabled(): boolean {
   return enabled(process.env.KIAROS_FUNNEL_EVENTS);
 }
@@ -42,6 +51,11 @@ export function isMonthlyBlueprintWindowEnabled(): boolean {
 
 export function isRelevanceMemoryEnabled(): boolean {
   return enabled(process.env.KIAROS_RELEVANCE_MEMORY);
+}
+
+/** ChatGPT memory import (paste-in). Off unless KIAROS_MEMORY_IMPORT is set. */
+export function isMemoryImportEnabled(): boolean {
+  return enabled(process.env.KIAROS_MEMORY_IMPORT);
 }
 
 export function isPaidSamplerEnabled(): boolean {
@@ -109,4 +123,17 @@ export function isPeriodReviewEnabled(): boolean {
     enabled(process.env.KIAROS_PERIOD_REVIEW) ||
     enabled(process.env.NEXT_PUBLIC_KIAROS_PERIOD_REVIEW)
   );
+}
+
+/**
+ * Split Blueprint generation: a frame call, then the weeks one quarter at a
+ * time in parallel (lib/ai/blueprint-split-generator.ts). Off unless set.
+ */
+export function isBlueprintSplitEnabled(): boolean {
+  return enabled(process.env.KIAROS_BLUEPRINT_SPLIT);
+}
+
+/** Followed forecasts: YouTube forecast videos saved privately, pinned to the year's sky. */
+export function isForecastsEnabled(): boolean {
+  return enabled(process.env.KIAROS_FORECASTS);
 }

@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BRAND } from '@/lib/brand'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
-import { PATTERN_DISCOVERY_CHECK_EVENT } from '@/lib/journal/pattern-discoveries'
+import { JoinedPatternsNote } from '@/components/insights/JoinedPatternsNote'
+import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
 import { JournalConsentControls } from '@/components/journal/JournalConsentControls'
 import { JournalMemoryModePrompt } from '@/components/journal/JournalMemoryModePrompt'
 import { journalConsentSaveMessage, type JournalConsentState } from '@/lib/journal/consent'
@@ -150,6 +151,7 @@ export function JournalComposer({
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
+  const [joinedPatterns, setJoinedPatterns] = useState<JoinedPattern[]>([])
   const [lastSavedEntry, setLastSavedEntry] = useState<{ title: string | null; body: string } | null>(null)
   const router = useRouter()
   const { openDrawer, openWith, hasOracleAccess: hasOracleAccessContext } = useStelloquy()
@@ -219,6 +221,7 @@ export function JournalComposer({
     setIsSaving(true)
     setError(null)
     setSavedMessage(null)
+    setJoinedPatterns([])
 
     try {
       const response = await fetch(initialEntry ? `/api/journal/${initialEntry.id}` : '/api/journal', {
@@ -250,13 +253,17 @@ export function JournalComposer({
         }),
       })
 
-      const payload = (await response.json()) as (RecentJournalEntry & { error?: string })
+      const payload = (await response.json()) as (RecentJournalEntry & {
+        error?: string
+        /** Only on a new entry: the patterns it was written under. */
+        joined_patterns?: JoinedPattern[]
+      })
 
       if (!response.ok) {
         throw new Error(payload.error || 'Failed to save journal entry')
       }
 
-      window.dispatchEvent(new Event(PATTERN_DISCOVERY_CHECK_EVENT))
+      setJoinedPatterns(Array.isArray(payload.joined_patterns) ? payload.joined_patterns : [])
 
       const isNowInMemory = Boolean(payload.include_in_stelloquy)
       if (initialEntry) {
@@ -503,6 +510,8 @@ export function JournalComposer({
               {savedMessage}
             </div>
           ) : null}
+
+          <JoinedPatternsNote patterns={joinedPatterns} />
 
           <div className="flex flex-wrap items-center gap-3">
             <button

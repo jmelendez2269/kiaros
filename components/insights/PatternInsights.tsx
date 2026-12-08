@@ -1,10 +1,13 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
 import type { Json, Tables } from '@/types/database'
 import { MiniConstellation, PatternConstellations, PatternYearStrips, StripLegend, YearStrip, type SkyPattern } from './PatternSky'
 import { patternGlyph, patternTitle, TYPE_COLOR } from '@/lib/insights/pattern-sky'
 import { K } from '@/components/almanac'
 import { AskStelloquyButton } from './AskStelloquyButton'
+import { PatternFocus } from './PatternFocus'
+import { NewPatternMark, NewPatterns, type NewPatternCandidate } from './NewPatterns'
 import { PatternBackdrop } from './PatternBackdrop'
 import { RevealHash } from './RevealHash'
 import type { BackdropSky } from '@/lib/insights/backdrop'
@@ -211,11 +214,13 @@ function FeaturedPattern({
   bodyByEntryId,
   strip,
   index,
+  isNew,
 }: {
   pattern: PatternRow
   bodyByEntryId: Map<string, string>
   strip: StripContext
   index: number
+  isNew: boolean
 }) {
   const evidence = parseEvidence(pattern.evidence)
   const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
@@ -241,6 +246,7 @@ function FeaturedPattern({
           <div className="flex items-center gap-4">
             <GlyphRing pattern={pattern} size={52} />
             <h3 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 'clamp(24px, 4.6vw, 30px)', lineHeight: 1.12 }}>{title}</h3>
+            {isNew ? <NewPatternMark id={pattern.id} /> : null}
           </div>
           <div className="flex flex-wrap gap-2" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>
             <span className="rounded-full px-3 py-1" style={{ border: `1px solid ${color}55`, color: K.ink, background: `${color}14` }}>
@@ -288,10 +294,12 @@ function CompactPattern({
   pattern,
   bodyByEntryId,
   strip,
+  isNew,
 }: {
   pattern: PatternRow
   bodyByEntryId: Map<string, string>
   strip: StripContext
+  isNew: boolean
 }) {
   const evidence = parseEvidence(pattern.evidence)
   const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
@@ -303,6 +311,7 @@ function CompactPattern({
         <span className="min-w-0 flex-1 truncate" style={{ fontFamily: K.fSerif, fontSize: 16, color: K.ink }}>
           {patternTitle(pattern.pattern_type, pattern.pattern_key)}
         </span>
+        {isNew ? <NewPatternMark id={pattern.id} /> : null}
         <span className="hidden w-48 shrink-0 md:block">
           <PatternStrip pattern={pattern} strip={strip} />
         </span>
@@ -324,17 +333,20 @@ function CompactList({
   bodyByEntryId,
   strip,
   bare,
+  newIdSet,
 }: {
   rows: PatternRow[]
   bodyByEntryId: Map<string, string>
   strip: StripContext
+  /** Patterns the member has not opened yet. */
+  newIdSet: Set<string>
   /** Already inside a framed container. */
   bare?: boolean
 }) {
   return (
     <div className={bare ? 'space-y-1' : 'space-y-1 rounded-2xl p-1.5'} style={bare ? undefined : { background: K.bg2, border: `1px solid ${K.line}` }}>
       {rows.map((pattern) => (
-        <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} />
+        <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} isNew={newIdSet.has(pattern.id)} />
       ))}
     </div>
   )
@@ -352,6 +364,8 @@ interface PatternInsightsProps {
   skyDaysByPatternId?: Record<string, string[]>
   /** Slow and always-on skies, shown behind the patterns rather than among them. */
   backdrop?: BackdropSky[]
+  /** Established patterns the member has not opened yet, worked out on the server. */
+  newPatterns?: NewPatternCandidate[]
 }
 
 export function PatternInsights({
@@ -362,7 +376,10 @@ export function PatternInsights({
   skyYear,
   skyDaysByPatternId = {},
   backdrop = [],
+  newPatterns = [],
 }: PatternInsightsProps) {
+  const newIds = newPatterns.map((p) => p.id)
+  const newIdSet = new Set(newIds)
   const today = new Date().toISOString().slice(0, 10)
   const strip: StripContext = { year: skyYear ?? Number(today.slice(0, 4)), today, skyDaysByPatternId }
   const skyPatterns: SkyPattern[] = patterns.map((p) => ({
@@ -420,6 +437,10 @@ export function PatternInsights({
 
   return (
     <div className="space-y-8">
+      <Suspense fallback={null}>
+        <PatternFocus newIds={newIds} />
+      </Suspense>
+      <NewPatterns patterns={newPatterns} />
       <div className="space-y-2">
         <PatternConstellations patterns={skyPatterns} />
         <p className="text-xs leading-5 text-bone-muted/80">
@@ -443,7 +464,7 @@ export function PatternInsights({
           </div>
           <div className="grid gap-4">
             {featured.map((pattern, index) => (
-              <FeaturedPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} index={index} />
+              <FeaturedPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} index={index} isNew={newIdSet.has(pattern.id)} />
             ))}
           </div>
         </section>
@@ -466,7 +487,7 @@ export function PatternInsights({
             {openGroups.map(({ type, rows }) => (
               <div key={type}>
                 <p className="channel-kicker mb-2">{TYPE_LABEL[type]}</p>
-                <CompactList rows={rows} bodyByEntryId={bodyByEntryId} strip={strip} />
+                <CompactList rows={rows} bodyByEntryId={bodyByEntryId} strip={strip} newIdSet={newIdSet} />
               </div>
             ))}
             {aspectGroup ? (
@@ -479,7 +500,7 @@ export function PatternInsights({
                   <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open:rotate-90">›</span>
                 </summary>
                 <div className="px-1.5 pb-1.5">
-                  <CompactList rows={aspectGroup.rows} bodyByEntryId={bodyByEntryId} strip={strip} bare />
+                  <CompactList rows={aspectGroup.rows} bodyByEntryId={bodyByEntryId} strip={strip} bare newIdSet={newIdSet} />
                 </div>
               </details>
             ) : null}

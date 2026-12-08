@@ -82,8 +82,11 @@ export function shouldSendToThreshold(invitation: ThresholdInvitation | null, to
   return Number(todayET.slice(0, 4)) >= invitation.planYear
 }
 
-/** How long "Remind me later" quiets the invitation, and how often the pop-up returns. */
+/** How often the pop-up returns on its own, when the member closes it without choosing. */
 export const SNOOZE_DAYS = 7
+
+/** How long "Remind me in a day" quiets the pop-up and the Today card. */
+export const REMIND_DAYS = 1
 
 /**
  * Device storage keys for one member, year and phase. A new phase (Jan 1)

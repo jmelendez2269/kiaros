@@ -144,6 +144,7 @@ function navForAccess(
   _journalIaEnabled: boolean,
   goalsIaEnabled: boolean,
   calendarDayEnabled = false,
+  forecastsEnabled = false,
 ) {
   let items = NAV.map((item) => {
     if (goalsIaEnabled && item.key === 'self' && item.subItems) {
@@ -162,12 +163,15 @@ function navForAccess(
         subItems: item.subItems.filter((sub) => sub.href !== '/insights/mind-map'),
       }
     }
-    if (item.key === 'year' && item.subItems && calendarDayEnabled) {
+    if (item.key === 'year' && item.subItems && (calendarDayEnabled || forecastsEnabled)) {
+      const subItems = calendarDayEnabled
+        ? item.subItems.map((sub) => (sub.label === 'Month' ? { ...sub, href: '/calendar/month' } : sub))
+        : item.subItems
       return {
         ...item,
-        subItems: item.subItems.map((sub) =>
-          sub.label === 'Month' ? { ...sub, href: '/calendar/month' } : sub,
-        ),
+        subItems: forecastsEnabled
+          ? [...subItems, { label: 'Forecasts', href: '/year/forecasts', hint: 'videos you follow' }]
+          : subItems,
       }
     }
     return item
@@ -607,9 +611,6 @@ function SidebarBody({
   journalIaEnabled,
   goalsIaEnabled,
   iaOverlaysEnabled,
-  showPatternDiscovery,
-  patternScope,
-  initialPatternIds,
   crossing,
 }: {
   navItems: typeof NAV
@@ -621,9 +622,6 @@ function SidebarBody({
   journalIaEnabled: boolean
   goalsIaEnabled: boolean
   iaOverlaysEnabled: boolean
-  showPatternDiscovery: boolean
-  patternScope: string
-  initialPatternIds: string[]
   crossing: Crossing | null
 }) {
   const footerMenuAnchorRef = useRef<HTMLDivElement>(null)
@@ -647,7 +645,7 @@ function SidebarBody({
 
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 18, height: '100%' }}>
         <div style={{ padding: '0 4px' }}>
-          <Link href="/insights" onClick={onNavigate} style={{ textDecoration: 'none' }}>
+          <Link href="/today" onClick={onNavigate} style={{ textDecoration: 'none' }}>
             <ChromeMark collapsed={collapsed} />
           </Link>
         </div>
@@ -684,11 +682,7 @@ function SidebarBody({
         <div style={{ height: 1, background: K.line }} />
 
         {iaOverlaysEnabled && !collapsed ? (
-          <IaOverlaysNoticeStack
-            showPatternDiscovery={showPatternDiscovery}
-            patternScope={patternScope}
-            initialPatternIds={initialPatternIds}
-          />
+          <IaOverlaysNoticeStack />
         ) : null}
 
         {crossing ? (
@@ -903,25 +897,22 @@ export function AlmanacSidebar({
   journalIaEnabled = false,
   goalsIaEnabled = false,
   iaOverlaysEnabled = false,
-  showPatternDiscovery = false,
-  patternScope = '',
-  initialPatternIds = [],
   crossing = null,
+  forecastsEnabled = false,
 }: {
   hasOracleAccess: boolean
   calendarDayEnabled?: boolean
   journalIaEnabled?: boolean
   goalsIaEnabled?: boolean
   iaOverlaysEnabled?: boolean
-  showPatternDiscovery?: boolean
-  patternScope?: string
-  initialPatternIds?: string[]
   /** Set while the member is invited to cross into the new planner year. */
   crossing?: Crossing | null
+  /** Followed forecasts (KIAROS_FORECASTS): adds Forecasts under the Calendar. */
+  forecastsEnabled?: boolean
 }) {
   const goalsIaOn =
     goalsIaEnabled || iaGoalsFlagEnabled(process.env.NEXT_PUBLIC_IA_GOALS)
-  const navItems = navForAccess(hasOracleAccess, journalIaEnabled, goalsIaOn, calendarDayEnabled)
+  const navItems = navForAccess(hasOracleAccess, journalIaEnabled, goalsIaOn, calendarDayEnabled, forecastsEnabled)
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
@@ -977,9 +968,6 @@ export function AlmanacSidebar({
           journalIaEnabled={journalIaEnabled}
           goalsIaEnabled={goalsIaOn}
           iaOverlaysEnabled={iaOverlaysEnabled}
-          showPatternDiscovery={showPatternDiscovery}
-          patternScope={patternScope}
-          initialPatternIds={initialPatternIds}
           crossing={crossing}
         />
       </aside>
@@ -993,7 +981,7 @@ export function AlmanacSidebar({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/insights" style={{ textDecoration: 'none' }}>
+          <Link href="/today" style={{ textDecoration: 'none' }}>
             <ChromeMark />
           </Link>
           <button
@@ -1020,11 +1008,7 @@ export function AlmanacSidebar({
         </div>
         {iaOverlaysEnabled ? (
           <div style={{ marginTop: 10 }}>
-            <IaOverlaysNoticeStack
-              showPatternDiscovery={showPatternDiscovery}
-              patternScope={patternScope}
-              initialPatternIds={initialPatternIds}
-            />
+            <IaOverlaysNoticeStack />
           </div>
         ) : null}
       </div>
@@ -1059,9 +1043,6 @@ export function AlmanacSidebar({
               journalIaEnabled={journalIaEnabled}
               goalsIaEnabled={goalsIaOn}
               iaOverlaysEnabled={iaOverlaysEnabled}
-              showPatternDiscovery={showPatternDiscovery}
-              patternScope={patternScope}
-              initialPatternIds={initialPatternIds}
               crossing={crossing}
             />
           </div>

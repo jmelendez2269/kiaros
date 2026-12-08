@@ -58,7 +58,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: result.error }, { status })
     }
 
-    return NextResponse.json(result.data, { status: 201 })
+    // joined_patterns: names and counts only, for the composer's line about what this entry joined.
+    return NextResponse.json({ ...result.data, joined_patterns: result.joinedPatterns }, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
