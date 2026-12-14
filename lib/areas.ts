@@ -194,6 +194,11 @@ const PLANET_LABELS: Record<'sun' | 'moon' | 'mercury' | 'venus' | 'mars' | 'jup
   pluto: 'Pluto',
 }
 
+/** The built-in life areas, in their usual order. */
+export function allAreaDefinitions(): readonly AreaDefinition[] {
+  return AREA_DEFINITIONS
+}
+
 export function slugifyAreaName(name: string): string {
   return name
     .toLowerCase()

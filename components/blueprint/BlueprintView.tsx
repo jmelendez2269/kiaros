@@ -32,6 +32,8 @@ interface BlueprintViewProps {
   calendarDayEnabled?: boolean
   /** The year's turning points (profection year and eclipses), rendered on the server. */
   turningPoints?: React.ReactNode
+  /** The year by house (slow planets, eclipses, profection year), rendered on the server. */
+  houseGrid?: React.ReactNode
   /** Where the printable version of this year lives. */
   printHref?: string
 }
@@ -64,6 +66,7 @@ export function BlueprintView({
   capability = null,
   calendarDayEnabled = false,
   turningPoints = null,
+  houseGrid = null,
   printHref,
 }: BlueprintViewProps) {
   const currentMonth = new Date().getMonth() + 1
@@ -149,6 +152,8 @@ export function BlueprintView({
       <YearOverview blueprint={blueprint} />
 
       {turningPoints}
+
+      {houseGrid}
 
       {planYear === new Date().getFullYear() ? (
         <BlueprintYearStrip weeks={blueprint.weeks} planYear={planYear} today={new Date().toISOString().slice(0, 10)} />
