@@ -839,11 +839,25 @@ html[data-theme="dawn"] ::selection {
 .td-col-right > *:nth-child(1) { animation-delay: 0.26s; }
 .td-col > *:hover { box-shadow: 0 0 0 1px rgb(var(--feature-rgb) / 0.22), 0 18px 60px -34px rgb(var(--feature-rgb) / 0.7); border-radius: 16px; }
 .td-banner .td-twinkle { animation: pc-twinkle 5s ease-in-out infinite; }
-.td-banner .td-sun { animation: td-sun 7s ease-in-out infinite; }
-@keyframes td-sun { 0%, 100% { opacity: 0.85; scale: 1; } 50% { opacity: 1; scale: 1.08; } }
+/* The sky banner's Moon: its halo breathes, its glow swells, and a thin haze
+   drifts across it. The headline and readouts rise in once, word by word. */
 .td-banner .td-moon { animation: td-moon 6s ease-in-out infinite; }
-@keyframes td-moon { 0%, 100% { filter: drop-shadow(0 0 4px rgba(227, 226, 237, 0.35)); } 50% { filter: drop-shadow(0 0 12px rgba(227, 226, 237, 0.75)); } }
-.td-banner .td-horizon { animation: ys-glow 8s ease-in-out infinite; }
+@keyframes td-moon { 0%, 100% { filter: drop-shadow(0 0 8px rgba(227, 226, 237, 0.3)); } 50% { filter: drop-shadow(0 0 24px rgba(227, 226, 237, 0.65)); } }
+.td-banner .td-moon-halo { animation: td-halo 8s ease-in-out infinite; }
+@keyframes td-halo { 0%, 100% { opacity: 0.7; scale: 1; } 50% { opacity: 1; scale: 1.1; } }
+.td-banner .td-moon-haze { animation: td-haze 22s ease-in-out infinite alternate; }
+@keyframes td-haze { from { translate: -18% 0; } to { translate: 18% 0; } }
+.td-banner .td-rise { animation: td-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes td-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.td-banner .td-live { animation: td-live 2.4s ease-in-out infinite; }
+@keyframes td-live { 0%, 100% { box-shadow: 0 0 0 0 rgba(169, 138, 239, 0.6); } 70% { box-shadow: 0 0 0 7px rgba(169, 138, 239, 0); } }
+.td-banner .td-cell { transition: background-color 0.2s ease; }
+.td-banner .td-cell:hover { background-color: hsl(var(--bone) / 0.06) !important; }
+.td-banner .td-hd-open { animation: td-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Time of day (components/today/sky-moods.ts): the sky, stars and Moon blend
+   between moods. A few seconds on load, about a minute and a half at the turn
+   of an hour; the banner sets the length in --td-sky-blend. */
+.td-banner .td-sky-blend { transition: opacity var(--td-sky-blend, 3s) ease, filter var(--td-sky-blend, 3s) ease, fill var(--td-sky-blend, 3s) ease; }
 .td-banner .td-meteor { opacity: 0; animation: td-meteor 15s linear 4s infinite; }
 .td-pill { transition: box-shadow 0.25s ease, background 0.2s ease, border-color 0.2s ease, scale 0.15s ease; }
 .td-pill:active { scale: 0.95; }
@@ -1215,10 +1229,17 @@ div.st-set-glyph { width: 2.5rem; height: 2.5rem; border-radius: 1rem; }
   .td-page > *,
   .td-col > *,
   .td-banner .td-twinkle,
-  .td-banner .td-sun,
   .td-banner .td-moon,
-  .td-banner .td-horizon {
+  .td-banner .td-moon-halo,
+  .td-banner .td-moon-haze,
+  .td-banner .td-rise,
+  .td-banner .td-live,
+  .td-banner .td-hd-open {
     animation: none !important;
+  }
+
+  .td-banner .td-sky-blend {
+    transition: none !important;
   }
 
   .td-banner .td-meteor {
