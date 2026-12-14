@@ -14,6 +14,7 @@ export const PUBLIC_ROUTE_PATTERNS: readonly string[] = [
   "/terms(.*)",
   "/robots.txt",
   "/sitemap.xml",
+  "/.well-known/(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/commerce/etsy-ingest",
