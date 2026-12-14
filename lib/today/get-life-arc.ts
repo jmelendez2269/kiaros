@@ -7,7 +7,7 @@ import {
   type TransitRarity,
   type HumanDesignBirthInput,
 } from '@/lib/human-design'
-import { findTransitWindowEnd } from '@/lib/ephemeris/transit-window-end'
+import { withRealWindowEnd } from '@/lib/ephemeris/transit-window-end'
 import type { AspectType, Planet, YearEphemeris } from '@/types/blueprint'
 
 /**
@@ -108,33 +108,6 @@ function buildFallback(heavy: LifeArcHeavyWindow[]): string {
   return `${planetList} ${planets.length === 1 ? 'is' : 'are'} each touching your chart at once. These are the slowest movers in the sky — this exact configuration won't return in your lifetime.`
 }
 
-function daysBetween(a: string, b: string): number {
-  return Math.round(
-    (new Date(`${b}T12:00:00Z`).getTime() - new Date(`${a}T12:00:00Z`).getTime()) / 86_400_000,
-  )
-}
-
-/**
- * The cached ephemeris stops at the end of the year, so a window still in
- * orb on that day looks like it closes then. Look past it for the real end.
- */
-function withRealEnd(e: SkyTimelineEntry, today: string, lastCachedDay: string | null): SkyTimelineEntry {
-  if (!lastCachedDay || e.endDate !== lastCachedDay) return e
-  const endDate = findTransitWindowEnd({
-    planet: e.planet,
-    natalLongitude: e.natalLongitude,
-    aspect: e.aspect,
-    cachedEnd: e.endDate,
-  })
-  if (endDate === e.endDate) return e
-  return {
-    ...e,
-    endDate,
-    durationDays: daysBetween(e.startDate, endDate) + 1,
-    daysFromTodayToEnd: daysBetween(today, endDate),
-  }
-}
-
 export async function getLifeArc(date: string, supabaseUserId: string): Promise<LifeArcResult> {
   const admin = createAdminSupabase()
 
@@ -165,7 +138,7 @@ export async function getLifeArc(date: string, supabaseUserId: string): Promise<
   const lastCachedDay = ephemeris.days[ephemeris.days.length - 1]?.date ?? null
   const heavy: LifeArcHeavyWindow[] = timeline
     .filter((e: SkyTimelineEntry) => e.status === 'active' && HEAVY_RARITIES.has(e.rarity))
-    .map((e) => withRealEnd(e, date, lastCachedDay))
+    .map((e) => withRealWindowEnd(e, date, lastCachedDay))
     .map((e) => ({
       technical: e.technical,
       planet: e.planet,

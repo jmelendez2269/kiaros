@@ -11,6 +11,7 @@
 
 import { getSlowPlanetLongitudeForDate, normalizeDeg } from './astronomia-adapter'
 import type { AspectType, Planet } from '@/types/blueprint'
+import type { SkyTimelineEntry } from '@/lib/human-design'
 
 type SlowPlanet = 'Jupiter' | 'Saturn' | 'Uranus' | 'Neptune' | 'Pluto'
 
@@ -89,4 +90,30 @@ function daysBetween(a: string, b: string): number {
   return Math.round(
     (new Date(`${b}T12:00:00Z`).getTime() - new Date(`${a}T12:00:00Z`).getTime()) / 86_400_000,
   )
+}
+
+/**
+ * The cached ephemeris stops at the end of the year, so a sky-timeline
+ * window still in orb on that day looks like it closes then. Returns the
+ * entry with its real end, duration and days-left.
+ */
+export function withRealWindowEnd(
+  e: SkyTimelineEntry,
+  today: string,
+  lastCachedDay: string | null,
+): SkyTimelineEntry {
+  if (!lastCachedDay || e.endDate !== lastCachedDay) return e
+  const endDate = findTransitWindowEnd({
+    planet: e.planet,
+    natalLongitude: e.natalLongitude,
+    aspect: e.aspect,
+    cachedEnd: e.endDate,
+  })
+  if (endDate === e.endDate) return e
+  return {
+    ...e,
+    endDate,
+    durationDays: daysBetween(e.startDate, endDate) + 1,
+    daysFromTodayToEnd: daysBetween(today, endDate),
+  }
 }

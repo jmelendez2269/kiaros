@@ -7,6 +7,7 @@ import {
   type TransitRarity,
   type HumanDesignBirthInput,
 } from '@/lib/human-design'
+import { withRealWindowEnd } from '@/lib/ephemeris/transit-window-end'
 import type { AspectType, Planet, YearEphemeris } from '@/types/blueprint'
 
 /**
@@ -92,10 +93,10 @@ function buildHeadline(onceCount: number, rareCount: number): string {
       rareCount === 1
         ? 'a rare one'
         : `${spell(rareCount).toLowerCase()} rare ${pluralCurrents(rareCount)}`
-    return `${spell(onceCount)} once-in-a-lifetime ${pluralCurrents(onceCount)} and ${rarePart} are active at once`
+    return `${spell(onceCount)} lifetime-scale ${pluralCurrents(onceCount)} and ${rarePart} are active at once`
   }
   if (onceCount > 0) {
-    return `${spell(onceCount)} once-in-a-lifetime ${pluralCurrents(onceCount)} ${onceCount === 1 ? 'is' : 'are'} active right now`
+    return `${spell(onceCount)} lifetime-scale ${pluralCurrents(onceCount)} ${onceCount === 1 ? 'is' : 'are'} active right now`
   }
   // rareCount > 0 only
   return `${spell(rareCount)} rare ${pluralCurrents(rareCount)} ${rareCount === 1 ? 'is' : 'are'} active right now`
@@ -144,8 +145,10 @@ export async function getSeason(date: string, supabaseUserId: string): Promise<S
   if (!ephemeris) return { status: 'no-chart' }
 
   const timeline = buildSkyTimeline(ephemeris, date)
+  const lastCachedDay = ephemeris.days[ephemeris.days.length - 1]?.date ?? null
   const heavy: SeasonHeavyWindow[] = timeline
     .filter((e: SkyTimelineEntry) => e.status === 'active' && HEAVY_RARITIES.has(e.rarity))
+    .map((e) => withRealWindowEnd(e, date, lastCachedDay))
     .map((e) => ({
       technical: e.technical,
       planet: e.planet,
