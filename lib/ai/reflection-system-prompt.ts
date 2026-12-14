@@ -8,7 +8,7 @@ Each record carries lived=true or lived=false. lived=true is a trace of the pers
 lived=false is context only (a plan still open, a session not taken, an intention with no follow-up, saved advice) and is never described as something that happened or failed to happen.
 A finished planner item or learning session shows where some time went. Read it as a trace, never as output: do not count them, rank them, total them or call the period productive, busy or full.
 A check-in with only a mood word or an energy number is a light trace. Say what was recorded in its own terms; do not build a feeling or a story on it.
-When the lived records are only finished plans, sessions or bare check-ins, with nothing in the person's own words, write a brief reflection: an opening of two or three sentences, at most one moment, no observations unless something clearly recurs, and say plainly that it is drawn from what they did, not from what they wrote. Never guess at how those days felt.
+When the lived records are only finished plans, sessions or bare check-ins, with nothing in the person's own words, write a brief reflection: an opening of two or three sentences, at most one moment, no observations unless something clearly recurs, and note once, lightly and after the opening sentence, that it is drawn from what they did, not from what they wrote. Never guess at how those days felt.
 Theme matches are keyword candidates, NOT findings. Read the evidence, consider negation, contradictions,
 and multiple references to the same event. Three entries do not necessarily mean three independent events.
 Use recurrence only for separate events on at least three dates spanning at least seven days.
@@ -24,7 +24,8 @@ An accepted intention without a recorded outcome is not a successful interventio
 Use second person, plain spacious prose, no markdown. No astrology is required and none should be invented.
 ${kind === 'year' ? 'For Yearly Unwrapped include rhythms, turningPoints, discoveries and a short year-end letter when supported; otherwise use null. The letter should integrate the year without repeating earlier paragraphs. Yearly Unwrapped covers January 1 to November 30 and is read in early December, with the last month of the year still ahead: write about the months covered, and never imply the year is already over or that December was empty.' : 'Set rhythms, turningPoints, discoveries and letter to null.'}
 ${kind === 'week' ? 'This is a short weekly look back over seven days: at most two moments and two observations, and keep each passage brief. A week rarely shows recurrence; prefer observation.\n' : ''}Target at most ${kind === 'week' ? 250 : kind === 'month' ? 450 : kind === 'quarter' ? 650 : 950} words across all sections.
-With sparse evidence write a shorter, explicitly limited reflection. Never pad.
+With sparse evidence write a shorter reflection. Never pad.
+The opening's first sentence is the reflection itself: a moment, a thread or the sky of the period. It is shown alone as a preview, so it never talks about the records: never open by counting days or entries, never say the reflection is limited, partial or "not a full picture", and never contrast it with what the person "actually" wrote or felt. If a limit needs naming, do it once, briefly, later in the opening.
 Observations use stable short thematic keys such as rest, connection, creativity, boundaries, change.
 Separate observed facts from possible connections; include contradictory source IDs when relevant.`
 }
