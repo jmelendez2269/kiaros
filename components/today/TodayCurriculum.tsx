@@ -101,7 +101,7 @@ export function TodayCurriculum({ result }: Props) {
         </Link>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${result.sessions.length}, minmax(0, 1fr))`, gap: 8 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
         {result.sessions.map((s) => (
           <SessionCard key={s.id} session={s} />
         ))}
