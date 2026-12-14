@@ -95,7 +95,7 @@ export function StelloquyShell({ today }: Props) {
           aria-controls={hasOracleAccess ? 'stelloquy-drawer' : undefined}
           style={{
             position: 'fixed',
-            bottom: 'calc(22px + var(--kiaros-settings-sticky-save-offset, 0px))',
+            bottom: 'calc(22px + env(safe-area-inset-bottom, 0px) + var(--kiaros-settings-sticky-save-offset, 0px))',
             right: 22,
             zIndex: 40,
             display: 'flex',
@@ -174,6 +174,7 @@ export function StelloquyShell({ today }: Props) {
               flexDirection: 'column',
               color: K.ink,
               fontFamily: K.fBody,
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
             }}
           >
             <div

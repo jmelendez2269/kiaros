@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { Cinzel, Figtree, Fraunces } from "next/font/google";
 import { cookies } from "next/headers";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import {
   HOME_MARKETING_DESCRIPTION,
   HOME_MARKETING_TITLE,
@@ -50,9 +51,21 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
+  // Home-screen app on iPhone: full screen, its own name, and an opaque
+  // status bar so content starts below it (no top inset to pad for).
+  appleWebApp: {
+    capable: true,
+    title: "Kairos",
+    statusBarStyle: "black",
+  },
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Lets the page reach under the home indicator, so the
+  // env(safe-area-inset-*) padding used across the app takes effect.
+  viewportFit: "cover",
   themeColor: "#0A0A0E",
 };
 
@@ -79,13 +92,13 @@ export default async function RootLayout({
       >
         <head>
           <meta charSet="utf-8" />
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
         </head>
         <body className="bg-stone-950 text-bone antialiased">
           {children}
           <SpeedInsights />
           <Analytics />
           <MetaPixel />
+          <ServiceWorkerRegister />
         </body>
       </html>
     </ClerkProvider>

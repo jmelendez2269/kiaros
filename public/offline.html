@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0A0A0E" />
+    <title>Kairos · Offline</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: #0A0A0E;
+        color: #e9e4da;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+        box-sizing: border-box;
+        text-align: center;
+      }
+      main { max-width: 22rem; }
+      img { width: 72px; height: 72px; margin-bottom: 24px; }
+      h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 1.6rem; margin: 0 0 12px; }
+      p { color: rgba(233, 228, 218, 0.7); line-height: 1.55; margin: 0 0 28px; }
+      button {
+        background: transparent;
+        color: #e9e4da;
+        border: 1px solid rgba(169, 138, 239, 0.55);
+        border-radius: 999px;
+        padding: 10px 22px;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon.svg" alt="" />
+      <h1>You're offline</h1>
+      <p>Kairos needs a connection to read your sky and your plan. It will be here when you're back.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>
