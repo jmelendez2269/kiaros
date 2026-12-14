@@ -1,6 +1,6 @@
 # PRODUCT_BIBLE.md — Kairos
 
-> Source of truth for product vision, shipped features, AI architecture, and design. Updated 2026-06-02 from live code audit.
+> Source of truth for product vision, shipped features, AI architecture, and design. Updated 2026-06-02 from live code audit. Targeted update 2026-12-14: the year by house (§3.6, §3.8, §3.12, §4), and the Areas → Stelloquy / Quarterly Review gaps removed (§7), since both were wired.
 >
 > **Targeted update 2026-11-10:** the Journal insights, Daily check-in, Today, Look backs / Reflections / Insights (§3.16), schema and "not yet built" sections were re-audited against the code. Every other section still dates from 2026-06-02 and has not been re-checked.
 >
@@ -75,8 +75,8 @@ Stelloquy is a streaming conversational AI assembled from two prompt-caching seg
 (`lib/ai/oracle-system-prompt.ts`, `buildOracleSystemPromptSegments`):
 
 - **Cached segment** (Anthropic ephemeral cache) — persona, chosen interpretive tradition, natal chart +
-  aspects, Human Design bodygraph, and Goals + Blueprint (current week/quarter theme). Expensive to
-  assemble, rarely changes within a conversation.
+  aspects, Human Design bodygraph, Goals + Blueprint (current week/quarter theme), and the year by house
+  (calculated, see §3.12). Expensive to assemble, rarely changes within a conversation.
 - **Dynamic segment** (uncached, rebuilt per request) — today's live transits/moon phase, plus a "Produced
   Context" block: goal categories, itemized `area_goals`, curriculum plans/sessions, daily tracker logs,
   journal entries, Oracle captures flagged for planning, pattern insights, and quarterly reviews.
@@ -147,7 +147,7 @@ A single-page daily summary pulling live data:
 | Card | Source |
 |------|--------|
 | Shape of Today | Lunar cycle classification (new moon, full moon, waning, etc.) |
-| Sky Now | Current planet positions overlaid on natal chart |
+| Sky Now | Current planet positions overlaid on natal chart. A line under the wheel names the house the Moon is in today and where Jupiter and Saturn sit this year, linking to the year by house (§3.12). Left out without a birth time |
 | Active Transits | Planets making aspects to natal points today |
 | Season Read | 3-month AI synthesis (generated via `season-synthesis.ts`, cached in `season_read` table) |
 | Today's Intention | One line taken from the Blueprint (the week's intentions, rotated by weekday; falls back to month, quarter, year). Not written by the member |
@@ -166,7 +166,7 @@ A single-page daily summary pulling live data:
 
 Users fill in wins, challenges, and pivots for the quarter. Kairos then:
 
-1. Pulls activity stats (journal entries, daily check-ins, oracle captures, curriculum sessions)
+1. Pulls activity stats (journal entries, daily check-ins, oracle captures, curriculum sessions, active area goals and goals completed in the quarter)
 2. Shows deltas vs. the prior quarter
 3. Generates an AI summary via `quarterly-review-generator.ts` (streaming)
 
@@ -188,11 +188,12 @@ Life areas are pre-defined (career, relationships, health, creativity, finances,
 Area detail pages (`/areas/[slug]`) show:
 - Hero section with current transit window
 - Full year narrative
+- The year in this area's houses: the area's houses from the year by house (§3.12), home house first
 - Chart anchors (natal placements relevant to this area)
 - Upcoming windows
 - Itemized goals with status
 
-**Areas are not yet wired into Oracle's system prompt or quarterly review stats** — that's the next integration milestone.
+Active area goals reach Stelloquy's prompt, along with the houses they live in (§3.2, §4), and the Quarterly Review activity stats (`area_goals_active`, `area_goals_completed_this_quarter`, §3.7).
 
 ---
 
@@ -248,6 +249,8 @@ Briefs are editable after generation. They appear in month view and are stored i
 **Route:** `/blueprint`
 
 A full read-view of the user's active blueprint: all 4 quarters, 12 months, and 52 weeks expanded. Shows themes, intentions, energy types, and cosmic context per period. Not editable — the blueprint is regenerated as a new version, never patched in place.
+
+**The year by house** (`lib/blueprint/house-grid.ts`, after the turning points) is a twelve-house grid. Each house is lit by what passes through it in the plan year: the slow planets (Jupiter to Pluto) with their dates, the year's eclipses, and the profection year. Cards are fallow, stirring, lit or bright, and a fallow house reads as resting, not empty. Each card has a strip across the year and links to the member's areas with active goals in that house. Calculated, not generated, so every existing Blueprint shows it; with full access to the year only, like the turning points. Without a birth time it uses solar houses and says so. The same data feeds Today's Sky Now line (§3.6), each Area page (§3.8) and Stelloquy's prompt (§4).
 
 ---
 
@@ -347,6 +350,7 @@ Claude knows what we explicitly feed it:
 - Natal chart (planets, houses, aspects)
 - Year ephemeris (daily planet positions, moon phases, transit aspects for the plan year)
 - User goals (goal_categories + area_goals)
+- The year by house: slow planets, eclipses and the profection year (with its Lord of the Year) in each house, and the goals that live there (§3.12)
 - Blueprint content (the generated plan)
 - Recent oracle captures + journal insights (memory layer)
 - Human Design chart (where available)
@@ -423,8 +427,6 @@ The table below dates from migration 0025, with reflection and look-back tables 
 | **Stelloquy themes by transit** | Not built. Too few members have saved conversations for it to say anything honest yet. |
 | **Consent for check-ins and plans** | Journal entries and saved conversations have a per-item "include" switch. Check-ins, plan items and learning sessions do not; reflections read them all. |
 | **Opened vs prepared** | A week or year counts as "read" on Reviews once its reflection exists. Nothing records whether the member opened it. |
-| **Areas → Oracle wiring** | `area_goals` exists but is not pulled into Oracle's system prompt or quarterly review stats. |
-| **Areas → Quarterly Review stats** | Area goal progress not yet surfaced in QR activity stats. |
 | **Gene Keys deepening** | HD math layer validated; IQ/EQ/SQ/Core/Culture/Vocation paths not implemented. |
 | **Cycle step (onboarding)** | `/onboarding/cycle` page exists but cycle data is not used downstream in any AI prompt. |
 
