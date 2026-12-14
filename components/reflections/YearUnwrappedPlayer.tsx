@@ -8,8 +8,6 @@ import { UnwrappedPlayer } from '@/components/threshold/UnwrappedPlayer'
 import type { ThresholdWrapped } from '@/lib/threshold/load-wrapped'
 
 const ACCENT = FEATURE_ACCENT.insights
-const noop = () => {}
-const noCarry = { word: false, vision: false, release: false }
 
 /**
  * The interactive Yearly Unwrapped on Insights, above the full report.
@@ -58,9 +56,6 @@ export function YearUnwrappedPlayer({ year, reportKey, reportAnchor, fallback }:
           report={state.wrapped.report}
           planYear={year + 1}
           prepare={async () => null}
-          carryItems={[]}
-          carry={noCarry}
-          onCarry={noop}
           onFinish={toReport}
           finishLabel="Read the full report ↓"
           coverActions={skip}

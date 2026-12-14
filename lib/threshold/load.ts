@@ -71,6 +71,22 @@ export async function plannerAccessForYear(profileId: string, planYear: number, 
   }
 }
 
+/**
+ * Whether the member can talk with Stelloquy right now. A failed lookup reads
+ * as no: they are pointed to Stelloquy's page instead of a drawer that can't answer.
+ */
+export async function hasOracleAccessNow(profileId: string, asOf = new Date()): Promise<boolean> {
+  const clerkUser = await currentUser()
+  if (clerkUser?.publicMetadata?.isAdmin === true) return true
+  try {
+    const records = await loadSeasonRecords(profileId)
+    return resolveUserAccess(records.entitlements, asOf, undefined, subscriptionMapOf(records)).hasOracleAccess
+  } catch {
+    console.error('[threshold] oracle access lookup failed', { profileId })
+    return false
+  }
+}
+
 /** Whether planner access covers the year; `null` when the lookup failed. */
 export async function hasPlannerAccessToYear(profileId: string, planYear: number, asOf = new Date()): Promise<boolean | null> {
   const access = await plannerAccessForYear(profileId, planYear, asOf)

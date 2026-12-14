@@ -83,12 +83,6 @@ export interface WrappedTheme {
   recurring: boolean
 }
 
-export interface WrappedCarryItem {
-  key: 'word' | 'vision' | 'release'
-  label: string
-  text: string
-}
-
 export interface WrappedData {
   year: number
   displayName: string | null

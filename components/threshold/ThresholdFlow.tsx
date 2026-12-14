@@ -2,19 +2,24 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
+import { LookBackStep } from '@/components/threshold/LookBackStep'
 import { UnwrappedPlayer } from '@/components/threshold/UnwrappedPlayer'
-import type { WrappedCarryItem } from '@/lib/reflections/wrapped'
+import type { GoalChoice, ReviewGoal } from '@/lib/look-ahead/goals'
 import type { ThresholdWrapped } from '@/lib/threshold/load-wrapped'
-
-interface Intentions {
-  word: string | null
-  vision: string | null
-  release: string | null
-}
-
-type CarryKey = keyof Intentions
+import {
+  INTENTION_KEYS,
+  carriedFromAnswers,
+  honouredFromAnswers,
+  intentionsFromAnswers,
+  type IntentionAnswer,
+  type IntentionAnswers,
+  type IntentionKey,
+  type Intentions,
+  type LookBackItemKey,
+  type LookBackReading,
+} from '@/lib/threshold/look-back'
 
 /** What the member's access means for this crossing (see ThresholdAccess). */
 export type ThresholdFlowAccess =
@@ -33,10 +38,17 @@ interface Props {
   wrapped: ThresholdWrapped
   access: ThresholdFlowAccess
   blueprint: { status: 'none' | 'generating' | 'ready' | 'error'; canRebuild: boolean }
+  /** The look back at what was set for the closing year: answers and readings so far, and open goals. */
+  lookBack: {
+    answers: IntentionAnswers
+    readings: Partial<Record<LookBackItemKey, LookBackReading>>
+    goals: ReviewGoal[]
+    canSave: boolean
+  }
 }
 
-/** Unwrap the closing year (choosing what to carry is its last frame), then set intentions and build. */
-const STEPS = ['unwrap', 'intend', 'build'] as const
+/** Unwrap the closing year, look back at what was set for it, then set intentions and build. */
+const STEPS = ['unwrap', 'look-back', 'intend', 'build'] as const
 /** A lapsed member unwraps their year, then is pointed to a plan: nothing to build or save yet. */
 const LAPSED_STEPS = ['unwrap', 'renew'] as const
 type Step = (typeof STEPS)[number] | (typeof LAPSED_STEPS)[number]
@@ -48,12 +60,6 @@ const secondary =
 const field =
   'w-full rounded-xl border border-white/15 bg-stone-950/60 px-4 py-3 text-bone placeholder:text-bone-muted/50 focus:border-leather-400/70 focus:outline-none'
 
-const CARRY_LABELS: Record<CarryKey, string> = {
-  word: 'Your word',
-  vision: 'Your vision',
-  release: 'What you were releasing',
-}
-
 function longDate(date: string, withYear = false): string {
   return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' }).format(
     new Date(`${date}T12:00:00Z`)
@@ -64,24 +70,33 @@ function usd(cents: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100)
 }
 
-export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wrapped, access, blueprint }: Props) {
+export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wrapped, access, blueprint, lookBack }: Props) {
   const router = useRouter()
   const ids = { word: useId(), vision: useId(), release: useId() }
   const [step, setStep] = useState<Step>('unwrap')
   /** Set once the member has moved past the Unwrapped, so Back returns to its last frame. */
   const [unwrapped, setUnwrapped] = useState(false)
-  const [carry, setCarry] = useState<Record<CarryKey, boolean>>({ word: false, vision: false, release: false })
+  const [answers, setAnswers] = useState<IntentionAnswers>(lookBack.answers)
+  const [goals, setGoals] = useState<ReviewGoal[]>(lookBack.goals)
   const [draft, setDraft] = useState<Intentions>(saved ?? { word: null, vision: null, release: null })
+  /** What the look back last filled in, so a changed answer can replace it without touching the member's own words. */
+  const autoFilled = useRef<Intentions>({ word: null, vision: null, release: null })
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState('')
 
   const lapsed = access.kind === 'lapsed'
-  const steps: readonly Step[] = lapsed ? LAPSED_STEPS : STEPS
-  const carryItems = useMemo<WrappedCarryItem[]>(
-    () => (Object.keys(CARRY_LABELS) as CarryKey[]).flatMap((key) => (prior[key] ? [{ key, label: CARRY_LABELS[key], text: prior[key]! }] : [])),
-    [prior]
-  )
-  const onCarry = useCallback((key: CarryKey, value: boolean) => setCarry((c) => ({ ...c, [key]: value })), [])
+  const hasLookBack = INTENTION_KEYS.some((k) => prior[k]?.trim()) || goals.length > 0
+  const steps: readonly Step[] = lapsed ? LAPSED_STEPS : hasLookBack ? STEPS : STEPS.filter((s) => s !== 'look-back')
+  const onAnswer = useCallback((key: IntentionKey, answer: IntentionAnswer) => setAnswers((a) => ({ ...a, [key]: answer })), [])
+  const onGoal = useCallback((goalId: string, choice: GoalChoice | null, reshapedTitle: string | null) => {
+    setGoals((list) => list.map((g) => (g.id === goalId ? { ...g, choice, reshapedTitle: choice === 'reshape' ? reshapedTitle : null } : g)))
+  }, [])
+  const honoured = honouredFromAnswers(prior, answers)
+  const goalsComing = goals
+    .filter((g) => g.choice === 'carry' || g.choice === 'reshape')
+    .map((g) => (g.choice === 'reshape' && g.reshapedTitle ? g.reshapedTitle : g.title))
+  const goalsHonoured = goals.filter((g) => g.choice === 'complete').map((g) => g.title)
+  const goalsSetDown = goals.filter((g) => g.choice === 'release').map((g) => g.title)
   const stepIndex = steps.indexOf(step)
   const go = (next: Step) => {
     setError('')
@@ -90,22 +105,37 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
   }
 
   /**
-   * Moving from "carry" to "intend": a carried item fills in its field and a
-   * left one clears it, but only while the field is empty or still holds last
-   * year's words. Anything the member has written themselves stays.
+   * Moving from the look back to "intend": each answer fills in its field (a
+   * vision still unfolding, a release still loosening, a word kept) or leaves
+   * it open, but only while the field is empty or still holds what the look
+   * back or last year put there. Anything the member has written stays.
    */
   function toIntend() {
     if (!saved) {
+      const filled = intentionsFromAnswers(prior, answers)
       setDraft((d) => {
         const next = { ...d }
-        for (const key of Object.keys(CARRY_LABELS) as CarryKey[]) {
+        for (const key of INTENTION_KEYS) {
           const current = (d[key] ?? '').trim()
-          if (!current || current === (prior[key] ?? '').trim()) next[key] = carry[key] ? prior[key] : null
+          const ours = [prior[key], autoFilled.current[key]].map((v) => (v ?? '').trim())
+          if (!current || ours.includes(current)) next[key] = filled[key]
         }
         return next
       })
+      autoFilled.current = filled
     }
     go('intend')
+  }
+
+  /** "I want to keep it after all": what they were releasing joins the vision, in their words. */
+  function addKeptToVision() {
+    if (!honoured.kept) return
+    const kept = honoured.kept.trim()
+    setDraft((d) => {
+      const vision = (d.vision ?? '').trim()
+      if (vision.includes(kept)) return d
+      return { ...d, vision: vision ? `${vision}\n\n${kept}` : kept }
+    })
   }
 
   /**
@@ -138,6 +168,7 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
   function finishUnwrap() {
     setUnwrapped(true)
     if (lapsed) go('renew')
+    else if (hasLookBack) go('look-back')
     else toIntend()
   }
 
@@ -172,7 +203,7 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
           ...(withIntentions
             ? {
                 intentions: { word_of_year: draft.word, year_vision: draft.vision, what_to_release: draft.release },
-                carried: carry,
+                carried: carriedFromAnswers(answers),
               }
             : {}),
         }),
@@ -210,11 +241,8 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
             report={wrapped.report}
             planYear={planYear}
             prepare={prepare}
-            carryItems={lapsed ? [] : carryItems}
-            carry={carry}
-            onCarry={onCarry}
             onFinish={finishUnwrap}
-            finishLabel={lapsed ? `Into ${planYear} →` : `Set my ${planYear} intentions →`}
+            finishLabel={lapsed ? `Into ${planYear} →` : hasLookBack ? `Look back at what you set →` : `Set my ${planYear} intentions →`}
             resumeAtEnd={unwrapped}
             answers={wrapped.answers}
             coverActions={
@@ -240,8 +268,63 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
         </div>
       )}
 
+      {step === 'look-back' && (
+        <LookBackStep
+          priorYear={priorYear}
+          planYear={planYear}
+          prior={prior}
+          answers={answers}
+          onAnswer={onAnswer}
+          goals={goals}
+          onGoal={onGoal}
+          readings={lookBack.readings}
+          canSave={lookBack.canSave}
+          onBack={() => go('unwrap')}
+          onContinue={toIntend}
+        />
+      )}
+
       {step === 'intend' && (
         <section className="ob-step space-y-6">
+          {(honoured.cameTrue.length > 0 || honoured.setDown.length > 0 || honoured.kept || goalsComing.length > 0) && (
+            <div className="shell-panel space-y-4 px-6 py-6 sm:px-10">
+              <p className="shell-kicker">From your look back</p>
+              {honoured.cameTrue.length > 0 && (
+                <div>
+                  <p className="text-sm text-bone">Came true in {priorYear}</p>
+                  <ul className="mt-1 space-y-1 text-sm leading-relaxed text-bone-muted">
+                    {honoured.cameTrue.map((t) => <li key={t} className="whitespace-pre-line">{t}</li>)}
+                  </ul>
+                </div>
+              )}
+              {honoured.setDown.length > 0 && (
+                <div>
+                  <p className="text-sm text-bone">Set down with thanks</p>
+                  <ul className="mt-1 space-y-1 text-sm leading-relaxed text-bone-muted">
+                    {honoured.setDown.map((t) => <li key={t} className="whitespace-pre-line">{t}</li>)}
+                  </ul>
+                </div>
+              )}
+              {honoured.kept && (
+                <div className="flex flex-wrap items-start gap-3 rounded-xl border border-white/10 bg-stone-950/40 p-3 text-sm">
+                  <p className="flex-1 text-bone-muted">
+                    You chose to keep what you were releasing: <span className="text-bone">“{honoured.kept}”</span>. If it belongs in {planYear}, add it to your vision in your own words.
+                  </p>
+                  <button type="button" className="rounded-full border border-white/15 px-3 py-1 text-bone-muted hover:text-bone" onClick={addKeptToVision}>
+                    Add to my vision
+                  </button>
+                </div>
+              )}
+              {goalsComing.length > 0 && (
+                <div>
+                  <p className="text-sm text-bone">Goals coming with you</p>
+                  <ul className="mt-1 space-y-1 text-sm leading-relaxed text-bone-muted">
+                    {goalsComing.map((g) => <li key={g}>{g}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
           <div className="shell-panel space-y-6 px-6 py-8 sm:px-10">
             <div>
               <p className="shell-kicker">Intentions</p>
@@ -278,7 +361,7 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
             </div>
           </div>
           <nav className="flex justify-between gap-3">
-            <button type="button" className={secondary} onClick={() => go('unwrap')}>← Back to {priorYear}</button>
+            <button type="button" className={secondary} onClick={() => go(hasLookBack ? 'look-back' : 'unwrap')}>{hasLookBack ? '← Back to your look back' : `← Back to ${priorYear}`}</button>
             <button type="button" className={primary} disabled={visionMissing} onClick={() => go('build')}>Continue</button>
           </nav>
         </section>
@@ -324,6 +407,15 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
               <div><dt className="text-[11px] uppercase tracking-[0.18em] text-bone-muted/70">Vision</dt><dd className="mt-1 whitespace-pre-line leading-relaxed text-bone">{draft.vision}</dd></div>
               {draft.release?.trim() && (
                 <div><dt className="text-[11px] uppercase tracking-[0.18em] text-bone-muted/70">Releasing</dt><dd className="mt-1 whitespace-pre-line leading-relaxed text-bone">{draft.release}</dd></div>
+              )}
+              {goalsComing.length > 0 && (
+                <div><dt className="text-[11px] uppercase tracking-[0.18em] text-bone-muted/70">Goals</dt><dd className="mt-1 leading-relaxed text-bone">{goalsComing.join(' · ')}</dd></div>
+              )}
+              {(honoured.cameTrue.length > 0 || goalsHonoured.length > 0) && (
+                <div><dt className="text-[11px] uppercase tracking-[0.18em] text-bone-muted/70">Honoured from {priorYear}</dt><dd className="mt-1 whitespace-pre-line leading-relaxed text-bone-muted">{[...honoured.cameTrue, ...goalsHonoured].join('\n')}</dd></div>
+              )}
+              {(honoured.setDown.length > 0 || goalsSetDown.length > 0) && (
+                <div><dt className="text-[11px] uppercase tracking-[0.18em] text-bone-muted/70">Set down</dt><dd className="mt-1 whitespace-pre-line leading-relaxed text-bone-muted">{[...honoured.setDown, ...goalsSetDown].join('\n')}</dd></div>
               )}
             </dl>
 

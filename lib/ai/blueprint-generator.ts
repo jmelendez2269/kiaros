@@ -41,7 +41,9 @@ import type { NatalChart, YearEphemeris, BlueprintOutput, HouseSystem } from '@/
 import { FALLBACK_TZ } from '@/lib/planner/resolve-planner-location'
 import { chooseReflectionTimezone } from '@/lib/reflections/default-timezone'
 
-const GOAL_YEAR_CHOICES = ['carry', 'reshape', 'release'] as const
+const GOAL_YEAR_CHOICES = ['complete', 'carry', 'reshape', 'release'] as const
+const PRIOR_INTENTION_KEYS = ['word', 'vision', 'release'] as const
+const PRIOR_INTENTION_CHOICES = ['keep', 'rest', 'new', 'came_true', 'unfolding', 'changed', 'done', 'set_down', 'loosening', 'kept'] as const
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -193,6 +195,23 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       const title = (goal as { title?: string } | null)?.title
       if (!title || !GOAL_YEAR_CHOICES.includes(row.choice)) return []
       return [{ title, choice: row.choice as (typeof GOAL_YEAR_CHOICES)[number], reshapedTitle: (row.reshaped_title as string | null) ?? null }]
+    })
+
+    // Last year's word, vision and release as the member answered them in the
+    // threshold's look back. Optional: before migration 0069, or never answered.
+    const { data: priorAnswerRows, error: priorAnswerError } = await admin
+      .from('year_threshold_items')
+      .select('item_key, item_text, choice, new_text')
+      .eq('user_id', userId)
+      .eq('plan_year', planYear)
+      .in('item_key', [...PRIOR_INTENTION_KEYS])
+    if (priorAnswerError) log(`look back answers unavailable (${priorAnswerError.code ?? 'error'})`)
+    const priorIntentionAnswers = (priorAnswerRows ?? []).flatMap((row) => {
+      const key = row.item_key as (typeof PRIOR_INTENTION_KEYS)[number]
+      const choice = row.choice as (typeof PRIOR_INTENTION_CHOICES)[number] | null
+      const text = typeof row.item_text === 'string' ? row.item_text.trim() : ''
+      if (!PRIOR_INTENTION_KEYS.includes(key) || !choice || !PRIOR_INTENTION_CHOICES.includes(choice) || !text) return []
+      return [{ key, text, choice, newText: typeof row.new_text === 'string' && row.new_text.trim() ? row.new_text.trim() : null }]
     })
 
     // Last year as the member told it in their Yearly Unwrapped. Optional.
@@ -355,6 +374,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       yearAnchors,
       courses,
       priorYearAnswers,
+      priorIntentionAnswers,
     }
 
     let blueprint: BlueprintOutput

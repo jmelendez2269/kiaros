@@ -5,7 +5,18 @@ import { redirect } from 'next/navigation'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { deriveAstrologicalYearWord } from '@/lib/astrology/year-word'
-import { plannerAccessForYear, loadThresholdRow } from '@/lib/threshold/load'
+import type { CSSProperties } from 'react'
+
+import { hasOracleAccessNow, plannerAccessForYear, loadThresholdRow } from '@/lib/threshold/load'
+import { loadLookBackState, priorIntentionsFor } from '@/lib/threshold/look-back-load'
+import { goalItemKey, INTENTION_KEYS, type LookBackItemKey } from '@/lib/threshold/look-back'
+import { loadGoalReview } from '@/lib/look-ahead/load'
+import type { GoalReview } from '@/lib/look-ahead/goals'
+import { isIaOverlaysEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
+import { featureAccentVars } from '@/components/almanac/feature-tones'
+import { MobileNavOpenProvider } from '@/components/app/MobileNavOpenContext'
+import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
+import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { todayInNewYork } from '@/lib/threshold/state'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { ThresholdFlow } from '@/components/threshold/ThresholdFlow'
@@ -21,7 +32,7 @@ export default async function ThresholdPage() {
   const admin = createAdminSupabase()
   const { data: profile, error } = await admin
     .from('user_profiles')
-    .select('id, display_name, birth_date, natal_chart, word_of_year, year_vision, what_to_release, onboarding_completed_at')
+    .select('id, display_name, birth_date, natal_chart, planner_tz, word_of_year, year_vision, what_to_release, onboarding_completed_at')
     .eq('clerk_user_id', userId)
     .maybeSingle()
   if (error) return <DataUnavailable />
@@ -67,10 +78,27 @@ export default async function ThresholdPage() {
 
   const latest = blueprintsResult.data as { status: string; version: number } | null
   // On a second pass, the "before" is still last year's intentions, not the ones just set.
-  const prior = threshold.row
-    ? { word: threshold.row.prior_word, vision: threshold.row.prior_vision, release: threshold.row.prior_release }
-    : { word: profile.word_of_year, vision: profile.year_vision, release: profile.what_to_release }
-  const wrapped = await loadThresholdWrapped(profile, priorYear, prior.word, todayET)
+  const prior = priorIntentionsFor(threshold.row, profile)
+
+  // The look back: open goals with any answers already given (on Look Ahead in
+  // November, or here), and answers and readings for last year's intentions.
+  // Only for a member who can cross; a lapsed one unwraps and is pointed to a plan.
+  let goalReview: GoalReview = { year: planYear, goals: [], canSave: false }
+  if (access.covered) {
+    goalReview = await loadGoalReview(profile.id, planYear).catch((err) => {
+      console.error('[threshold] goals unavailable', err instanceof Error ? err.message : err)
+      return goalReview
+    })
+  }
+  const texts: Partial<Record<LookBackItemKey, string>> = {}
+  for (const key of INTENTION_KEYS) if (prior[key]?.trim()) texts[key] = prior[key]!.trim()
+  for (const goal of goalReview.goals) texts[goalItemKey(goal.id)] = goal.title.trim()
+
+  const [wrapped, lookBack, hasOracleAccess] = await Promise.all([
+    loadThresholdWrapped(profile, priorYear, prior.word, todayET),
+    loadLookBackState(admin, profile.id, planYear, texts),
+    hasOracleAccessNow(profile.id, now),
+  ])
   const astroWord = deriveAstrologicalYearWord({
     birthDate: profile.birth_date,
     natalChart: (profile.natal_chart as NatalChart | null) ?? null,
@@ -78,6 +106,12 @@ export default async function ThresholdPage() {
   })
 
   return (
+    <StelloquyProvider
+      hasOracleAccess={hasOracleAccess}
+      memoryDefaultsCaptureEnabled={isMemoryDefaultsEnabled() && isJournalConsentV2Enabled()}
+      sharedConversationEnabled={isIaOverlaysEnabled()}
+    >
+    <MobileNavOpenProvider>
     <ThresholdFlow
       planYear={planYear}
       priorYear={priorYear}
@@ -106,6 +140,20 @@ export default async function ThresholdPage() {
         status: latest ? (latest.status === 'ready' || latest.status === 'generating' || latest.status === 'error' ? latest.status : 'ready') : 'none',
         canRebuild: threshold.available && threshold.row?.blueprint_action !== 'rebuilt',
       }}
+      lookBack={{
+        answers: lookBack.answers,
+        readings: lookBack.readings,
+        goals: goalReview.goals,
+        canSave: lookBack.available && (goalReview.goals.length === 0 || goalReview.canSave),
+      }}
     />
+    {/* Talking a look back through opens Stelloquy here, in its own blue, without leaving the crossing. */}
+    <div style={{ display: 'contents', ...(featureAccentVars('stelloquy') as CSSProperties) }}>
+      <StelloquyShell
+        today={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+      />
+    </div>
+    </MobileNavOpenProvider>
+    </StelloquyProvider>
   )
 }

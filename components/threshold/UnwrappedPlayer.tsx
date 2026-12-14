@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 import { K } from '@/components/almanac/tokens'
 import { reflectionShareCard } from '@/lib/reflections/share-card'
-import { EMPTY_ANSWERS, monthName, type TransitResonance, type UnwrappedAnswers, type WrappedCarryItem, type WrappedData, type WrappedMonth } from '@/lib/reflections/wrapped'
+import { EMPTY_ANSWERS, monthName, type TransitResonance, type UnwrappedAnswers, type WrappedData, type WrappedMonth } from '@/lib/reflections/wrapped'
 import type { WrappedReportState } from '@/lib/threshold/load-wrapped'
 
 /** Yearly Unwrapped is an Insights card: it wears Insights cyan wherever it plays. */
@@ -18,18 +18,13 @@ const MOON_GLYPH: Record<string, string> = {
   Full: '🌕', 'Waning Gibbous': '🌖', 'Last Quarter': '🌗', 'Waning Crescent': '🌘',
 }
 
-type CarryChoice = Record<WrappedCarryItem['key'], boolean>
-
 interface Props {
   data: WrappedData
   report: WrappedReportState
   planYear: number
   /** Prepares the written Unwrapped. Resolves to an error message, or null once it is on its way. */
   prepare: () => Promise<string | null>
-  carryItems: WrappedCarryItem[]
-  carry: CarryChoice
-  onCarry: (key: WrappedCarryItem['key'], value: boolean) => void
-  /** After the last frame: on to intentions (or, for a lapsed member, to a plan). */
+  /** After the last frame: on to the look back (or, for a lapsed member, to a plan). */
   onFinish: () => void
   finishLabel: string
   /** Extra actions under the cover (skip, build as-is, not now). */
@@ -336,60 +331,6 @@ function MonthsFrame({ data }: { data: WrappedData }) {
   )
 }
 
-function CarryFrame({ items, carry, onCarry, year, planYear, onDone }: {
-  items: WrappedCarryItem[]; carry: CarryChoice; onCarry: Props['onCarry']; year: number; planYear: number; onDone: () => void
-}) {
-  const [index, setIndex] = useState(0)
-  const [dx, setDx] = useState(0)
-  const start = useRef<number | null>(null)
-  const item = items[index]
-  const decide = (value: boolean) => {
-    onCarry(item.key, value)
-    setDx(0)
-    if (index + 1 >= items.length) onDone()
-    else setIndex(i => i + 1)
-  }
-  if (!item) {
-    return (
-      <div className="space-y-3">
-        <Kicker>Carry or leave</Kicker>
-        <Big size={28}>Sorted.</Big>
-        <ul className="space-y-2 text-sm" style={{ color: K.inkDim, listStyle: 'none' }}>
-          {items.map(i => <li key={i.key}>{i.label}: <span style={{ color: carry[i.key] ? ACCENT.hi : K.inkDim }}>{carry[i.key] ? `into ${planYear}` : `left in ${year}`}</span></li>)}
-        </ul>
-        <button type="button" onClick={() => setIndex(0)} className="text-sm underline underline-offset-4" style={{ color: K.inkDim }}>Sort again</button>
-      </div>
-    )
-  }
-  const lean = dx > 40 ? 'carry' : dx < -40 ? 'leave' : null
-  return (
-    <div className="space-y-4">
-      <Kicker>Carry or leave · {index + 1} of {items.length}</Kicker>
-      <Big size={26}>What you set for {year}. Some of it may still be true; some of it may have done its work.</Big>
-      <div
-        className="relative touch-pan-y select-none rounded-2xl border p-5"
-        style={{ transform: `translateX(${dx}px) rotate(${dx / 30}deg)`, transition: start.current === null ? 'transform 0.25s ease' : 'none',
-          borderColor: lean === 'carry' ? ACCENT.hi : lean === 'leave' ? K.inkSoft : K.lineHi, background: `${K.bg}cc` }}
-        onPointerDown={e => { start.current = e.clientX; (e.target as HTMLElement).setPointerCapture?.(e.pointerId) }}
-        onPointerMove={e => { if (start.current !== null) setDx(e.clientX - start.current) }}
-        onPointerUp={() => { const d = dx; start.current = null; if (d > 90) decide(true); else if (d < -90) decide(false); else setDx(0) }}
-        onPointerCancel={() => { start.current = null; setDx(0) }}
-      >
-        <p className="text-[11px] uppercase tracking-[0.18em]" style={{ color: K.inkDim }}>{item.label}</p>
-        <p className={`mt-2 whitespace-pre-line ${item.key === 'word' ? 'text-3xl italic' : 'text-[15px] leading-relaxed'}`} style={{ fontFamily: item.key === 'word' ? SERIF : undefined, color: K.ink }}>
-          {item.text.length > 280 ? `${item.text.slice(0, 277)}…` : item.text}
-        </p>
-        {lean ? <p className="mt-3 text-sm" style={{ color: lean === 'carry' ? ACCENT.hi : K.inkDim }}>{lean === 'carry' ? `Into ${planYear} →` : `← Leave in ${year}`}</p> : null}
-      </div>
-      <div className="flex justify-between gap-3">
-        <button type="button" onClick={() => decide(false)} className={chip} style={{ borderColor: K.lineHi, color: K.ink }}>← Leave in {year}</button>
-        <button type="button" onClick={() => decide(true)} className={chip} style={{ borderColor: ACCENT.base, color: K.bg, background: ACCENT.hi }}>Carry into {planYear} →</button>
-      </div>
-      <p className="text-center text-xs" style={{ color: K.inkDim }}>Swipe the card, or use the buttons.</p>
-    </div>
-  )
-}
-
 /* ── Frames for a year mostly lived off the page (mode: 'sky') ──────────── */
 
 function ArrivalFrame({ data }: { data: WrappedData }) {
@@ -625,10 +566,10 @@ function FinaleFrame({ data, answers, planYear, onFinish, finishLabel }: { data:
 
 /**
  * Yearly Unwrapped, played one frame at a time: a cover to unwrap, then
- * frames to tap, guess and swipe, ending with carry or leave and a share
- * card. Frames without data are left out rather than padded.
+ * frames to tap, guess and swipe, ending with a share card. What was set
+ * for the year is looked back at in its own step after this (LookBackStep). Frames without data are left out rather than padded.
  */
-export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, carry, onCarry, onFinish, finishLabel, coverActions, resumeAtEnd = false, answers: savedAnswers = null }: Props) {
+export function UnwrappedPlayer({ data, report, planYear, prepare, onFinish, finishLabel, coverActions, resumeAtEnd = false, answers: savedAnswers = null }: Props) {
   const reduced = usePrefersReducedMotion()
   const [answers, setAnswers] = useState<UnwrappedAnswers>(savedAnswers ?? EMPTY_ANSWERS)
   const [saveError, setSaveError] = useState('')
@@ -679,12 +620,9 @@ export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, c
     if (story.carry) list.push({ key: 'carry-forward', label: 'Carry forward', interactive: false, render: () => (
       <div className="space-y-2"><Kicker>Carry forward</Kicker><Big size={32}>{story.carry!.big}</Big></div>
     ) })
-    if (carryItems.length) list.push({ key: 'carry', label: 'Carry or leave', interactive: true, render: () => (
-      <CarryFrame items={carryItems} carry={carry} onCarry={onCarry} year={data.year} planYear={planYear} onDone={() => setIndex(i => i + 1)} />
-    ) })
     list.push({ key: 'finale', label: 'Your year, unwrapped', interactive: true, render: () => <FinaleFrame data={data} answers={answers} planYear={planYear} onFinish={onFinish} finishLabel={finishLabel} /> })
     return list
-  }, [data, reduced, carryItems, carry, onCarry, planYear, onFinish, finishLabel, answers, save])
+  }, [data, reduced, planYear, onFinish, finishLabel, answers, save])
 
   const total = frames.length
   const at = Math.min(index, total - 1)
@@ -826,7 +764,7 @@ export function UnwrappedPlayer({ data, report, planYear, prepare, carryItems, c
           <button type="button" onClick={() => setPaused(p => !p)} className="text-xs underline underline-offset-4" style={{ color: K.inkDim }}>{paused ? 'Play' : 'Pause'}</button>
         ) : <span className="text-xs" style={{ color: K.inkDim }}>{at + 1} / {total}</span>}
         {at < total - 1 ? (
-          <button type="button" onClick={() => go(1)} className={chip} style={{ borderColor: K.lineHi, color: K.ink }}>{frame.key === 'carry' ? 'Skip →' : 'Next →'}</button>
+          <button type="button" onClick={() => go(1)} className={chip} style={{ borderColor: K.lineHi, color: K.ink }}>Next →</button>
         ) : <span className="w-[72px]" />}
       </div>
       {saveError ? <p role="alert" className="text-center text-xs" style={{ color: K.inkDim }}>{saveError}</p> : null}
