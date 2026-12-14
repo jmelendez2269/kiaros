@@ -44,11 +44,11 @@ Kiaros went live ~2026-05-01. Migration files run to 0056. See [`PRODUCT_BIBLE.m
 - Daily check-in — energy and mood on Today, one row per day in `daily_logs`, moon-stamped. The earlier Daily Tracker (90-day grid, `tracker_metrics`) is not in the code
 - Today Dashboard — sky now, active transits, season read, daily intention (taken from the Blueprint), check-in, last week's look back, curriculum session
 - Curriculum — AI plan generation, session detail, progress tracking
-- Areas + Goals — detail pages, natal house mappings, timing windows, `area_goals`
+- Areas + Goals — detail pages, natal house mappings, timing windows, `area_goals`, and the year in each area's houses. Active goals reach Stelloquy's prompt (with the houses they live in) and Quarterly Review activity stats (`area_goals_active`, `area_goals_completed_this_quarter`)
 - Quarterly Reviews — user fills wins/challenges/pivots, AI summary, delta vs prior quarter
 - Month Briefs — generated per month, editable, shown in month view
 - Human Design — bodygraph chart, type/strategy/authority/profile
-- Blueprint page — full 52-week read view
+- Blueprint page — full 52-week read view, plus the year by house (`lib/blueprint/house-grid.ts`): slow planets, eclipses and the profection year in each house, calculated rather than generated. Also on Today's Sky now card, each Area page, and Stelloquy's prompt
 - Settings — profile, theme, oracle usage, billing
 - Commerce — Stripe + Etsy + activation codes + `product_entitlements`
 - Admin console — content import / card approval workflow
@@ -58,7 +58,6 @@ Kiaros went live ~2026-05-01. Migration files run to 0056. See [`PRODUCT_BIBLE.m
 - **Quarterly Reviews Q2 polish** — Q2 ends 2026-06-30; see latest QR handoff
 - **Year Unwrapped charts** — Yearly Unwrapped ships as the yearly reflection (story, full report, share card). The Recharts visualizations in `docs/architecture-v2.md` Phase 7 are not built.
 - **Consent for check-ins and plans** — no per-item "include" switch, unlike journal entries and saved conversations; reflections read them all
-- **Areas → Oracle / QR wiring** — `area_goals` not yet pulled into Oracle system prompt or QR activity stats
 - **Gene Keys deepening** — HD math validated; IQ/EQ/SQ/Core/Culture/Vocation paths not implemented
 - **Cycle onboarding step** — page exists but cycle data unused downstream
 
@@ -136,4 +135,4 @@ A feature is done when:
 
 ---
 
-**Last updated:** 2026-12-01 — Added Feature colours (one colour per feature, `feature-tones.ts`). 2026-11-10 — Targeted update for the daily check-in, look backs, reflections and Insights; Daily Tracker noted as not in the code. Other sections date from the 2026-06-02 live code audit (PRODUCT_BIBLE.md created from scratch; maxDuration on blueprint/generate raised to 300; AI stack: Vercel AI SDK with the Anthropic provider, not the AI Gateway).
+**Last updated:** 2026-12-14 — Areas → Stelloquy / QR gap removed (both were wired); year by house added. 2026-12-01 — Added Feature colours (one colour per feature, `feature-tones.ts`). 2026-11-10 — Targeted update for the daily check-in, look backs, reflections and Insights; Daily Tracker noted as not in the code. Other sections date from the 2026-06-02 live code audit (PRODUCT_BIBLE.md created from scratch; maxDuration on blueprint/generate raised to 300; AI stack: Vercel AI SDK with the Anthropic provider, not the AI Gateway).
