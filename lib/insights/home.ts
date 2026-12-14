@@ -44,10 +44,37 @@ export function overheadPatterns(rows: PatternRowForHome[], day: EphemerisDay | 
     .map(toHome)
 }
 
-/** The pattern with the most entries behind it, for a day when none is overhead. */
-export function strongestPattern(rows: PatternRowForHome[]): HomePattern | null {
-  const top = [...rows].filter((row) => row.sample_size >= MIN_ENTRIES).sort(byEntries)[0]
-  return top ? toHome(top) : null
+/** A sky the member has written under, and when it is next overhead. */
+export interface ReturningPattern extends HomePattern {
+  /** First day it is overhead, from today on (YYYY-MM-DD). */
+  date: string
+  /** Days from today: 0 when it is overhead now. */
+  inDays: number
+}
+
+/**
+ * Skies the member has written under (two entries or more) that are overhead
+ * today or come round within `horizon` days: soonest first, then the quieter
+ * one. Reads only the days the stored year holds, so it stops at year end.
+ */
+export function returningPatterns(rows: PatternRowForHome[], days: EphemerisDay[] | null | undefined, today: string, horizon = 14, limit = 4): ReturningPattern[] {
+  if (!days?.length) return []
+  const ahead = days.filter((d) => d.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, horizon + 1)
+  if (!ahead.length || ahead[0].date !== today) return []
+  return rows
+    .filter((row) => row.sample_size >= MIN_ENTRIES)
+    .flatMap((row) => {
+      const inDays = ahead.findIndex((day) => dayMatchesPattern(day, row.pattern_type, row.pattern_key))
+      return inDays < 0 ? [] : [{ ...toHome(row), date: ahead[inDays].date, inDays }]
+    })
+    .sort((a, b) => a.inDays - b.inDays || a.entries - b.entries || a.label.localeCompare(b.label))
+    .slice(0, limit)
+}
+
+/** "Overhead now", "Back tomorrow", "Back in 5 days". */
+export function returnsLabel(inDays: number): string {
+  if (inDays <= 0) return 'Overhead now'
+  return inDays === 1 ? 'Back tomorrow' : `Back in ${inDays} days`
 }
 
 export interface HomeStar {

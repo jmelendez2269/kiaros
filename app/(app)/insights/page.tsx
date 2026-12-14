@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
-import { FEATURE_TONE, K } from '@/components/almanac'
+import { K } from '@/components/almanac'
 import { BrightStar, GlyphBadge, HomeCard, HomeHero, LookBackRow, MoonDisc, ShareRing } from '@/components/insights/HomeParts'
 import { NewMemberSky } from '@/components/insights/NewMemberSky'
 import { NewPatterns } from '@/components/insights/NewPatterns'
@@ -9,11 +9,10 @@ import { PatternConstellations } from '@/components/insights/PatternSky'
 import { SeasonBand } from '@/components/look-ahead/SeasonBand'
 import { SkyTurnBand } from '@/components/sky-cycles/SkyTurnBand'
 import { SkyTurnMoment } from '@/components/sky-cycles/SkyTurnMoment'
-import { TodayIntention } from '@/components/today/TodayIntention'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { requireOracleAccess } from '@/lib/commerce/access'
 import { isPeriodReviewEnabled } from '@/lib/feature-flags'
-import { timesWritten } from '@/lib/insights/home'
+import { patternHref, returnsLabel, timesWritten } from '@/lib/insights/home'
 import { loadInsightsHome, type InsightsHome } from '@/lib/insights/load-home'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import { humanizeLunarPhase } from '@/lib/journal/intelligence'
@@ -23,7 +22,6 @@ import { loadSkyTurns } from '@/lib/sky-cycles/load'
 import { turnsHeadline } from '@/lib/sky-cycles/turns'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { getTodayContext } from '@/lib/today/get-today-context'
-import { getTodayIntention } from '@/lib/today/get-today-intention'
 import {
   isMockTodayDateAllowed,
   MOCK_TODAY_QUERY_PARAM,
@@ -45,7 +43,7 @@ export const metadata = {
 const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const dim = { fontSize: 14, lineHeight: 1.65, color: K.inkDim } as const
 
-/** Insights home: the first page a member sees. The quietest skies in the pattern sky, then the look backs, Patterns and the Mind map. */
+/** Insights home: the first page a member sees. The quietest skies in the pattern sky, skies coming back soon, then the look backs, Patterns and the Mind map. */
 export default async function InsightsHomePage({
   searchParams,
 }: {
@@ -76,9 +74,8 @@ export default async function InsightsHomePage({
   const reviewsOn = isPeriodReviewEnabled() && periodReviewPublicFlagEnabled()
   const hasStelloquy = (await requireOracleAccess(userId)) === null
   // Each of the capture parts is optional: the page reads the same without one.
-  const [home, intention, turns, lookAhead] = await Promise.all([
+  const [home, turns, lookAhead] = await Promise.all([
     loadInsightsHome(profileId, today, { monthLookBacks: reviewsOn, mindMap: hasStelloquy, patternDates: hasStelloquy }),
-    getTodayIntention(today, profileId).catch(() => ({ status: 'no-blueprint' as const })),
     loadSkyTurns(profileId, today, timeZone).catch(() => []),
     loadLookAheadBand(profileId, mockToday).catch(() => null),
   ])
@@ -133,27 +130,31 @@ export default async function InsightsHomePage({
         </HomeCard>
 
         <div className="grid gap-5">
-          <HomeCard kicker="Overhead today" icon={<MoonDisc phase={phaseKey} size={26} />} href="/insights/map" cta={home.patternCount ? 'Open Patterns' : 'About Patterns'} delay={0.1} seed={23}>
-            {home.overhead.length ? (
+          <HomeCard kicker="Coming back soon" icon={<MoonDisc phase={phaseKey} size={26} />} href="/insights/map" cta={home.patternCount ? 'Open Patterns' : 'About Patterns'} delay={0.1} seed={23}>
+            {home.returning.length ? (
               <>
-                <p style={dim}>Skies in the air today that you have written under before.</p>
+                <p style={dim}>Skies you have written under before, overhead now or coming round in the next two weeks.</p>
                 <ul className="grid gap-2.5" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                  {home.overhead.map((p, i) => (
-                    <li key={p.label} className="ih-item flex items-center gap-3 rounded-xl px-3 py-2"
-                      style={{ animationDelay: `${(0.25 + i * 0.08).toFixed(2)}s`, background: `hsl(var(--stone-950) / 0.4)`, border: `1px solid ${K.line}` }}>
-                      <GlyphBadge glyph={p.glyph} />
-                      <span className="min-w-0 flex-1" style={{ ...serif, fontSize: 18, lineHeight: 1.25 }}>{p.label}</span>
-                      <span className="flex-none rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
-                        {timesWritten(p.entries)}
-                      </span>
+                  {home.returning.map((p, i) => (
+                    <li key={p.label} className="ih-item" style={{ animationDelay: `${(0.25 + i * 0.08).toFixed(2)}s` }}>
+                      <Link href={patternHref(p.id)} className="flex items-center gap-3 rounded-xl px-3 py-2"
+                        style={{ background: `hsl(var(--stone-950) / 0.4)`, border: `1px solid ${K.line}`, color: K.ink }}>
+                        <GlyphBadge glyph={p.glyph} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block" style={{ ...serif, fontSize: 18, lineHeight: 1.25 }}>{p.label}</span>
+                          <span className="block" style={{ fontSize: 12.5, color: K.inkDim }}>{timesWritten(p.entries)}</span>
+                        </span>
+                        <span className="flex-none rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: p.inDays === 0 ? ACCENT.hi : K.inkDim, border: `1px solid ${p.inDays === 0 ? ACCENT.base : K.line}` }}>
+                          {returnsLabel(p.inDays)}
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
               </>
-            ) : home.strongest ? (
+            ) : home.patternCount ? (
               <p style={dim}>
-                None of the skies you have written under is overhead today. The one you have returned to most is{' '}
-                <span style={{ color: K.ink }}>{home.strongest.label}</span>, {timesWritten(home.strongest.entries)}.
+                None of the skies you have written under more than once comes round in the next two weeks. Whatever you write now is stamped with the sky above it, and may start a new thread.
               </p>
             ) : (
               <p style={dim}>
@@ -186,12 +187,6 @@ export default async function InsightsHomePage({
         </div>
       </div>
 
-      <section aria-label="Today, in brief" className="grid gap-3">
-        <TodayIntention result={intention} />
-        <Link href="/today" className="self-start px-1 text-sm underline underline-offset-4" style={{ color: FEATURE_TONE.today }}>
-          Open Today →
-        </Link>
-      </section>
     </div>
   )
 }
