@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Suspense } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { ESTABLISHED_PATTERN_MIN_SAMPLE } from '@/lib/journal/pattern-discoveries'
 import type { Json, Tables } from '@/types/database'
 import { MiniConstellation, PatternConstellations, PatternYearStrips, StripLegend, YearStrip, type SkyPattern } from './PatternSky'
@@ -305,7 +305,7 @@ function CompactPattern({
   const color = TYPE_COLOR[pattern.pattern_type] ?? ACCENT.base
 
   return (
-    <details id={`pattern-${pattern.id}`} className="pcompact group scroll-mt-24 rounded-xl" style={{ ['--pcard-glow' as string]: `${color}44` }}>
+    <details id={`pattern-${pattern.id}`} className="pcompact group/row scroll-mt-24 rounded-xl" style={{ ['--pcard-glow' as string]: `${color}44` }}>
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors">
         <GlyphRing pattern={pattern} size={32} />
         <span className="min-w-0 flex-1 truncate" style={{ fontFamily: K.fSerif, fontSize: 16, color: K.ink }}>
@@ -318,7 +318,7 @@ function CompactPattern({
         <span className="shrink-0 rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
           {pattern.sample_size} {pattern.sample_size === 1 ? 'entry' : 'entries'}
         </span>
-        <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open:rotate-90">›</span>
+        <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open/row:rotate-90">›</span>
       </summary>
       <div className="pcompact-body mx-3 mb-3 space-y-4 rounded-xl p-4" style={{ background: `radial-gradient(70% 90% at 100% 0%, ${color}14, transparent 70%), hsl(var(--stone-850) / 0.67)`, border: `1px solid ${K.line}` }}>
         <PatternRead pattern={pattern} />
@@ -327,6 +327,9 @@ function CompactPattern({
     </details>
   )
 }
+
+/** How many rows of a group show before the rest fold behind "Show more". */
+const GROUP_ROWS_SHOWN = 4
 
 function CompactList({
   rows,
@@ -343,11 +346,24 @@ function CompactList({
   /** Already inside a framed container. */
   bare?: boolean
 }) {
+  const shown = rows.slice(0, GROUP_ROWS_SHOWN)
+  const more = rows.slice(GROUP_ROWS_SHOWN)
+  const row = (pattern: PatternRow) => (
+    <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} isNew={newIdSet.has(pattern.id)} />
+  )
   return (
     <div className={bare ? 'space-y-1' : 'space-y-1 rounded-2xl p-1.5'} style={bare ? undefined : { background: K.bg2, border: `1px solid ${K.line}` }}>
-      {rows.map((pattern) => (
-        <CompactPattern key={pattern.id} pattern={pattern} bodyByEntryId={bodyByEntryId} strip={strip} isNew={newIdSet.has(pattern.id)} />
-      ))}
+      {shown.map(row)}
+      {more.length > 0 ? (
+        <details className="group/more">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm text-bone-muted transition-colors hover:text-bone [&::-webkit-details-marker]:hidden">
+            <span className="group-open/more:hidden">Show {more.length} more</span>
+            <span className="hidden group-open/more:inline">Show fewer</span>
+            <span aria-hidden="true" className="transition-transform duration-300 group-open/more:rotate-90">›</span>
+          </summary>
+          <div className="space-y-1">{more.map(row)}</div>
+        </details>
+      ) : null}
     </div>
   )
 }
@@ -366,6 +382,8 @@ interface PatternInsightsProps {
   backdrop?: BackdropSky[]
   /** Established patterns the member has not opened yet, worked out on the server. */
   newPatterns?: NewPatternCandidate[]
+  /** Check-in rhythms, placed after the patterns and before the year view. */
+  rhythms?: ReactNode
 }
 
 export function PatternInsights({
@@ -377,6 +395,7 @@ export function PatternInsights({
   skyDaysByPatternId = {},
   backdrop = [],
   newPatterns = [],
+  rhythms,
 }: PatternInsightsProps) {
   const newIds = newPatterns.map((p) => p.id)
   const newIdSet = new Set(newIds)
@@ -406,6 +425,7 @@ export function PatternInsights({
   if (patterns.length === 0) {
     const early = journalEntriesCount < MIN_ENTRIES_FOR_INSIGHTS
     return (
+      <div className="space-y-8">
       <section className="shell-panel px-6 py-10 text-center md:px-8">
         <h2 className="font-display text-[1.5rem] text-bone">
           {early ? 'Patterns surface as the journal grows' : 'No patterns yet'}
@@ -432,6 +452,8 @@ export function PatternInsights({
           </p>
         </section>
       </section>
+      {rhythms}
+      </div>
     )
   }
 
@@ -508,10 +530,20 @@ export function PatternInsights({
         </section>
       ) : null}
 
-      <section aria-label={`Every pattern across ${strip.year}`} className="rounded-2xl p-6" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
-        <p className="channel-kicker mb-3" style={{ color: ACCENT.hi }}>Every pattern across {strip.year}</p>
-        <PatternYearStrips patterns={skyPatterns} year={strip.year} today={strip.today} skyDaysByPatternId={skyDaysByPatternId} />
-      </section>
+      {rhythms}
+
+      <details className="group rounded-2xl" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
+        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-6 py-4 [&::-webkit-details-marker]:hidden">
+          <span className="channel-kicker min-w-0 flex-1" style={{ margin: 0, color: ACCENT.hi }}>Every pattern across {strip.year}</span>
+          <span className="shrink-0 rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
+            {patterns.length} {patterns.length === 1 ? 'pattern' : 'patterns'}
+          </span>
+          <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open:rotate-90">›</span>
+        </summary>
+        <section aria-label={`Every pattern across ${strip.year}`} className="px-6 pb-6">
+          <PatternYearStrips patterns={skyPatterns} year={strip.year} today={strip.today} skyDaysByPatternId={skyDaysByPatternId} />
+        </section>
+      </details>
 
       <PatternBackdrop backdrop={backdrop} />
       <RevealHash />

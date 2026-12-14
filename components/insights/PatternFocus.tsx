@@ -26,6 +26,8 @@ export function PatternFocus({ newIds }: { newIds: readonly string[] }) {
       const element = document.getElementById(`pattern-${patternId}`)
       if (!element) return
       if (element instanceof HTMLDetailsElement) element.open = true
+      // Open any folded group the pattern sits in, so the scroll lands on it.
+      for (let el = element.parentElement?.closest('details'); el; el = el.parentElement?.closest('details')) el.open = true
 
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
