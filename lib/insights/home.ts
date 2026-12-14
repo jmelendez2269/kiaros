@@ -100,13 +100,17 @@ function evidenceDates(evidence: unknown): string[] {
 }
 
 /**
- * The member's patterns for the home constellation, most written-under first.
- * With `withDates` false (no Stelloquy access) each star carries no date:
- * names and counts only, as the Patterns preview shows.
+ * The member's patterns for the home constellation. `order` 'most' puts the
+ * most written-under first; 'fewest' puts the quietest skies first, leaving
+ * out any written under only once. With `withDates` false (no Stelloquy
+ * access) each star carries no date: names and counts only, as the Patterns
+ * preview shows.
  */
-export function skyPatternsForHome(rows: PatternRowForSky[], opts: { withDates: boolean }, limit = 8): HomeSkyPattern[] {
+export function skyPatternsForHome(rows: PatternRowForSky[], opts: { withDates: boolean; order?: 'most' | 'fewest' }, limit = 8): HomeSkyPattern[] {
+  const fewest = opts.order === 'fewest'
   return [...rows]
-    .sort(byEntries)
+    .filter((row) => !fewest || row.sample_size >= MIN_ENTRIES)
+    .sort(fewest ? (a, b) => a.sample_size - b.sample_size || a.pattern_key.localeCompare(b.pattern_key) : byEntries)
     .map((row) => ({
       id: row.id,
       type: row.pattern_type,

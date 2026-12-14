@@ -118,6 +118,11 @@ describe('skyPatternsForHome', () => {
     assert.ok(sky.every(p => p.dates.every(d => d === '')))
     assert.deepEqual(sky.map(p => p.dates.length), [5, 3, 2])
   })
+  it('puts the quietest skies first with order fewest, leaving out a sky written under once', () => {
+    const rows = [...skyRows, { id: 'd', pattern_type: 'retrograde', pattern_key: 'Venus', sample_size: 1, evidence: [{ entry_date: '2026-05-05' }] }]
+    const sky = skyPatternsForHome(rows, { withDates: false, order: 'fewest' })
+    assert.deepEqual(sky.map(p => p.id), ['a', 'c', 'b'])
+  })
   it('caps undated stars and the number of constellations', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, pattern_type: 'retrograde', pattern_key: `K${i}`, sample_size: 40 }))
     const sky = skyPatternsForHome(many, { withDates: false })

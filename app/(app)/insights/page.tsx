@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import { FEATURE_TONE, K } from '@/components/almanac'
-import { AddToSkyPanel } from '@/components/insights/AddToSkyPanel'
 import { BrightStar, GlyphBadge, HomeCard, HomeHero, LookBackRow, MoonDisc, ShareRing } from '@/components/insights/HomeParts'
 import { NewMemberSky } from '@/components/insights/NewMemberSky'
 import { NewPatterns } from '@/components/insights/NewPatterns'
@@ -16,7 +15,6 @@ import { requireOracleAccess } from '@/lib/commerce/access'
 import { isPeriodReviewEnabled } from '@/lib/feature-flags'
 import { timesWritten } from '@/lib/insights/home'
 import { loadInsightsHome, type InsightsHome } from '@/lib/insights/load-home'
-import { isSkyBeginning } from '@/lib/insights/new-member-sky'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import { humanizeLunarPhase } from '@/lib/journal/intelligence'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
@@ -24,9 +22,6 @@ import { loadLookAheadBand } from '@/lib/look-ahead/load'
 import { loadSkyTurns } from '@/lib/sky-cycles/load'
 import { turnsHeadline } from '@/lib/sky-cycles/turns'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { loadCheckIn, loadRhythmLine } from '@/lib/today/check-in'
-import { EMPTY_CHECK_IN } from '@/lib/today/check-in-options'
-import { getJournalStreak } from '@/lib/today/get-journal-streak'
 import { getTodayContext } from '@/lib/today/get-today-context'
 import { getTodayIntention } from '@/lib/today/get-today-intention'
 import {
@@ -50,7 +45,7 @@ export const metadata = {
 const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 const dim = { fontSize: 14, lineHeight: 1.65, color: K.inkDim } as const
 
-/** Insights home: the first page a member sees. The pattern sky, a place to add to it, then the look backs, Patterns and the Mind map. */
+/** Insights home: the first page a member sees. The quietest skies in the pattern sky, then the look backs, Patterns and the Mind map. */
 export default async function InsightsHomePage({
   searchParams,
 }: {
@@ -81,11 +76,8 @@ export default async function InsightsHomePage({
   const reviewsOn = isPeriodReviewEnabled() && periodReviewPublicFlagEnabled()
   const hasStelloquy = (await requireOracleAccess(userId)) === null
   // Each of the capture parts is optional: the page reads the same without one.
-  const [home, checkIn, rhythmLine, journalStreak, intention, turns, lookAhead] = await Promise.all([
+  const [home, intention, turns, lookAhead] = await Promise.all([
     loadInsightsHome(profileId, today, { monthLookBacks: reviewsOn, mindMap: hasStelloquy, patternDates: hasStelloquy }),
-    loadCheckIn(today).catch(() => EMPTY_CHECK_IN),
-    loadRhythmLine(moonPhase).catch(() => null),
-    getJournalStreak(today, profileId).catch(() => 0),
     getTodayIntention(today, profileId).catch(() => ({ status: 'no-blueprint' as const })),
     loadSkyTurns(profileId, today, timeZone).catch(() => []),
     loadLookAheadBand(profileId, mockToday).catch(() => null),
@@ -94,7 +86,7 @@ export default async function InsightsHomePage({
   const dateLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${today}T12:00:00Z`))
   const reviewsHref = reviewsOn ? '/reviews' : '/reflections'
   // Until a first pattern has enough entries behind it, the page draws the sky as it begins.
-  const beginning = isSkyBeginning(home.sky.map((p) => p.count))
+  const { beginning } = home
 
   return (
     <div className="ih-page mx-auto grid max-w-6xl gap-5 p-4 sm:p-6 md:p-8" style={{ color: K.ink }}>
@@ -124,7 +116,7 @@ export default async function InsightsHomePage({
           <PatternConstellations patterns={home.sky} hrefBase="/insights/map" />
           <div className="flex flex-wrap items-baseline justify-between gap-3 px-1">
             <p style={{ ...serif, margin: 0, fontSize: 19, lineHeight: 1.35 }}>
-              {home.sky.length === 1 ? 'One sky you have written under more than once.' : `${home.sky.length} skies you have written under more than once.`} Each star is one entry.
+              {home.sky.length === 1 ? 'Your quietest sky, written under only a few times.' : 'Your quietest skies, the ones you have written under least.'} Each star is one entry.
             </p>
             <Link href="/insights/map" className="ih-link inline-flex items-center gap-1.5 text-sm" style={{ color: ACCENT.hi }}>
               Open Patterns <span aria-hidden className="ih-arrow">→</span>
@@ -132,13 +124,6 @@ export default async function InsightsHomePage({
           </div>
         </section>
       )}
-
-      <AddToSkyPanel
-        initial={checkIn}
-        rhythm={rhythmLine}
-        streak={journalStreak}
-        context={home.overhead[0] ? `${home.overhead[0].label} overhead` : `${moonPhase} moon`}
-      />
 
       <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
         <HomeCard kicker="Your latest look backs" icon={<span style={{ fontFamily: K.fSerif, fontSize: 17 }}>☾</span>} href={reviewsHref} cta="See your whole year" seed={11}>

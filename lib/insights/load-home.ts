@@ -12,6 +12,7 @@ import { memberSince } from '@/lib/reflections/service'
 import { firstSentence, weekRangeLabel, weekReflectionHref } from '@/lib/reviews/year-timeline'
 import type { YearEphemeris } from '@/types/blueprint'
 import { brightestTheme, overheadPatterns, skyPatternsForHome, strongestPattern, type HomePattern, type HomeSkyPattern, type HomeStar, type PatternRowForSky } from './home'
+import { isSkyBeginning } from './new-member-sky'
 
 export interface InsightsHome {
   /** The week that most recently closed. null before the member's first full week. */
@@ -23,8 +24,14 @@ export interface InsightsHome {
   /** Shown when nothing is overhead. */
   strongest: HomePattern | null
   patternCount: number
-  /** The member's patterns as constellations. Empty before any pattern has formed. */
+  /**
+   * The member's patterns as constellations. Once a first pattern has formed,
+   * the quietest skies come first: the most written-under already lead
+   * Overhead today and Patterns. While the sky is beginning, the strongest first.
+   */
   sky: HomeSkyPattern[]
+  /** No pattern has enough entries to count as one yet: the page draws the sky as it begins. */
+  beginning: boolean
   /** Established patterns not yet opened on any device: names and counts only. */
   newPatterns: NewPatternCandidate[]
   /** null without Stelloquy access, or before any conversation is saved. */
@@ -71,6 +78,7 @@ export async function loadInsightsHome(profileId: string, today: string, opts: {
   ])
   const days = (ephemerisRes.data?.data as unknown as YearEphemeris | null)?.days
   const todayDay = Array.isArray(days) ? days.find((d) => d.date === today) : null
+  const beginning = isSkyBeginning(patterns.map((p) => p.sample_size))
 
   return {
     week,
@@ -78,7 +86,8 @@ export async function loadInsightsHome(profileId: string, today: string, opts: {
     overhead: overheadPatterns(patterns, todayDay),
     strongest: strongestPattern(patterns),
     patternCount: patterns.length,
-    sky: skyPatternsForHome(patterns, { withDates: opts.patternDates }),
+    sky: skyPatternsForHome(patterns, { withDates: opts.patternDates, order: beginning ? 'most' : 'fewest' }),
+    beginning,
     newPatterns: newPatternCandidates(patterns, opened),
     star: topicsRes?.data ? brightestTheme(topicsRes.data.map((t) => ({ capture_id: String(t.capture_id), kind: String(t.kind), label: String(t.label) }))) : null,
   }
