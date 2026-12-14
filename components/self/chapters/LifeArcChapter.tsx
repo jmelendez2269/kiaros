@@ -1,4 +1,6 @@
 import type { LifeArcResult } from '@/lib/today/get-life-arc'
+import { PlainTerm, PlainWords } from '@/components/shared/PlainWords'
+import { RARITY_PLAIN, TIME_LEFT_PLAIN, TRANSIT_NAME_PLAIN, transitPlain } from '@/lib/plain-words/transits'
 
 interface Props {
   lifeArc: LifeArcResult
@@ -47,6 +49,17 @@ export function LifeArcChapter({ lifeArc }: Props) {
               </li>
             ))}
           </ul>
+
+          <PlainWords>
+            <p style={{ margin: 0 }}>{TRANSIT_NAME_PLAIN}</p>
+            {lifeArc.heavy.map((h) => (
+              <PlainTerm key={h.technical} term={h.technical}>
+                {transitPlain(h)}
+              </PlainTerm>
+            ))}
+            <p style={{ margin: 0 }}>{RARITY_PLAIN}</p>
+            <p style={{ margin: 0 }}>{TIME_LEFT_PLAIN}</p>
+          </PlainWords>
 
           {lifeArc.hd ? (
             <div className="rounded-xl border border-border/50 bg-stone-950/50 px-5 py-4">

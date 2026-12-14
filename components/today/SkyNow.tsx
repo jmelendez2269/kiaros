@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { FEATURE_ACCENT, FEATURE_TONE, K, Kicker, Frame } from '@/components/almanac'
 import type { AspectType, Planet, ZodiacSign } from '@/types/blueprint'
 import type { PlanetKey, SkyNowAspect, SkyNowData } from '@/lib/today/get-sky-now'
+import { PlainWords } from '@/components/shared/PlainWords'
+import { ASPECTS_PLAIN, ORB_PLAIN } from '@/lib/plain-words/transits'
 
 const TRANSIT_PLANET_KEYS: PlanetKey[] = [
   'sun', 'moon', 'mercury', 'venus', 'mars',
@@ -632,6 +634,28 @@ export function SkyNow({ data, moonNote }: Props) {
           )
         })}
       </div>
+
+      <PlainWords style={{ marginTop: 12 }}>
+        <p style={{ margin: 0 }}>
+          The wheel is the zodiac drawn as a circle. The inner ring is your birth chart: where each
+          planet was when you were born. The outer ring is the sky right now.
+        </p>
+        <p style={{ margin: 0 }}>
+          A line between the rings means a planet today is at a meaningful angle to one of your
+          birth planets. The line&apos;s colour and dash show which angle, as in the key above.{' '}
+          {ASPECTS_PLAIN} Fainter lines are further from exact.
+        </p>
+        <p style={{ margin: 0, color: K.inkDim }}>{ORB_PLAIN}</p>
+        {moonNote || houses ? (
+          <p style={{ margin: 0, color: K.inkDim }}>
+            The line under the wheel gives the Moon&apos;s sign today
+            {houses ? ' and which house of your chart, or area of life, it is moving through' : ''}.
+            {moonNote
+              ? ' Void of course is a stretch when the Moon makes no more angles before changing sign. Many people keep it for rest and loose ends rather than fresh starts.'
+              : ''}
+          </p>
+        ) : null}
+      </PlainWords>
     </Frame>
   )
 }

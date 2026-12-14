@@ -10,6 +10,8 @@ import type { CurriculumSessionRow } from '@/types/curriculum'
 import type { Tables } from '@/types/database'
 import type { EnergyWindow } from '@/lib/planetary/energy-windows'
 import { SHORT_DAY_NAMES, getWeekDates } from './utils'
+import { PlainTerm, PlainWords } from '@/components/shared/PlainWords'
+import { ASPECTS_PLAIN, ORB_PLAIN, TRANSIT_NAME_PLAIN, transitPlain } from '@/lib/plain-words/transits'
 
 type PlanItemRow = Tables<'plan_items'>
 type AreaGoalRow = Tables<'area_goals'>
@@ -505,6 +507,39 @@ export function WeekView({
                   )
                 })}
               </ul>
+              <PlainWords className="pt-1">
+                <p style={{ margin: 0 }}>{TRANSIT_NAME_PLAIN}</p>
+                <p style={{ margin: 0 }}>{ASPECTS_PLAIN}</p>
+                <p style={{ margin: 0 }}>
+                  {ORB_PLAIN} The dates beside a transit are the days it is in range.
+                </p>
+                {planetEvents.some((e) => e.kind === 'station') ? (
+                  <PlainTerm term="Stations">
+                    A planet stations when it seems to stand still in the sky before changing
+                    direction. Retrograde means it appears to move backwards from where we stand:
+                    a time that suits reviewing and revisiting more than starting fresh. Direct
+                    means it is moving forwards again.
+                  </PlainTerm>
+                ) : null}
+                {planetEvents.some((e) => e.kind === 'ingress') ? (
+                  <PlainTerm term="Enters a sign">
+                    The planet moves into a new zodiac sign, which changes the tone of what it
+                    brings for the weeks or months it stays there.
+                  </PlainTerm>
+                ) : null}
+                {planetEvents.flatMap((e) =>
+                  e.kind === 'aspect'
+                    ? [
+                        <PlainTerm
+                          key={`${e.planet}-${e.aspect}-${e.natalPlanet}-${e.date}`}
+                          term={`${e.planet} ${e.aspect} natal ${e.natalPlanet}`}
+                        >
+                          {transitPlain(e)}
+                        </PlainTerm>,
+                      ]
+                    : [],
+                )}
+              </PlainWords>
             </div>
           )}
 

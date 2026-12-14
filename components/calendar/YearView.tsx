@@ -14,6 +14,8 @@ import type {
   ZodiacSign,
 } from '@/types/blueprint'
 import { MONTH_NAMES } from './utils'
+import { PlainWords } from '@/components/shared/PlainWords'
+import { ASPECTS_PLAIN, TRANSIT_NAME_PLAIN } from '@/lib/plain-words/transits'
 
 interface YearViewProps {
   yearEphemeris: YearEphemeris
@@ -173,6 +175,23 @@ export function YearView({ yearEphemeris, weeks, onMonthClick, onDayClick }: Yea
           </TimelineRow>
         )}
       </div>
+
+      <PlainWords className="border-t border-border/55 px-4 py-3 sm:px-5">
+        <p style={{ margin: 0 }}>
+          Each row is one planet across your year, January to December. The vertical line is today.
+        </p>
+        <p style={{ margin: 0 }}>
+          The Sun row shows which zodiac sign the Sun is in, and the Moon row marks the
+          Moon&apos;s phases. A purple bar marked Rx is a retrograde: a stretch when that planet
+          appears to move backwards, which suits reviewing more than starting. The Plan row is
+          your Blueprint&apos;s weeks.
+        </p>
+        <p style={{ margin: 0 }}>
+          The small dots are transits, coloured by angle: days when that planet makes an angle to
+          a point in your birth chart. {TRANSIT_NAME_PLAIN} {ASPECTS_PLAIN} Hover a dot to see its
+          name, or tap it to open that day.
+        </p>
+      </PlainWords>
     </div>
   )
 }
