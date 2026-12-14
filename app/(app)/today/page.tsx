@@ -311,6 +311,7 @@ export default async function TodayPage({
         <div className="td-col flex flex-col gap-4 min-w-0">
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
           <TodayIntention result={intention} />
+          <LineForToday streak={journalStreak} />
           <Frame tone="umber" padding={18}>
             <RightNowCard windows={nowEnergyWindows} hours={almanac?.hours} />
           </Frame>
@@ -338,7 +339,6 @@ export default async function TodayPage({
               ofTheDay={ofTheDay}
             />
           </Frame>
-          <LineForToday streak={journalStreak} />
         </div>
 
         {/* Right column */}
