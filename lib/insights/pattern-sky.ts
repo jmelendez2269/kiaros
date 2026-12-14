@@ -108,11 +108,18 @@ export interface ConstellationLayout {
   cx: number
   cy: number
   stars: Array<{ x: number; y: number }>
+  /** The constellation's own cell: its label sits in the band at the top, its stars below it. */
+  cell: { x0: number; y0: number; x1: number; y1: number }
 }
+
+/** Space kept clear between a constellation and the edge of its cell. */
+const CELL_PAD = 16
 
 /**
  * Places up to `count` constellations on a canvas and draws each one's stars
  * as a seeded walk in entry order, so the same pattern always looks the same.
+ * Each constellation keeps to its own cell, below a band of `labelBand` px
+ * left free for its label, so neither stars nor labels run into a neighbour.
  */
 export function layoutConstellations(
   patterns: Array<{ id: string; stars: number }>,
@@ -120,6 +127,7 @@ export function layoutConstellations(
   height: number,
   /** Columns to use; by default at most three across, so each constellation and its label have room. */
   columns?: number,
+  labelBand = 0,
 ): Record<string, ConstellationLayout> {
   const n = patterns.length
   const cols = columns ?? (n <= 3 ? n : n === 4 ? 2 : 3)
@@ -129,21 +137,44 @@ export function layoutConstellations(
   patterns.forEach((p, i) => {
     const rand = seeded(p.id)
     const col = i % cols, row = Math.floor(i / cols)
-    // Stagger alternate rows so the sky does not look like a grid.
-    const cx = cellW * (col + 0.5) + (row % 2 ? cellW * 0.12 : -cellW * 0.06) + (rand() - 0.5) * cellW * 0.15
-    const cy = cellH * (row + 0.55) + (rand() - 0.5) * cellH * 0.18
-    const radius = Math.min(cellW, cellH) * (0.3 + Math.min(p.stars, 14) * 0.018)
-    const stars: Array<{ x: number; y: number }> = []
+    const cell = { x0: col * cellW, y0: row * cellH, x1: (col + 1) * cellW, y1: (row + 1) * cellH }
+    // The area the stars may use: inside the cell, under the label band.
+    const box = { x0: cell.x0 + CELL_PAD, x1: cell.x1 - CELL_PAD, y0: cell.y0 + labelBand, y1: cell.y1 - CELL_PAD }
+    const boxW = Math.max(1, box.x1 - box.x0), boxH = Math.max(1, box.y1 - box.y0)
+
+    // The walk, drawn around the origin first.
+    const count = Math.min(p.stars, 14)
+    const radius = 100 * (0.3 + count * 0.018)
+    const raw: Array<{ x: number; y: number }> = []
     let angle = rand() * Math.PI * 2
-    let x = cx + (rand() - 0.5) * radius * 0.6, y = cy + (rand() - 0.5) * radius * 0.4
-    for (let s = 0; s < Math.min(p.stars, 14); s++) {
-      stars.push({ x, y })
+    let x = (rand() - 0.5) * radius * 0.6, y = (rand() - 0.5) * radius * 0.4
+    for (let s = 0; s < count; s++) {
+      raw.push({ x, y })
       angle += (rand() - 0.35) * 1.9
       const step = radius * (0.42 + rand() * 0.32)
-      x = Math.min(cx + radius * 1.3, Math.max(cx - radius * 1.3, x + Math.cos(angle) * step))
-      y = Math.min(cy + radius * 0.8, Math.max(cy - radius * 0.8, y + Math.sin(angle) * step * 0.7))
+      x = Math.min(radius * 1.3, Math.max(-radius * 1.3, x + Math.cos(angle) * step))
+      y = Math.min(radius * 0.8, Math.max(-radius * 0.8, y + Math.sin(angle) * step * 0.7))
     }
-    out[p.id] = { cx, cy, stars }
+
+    // Fit it into the box: one scale for both axes so the shape holds, and
+    // smaller constellations stay smaller rather than all filling their cell.
+    const minX = Math.min(...raw.map((r) => r.x)), maxX = Math.max(...raw.map((r) => r.x))
+    const minY = Math.min(...raw.map((r) => r.y)), maxY = Math.max(...raw.map((r) => r.y))
+    const spanX = maxX - minX, spanY = maxY - minY
+    const fill = 0.55 + Math.min(count, 14) * 0.03
+    const scale = Math.min(
+      spanX > 0 ? (boxW * fill) / spanX : Infinity,
+      spanY > 0 ? (boxH * fill) / spanY : Infinity,
+      Math.min(boxW, boxH) / 100,
+    )
+    const usedW = spanX * scale, usedH = spanY * scale
+    // A little seeded drift inside the box so the sky does not look like a grid.
+    const left = box.x0 + (boxW - usedW) * (0.3 + rand() * 0.4)
+    const top = box.y0 + (boxH - usedH) * (0.15 + rand() * 0.35)
+    const stars = raw.map((r) => ({ x: left + (r.x - minX) * scale, y: top + (r.y - minY) * scale }))
+    const cx = stars.reduce((t, st) => t + st.x, 0) / stars.length
+    const cy = stars.reduce((t, st) => t + st.y, 0) / stars.length
+    out[p.id] = { cx, cy, stars, cell }
   })
   return out
 }

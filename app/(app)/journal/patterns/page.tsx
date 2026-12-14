@@ -40,9 +40,18 @@ export default async function JournalPatternsPage({
     return <PatternsUpgradeState patterns={data.showEmptyState ? [] : data.patterns} />
   }
 
+  const rhythms = (
+    <Suspense fallback={null}>
+      <CheckInRhythms />
+    </Suspense>
+  )
+
   const patternsBody =
     data.showEmptyState ? (
-      <ConsentEmptyState variant="patterns" />
+      <div className="space-y-8">
+        <ConsentEmptyState variant="patterns" />
+        {rhythms}
+      </div>
     ) : (
       <PatternInsights
         patterns={data.patterns}
@@ -53,6 +62,7 @@ export default async function JournalPatternsPage({
         skyDaysByPatternId={data.skyDaysByPatternId}
         backdrop={data.backdrop}
         newPatterns={data.newPatterns}
+        rhythms={rhythms}
       />
     )
 
@@ -92,11 +102,6 @@ export default async function JournalPatternsPage({
         </header>
         {subView === 'patterns' ? <PageHints page="patterns" /> : null}
         {content}
-        {subView === 'patterns' ? (
-          <Suspense fallback={null}>
-            <CheckInRhythms />
-          </Suspense>
-        ) : null}
       </InsightsPollingShell>
     </div>
   )
