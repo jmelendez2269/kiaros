@@ -31,6 +31,8 @@ const linkButtonClass = 'text-sm underline underline-offset-4 hover:text-leather
 const monthName = (i: number, style: 'long' | 'short' = 'long') => new Intl.DateTimeFormat('en-US', { month: style, timeZone: 'UTC' }).format(new Date(Date.UTC(2026, i - 1, 1)))
 const dayLabel = (iso: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'))
 function lastDay(end: string) { const d = new Date(end + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10) }
+/** Intentions shown before "Show all". */
+const INTENTIONS_SHOWN = 3
 const KIND_LABEL: Record<PeriodKind, string> = { week: 'Weekly', month: 'Monthly', quarter: 'Quarterly', year: 'Yearly' }
 const CARD_COPY: Record<CardState, string> = {
   ready: 'Ready to read', empty: 'Not much recorded', stale: 'New entries · refresh', failed: 'Couldn’t finish · try again',
@@ -82,6 +84,7 @@ export function ReflectionsHub({
   const [timezone, setTimezone] = useState(''), [automatic, setAutomatic] = useState(false), [includeGoals, setIncludeGoals] = useState(true)
   const [shareText, setShareText] = useState(''), [shareOpen, setShareOpen] = useState(false)
   const [focusStart, setFocusStart] = useState<string | null>(null), [preview, setPreview] = useState<PeriodReviewSourceChips | null>(null)
+  const [allIntentions, setAllIntentions] = useState(false)
   const load = useCallback(async (initialize = false) => {
     const response = await fetch('/api/reflections', { cache: 'no-store' })
     if (response.redirected) throw new Error('Please sign in again to view your reflections.')
@@ -220,10 +223,10 @@ export function ReflectionsHub({
   const readyCount = cards.filter(c => c.state === 'ready').length
   const toPrepare = cards.filter(c => c.state === 'available').length
   const explainer = <span className={(journalIaEmbed ? 'shell-prose block text-sm ' : '') + 'leading-relaxed text-bone-muted'}>
-    Every look back starts with the sky you moved through, read against your own chart. Kairos weaves in the journal entries and conversations you’ve chosen to include, along with the plans and sessions you finished and your check-ins. A stretch with nothing recorded is still read. Your Quarterly Review is different: that’s the one you write yourself.{' '}
-    <Link href={quarterlyReviewHref} className="whitespace-nowrap text-leather-200 underline underline-offset-4">Write your Quarterly Review</Link>
+    Each look back reads the sky you moved through against your own chart, and weaves in what you chose to share. A stretch with nothing recorded is still read.{' '}
+    <Link href={quarterlyReviewHref} className="whitespace-nowrap text-leather-200 underline underline-offset-4">Your Quarterly Review is the one you write yourself →</Link>
   </span>
-  return <div className={journalIaEmbed ? 'rf-hub space-y-8 text-bone' : 'rf-hub ih-page mx-auto max-w-5xl space-y-8 px-5 py-10 text-bone sm:px-8'}>
+  return <div className={journalIaEmbed ? 'rf-hub space-y-6 text-bone' : 'rf-hub ih-page mx-auto max-w-5xl space-y-6 px-5 py-10 text-bone sm:px-8'}>
     {!journalIaEmbed ? (
       <SkyHeader kicker="Your lived year" title={kind === 'year' ? 'Yearly Unwrapped' : 'A little space to look back'} lede={explainer}
         aside={data ? <><BrightStar size={56} /><AsideLines top={readyCount ? `${readyCount} ready to read` : toPrepare ? `${KIND_LABEL[kind]} reflections` : 'All caught up'} bottom={toPrepare ? `${toPrepare} ready to prepare` : `${KIND_LABEL[kind]} reflections`} /></> : undefined} />
@@ -235,28 +238,30 @@ export function ReflectionsHub({
     )}
     <PageHints page="reflections" />
     {showEmptyState && <ConsentEmptyState variant="reflections" />}
-    {!journalIaEmbed ? (
-      <nav aria-label="Reflection periods" className="inline-flex flex-wrap gap-1 rounded-2xl border border-white/10 bg-white/[.03] p-1 sm:rounded-full">
-        {(['week', 'month', 'quarter', 'year'] as const).map(k => <button key={k} type="button" aria-pressed={kind === k} onClick={() => changeKind(k)}
-          className={'rounded-full px-4 py-1.5 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ' + (kind === k ? 'bg-leather-400/15 text-bone ring-1 ring-leather-300/50' : 'text-bone-muted hover:text-bone')}>{k === 'week' ? 'Weekly' : k === 'month' ? 'Monthly' : k === 'quarter' ? 'Quarterly' : 'Yearly Unwrapped'}</button>)}
-      </nav>
-    ) : null}
     {loading && <p role="status">Gathering your reflections…</p>}
     {error && <div role="alert" className="rounded-xl border border-rose-200/30 p-4"><p>{error}</p><button type="button" className={buttonClass + ' mt-3'} onClick={() => { setError(''); load(true).catch(e => setError(e.message)) }}>Try again</button></div>}
     {notice && <p role="status" className="rounded-xl bg-emerald-100/10 p-4">{notice}</p>}
     {data && <>
-      <section aria-label="Choose a period" className="space-y-4">
-        {kind === 'week' && <div className="flex items-center gap-3">
-          <button type="button" aria-label="Previous month" className={pillClass} disabled={year * 12 + month <= sinceYear * 12 + sinceMonth} onClick={() => changeMonth(-1)}>←</button>
-          <h2 className="font-display text-2xl">{monthName(month)} {year}</h2>
-          <button type="button" aria-label="Next month" className={pillClass} disabled={year * 12 + month >= thisYear * 12 + thisMonth} onClick={() => changeMonth(1)}>→</button>
-        </div>}
-        {(kind === 'month' || kind === 'quarter') && <div className="flex items-center gap-3">
-          <button type="button" aria-label="Previous year" className={pillClass} disabled={year <= sinceYear} onClick={() => changeYear(year - 1)}>←</button>
-          <h2 className="font-display text-2xl tabular-nums">{year}</h2>
-          <button type="button" aria-label="Next year" className={pillClass} disabled={year >= thisYear} onClick={() => changeYear(year + 1)}>→</button>
-        </div>}
-        <ul className={'grid gap-3 ' + (kind === 'week' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : kind === 'month' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : kind === 'quarter' ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3')}>
+      <section aria-label="Choose a period" className="space-y-3 rounded-2xl border border-white/10 bg-white/[.02] p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {!journalIaEmbed ? (
+            <nav aria-label="Reflection periods" className="flex gap-1 overflow-x-auto rounded-full border border-white/10 bg-white/[.03] p-1">
+              {(['week', 'month', 'quarter', 'year'] as const).map(k => <button key={k} type="button" aria-pressed={kind === k} onClick={() => changeKind(k)}
+                className={'whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ' + (kind === k ? 'bg-leather-400/15 text-bone ring-1 ring-leather-300/50' : 'text-bone-muted hover:text-bone')}>{k === 'week' ? 'Weekly' : k === 'month' ? 'Monthly' : k === 'quarter' ? 'Quarterly' : 'Yearly Unwrapped'}</button>)}
+            </nav>
+          ) : <span />}
+          {kind === 'week' && <div className="flex items-center gap-2">
+            <button type="button" aria-label="Previous month" className={pillClass} disabled={year * 12 + month <= sinceYear * 12 + sinceMonth} onClick={() => changeMonth(-1)}>←</button>
+            <h2 className="min-w-[9rem] text-center font-display text-lg">{monthName(month)} {year}</h2>
+            <button type="button" aria-label="Next month" className={pillClass} disabled={year * 12 + month >= thisYear * 12 + thisMonth} onClick={() => changeMonth(1)}>→</button>
+          </div>}
+          {(kind === 'month' || kind === 'quarter') && <div className="flex items-center gap-2">
+            <button type="button" aria-label="Previous year" className={pillClass} disabled={year <= sinceYear} onClick={() => changeYear(year - 1)}>←</button>
+            <h2 className="min-w-[4rem] text-center font-display text-lg tabular-nums">{year}</h2>
+            <button type="button" aria-label="Next year" className={pillClass} disabled={year >= thisYear} onClick={() => changeYear(year + 1)}>→</button>
+          </div>}
+        </div>
+        <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" style={{ listStyle: 'none', margin: 0 }}>
           {cards.map((card, i) => {
             const selected = focusCard ? focusCard.key === card.key : !!report && report.period_start === card.start
             const preparing = busy && pendingStart === card.start
@@ -265,24 +270,31 @@ export function ReflectionsHub({
             const clickable = !!card.report || card.state === 'available'
             const tone = readable ? 'rf-readable border-leather-300/40 bg-leather-400/[.07]' : card.state === 'available' ? 'border-leather-300/25 bg-white/[.02]' : clickable ? 'border-white/15 bg-white/[.02]' : 'border-dashed border-white/10 opacity-50'
             const dot = readable ? 'rf-dot bg-leather-300' : card.state === 'available' ? 'border border-leather-300/70' : card.state === 'open' ? 'border border-dashed border-white/40' : 'bg-white/20'
-            return <li key={card.key} className="ih-item" style={{ animationDelay: `${(i * 0.035).toFixed(3)}s` }}>
-              <button type="button" disabled={!clickable || busy} aria-current={selected ? 'true' : undefined}
+            const short = kind === 'month' ? monthName(card.index, 'short') : card.label
+            return <li key={card.key} className="ih-item flex-none" style={{ animationDelay: `${(i * 0.025).toFixed(3)}s` }}>
+              <button type="button" disabled={!clickable || busy} aria-current={selected ? 'true' : undefined} title={status}
                 aria-label={`${kind === 'week' ? periodLabel({ kind, start: card.start, end: card.end, timezone: activeTimezone }) : kind === 'month' ? `${card.label} ${card.year}` : kind === 'quarter' ? `${card.label} ${card.year}` : `${card.label} Unwrapped`}: ${status}`}
                 onClick={() => openCard(card)}
-                className={`rf-card flex h-full w-full flex-col items-start gap-1.5 rounded-xl border p-4 text-left transition enabled:hover:bg-white/[.06] disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${tone} ${selected ? 'rf-selected ring-2 ring-leather-300/60' : ''}`}>
-                <span className="flex w-full items-center justify-between gap-2"><span className="font-display text-lg">{card.label}</span><span aria-hidden className={`inline-block h-2 w-2 flex-none rounded-full ${dot}`} /></span>
-                <span className={'text-xs ' + (readable ? 'text-leather-200' : 'text-bone-muted')}>{status}</span>
+                className={`rf-card flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm transition enabled:hover:bg-white/[.06] disabled:cursor-default focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${tone} ${selected ? 'rf-selected ring-2 ring-leather-300/60' : ''}`}>
+                <span aria-hidden className={`inline-block h-2 w-2 flex-none rounded-full ${dot}`} />
+                <span className={kind === 'week' ? 'tabular-nums' : 'font-display'}>{preparing ? 'Preparing…' : short}</span>
               </button>
             </li>
           })}
         </ul>
-        <p className="text-sm text-bone-muted">
-          A {unit} can be prepared once it has ended{kind === 'week' || kind === 'month' ? '' : ', and a rich one may take a few minutes'}.{' '}
-          {data.settings.automatic ? 'Reflections are prepared for you each morning, including any you missed, a few at a time.' : 'You choose when each one is prepared.'}
-          {' '}Times follow <span className="text-bone">{activeTimezone}</span>.{' '}
-          <button type="button" aria-expanded={prefsOpen} className={linkButtonClass} onClick={() => setPrefsOpen(!prefsOpen)}>Preferences</button>
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-bone-muted">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2 w-2 rounded-full bg-leather-300" />Ready to read</span>
+            <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2 w-2 rounded-full border border-leather-300/70" />Ready to prepare</span>
+            <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-2 w-2 rounded-full border border-dashed border-white/40" />Still unfolding</span>
+          </span>
+          <span>
+            {data.settings.automatic ? 'Prepared for you each morning' : 'You choose when each is prepared'} · {activeTimezone} ·{' '}
+            <button type="button" aria-expanded={prefsOpen} className="underline underline-offset-4 hover:text-leather-200" onClick={() => setPrefsOpen(!prefsOpen)}>Preferences</button>
+          </span>
+        </div>
         {prefsOpen && <form aria-label="Reflection preferences" className="space-y-4 rounded-xl border border-white/15 p-5" onSubmit={e => { e.preventDefault(); void action({ action: 'preferences', timezone, automatic, include_goals: includeGoals }, 'Your reflection preferences are saved.').then(ok => { if (ok) setPrefsOpen(false) }) }}>
+          <p className="text-sm text-bone-muted">A {unit} can be prepared once it has ended{kind === 'week' || kind === 'month' ? '' : ', and a rich one may take a few minutes'}.</p>
           <label className="block space-y-2"><span>Timezone</span><input required value={timezone} onChange={e => setTimezone(e.target.value)} placeholder="America/New_York" className={inputClass} /></label>
           <p className="text-sm text-bone-muted">Your months and quarters close at midnight in this timezone.</p>
           <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={automatic} onChange={e => setAutomatic(e.target.checked)} /><span>Prepare reflections automatically after each week, month, quarter and year ends, including any you missed since you joined.</span></label>
@@ -334,14 +346,19 @@ export function ReflectionsHub({
             const month = Number(report.period_start.slice(5,7))
             prepare({ kind: report.kind, year: Number(report.period_start.slice(0,4)), index: report.kind === 'month' ? month : report.kind === 'quarter' ? Math.ceil(month/3) : 1, start: report.period_start })
           }}>Refresh reflection</button></div>}
-        {content && <div className={'rf-body relative ' + (kind === 'year' ? 'grid gap-10 lg:grid-cols-[190px_minmax(0,1fr)]' : 'space-y-7')}>
-          {kind === 'year' ? <nav aria-label="Report sections" className="hidden lg:block"><ol className="sticky top-6 space-y-1 border-l border-white/10 pl-4 text-sm" style={{ listStyle: 'none' }}>
-            {[['opening', 'Opening', true], ['chapters', 'Chapters of your year', !!report.analysis], ['moments', 'Moments that mattered', content.moments.length > 0], ['sky', 'The sky you moved through', !!sky], ['rhythms', 'Rhythms and rest', !!content.rhythms],
-              ['showed-up', 'What showed up', content.observations.length > 0], ['turning', 'Turning points', !!content.turningPoints], ['discoveries', 'Connections', !!content.discoveries],
-              ['next', 'What comes next', true], ['letter', 'A letter', !!content.letter], ['share', 'Share a moment', true]]
-              .filter(([, , on]) => on).map(([id, label]) => <li key={String(id)}><a href={`#reflection-${id}`} className="block py-1.5 text-bone-muted hover:text-bone">{label}</a></li>)}
-          </ol></nav> : null}
-          <div className={kind === 'year' ? 'max-w-[700px] space-y-10' : 'space-y-7'}>
+        {content && (() => {
+          const sections = ([['opening', 'Opening', true], ['chapters', 'Chapters of your year', kind === 'year' && !!report.analysis], ['moments', 'Moments that mattered', content.moments.length > 0], ['sky', 'The sky you moved through', !!sky], ['rhythms', 'Rhythms and rest', !!content.rhythms],
+            ['showed-up', 'What showed up', content.observations.length > 0], ['turning', 'Turning points', !!content.turningPoints], ['discoveries', 'Connections', !!content.discoveries],
+            ['next', 'What comes next', true], ['letter', 'A letter', !!content.letter], ['share', 'Share a moment', kind === 'year']] as const)
+            .filter(([, , on]) => on)
+          return <div className="rf-body relative grid gap-8 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-10">
+          <nav aria-label="Report sections" className="hidden lg:block"><ol className="sticky top-6 space-y-1 border-l border-white/10 pl-4 text-sm" style={{ listStyle: 'none' }}>
+            {sections.map(([id, label]) => <li key={id}><a href={`#reflection-${id}`} className="block py-1.5 text-bone-muted hover:text-bone">{label}</a></li>)}
+          </ol></nav>
+          <div className={'min-w-0 max-w-[700px] ' + (kind === 'year' ? 'space-y-10' : 'space-y-8')}>
+          {sections.length > 3 ? <nav aria-label="Jump to a section" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:hidden">
+            {sections.map(([id, label]) => <a key={id} href={`#reflection-${id}`} className="flex-none whitespace-nowrap rounded-full border border-white/15 px-3 py-1 text-xs text-bone-muted hover:text-bone">{label}</a>)}
+          </nav> : null}
           <section id="reflection-opening" className="scroll-mt-6">{kind === 'year'
             ? <div className="space-y-2"><p className="whitespace-pre-line font-display text-2xl leading-relaxed">{content.opening.text}</p><EvidenceView ids={content.opening.sources} report={report} /></div>
             : <PassageView passage={content.opening} report={report} />}</section>
@@ -378,12 +395,15 @@ export function ReflectionsHub({
             {shareOpen && <div className="space-y-3 rounded-xl border border-white/15 p-5"><p>Only the text you choose below goes into your downloaded card. Review it before sharing.</p><label className="block space-y-2"><span>Card text</span><textarea value={shareText} onChange={e => setShareText(e.target.value)} maxLength={450} rows={5} className={inputClass} placeholder="A moment or lesson you want to share…" /></label><p className="text-sm text-bone-muted">Card heading: {title}</p><blockquote className="border-l-2 border-leather-300/40 pl-4">{shareText || 'Your chosen words will appear here.'}</blockquote><button type="button" disabled={!shareText.trim()} className={buttonClass} onClick={downloadCard}>Download private preview card</button></div>}
           </section>}
           </div>
-        </div>}
+        </div>
+        })()}
         <Stars seed={97} count={26} />
       </article>}
       {!!data.intentions.length && <section className="space-y-4"><h2 className="font-display text-2xl">What you’re carrying forward</h2><p className="text-bone-muted">A place to notice what helped, what changed, or what you chose to let go.</p>
-        <ul className="space-y-3">{data.intentions.map(item => <IntentionItem key={item.id} item={item} busy={busy}
+        <ul className="space-y-3">{(allIntentions ? data.intentions : data.intentions.slice(0, INTENTIONS_SHOWN)).map(item => <IntentionItem key={item.id} item={item} busy={busy}
           onSave={(text, outcome) => action({ action: 'outcome', id: item.id, text, outcome }, 'Your experience is saved for future reflections.')} />)}</ul>
+        {data.intentions.length > INTENTIONS_SHOWN ? <button type="button" aria-expanded={allIntentions} className={linkButtonClass} onClick={() => setAllIntentions(v => !v)}>
+          {allIntentions ? 'Show fewer' : `Show all ${data.intentions.length}`}</button> : null}
       </section>}
     </>}
   </div>
