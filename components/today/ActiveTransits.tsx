@@ -7,6 +7,8 @@ import { AskOracleButton } from '@/components/oracle/AskOracleButton'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import type { TransitWritten } from '@/lib/insights/home'
 import { buildActiveTransitPrompt } from '@/lib/oracle/preseed'
+import { PlainTerm, PlainWords } from '@/components/shared/PlainWords'
+import { ASPECTS_PLAIN, ORB_PLAIN, RARITY_PLAIN, TRANSIT_NAME_PLAIN, transitPlain } from '@/lib/plain-words/transits'
 import type { ActiveTransitsResult, ActiveTransitRow } from '@/lib/today/get-active-transits'
 import type { AspectKind } from '@/components/almanac/tokens'
 import type { Planet } from '@/types/blueprint'
@@ -221,9 +223,33 @@ export function ActiveTransits({ data, writtenUnder = {}, lunarReturn = null }: 
           )}
         </div>
       )}
+
+      <PlainWords style={{ marginTop: 12 }}>
+        <p style={{ margin: 0 }}>{TRANSIT_NAME_PLAIN}</p>
+        <p style={{ margin: 0, color: K.inkDim }}>
+          The symbols on the left say the same thing in glyphs: the planet in the sky now, the
+          angle, then your birth planet. {ASPECTS_PLAIN}
+        </p>
+        <p style={{ margin: 0, color: K.inkDim }}>{ORB_PLAIN}</p>
+        {[...current.slice(0, PLAIN_ROW_LIMIT), ...lifetime].map((row) => (
+          <PlainTerm key={`${row.planet}-${row.aspect}-${row.natalPlanet}`} term={row.technical}>
+            {transitPlain(row)}
+          </PlainTerm>
+        ))}
+        {current.length > PLAIN_ROW_LIMIT ? (
+          <p style={{ margin: 0, color: K.inkDim }}>
+            Those are the closest of today&apos;s faster transits. The others above read the same
+            way: the planet in the sky now, the angle, then the birth planet it touches.
+          </p>
+        ) : null}
+        {lifetime.length > 0 ? <p style={{ margin: 0, color: K.inkDim }}>{RARITY_PLAIN}</p> : null}
+      </PlainWords>
     </Frame>
   )
 }
+
+/** Faster transits explained one by one in the fold; a busy sky can have many. */
+const PLAIN_ROW_LIMIT = 5
 
 function TransitRow({ row, first }: { row: ActiveTransitRow; first: boolean }) {
   const aspectKey = row.aspect as AspectKind

@@ -2,6 +2,21 @@ import { AlertCircle } from 'lucide-react'
 import type { HumanDesignChart } from '@/lib/human-design'
 import { centerLabel, describeEdgeCase } from '@/lib/human-design'
 import { BRAND } from '@/lib/brand'
+import { PlainTerm, PlainWords } from '@/components/shared/PlainWords'
+import {
+  AUTHORITY_INTRO,
+  AUTHORITY_PLAIN,
+  CENTER_PLAIN,
+  CENTERS_PLAIN,
+  CHANNELS_PLAIN,
+  GENE_KEYS_PLAIN,
+  PROFILE_INTRO,
+  STRATEGY_PLAIN,
+  TYPE_PLAIN,
+  primeGiftPlain,
+  profileLinesPlain,
+  signaturePlain,
+} from '@/lib/plain-words/human-design'
 
 interface HumanDesignViewProps {
   chart: HumanDesignChart
@@ -41,10 +56,30 @@ export function HumanDesignView({ chart, displayName, birthCity }: HumanDesignVi
         />
       </section>
 
+      <PlainWords>
+        <PlainTerm term={`Type: ${bodyGraph.type}`}>{TYPE_PLAIN[bodyGraph.type]}</PlainTerm>
+        <PlainTerm term={`Strategy: ${bodyGraph.strategy}`}>{STRATEGY_PLAIN}</PlainTerm>
+        <PlainTerm term={`Authority: ${bodyGraph.authority}`}>
+          {AUTHORITY_INTRO} {AUTHORITY_PLAIN[bodyGraph.authority]}
+        </PlainTerm>
+        <PlainTerm term={`Profile: ${bodyGraph.profile}`}>
+          {PROFILE_INTRO}{' '}
+          {profileLinesPlain(bodyGraph.profile)
+            .map((l) => `${l.line} (${l.name}): ${l.plain}`)
+            .join(' ')}
+        </PlainTerm>
+      </PlainWords>
+
       <section className="grid gap-4 md:grid-cols-2">
         <SignaturePanel label="Signature" body={bodyGraph.signature} accent="moss" hint="What it feels like when this design is honoured." />
         <SignaturePanel label="Not-self" body={bodyGraph.notSelf} accent="plum" hint="What it feels like when you're forcing against it." />
       </section>
+
+      <PlainWords>
+        {signaturePlain(bodyGraph.signature, bodyGraph.notSelf).map((line) => (
+          <p key={line} style={{ margin: 0 }}>{line}</p>
+        ))}
+      </PlainWords>
 
       <CentersPanel
         defined={bodyGraph.definedCenters}
@@ -138,6 +173,22 @@ function CentersPanel({
         <CenterList label="Defined" centers={defined} tone="leather" />
         <CenterList label="Undefined" centers={undef} tone="muted" />
       </div>
+      <PlainWords className="mt-5">
+        {CENTERS_PLAIN.map((line) => (
+          <p key={line} style={{ margin: 0 }}>{line}</p>
+        ))}
+        {defined.map((c) => (
+          <PlainTerm key={c} term={`${centerLabel(c)} (defined)`}>
+            Steady and reliable in you: {CENTER_PLAIN[c] ?? 'this area of energy'}.
+          </PlainTerm>
+        ))}
+        {undef.map((c) => (
+          <PlainTerm key={c} term={`${centerLabel(c)} (open)`}>
+            Open to the people around you, so you feel and amplify their energy here:{' '}
+            {CENTER_PLAIN[c] ?? 'this area of energy'}.
+          </PlainTerm>
+        ))}
+      </PlainWords>
     </section>
   )
 }
@@ -195,6 +246,11 @@ function ChannelsPanel({ channels }: { channels: { gates: [number, number]; name
           ))}
         </ul>
       )}
+      <PlainWords className="mt-5">
+        {CHANNELS_PLAIN.map((line) => (
+          <p key={line} style={{ margin: 0 }}>{line}</p>
+        ))}
+      </PlainWords>
     </section>
   )
 }
@@ -211,6 +267,11 @@ function PrimeGiftsPanel({ sequence }: { sequence: HumanDesignChart['activationS
           the Siddhi at full transmission. Read these slowly; they&apos;re for contemplation, not
           assessment.
         </p>
+        <PlainWords className="mt-3">
+          {GENE_KEYS_PLAIN.map((line) => (
+            <p key={line} style={{ margin: 0 }}>{line}</p>
+          ))}
+        </PlainWords>
       </header>
       <div className="grid gap-3 md:grid-cols-2">
         {gifts.map((g) => (
@@ -230,6 +291,9 @@ function PrimeGiftsPanel({ sequence }: { sequence: HumanDesignChart['activationS
               <SpectrumRow label="Gift" value={g.gift} tone="leather" />
               <SpectrumRow label="Siddhi" value={g.siddhi} tone="moss" />
             </dl>
+            <PlainWords className="mt-3">
+              <p style={{ margin: 0 }}>{primeGiftPlain(g)}</p>
+            </PlainWords>
           </article>
         ))}
       </div>

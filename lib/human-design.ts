@@ -257,7 +257,7 @@ export const ASPECT_PLAIN: Record<AspectType, { tone: 'tense' | 'easy' | 'neutra
 
 // ─── Placement explanations (Sky Portrait click panel) ──────────────────
 
-const PLANET_MEANING: Record<Planet, { short: string; long: string }> = {
+export const PLANET_MEANING: Record<Planet, { short: string; long: string }> = {
   Sun: {
     short: 'core identity, vitality',
     long: 'Your core identity. The version of you most alive when you feel like yourself.',
