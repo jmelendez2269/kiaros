@@ -18,6 +18,8 @@ import { TurnOfYearCards } from '@/components/season/TurnOfYearCards'
 import { loadSeason } from '@/lib/season/load'
 import { blueprintYearAnchors } from '@/lib/blueprint/year-anchors'
 import { YearTurningPoints } from '@/components/blueprint/YearTurningPoints'
+import { HouseGrid } from '@/components/blueprint/HouseGrid'
+import { buildHouseGrid, slowSeriesForYear } from '@/lib/blueprint/house-grid'
 import type { NatalChart } from '@/types/blueprint'
 
 const TRADITION_LABELS: Record<Tradition, string> = {
@@ -52,7 +54,7 @@ export default async function BlueprintPage({
   // In December the planner year has rolled but today still belongs to the
   // calendar year's Blueprint. Always load the calendar-year (current) one so we
   // know whether an upcoming one exists, and let ?year= switch the view.
-  const [currentLoaded, upcomingLoaded, accessWindow, { data: profile }] = await Promise.all([
+  const [currentLoaded, upcomingLoaded, accessWindow, { data: profile }, { data: goalRows }] = await Promise.all([
     appProfileUserId ? loadCurrentBlueprint(appProfileUserId, isAdmin) : Promise.resolve(null),
     appProfileUserId && upcomingYear !== null
       ? loadBlueprintForYear(appProfileUserId, upcomingYear, isAdmin)
@@ -62,6 +64,12 @@ export default async function BlueprintPage({
       .from('user_profiles')
       .select('tradition, house_system, natal_chart, birth_date')
       .maybeSingle(),
+    // Active goals, so each house can show the member's own areas that live there.
+    supabase
+      .from('area_goals')
+      .select('title, goal_categories(name)')
+      .eq('status', 'active')
+      .order('sort_order', { ascending: true }),
   ])
 
   const loaded = wantsUpcoming && upcomingLoaded ? upcomingLoaded : currentLoaded
@@ -98,6 +106,28 @@ export default async function BlueprintPage({
       return <YearTurningPoints anchors={blueprintYearAnchors(natalChart, (profile?.birth_date as string | null) ?? null, loaded.planYear)} planYear={loaded.planYear} today={new Date().toISOString().slice(0, 10)} />
     } catch (error) {
       console.error('[blueprint] turning points unavailable:', error)
+      return null
+    }
+  })() : null
+  // The year by house: slow planets, eclipses and the profection year in each house. Calculated, like the turning points.
+  const houseGrid = loaded && natalChart && fullAccess ? (() => {
+    try {
+      const anchors = blueprintYearAnchors(natalChart, (profile?.birth_date as string | null) ?? null, loaded.planYear)
+      const goals = (goalRows ?? []).flatMap((row) => {
+        const category = Array.isArray(row.goal_categories) ? row.goal_categories[0] : row.goal_categories
+        return category?.name ? [{ title: row.title, areaName: category.name }] : []
+      })
+      const grid = buildHouseGrid({
+        chart: natalChart,
+        year: loaded.planYear,
+        series: slowSeriesForYear(loaded.planYear),
+        eclipses: anchors.eclipses,
+        profection: anchors.profection,
+        goals,
+      })
+      return <HouseGrid grid={grid} today={new Date().toISOString().slice(0, 10)} />
+    } catch (error) {
+      console.error('[blueprint] house grid unavailable:', error)
       return null
     }
   })() : null
@@ -207,6 +237,7 @@ export default async function BlueprintPage({
       ) : null}
       <BlueprintView
         turningPoints={turningPoints}
+        houseGrid={houseGrid}
         printHref={viewingUpcoming ? `/print/blueprint?year=${loaded.planYear}` : '/print/blueprint'}
         blueprint={loaded.blueprint}
         planYear={loaded.planYear}
