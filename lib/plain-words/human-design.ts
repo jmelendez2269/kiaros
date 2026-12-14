@@ -23,6 +23,15 @@ export const TYPE_PLAIN: Record<HumanDesignType, string> = {
     "You're rare, about 1 in 100 people. You take in the people and places around you and reflect them back, so your surroundings matter a great deal. Big decisions want time, about a month, so you can feel how they sit across the Moon's whole cycle.",
 }
 
+/** For places that only have the type and authority as plain strings. */
+export function typePlain(type: string): string | null {
+  return (TYPE_PLAIN as Record<string, string>)[type] ?? null
+}
+
+export function authorityPlain(authority: string): string | null {
+  return (AUTHORITY_PLAIN as Record<string, string>)[authority] ?? null
+}
+
 export const STRATEGY_PLAIN =
   "Strategy is the simple everyday habit that lets your type's energy flow with less resistance. It's a way of entering things, not a rule."
 
