@@ -484,9 +484,9 @@ const PLANET_RARITY: Record<Planet, { rarity: TransitRarity; periodLabel: string
   Mars: { rarity: 'uncommon', periodLabel: 'every year or two' },
   Jupiter: { rarity: 'uncommon', periodLabel: 'roughly every 12 years' },
   Saturn: { rarity: 'rare', periodLabel: 'roughly every 29 years' },
-  Uranus: { rarity: 'once-in-lifetime', periodLabel: 'once or twice in a lifetime' },
-  Neptune: { rarity: 'once-in-lifetime', periodLabel: 'once in a lifetime' },
-  Pluto: { rarity: 'once-in-lifetime', periodLabel: 'once in a lifetime' },
+  Uranus: { rarity: 'once-in-lifetime', periodLabel: '84-year orbit' },
+  Neptune: { rarity: 'once-in-lifetime', periodLabel: '165-year orbit' },
+  Pluto: { rarity: 'once-in-lifetime', periodLabel: '248-year orbit' },
 }
 
 const RARITY_LABEL: Record<TransitRarity, string> = {
@@ -495,6 +495,19 @@ const RARITY_LABEL: Record<TransitRarity, string> = {
   uncommon: 'Uncommon',
   rare: 'Rare',
   'once-in-lifetime': 'Once in a lifetime',
+}
+
+/**
+ * Uranus goes round the whole chart in 84 years, so it squares, trines and
+ * sextiles each natal point twice in a full life (once waxing, once
+ * waning). Only its conjunction and opposition come once. Neptune and
+ * Pluto cover well under half the zodiac in a lifetime.
+ */
+function rarityLabelFor(planet: Planet, aspect: AspectType): string {
+  if (planet === 'Uranus' && aspect !== 'conjunction' && aspect !== 'opposition') {
+    return 'Twice in a lifetime'
+  }
+  return RARITY_LABEL[PLANET_RARITY[planet].rarity]
 }
 
 export interface SkyTimelineEntry {
@@ -506,6 +519,7 @@ export interface SkyTimelineEntry {
   endDate: string               // YYYY-MM-DD — last day in window
   peakDate: string              // YYYY-MM-DD — day of exact (tightest orb)
   peakOrb: number               // degrees
+  natalLongitude: number        // ecliptic degrees of the natal point
   durationDays: number          // total days the window spans
   daysFromTodayToStart: number  // 0 for active (already started), positive for upcoming
   daysFromTodayToEnd: number    // positive while window is still active
@@ -605,13 +619,14 @@ export function buildSkyTimeline(
       endDate: end,
       peakDate: peak.date,
       peakOrb: peak.orb,
+      natalLongitude: first.natalLongitude,
       durationDays: daysBetween(start, end) + 1,
       daysFromTodayToStart: Math.max(0, daysBetween(today, start)),
       daysFromTodayToEnd: daysBetween(today, end),
       technical: `${first.planet} ${first.aspect} natal ${first.natalPlanet}`,
       plain: plainTransitMeaning(first),
       rarity: PLANET_RARITY[first.planet].rarity,
-      rarityLabel: RARITY_LABEL[PLANET_RARITY[first.planet].rarity],
+      rarityLabel: rarityLabelFor(first.planet, first.aspect),
       periodLabel: PLANET_RARITY[first.planet].periodLabel,
     })
   }

@@ -7,6 +7,7 @@ import {
   type TransitRarity,
   type HumanDesignBirthInput,
 } from '@/lib/human-design'
+import { withRealWindowEnd } from '@/lib/ephemeris/transit-window-end'
 import type { AspectType, Planet, YearEphemeris } from '@/types/blueprint'
 
 /**
@@ -69,8 +70,17 @@ export type LifeArcResult =
   | { status: 'no-chart' }
   | { status: 'quiet' }
 
+/**
+ * Bump when the cached read's inputs change meaning, so every stored read
+ * regenerates once. v2: window ends now run past Dec 31 (before, every slow
+ * transit was described to the model as "in its closing weeks" in December).
+ * The read lives in user_settings.season_read (the column predates the
+ * rename from "season" to "life arc").
+ */
+const READ_VERSION = 'v2'
+
 function buildSignature(heavy: LifeArcHeavyWindow[]): string {
-  return heavy.map((h) => h.technical).sort().join('|')
+  return `${READ_VERSION}:${heavy.map((h) => h.technical).sort().join('|')}`
 }
 
 function pluralCurrents(n: number): string {
@@ -83,10 +93,10 @@ function buildHeadline(onceCount: number, rareCount: number): string {
       rareCount === 1
         ? 'a rare one'
         : `${spell(rareCount).toLowerCase()} rare ${pluralCurrents(rareCount)}`
-    return `${spell(onceCount)} once-in-a-lifetime ${pluralCurrents(onceCount)} and ${rarePart} are active at once`
+    return `${spell(onceCount)} lifetime-scale ${pluralCurrents(onceCount)} and ${rarePart} are active at once`
   }
   if (onceCount > 0) {
-    return `${spell(onceCount)} once-in-a-lifetime ${pluralCurrents(onceCount)} ${onceCount === 1 ? 'is' : 'are'} active right now`
+    return `${spell(onceCount)} lifetime-scale ${pluralCurrents(onceCount)} ${onceCount === 1 ? 'is' : 'are'} active right now`
   }
   return `${spell(rareCount)} rare ${pluralCurrents(rareCount)} ${rareCount === 1 ? 'is' : 'are'} active right now`
 }
@@ -134,8 +144,10 @@ export async function getLifeArc(date: string, supabaseUserId: string): Promise<
   if (!ephemeris) return { status: 'no-chart' }
 
   const timeline = buildSkyTimeline(ephemeris, date)
+  const lastCachedDay = ephemeris.days[ephemeris.days.length - 1]?.date ?? null
   const heavy: LifeArcHeavyWindow[] = timeline
     .filter((e: SkyTimelineEntry) => e.status === 'active' && HEAVY_RARITIES.has(e.rarity))
+    .map((e) => withRealWindowEnd(e, date, lastCachedDay))
     .map((e) => ({
       technical: e.technical,
       planet: e.planet,

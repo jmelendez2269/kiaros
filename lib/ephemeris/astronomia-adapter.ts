@@ -307,6 +307,25 @@ export function getDailyLongitudes(jde: number): DailyPlanetLongitudes {
   }
 }
 
+/**
+ * Geocentric longitude of one slow planet (Jupiter–Pluto) at noon UTC on
+ * `dateStr`. Cheaper than getDailyLongitudesForDate when only one body is
+ * needed, e.g. scanning years ahead for where a transit window really ends.
+ */
+export function getSlowPlanetLongitudeForDate(
+  planet: 'Jupiter' | 'Saturn' | 'Uranus' | 'Neptune' | 'Pluto',
+  dateStr: string,
+): number {
+  const jde = msToJDE(new Date(`${dateStr}T12:00:00Z`).getTime())
+  switch (planet) {
+    case 'Jupiter': return planetGeocentricLon(jupiterPlanet, jde)
+    case 'Saturn': return planetGeocentricLon(saturnPlanet, jde)
+    case 'Uranus': return planetGeocentricLon(uranusPlanet, jde)
+    case 'Neptune': return planetGeocentricLon(neptunePlanet, jde)
+    case 'Pluto': return getPlutoLongitude(jde)
+  }
+}
+
 /** Get daily longitudes for a specific calendar date (noon UTC) */
 export function getDailyLongitudesForDate(dateStr: string): DailyPlanetLongitudes {
   const utcNoon = new Date(`${dateStr}T12:00:00Z`)
