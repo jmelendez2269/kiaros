@@ -56,8 +56,8 @@ export const PAGE_HINTS: Record<HintPage, Hint[]> = {
     },
     {
       id: 'reviews-views',
-      title: 'Two views',
-      body: 'Year shows everything at a glance with the sky underneath. List walks month by month, with the sky beside each.',
+      title: 'Three views',
+      body: 'Year shows everything at a glance with the sky underneath. Month by month opens one quarter at a time, with the sky beside each month. Sky cycles lists the retrogrades, eclipses and slow transits of your year.',
     },
   ],
   patterns: [

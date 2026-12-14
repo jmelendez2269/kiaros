@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { K, Kicker } from '@/components/almanac'
 import { usePeriodReview } from '@/components/period-review/PeriodReviewProvider'
 import {
@@ -27,8 +27,17 @@ import { Stars } from '@/components/insights/HomeParts'
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.insights
 
-type View = 'year' | 'list'
+type View = 'year' | 'list' | 'sky'
 const VIEW_KEY = 'kairos-reviews-view'
+const VIEWS: Array<{ id: View; label: string }> = [
+  { id: 'year', label: 'Year' },
+  { id: 'list', label: 'Month by month' },
+  { id: 'sky', label: 'Sky cycles' },
+]
+/** How many look backs the waiting strip shows before "Show all". */
+const WAITING_SHOWN = 3
+/** Rows of transits to your chart drawn on the year line before "Show all". */
+const PERSONAL_ROWS_SHOWN = 4
 
 const VIOLET = ACCENT.base, VIOLET_HI = ACCENT.hi, RETRO = '#c1dcef', INK_SOFT = '#6e6d7c'
 
@@ -44,10 +53,17 @@ function stateLabel(state: ReviewState, closesOn: string): string {
 }
 
 /**
- * Reviews, one year at a time. Year view: the whole year on one line with the
- * sky underneath. List view: month by month down a spine, the sky beside each.
+ * Reviews, one year at a time. What is waiting to be read sits on top; below it
+ * three tabs: Year (the whole year on one line with the sky underneath), Month
+ * by month (a spine, one quarter open at a time) and Sky cycles.
  */
-export function ReviewsTimeline({ timeline, initialMonth }: { timeline: YearTimeline; /** 1..12: the month to open on. */ initialMonth?: number }) {
+export function ReviewsTimeline({ timeline, initialMonth, skyCycles }: {
+  timeline: YearTimeline
+  /** 1..12: the month to open on. */
+  initialMonth?: number
+  /** This year's sky cycles, rendered on the server. */
+  skyCycles?: ReactNode
+}) {
   const router = useRouter()
   const { openPeriodReview, statusNonce } = usePeriodReview()
   const [view, setView] = useState<View>('year')
@@ -57,9 +73,9 @@ export function ReviewsTimeline({ timeline, initialMonth }: { timeline: YearTime
   useEffect(() => {
     let saved: string | null = null
     try { saved = window.localStorage.getItem(VIEW_KEY) } catch {}
-    if (saved === 'year' || saved === 'list') setView(saved)
+    if (saved === 'year' || saved === 'list' || (saved === 'sky' && skyCycles)) setView(saved)
     else if (window.matchMedia('(max-width: 767px)').matches) setView('list')
-  }, [])
+  }, [skyCycles])
   // A look back written or opened in the modal changes which months are read.
   useEffect(() => {
     if (statusNonce !== firstNonce.current) router.refresh()
@@ -71,16 +87,18 @@ export function ReviewsTimeline({ timeline, initialMonth }: { timeline: YearTime
   }
   const openMonth = (m: TimelineMonth) => { if (m.state === 'read' || m.state === 'ready') openPeriodReview('month', timeline.year, m.index) }
   const openQuarter = (index: number) => openPeriodReview('quarter', timeline.year, index)
+  const views = skyCycles ? VIEWS : VIEWS.filter(v => v.id !== 'sky')
 
   return (
     <div className="grid gap-5">
+      <WaitingStrip timeline={timeline} openMonth={openMonth} openQuarter={openQuarter} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="View" className="flex gap-1 rounded-full p-1" style={{ background: K.bg3, border: `1px solid ${K.line}` }}>
-          {(['year', 'list'] as const).map(v => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => choose(v)}
-              className="rounded-full px-4 py-1.5 text-sm transition"
-              style={{ background: view === v ? `${ACCENT.base}22` : 'transparent', color: view === v ? K.ink : K.inkDim, boxShadow: view === v ? `inset 0 0 0 1px ${ACCENT.base}55` : 'none' }}>
-              {v === 'year' ? 'Year' : 'List'}
+        <div role="tablist" aria-label="View" className="flex gap-1 overflow-x-auto rounded-full p-1" style={{ background: K.bg3, border: `1px solid ${K.line}` }}>
+          {views.map(v => (
+            <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => choose(v.id)}
+              className="whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition"
+              style={{ background: view === v.id ? `${ACCENT.base}22` : 'transparent', color: view === v.id ? K.ink : K.inkDim, boxShadow: view === v.id ? `inset 0 0 0 1px ${ACCENT.base}55` : 'none' }}>
+              {v.label}
             </button>
           ))}
         </div>
@@ -96,10 +114,71 @@ export function ReviewsTimeline({ timeline, initialMonth }: { timeline: YearTime
           </nav>
         ) : null}
       </div>
-      {view === 'year'
-        ? <YearView timeline={timeline} openMonth={openMonth} openQuarter={openQuarter} initialMonth={initialMonth} />
-        : <ListView timeline={timeline} openMonth={openMonth} openQuarter={openQuarter} initialMonth={initialMonth} />}
+      {view === 'year' ? <YearView timeline={timeline} openMonth={openMonth} openQuarter={openQuarter} initialMonth={initialMonth} />
+        : view === 'list' ? <ListView timeline={timeline} openMonth={openMonth} openQuarter={openQuarter} initialMonth={initialMonth} />
+        : (
+          <section aria-label="Sky cycles" className="rounded-2xl p-5 sm:p-6" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
+            {skyCycles}
+          </section>
+        )}
     </div>
+  )
+}
+
+type WaitingItem = { key: string; title: string; sub: string; order: string; onOpen?: () => void; href?: string }
+
+/** Everything ready to read, newest first, at the top of the page in every view. */
+function WaitingStrip({ timeline, openMonth, openQuarter }: Omit<ViewProps, 'initialMonth'>) {
+  const { year, today, months, quarters, weeks, unwrapped } = timeline
+  const [all, setAll] = useState(false)
+  const isThisYear = today.slice(0, 4) === String(year)
+  // The week that most recently closed, while it is still the latest one.
+  const lastWeek = [...weeks].reverse().find(w => w.state === 'read' || w.state === 'ready')
+  const ended = months.some(m => m.state === 'read' || m.state === 'ready')
+  const items: WaitingItem[] = [
+    ...(unwrapped.state === 'ready' ? [{ key: 'unwrapped', title: `${year} Unwrapped`, sub: 'January through November, gathered into one story.', order: '~', href: '/year/unwrapped' }] : []),
+    ...months.filter(m => m.state === 'ready').map(m => ({ key: `m${m.index}`, title: monthName(m.index), sub: m.line, order: m.end, onOpen: () => openMonth(m) })),
+    ...quarters.filter(q => q.state === 'ready').map(q => ({ key: `q${q.index}`, title: `Q${q.index} · ${monthName(q.index * 3 - 2)} to ${monthName(q.index * 3)}`, sub: 'Three months together', order: q.end + 'z', onOpen: () => openQuarter(q.index) })),
+    ...(isThisYear && lastWeek ? [{ key: `w${lastWeek.start}`, title: `Last week · ${weekRangeLabel(lastWeek)}`, sub: lastWeek.line ?? 'The sky you moved through, and whatever you shared.', order: lastWeek.end, href: weekReflectionHref(lastWeek) }] : []),
+  ].sort((a, b) => b.order.localeCompare(a.order))
+  const shown = all ? items : items.slice(0, WAITING_SHOWN)
+  const cta = 'ih-cta inline-flex flex-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm'
+  const ctaStyle: CSSProperties = { color: K.ink, background: `${ACCENT.base}14`, border: `1px solid ${ACCENT.base}44` }
+
+  return (
+    <section aria-labelledby="waiting-h" className="ih-card relative overflow-hidden rounded-2xl p-4 sm:p-5"
+      style={{ background: `radial-gradient(70% 90% at 0% 0%, ${ACCENT.base}12, transparent 65%), ${K.bg2}`, border: `1px solid ${ACCENT.base}2a`, ['--ih-glow' as string]: `${ACCENT.base}44` }}>
+      <Stars seed={67} count={14} />
+      <div className="relative flex items-baseline justify-between gap-3">
+        <h2 id="waiting-h" style={{ margin: 0, fontFamily: K.fSerif, fontSize: 22, fontWeight: 500 }}>Waiting for you</h2>
+        <span style={mono(9.5)}>{items.length ? `${items.length} to read` : 'All read'}</span>
+      </div>
+      {items.length ? (
+        <ul className="relative mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }}>
+          {shown.map((w, i) => (
+            <li key={w.key} className="ih-item rv-row flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ animationDelay: `${(0.1 + i * 0.05).toFixed(2)}s`, background: `hsl(var(--stone-950) / 0.4)`, border: `1px solid ${K.line}` }}>
+              <span aria-hidden className="rv-pulse-dot flex-none rounded-full" style={{ width: 9, height: 9, background: VIOLET, boxShadow: `0 0 10px ${VIOLET}` }} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate" style={{ fontSize: 15 }}>{w.title}</div>
+                <div className="line-clamp-1" style={{ fontSize: 12.5, color: K.inkDim, marginTop: 1 }} title={w.sub}>{w.sub}</div>
+              </div>
+              {w.href
+                ? <Link href={w.href} className={cta} style={ctaStyle}>Read <span aria-hidden className="ih-arrow">→</span></Link>
+                : <button type="button" onClick={w.onOpen} className={cta} style={ctaStyle}>Read <span aria-hidden className="ih-arrow">→</span></button>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="relative" style={{ margin: '8px 0 0', fontSize: 14, lineHeight: 1.6, color: K.inkDim }}>
+          {ended ? 'You have opened every look back that is ready. New ones arrive as each week and month ends.' : 'Your first look back arrives when your first month ends.'}
+        </p>
+      )}
+      {items.length > WAITING_SHOWN ? (
+        <button type="button" onClick={() => setAll(v => !v)} className="relative mt-3 text-sm" style={{ color: VIOLET_HI }} aria-expanded={all}>
+          {all ? 'Show fewer' : `Show all ${items.length}`}
+        </button>
+      ) : null}
+    </section>
   )
 }
 
@@ -111,9 +190,8 @@ const W = 1032, R = 916
 
 function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps) {
   const { year, today, months, quarters, weeks, sky } = timeline
-  // The week that most recently closed, while it is still the latest one.
-  const lastWeek = [...weeks].reverse().find(w => w.state === 'read' || w.state === 'ready')
   const ended = months.filter(m => m.state === 'read' || m.state === 'ready')
+  const [allTransits, setAllTransits] = useState(false)
   const [selected, setSelected] = useState<number>(initialMonth ?? ended.at(-1)?.index ?? months.find(m => m.state === 'open')?.index ?? 1)
   const length = daysInYear(year)
   const x = (date: string) => ((Math.min(Math.max(dayOfYear(date), 1), length + 1) - 1) / length) * R
@@ -122,11 +200,14 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
 
   const retro = sky.filter(e => e.kind === 'retrograde')
   const points = sky.filter(e => e.kind === 'eclipse' || e.kind === 'ingress')
-  const personal = sky.filter(e => e.kind === 'personal_transit')
+  const allPersonal = sky.filter(e => e.kind === 'personal_transit')
   const retroRows = packRows(retro.map(e => ({ id: e.id, start: clampStart(e.start), end: clampEnd(e.end) })), 6)
-  const personalRows = packRows(personal.map(e => ({ id: e.id, start: clampStart(e.start), end: clampEnd(e.end) })), 40)
+  const personalRows = packRows(allPersonal.map(e => ({ id: e.id, start: clampStart(e.start), end: clampEnd(e.end) })), 40)
+  // Many slow transits stack into many rows; draw the first few unless asked.
+  const personal = allTransits ? allPersonal : allPersonal.filter(e => personalRows[e.id] < PERSONAL_ROWS_SHOWN)
+  const hiddenTransits = allPersonal.length - personal.length
   const retroCount = Math.max(1, ...Object.values(retroRows).map(r => r + 1))
-  const personalCount = Math.max(0, ...Object.values(personalRows).map(r => r + 1))
+  const personalCount = Math.max(0, ...personal.map(e => personalRows[e.id] + 1))
 
   const RETRO_ROW = 26
   const SKY_TOP = 196, RETRO_Y = 226, POINT_Y = RETRO_Y + retroCount * RETRO_ROW + 14, PERSONAL_Y = POINT_Y + 48
@@ -136,11 +217,6 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
 
   const sel = months[selected - 1]
   const selSky = skyForMonth(sky, sel, false)
-  const waiting: Array<{ key: string; title: string; sub: string; order: string; onOpen?: () => void; href?: string }> = [
-    ...months.filter(m => m.state === 'ready').map(m => ({ key: `m${m.index}`, title: monthName(m.index), sub: m.line, order: m.end, onOpen: () => openMonth(m) })),
-    ...quarters.filter(q => q.state === 'ready').map(q => ({ key: `q${q.index}`, title: `Q${q.index} · ${monthName(q.index * 3 - 2)} to ${monthName(q.index * 3)}`, sub: 'Three months together', order: q.end + 'z', onOpen: () => openQuarter(q.index) })),
-    ...(isThisYear && lastWeek ? [{ key: `w${lastWeek.start}`, title: `Last week · ${weekRangeLabel(lastWeek)}`, sub: lastWeek.line ?? 'The sky you moved through, and whatever you shared.', order: lastWeek.end, href: weekReflectionHref(lastWeek) }] : []),
-  ].sort((a, b) => b.order.localeCompare(a.order))
 
   const onKey = (m: TimelineMonth) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(m.index) } }
 
@@ -157,7 +233,14 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
             <li><span aria-hidden style={{ display: 'inline-block', width: 7, height: 7, background: K.ember, transform: 'rotate(45deg)', marginRight: 6 }} />Eclipse</li>
             <li><span aria-hidden style={{ display: 'inline-block', width: 14, height: 4, borderRadius: 2, background: ACCENT.deep, marginRight: 6, verticalAlign: 'middle' }} />Transit to your chart</li>
           </ul>
-          {isThisYear ? <span style={mono(9.5)}>Day {dayOfYear(today)} of {length}</span> : null}
+          <span className="flex items-center gap-3">
+            {hiddenTransits > 0 || allTransits ? (
+              <button type="button" onClick={() => setAllTransits(v => !v)} aria-expanded={allTransits} style={{ ...mono(9.5, VIOLET_HI), background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+                {allTransits ? 'Fewer transits' : `+${hiddenTransits} more ${hiddenTransits === 1 ? 'transit' : 'transits'}`}
+              </button>
+            ) : null}
+            {isThisYear ? <span style={mono(9.5)}>Day {dayOfYear(today)} of {length}</span> : null}
+          </span>
         </div>
         <div className="relative overflow-x-auto">
           <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ minWidth: 720, display: 'block' }} role="img"
@@ -257,65 +340,53 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
         </div>
       </section>
 
-      <div className="grid gap-5 md:grid-cols-[1.15fr_1fr]">
-        <section aria-labelledby="waiting-h" className="ih-card relative overflow-hidden rounded-2xl p-5"
-          style={{ background: `radial-gradient(70% 90% at 0% 0%, ${ACCENT.base}12, transparent 65%), ${K.bg2}`, border: `1px solid ${ACCENT.base}2a`, ['--ih-glow' as string]: `${ACCENT.base}44`, animationDelay: '0.1s' }}>
-          <Stars seed={67} count={14} />
-          <div className="relative flex items-baseline justify-between gap-3">
-            <h2 id="waiting-h" style={{ margin: 0, fontFamily: K.fSerif, fontSize: 26, fontWeight: 500 }}>Waiting for you</h2>
-            <span style={mono(9.5)}>{waiting.length ? `${waiting.length} to read` : 'All read'}</span>
+      <section aria-labelledby="sel-h" className="ih-card relative overflow-hidden rounded-2xl p-5"
+        style={{ background: `radial-gradient(80% 90% at 100% 0%, ${ACCENT.base}1c, transparent 60%), linear-gradient(160deg,${ACCENT.deeper}22,transparent 55%), ${K.bg2}`, border: `1px solid ${ACCENT.base}33`, ['--ih-glow' as string]: `${ACCENT.base}55`, animationDelay: '0.1s' }}>
+        <Stars seed={71} count={14} />
+        <div key={sel.index} className="rv-swap relative grid gap-5 md:grid-cols-[1.3fr_1fr]">
+          <div>
+            <div className="flex items-center justify-between gap-3">
+              <Kicker color={ACCENT.hi}>{monthName(sel.index)} {year}</Kicker>
+              <span className="flex gap-1">
+                <MonthStep label="Previous month" disabled={selected <= 1} onClick={() => setSelected(selected - 1)}>←</MonthStep>
+                <MonthStep label="Next month" disabled={selected >= 12} onClick={() => setSelected(selected + 1)}>→</MonthStep>
+              </span>
+            </div>
+            <h2 id="sel-h" style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontSize: 24, fontWeight: 500, lineHeight: 1.25 }}>{sel.line}</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Chip>{sel.daysWritten} {sel.daysWritten === 1 ? 'day' : 'days'} written</Chip>
+              {sel.chips.map(c => <Chip key={c}>{c}</Chip>)}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {sel.state === 'read' || sel.state === 'ready' ? (
+                <button type="button" onClick={() => openMonth(sel)} className="ih-link rounded-full px-5 py-2 text-sm" style={{ background: VIOLET, color: K.bg, boxShadow: `0 0 22px ${VIOLET}55` }}>
+                  {sel.state === 'read' ? `Open ${monthName(sel.index)} look back →` : `Look back on ${monthName(sel.index)} →`}
+                </button>
+              ) : (
+                <span style={{ fontSize: 14, color: K.inkDim }}>{sel.state === 'open' ? `Opens once ${monthName(sel.index)} ends.` : 'Still to come.'}</span>
+              )}
+            </div>
+            <WeekPills weeks={weeksForMonth(weeks, sel)} label={`Week by week in ${monthName(sel.index)}`} className="mt-5" />
           </div>
-          {waiting.length ? (
-            <ul className="relative grid gap-2" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }}>
-              {waiting.map((w, i) => (
-                <li key={w.key} className="ih-item rv-row flex items-center gap-3 rounded-xl px-3 py-3" style={{ animationDelay: `${(0.2 + i * 0.07).toFixed(2)}s`, background: `hsl(var(--stone-950) / 0.4)`, border: `1px solid ${K.line}` }}>
-                  <span aria-hidden className="rv-pulse-dot flex-none rounded-full" style={{ width: 10, height: 10, background: VIOLET, boxShadow: `0 0 10px ${VIOLET}` }} />
-                  <div className="min-w-0 flex-1">
-                    <div style={{ fontSize: 16 }}>{w.title}</div>
-                    <div style={{ fontSize: 13, color: K.inkDim, marginTop: 2 }}>{w.sub}</div>
-                  </div>
-                  {w.href
-                    ? <Link href={w.href} className="ih-cta inline-flex flex-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm" style={{ color: K.ink, background: `${ACCENT.base}14`, border: `1px solid ${ACCENT.base}44` }}>Read <span aria-hidden className="ih-arrow">→</span></Link>
-                    : <button type="button" onClick={w.onOpen} className="ih-cta inline-flex flex-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm" style={{ color: K.ink, background: `${ACCENT.base}14`, border: `1px solid ${ACCENT.base}44` }}>Read <span aria-hidden className="ih-arrow">→</span></button>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="relative" style={{ marginTop: 12, fontSize: 14, lineHeight: 1.6, color: K.inkDim }}>
-              {ended.length ? 'You have opened every look back that is ready. New ones arrive as each month ends.' : 'Your first look back arrives when your first month ends.'}
-            </p>
-          )}
-        </section>
-
-        <section aria-labelledby="sel-h" className="ih-card relative overflow-hidden rounded-2xl p-5"
-          style={{ background: `radial-gradient(80% 90% at 100% 0%, ${ACCENT.base}1c, transparent 60%), linear-gradient(160deg,${ACCENT.deeper}22,transparent 55%), ${K.bg2}`, border: `1px solid ${ACCENT.base}33`, ['--ih-glow' as string]: `${ACCENT.base}55`, animationDelay: '0.2s' }}>
-          <Stars seed={71} count={14} />
-          <div key={sel.index} className="rv-swap relative">
-          <Kicker color={ACCENT.hi}>Selected · {monthName(sel.index)} {year}</Kicker>
-          <h2 id="sel-h" style={{ margin: '8px 0 0', fontFamily: K.fSerif, fontSize: 26, fontWeight: 500, lineHeight: 1.2 }}>{sel.line}</h2>
-          {selSky.length ? (
-            <p style={{ margin: '12px 0 0', fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
-              In the sky: {selSky.slice(0, 4).map(e => `${e.title} (${shortDay(e.start)})`).join(', ')}.
-            </p>
-          ) : null}
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Chip>{sel.daysWritten} {sel.daysWritten === 1 ? 'day' : 'days'} written</Chip>
-            {sel.chips.map(c => <Chip key={c}>{c}</Chip>)}
+          <div>
+            <div style={mono(9.5)}>In the sky</div>
+            <div className="mt-2">
+              <SkyList events={selSky} first={false} monthStart={sel.start} />
+            </div>
           </div>
-          <div className="mt-5 flex flex-wrap gap-3">
-            {sel.state === 'read' || sel.state === 'ready' ? (
-              <button type="button" onClick={() => openMonth(sel)} className="ih-link rounded-full px-5 py-2 text-sm" style={{ background: VIOLET, color: K.bg, boxShadow: `0 0 22px ${VIOLET}55` }}>
-                {sel.state === 'read' ? `Open ${monthName(sel.index)} look back →` : `Look back on ${monthName(sel.index)} →`}
-              </button>
-            ) : (
-              <span style={{ fontSize: 14, color: K.inkDim }}>{sel.state === 'open' ? `Opens once ${monthName(sel.index)} ends.` : 'Still to come.'}</span>
-            )}
-          </div>
-          <WeekPills weeks={weeksForMonth(weeks, sel)} label={`Week by week in ${monthName(sel.index)}`} className="mt-5" />
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </>
+  )
+}
+
+function MonthStep({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} disabled={disabled} onClick={onClick}
+      className="grid h-7 w-7 place-items-center rounded-full text-sm disabled:opacity-30"
+      style={{ color: K.ink, border: `1px solid ${K.line}`, background: K.bg3 }}>
+      {children}
+    </button>
   )
 }
 
@@ -345,13 +416,29 @@ function UnwrappedCap({ timeline, cy }: { timeline: YearTimeline; cy: number }) 
 
 /* ───────────────────────── List view: the almanac spine ───────────────────────── */
 
+/** The quarters open on arrival: the asked-for month's, else the current one, else the latest that has begun. */
+function initialOpenQuarters(timeline: YearTimeline, initialMonth?: number): Set<number> {
+  if (initialMonth) return new Set([Math.ceil(initialMonth / 3)])
+  const current = timeline.quarters.find(q => q.state === 'open')
+  if (current) return new Set([current.index])
+  const begun = timeline.quarters.filter(q => q.state !== 'future')
+  return new Set([begun.at(-1)?.index ?? 1])
+}
+
 function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps) {
+  const [openQuarters, setOpenQuarters] = useState<Set<number>>(() => initialOpenQuarters(timeline, initialMonth))
   // Arriving for one month: bring it into view.
   useEffect(() => {
     if (initialMonth) document.getElementById(`review-month-${initialMonth}`)?.scrollIntoView({ block: 'center' })
   }, [initialMonth])
   const { year, today, months, quarters, weeks, sky, unwrapped } = timeline
   const isThisYear = today.slice(0, 4) === String(year)
+  const toggle = (index: number) => setOpenQuarters(prev => {
+    const next = new Set(prev)
+    if (next.has(index)) next.delete(index)
+    else next.add(index)
+    return next
+  })
   return (
     <div className="grid gap-2">
       <div className="hidden justify-between px-1 sm:flex">
@@ -361,19 +448,31 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
       {quarters.map(q => {
         const qMonths = months.slice((q.index - 1) * 3, q.index * 3)
         const clickable = q.state === 'read' || q.state === 'ready'
+        const expanded = openQuarters.has(q.index)
+        const daysWritten = qMonths.reduce((n, m) => n + m.daysWritten, 0)
+        const monthsReady = qMonths.filter(m => m.state === 'ready').length
         return (
           <section key={q.index} aria-label={`Q${q.index} ${year}`}>
-            <div className="my-4 flex items-center gap-4">
-              <span aria-hidden className="h-px flex-1" style={{ background: K.line }} />
-              <span style={{ fontFamily: K.fSerif, fontSize: 28, lineHeight: 1 }}>Q{q.index}</span>
+            <div className="my-3 flex items-center gap-3">
+              <button type="button" onClick={() => toggle(q.index)} aria-expanded={expanded} aria-controls={`review-q${q.index}`}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-1.5 text-left" style={{ color: K.ink }}>
+                <span aria-hidden style={{ color: K.inkDim, fontSize: 12, width: 12, display: 'inline-block', transform: expanded ? 'rotate(90deg)' : 'none', transition: 'transform 0.2s ease' }}>▸</span>
+                <span style={{ fontFamily: K.fSerif, fontSize: 26, lineHeight: 1 }}>Q{q.index}</span>
+                <span className="min-w-0 truncate" style={mono(9.5)}>
+                  {monthName(q.index * 3 - 2).slice(0, 3)} to {monthName(q.index * 3).slice(0, 3)}
+                  {q.state !== 'future' ? ` · ${daysWritten} ${daysWritten === 1 ? 'day' : 'days'} written` : ''}
+                  {monthsReady ? ` · ${monthsReady} ready` : ''}
+                </span>
+                <span aria-hidden className="h-px flex-1" style={{ background: K.line }} />
+              </button>
               <button type="button" disabled={!clickable} onClick={() => openQuarter(q.index)}
                 className="rounded-full px-3 py-1 disabled:cursor-default"
                 style={{ ...mono(9.5, q.state === 'ready' ? K.bg : K.inkDim), background: q.state === 'ready' ? VIOLET : 'transparent', border: `1px solid ${q.state === 'ready' ? VIOLET : K.lineHi}` }}>
                 {q.state === 'read' ? 'Quarter read' : q.state === 'ready' ? 'Quarter ready' : q.state === 'open' ? `Closes ${shortDay(q.end)}` : 'Not yet'}
               </button>
-              <span aria-hidden className="h-px flex-1" style={{ background: K.line }} />
             </div>
-            <ol className="relative grid gap-3" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {expanded ? (
+            <ol id={`review-q${q.index}`} className="relative grid gap-3 pb-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-px sm:block" style={{ background: `linear-gradient(to bottom, ${ACCENT.base}55, ${ACCENT.base}22)` }} />
               {qMonths.map(m => {
                 const events = skyForMonth(sky, m, m.index === 1)
@@ -415,28 +514,22 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                 )
               })}
             </ol>
+            ) : null}
           </section>
         )
       })}
-      <section aria-label={`${year} Unwrapped`} className="relative mt-6 grid gap-6 overflow-hidden rounded-3xl p-6 sm:grid-cols-[1.2fr_1fr] sm:items-end sm:p-10"
-        style={{ background: `radial-gradient(120% 140% at 85% 0%, ${ACCENT.deeper}55, transparent 60%), ${K.bg2}`, border: `1px solid ${K.line}` }}>
-        <div>
-          <Kicker color={K.ink}>Opens {shortDay(unwrapped.opensOn)}, {year}</Kicker>
-          <h2 style={{ margin: '10px 0 0', fontFamily: K.fSerif, fontSize: 40, fontWeight: 500, lineHeight: 1.05 }}>your {year}, unwrapped.</h2>
-          <p style={{ margin: '10px 0 0', fontSize: 14.5, lineHeight: 1.6, color: K.inkDim }}>
-            {unwrapped.state === 'waiting' ? 'The story of your year, from the days you wrote and the sky you moved through, January through November. It opens on December 1, while the year is still fresh.'
-              : unwrapped.state === 'ready' ? `January through November, gathered into one story. Your ${year} Unwrapped is ready to open.` : 'Your year’s story is waiting to be read again.'}
-          </p>
-        </div>
-        <div className="flex flex-col items-start gap-3 sm:items-end">
-          {unwrapped.state === 'waiting' ? (
-            <><span style={{ fontFamily: K.fSerif, fontSize: 56, lineHeight: 1 }}>{unwrapped.daysToGo}</span><span style={mono(10, K.ink)}>{unwrapped.daysToGo === 1 ? 'day' : 'days'} to go</span></>
-          ) : null}
-          {unwrapped.state !== 'waiting' ? (
-            <Link href="/year/unwrapped" className="rounded-full px-5 py-2 text-sm" style={{ border: `1px solid ${K.lineHi}`, color: K.ink }}>Open Unwrapped →</Link>
-          ) : null}
-        </div>
-      </section>
+      <Link href="/year/unwrapped" className="ih-cta mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4"
+        style={{ color: K.ink, background: `radial-gradient(120% 140% at 85% 0%, ${ACCENT.deeper}44, transparent 60%), ${K.bg2}`, border: `1px solid ${K.line}` }}>
+        <span>
+          <span style={{ fontFamily: K.fSerif, fontSize: 20 }}>✦ your {year}, unwrapped</span>
+          <span className="block" style={{ fontSize: 13, color: K.inkDim, marginTop: 2 }}>
+            {unwrapped.state === 'waiting'
+              ? `Opens ${shortDay(unwrapped.opensOn)} · ${unwrapped.daysToGo} ${unwrapped.daysToGo === 1 ? 'day' : 'days'} to go`
+              : unwrapped.state === 'ready' ? 'January through November, ready to open.' : 'Your year’s story, to read again.'}
+          </span>
+        </span>
+        {unwrapped.state !== 'waiting' ? <span className="text-sm" style={{ color: VIOLET_HI }}>Open <span aria-hidden className="ih-arrow">→</span></span> : null}
+      </Link>
     </div>
   )
 }
