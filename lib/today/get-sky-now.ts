@@ -1,7 +1,8 @@
 import 'server-only'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { getDailyLongitudesForDate } from '@/lib/ephemeris'
-import type { AspectType, NatalChart, Planet, YearEphemeris } from '@/types/blueprint'
+import type { AspectType, NatalChart, Planet, YearEphemeris, ZodiacSign } from '@/types/blueprint'
+import { skyHouses, type SkyHouses } from './sky-houses'
 
 export type PlanetKey =
   | 'sun' | 'moon' | 'mercury' | 'venus' | 'mars'
@@ -26,6 +27,8 @@ export interface SkyNowData {
   retrogradePlanets: Planet[]
   /** Active personal aspects (orb ≤ 3°). */
   aspects: SkyNowAspect[]
+  /** The Moon's house today and Jupiter's and Saturn's this year; null without a birth time. */
+  houses: SkyHouses | null
 }
 
 export type SkyNowResult =
@@ -37,7 +40,7 @@ export type SkyNowResult =
  * user's natal chart and the day's active aspects. Returns `no-chart` when the
  * user hasn't completed onboarding or the year's ephemeris hasn't been cached.
  */
-export async function getSkyNow(date: string, supabaseUserId: string): Promise<SkyNowResult> {
+export async function getSkyNow(date: string, supabaseUserId: string, moonSign?: ZodiacSign): Promise<SkyNowResult> {
   const admin = createAdminSupabase()
 
   const { data: profile } = await admin
@@ -112,8 +115,18 @@ export async function getSkyNow(date: string, supabaseUserId: string): Promise<S
         }))
     : []
 
+  // Optional: the card reads the same without the houses line.
+  let houses: SkyHouses | null = null
+  if (moonSign) {
+    try {
+      houses = skyHouses({ chart: natalChart, moonSign, jupiterLon: transit.jupiter, saturnLon: transit.saturn })
+    } catch (error) {
+      console.error('[today] sky houses unavailable', error)
+    }
+  }
+
   return {
     status: 'ok',
-    data: { transit, natal, natalHouses, retrogradePlanets, aspects },
+    data: { transit, natal, natalHouses, retrogradePlanets, aspects, houses },
   }
 }

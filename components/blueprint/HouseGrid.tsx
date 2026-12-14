@@ -165,7 +165,7 @@ function HouseCard({ cell, year, today, index }: { cell: HouseCell; year: number
 export function HouseGrid({ grid, today }: { grid: HouseGridData; today: string | null }) {
   const active = grid.cells.filter((c) => c.level !== 'fallow').length
   return (
-    <section aria-labelledby="bp-houses-heading" className="bp-turning shell-panel relative overflow-hidden px-6 py-6 md:px-8 md:py-7"
+    <section id="houses" aria-labelledby="bp-houses-heading" className="bp-turning shell-panel relative scroll-mt-6 overflow-hidden px-6 py-6 md:px-8 md:py-7"
       style={{ background: `radial-gradient(60% 80% at 100% 0%, ${ACCENT.base}12, transparent 60%), radial-gradient(70% 90% at 0% 100%, ${ACCENT.deeper}10, transparent 70%)` }}>
       <Stars seed={311} count={22} />
       <div className="relative grid gap-5">

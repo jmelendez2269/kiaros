@@ -176,7 +176,7 @@ export default async function TodayPage({
     getJournalStreak(todayDate, supabaseUserId),
     getTodayIntention(todayDate, supabaseUserId),
     getTodayCurriculum(todayDate, supabaseUserId),
-    getSkyNow(todayDate, supabaseUserId),
+    getSkyNow(todayDate, supabaseUserId, almanac?.moonSign ?? context.today.moon.sign),
     getLifeArc(todayDate, supabaseUserId),
     getJupiterSeason(todayDate, supabaseUserId),
     getNowEnergyWindows(supabaseUserId, todayDate),

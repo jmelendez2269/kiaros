@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FEATURE_TONE, K, Kicker, Frame } from '@/components/almanac'
+import Link from 'next/link'
+import { FEATURE_ACCENT, FEATURE_TONE, K, Kicker, Frame } from '@/components/almanac'
 import type { AspectType, Planet, ZodiacSign } from '@/types/blueprint'
 import type { PlanetKey, SkyNowAspect, SkyNowData } from '@/lib/today/get-sky-now'
 
@@ -70,7 +71,7 @@ interface Props {
  * /today right-column slot.
  */
 export function SkyNow({ data, moonNote }: Props) {
-  const { transit, natal, retrogradePlanets, aspects } = data
+  const { transit, natal, retrogradePlanets, aspects, houses } = data
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
@@ -553,7 +554,7 @@ export function SkyNow({ data, moonNote }: Props) {
         }}
       />
 
-      {moonNote ? (
+      {moonNote || houses ? (
         <div
           style={{
             display: 'flex',
@@ -567,8 +568,27 @@ export function SkyNow({ data, moonNote }: Props) {
             color: K.inkDim,
           }}
         >
-          <span>☽ in {moonNote.sign}</span>
-          <span style={{ color: moonNote.isVoidToday ? K.ember : K.inkDim }}>{moonNote.voidText}</span>
+          <span>
+            ☽ in {moonNote ? moonNote.sign : null}
+            {houses ? (
+              <>
+                {moonNote ? ', ' : null}your <span style={{ color: K.ink }}>{houses.moon.ordinal} house</span> · {houses.moon.label.toLowerCase()}
+              </>
+            ) : null}
+          </span>
+          {moonNote ? (
+            <span style={{ color: moonNote.isVoidToday ? K.ember : K.inkDim }}>{moonNote.voidText}</span>
+          ) : null}
+          {houses ? (
+            // The year by house lives on the Blueprint, so this link wears Blueprint's colour.
+            <Link
+              href="/blueprint#houses"
+              style={{ color: FEATURE_ACCENT.blueprint.hi, textDecoration: 'none' }}
+              className="hover:underline"
+            >
+              This year: {houses.year.map((p) => `${p.planet} ${p.ordinal}`).join(' · ')} →
+            </Link>
+          ) : null}
         </div>
       ) : null}
 
