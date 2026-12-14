@@ -98,3 +98,69 @@ export function skyMoodForHour(hour: number): SkyMoodId {
   if (hour >= 20) return 'night'
   return 'late'
 }
+
+/**
+ * A soft seasonal tint laid over whichever mood is showing. The season comes
+ * from the Sun's real position, so it turns at the equinoxes and solstices
+ * (Aries, Cancer, Libra, Capricorn ingress), the same day for everyone. It
+ * follows the northern-hemisphere seasons.
+ */
+export type SkySeason = 'spring' | 'summer' | 'autumn' | 'winter'
+
+export interface SkySeasonTint {
+  id: SkySeason
+  /** The tint, as a CSS background over the sky. */
+  background: string
+  /** How strongly it shows in each mood: fullest in the coloured hours, faintest late at night. */
+  strength: Record<SkyMoodId, number>
+}
+
+const TINT_STRENGTH: Record<SkyMoodId, number> = { dawn: 1, day: 0.85, dusk: 1, night: 0.6, late: 0.45 }
+
+export const SKY_SEASON_TINTS: Record<SkySeason, SkySeasonTint> = {
+  // Fresh: a green-teal breath along the horizon.
+  spring: {
+    id: 'spring',
+    background: [
+      'radial-gradient(ellipse 75% 70% at 22% 96%, rgba(125,214,170,0.30), transparent 68%)',
+      'linear-gradient(180deg, rgba(110,190,180,0.05) 0%, rgba(110,190,180,0.14) 100%)',
+    ].join(', '),
+    strength: TINT_STRENGTH,
+  },
+  // Warm: gold low in the sky, a little warmth all through it.
+  summer: {
+    id: 'summer',
+    background: [
+      'radial-gradient(ellipse 80% 72% at 32% 100%, rgba(244,196,112,0.32), transparent 68%)',
+      'linear-gradient(180deg, rgba(240,180,120,0.06) 0%, rgba(240,180,120,0.14) 100%)',
+    ].join(', '),
+    strength: TINT_STRENGTH,
+  },
+  // Copper: rust and ember along the horizon.
+  autumn: {
+    id: 'autumn',
+    background: [
+      'radial-gradient(ellipse 75% 70% at 24% 98%, rgba(214,118,66,0.34), transparent 68%)',
+      'linear-gradient(180deg, rgba(180,100,70,0.05) 0%, rgba(180,100,70,0.14) 100%)',
+    ].join(', '),
+    strength: TINT_STRENGTH,
+  },
+  // Cold and clear: a silver-blue wash from the top down.
+  winter: {
+    id: 'winter',
+    background: [
+      'radial-gradient(ellipse 90% 80% at 45% -10%, rgba(193,220,239,0.24), transparent 68%)',
+      'linear-gradient(180deg, rgba(150,190,235,0.12) 0%, rgba(150,190,235,0.04) 100%)',
+    ].join(', '),
+    strength: TINT_STRENGTH,
+  },
+}
+
+/** The season from the Sun's ecliptic longitude in degrees (0 = 0° Aries). */
+export function skySeasonForSunLongitude(longitude: number): SkySeason {
+  const lon = ((longitude % 360) + 360) % 360
+  if (lon < 90) return 'spring'
+  if (lon < 180) return 'summer'
+  if (lon < 270) return 'autumn'
+  return 'winter'
+}
