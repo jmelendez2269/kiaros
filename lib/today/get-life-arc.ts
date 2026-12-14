@@ -70,8 +70,17 @@ export type LifeArcResult =
   | { status: 'no-chart' }
   | { status: 'quiet' }
 
+/**
+ * Bump when the cached read's inputs change meaning, so every stored read
+ * regenerates once. v2: window ends now run past Dec 31 (before, every slow
+ * transit was described to the model as "in its closing weeks" in December).
+ * The life arc and season reads share user_settings.season_read, so keep
+ * this in step with the other file.
+ */
+const READ_VERSION = 'v2'
+
 function buildSignature(heavy: LifeArcHeavyWindow[]): string {
-  return heavy.map((h) => h.technical).sort().join('|')
+  return `${READ_VERSION}:${heavy.map((h) => h.technical).sort().join('|')}`
 }
 
 function pluralCurrents(n: number): string {

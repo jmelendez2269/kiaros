@@ -76,11 +76,20 @@ export type SeasonResult =
   | { status: 'no-chart' }
   | { status: 'quiet' } // chart present, but no heavy windows active right now
 
+/**
+ * Bump when the cached read's inputs change meaning, so every stored read
+ * regenerates once. v2: window ends now run past Dec 31 (before, every slow
+ * transit was described to the model as "in its closing weeks" in December).
+ * The life arc and season reads share user_settings.season_read, so keep
+ * this in step with the other file.
+ */
+const READ_VERSION = 'v2'
+
 function buildSignature(heavy: SeasonHeavyWindow[]): string {
   // Set membership already changes when a window ends (it drops out of
   // the active list), so the technical names alone are a stable
   // fingerprint of "this configuration".
-  return heavy.map((h) => h.technical).sort().join('|')
+  return `${READ_VERSION}:${heavy.map((h) => h.technical).sort().join('|')}`
 }
 
 function pluralCurrents(n: number): string {
