@@ -320,3 +320,12 @@ export function buildHouseGrid(input: {
   }
   return { year, basis, cells }
 }
+
+/** The cells for one area's houses, in the area's own order (its home house first). Empty for an area with no houses. */
+export function areaHouseCells(grid: HouseGrid, areaName: string): HouseCell[] {
+  const area = allAreaDefinitions().find(
+    (a) => a.slug === slugifyAreaName(areaName) || a.name.toLowerCase() === areaName.trim().toLowerCase(),
+  )
+  if (!area) return []
+  return area.primaryHouses.flatMap((house) => grid.cells.filter((c) => c.house === house))
+}

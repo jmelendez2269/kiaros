@@ -108,13 +108,25 @@ function YearStrip({ cell, year, today }: { cell: HouseCell; year: number; today
   )
 }
 
-function HouseCard({ cell, year, today, index }: { cell: HouseCell; year: number; today: string | null; index: number }) {
+/** One house of the year. Also used on Area pages, which leave out the area links (`showAreas`). */
+export function HouseCard({ cell, year, today, index, showAreas = true, note }: {
+  cell: HouseCell
+  year: number
+  today: string | null
+  index: number
+  showAreas?: boolean
+  /** A short line above the label, e.g. "Home house" on an Area page. */
+  note?: string
+}) {
   const quiet = cell.level === 'fallow'
   return (
     <li className="bp-turn relative flex flex-col rounded-xl px-4 py-4"
       style={{ ...cardSurface(cell.level), animationDelay: `${(0.05 + index * 0.04).toFixed(2)}s` }}>
       <div className="flex items-start justify-between gap-3">
-        <span style={{ fontFamily: K.fSerif, fontSize: 22, lineHeight: 1, color: quiet ? K.inkFaint : K.inkDim }}>{ROMAN[cell.house - 1]}</span>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+          <span style={{ fontFamily: K.fSerif, fontSize: 22, lineHeight: 1, color: quiet ? K.inkFaint : K.inkDim }}>{ROMAN[cell.house - 1]}</span>
+          {note ? <span style={{ ...label, fontSize: 11, fontWeight: 500 }}>{note}</span> : null}
+        </span>
         <span className="text-right" style={{ ...label, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: quiet ? K.inkDim : ACCENT.hi }}>
           {cell.label}
         </span>
@@ -140,7 +152,7 @@ function HouseCard({ cell, year, today, index }: { cell: HouseCell; year: number
 
       {quiet ? null : <YearStrip cell={cell} year={year} today={today} />}
 
-      {cell.areas.length ? (
+      {showAreas && cell.areas.length ? (
         <ul className="mt-3 flex flex-wrap gap-1.5" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }}>
           {cell.areas.map((a) => (
             <li key={a.slug}>
