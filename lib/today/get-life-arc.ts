@@ -74,8 +74,8 @@ export type LifeArcResult =
  * Bump when the cached read's inputs change meaning, so every stored read
  * regenerates once. v2: window ends now run past Dec 31 (before, every slow
  * transit was described to the model as "in its closing weeks" in December).
- * The life arc and season reads share user_settings.season_read, so keep
- * this in step with the other file.
+ * The read lives in user_settings.season_read (the column predates the
+ * rename from "season" to "life arc").
  */
 const READ_VERSION = 'v2'
 
