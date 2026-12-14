@@ -9,6 +9,7 @@ import { VoicePanel } from "@/components/journal/VoicePanel";
 import { JournalMemorySettingsPanel } from "@/components/settings/JournalMemorySettingsPanel";
 import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
+import { SkySeasonsSettingsPanel } from "@/components/settings/SkySeasonsSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
 import { startTour } from "@/lib/tour/config";
 import { TRADITION_HOUSE_DEFAULTS, type HouseSystem, type Tradition } from "@/types/blueprint";
@@ -331,6 +332,9 @@ export default function SettingsPageLegacy() {
               <span className="font-medium text-bone">{selectedTheme.name} — </span>
               {selectedTheme.description}
             </p>
+          </div>
+          <div className="mt-5">
+            <SkySeasonsSettingsPanel />
           </div>
         </section>
 

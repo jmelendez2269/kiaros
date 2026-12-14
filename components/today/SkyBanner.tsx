@@ -15,6 +15,7 @@ import {
   SKY_SEASON_TINTS,
   skyMoodForHour,
   skySeasonForSunLongitude,
+  type SkyHemisphere,
   type SkyMoodId,
 } from '@/components/today/sky-moods'
 import { MoonDayRitualNudge, type MoonDayRitualNudgeProps } from '@/components/today/MoonDayRitualNudge'
@@ -26,6 +27,8 @@ interface Props {
   weekTheme?: string | null
   humanDesignWeather?: HumanDesignTransitWeather | null
   moonDayNudge?: MoonDayRitualNudgeProps | null
+  /** Which hemisphere's seasons tint the sky (Settings). */
+  hemisphere?: SkyHemisphere
 }
 
 /** Today's colour: the date, the Sabian rule and the horizon glow. */
@@ -157,14 +160,14 @@ function useSkyMood(): { mood: SkyMoodId; blendSeconds: number } {
   return state
 }
 
-export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge }: Props) {
+export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge, hemisphere = 'north' }: Props) {
   const { today, sabian, meta } = context
   const { hasOracleAccess } = useStelloquy()
   const [hdOpen, setHdOpen] = useState(false)
   const { mood: moodId, blendSeconds } = useSkyMood()
   const mood = SKY_MOODS[moodId]
   // From the Sun's real position, so server and browser agree.
-  const seasonTint = SKY_SEASON_TINTS[skySeasonForSunLongitude(today.sun.longitude)]
+  const seasonTint = SKY_SEASON_TINTS[skySeasonForSunLongitude(today.sun.longitude, hemisphere)]
   const hdPanelId = useId()
   const illumPct = Math.round(today.moonIllumination * 100)
   const sunDeg = Math.round(today.sun.degreeInSign)
