@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { Frame, K, Kicker, GLYPH } from '@/components/almanac'
 import { AskOracleButton } from '@/components/oracle/AskOracleButton'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import { buildLifeArcPrompt } from '@/lib/oracle/preseed'
 import { PlainTerm, PlainWords } from '@/components/shared/PlainWords'
 import { RARITY_PLAIN, TIME_LEFT_PLAIN, TRANSIT_NAME_PLAIN, transitPlain } from '@/lib/plain-words/transits'
+import { SPHERE_PLAIN, authorityPlain, typePlain } from '@/lib/plain-words/human-design'
 import type { LifeArcData } from '@/lib/today/get-life-arc'
 import type { Planet } from '@/types/blueprint'
 
@@ -148,6 +150,8 @@ export function LifeArcRead({ data }: Props) {
         )}
       </div>
 
+      <EraPlainWords data={data} />
+
       <div
         style={{
           marginTop: 18,
@@ -243,30 +247,6 @@ export function LifeArcRead({ data }: Props) {
         </p>
       ) : null}
 
-      <PlainWords style={{ marginTop: 14 }}>
-        <p style={{ margin: 0 }}>
-          This card is about the slowest planets in the sky. Their contacts with your birth chart
-          last years, so together they describe the long chapter you&rsquo;re living through rather
-          than this week. The paragraph above is a reading of them; here is what each one is.
-        </p>
-        <p style={{ margin: 0, color: K.inkDim }}>{TRANSIT_NAME_PLAIN}</p>
-        {data.heavy
-          .filter((w) => w.rarity === 'once-in-lifetime')
-          .map((w) => (
-            <PlainTerm key={w.technical} term={w.technical}>
-              {transitPlain(w)}
-            </PlainTerm>
-          ))}
-        <p style={{ margin: 0, color: K.inkDim }}>{RARITY_PLAIN}</p>
-        <p style={{ margin: 0, color: K.inkDim }}>{TIME_LEFT_PLAIN}</p>
-        {data.rareCount > 0 ? (
-          <p style={{ margin: 0, color: K.inkDim }}>
-            Saturn takes about 29 years to go round, so its contacts come back roughly once a
-            generation. They tend to ask for structure and maturity in the part of life they touch.
-          </p>
-        ) : null}
-      </PlainWords>
-
       <div style={{ marginTop: 14 }}>
         <AskOracleButton
           prompt={oraclePrompt}
@@ -275,6 +255,82 @@ export function LifeArcRead({ data }: Props) {
         />
       </div>
     </Frame>
+  )
+}
+
+/**
+ * Sits right under the paragraph it explains. The paragraph also draws on
+ * the member's Human Design and Gene Keys, so those words come first, then
+ * each current.
+ */
+function EraPlainWords({ data }: Props) {
+  const { hd } = data
+  const muted = { margin: 0, color: K.inkDim } as const
+  const type = hd ? typePlain(hd.type) : null
+  const authority = hd ? authorityPlain(hd.authority) : null
+  const spine = hd
+    ? ([
+        ["Life's Work", SPHERE_PLAIN.lifesWork, hd.lifesWork],
+        ['Evolution', SPHERE_PLAIN.evolution, hd.evolution],
+        ['Radiance', SPHERE_PLAIN.radiance, hd.radiance],
+        ['Purpose', SPHERE_PLAIN.purpose, hd.purpose],
+      ] as const)
+    : []
+
+  return (
+    <PlainWords style={{ marginTop: 12 }}>
+      <p style={{ margin: 0 }}>
+        This card is about the slowest planets in the sky. Their contacts with your birth chart
+        last years, so together they describe the long chapter you&rsquo;re living through rather
+        than this week. The paragraph above reads them alongside your Human Design.
+      </p>
+
+      {hd && type ? (
+        <PlainTerm term={`You as a ${hd.type}`}>{type}</PlainTerm>
+      ) : null}
+      {hd && authority ? (
+        <PlainTerm term={`Your authority (${hd.authority})`}>
+          Authority is where your most reliable decisions come from. {authority}
+        </PlainTerm>
+      ) : null}
+      {spine.length > 0 ? (
+        <>
+          <PlainTerm term="Your Gene Keys spine">
+            Four themes from your chart that your life tends to circle around. Each has a number,
+            then a word for how it shows up at its best, with how it can look under stress (the
+            Shadow) and its rarest form (the Siddhi).
+          </PlainTerm>
+          {spine.map(([label, about, shorthand]) => (
+            <p key={label} style={{ ...muted, paddingLeft: 12 }}>
+              <span style={{ color: K.ink }}>{label}</span> ({about}): {shorthand}
+            </p>
+          ))}
+          <p style={muted}>
+            <Link
+              href="/self#design"
+              style={{ color: K.ink, textDecoration: 'underline', textUnderlineOffset: 3 }}
+            >
+              Each theme explained on your Self page →
+            </Link>
+          </p>
+        </>
+      ) : null}
+
+      <p style={muted}>{TRANSIT_NAME_PLAIN}</p>
+      {data.heavy.map((w) => (
+        <PlainTerm key={w.technical} term={w.technical}>
+          {transitPlain(w)}
+        </PlainTerm>
+      ))}
+      <p style={muted}>{RARITY_PLAIN}</p>
+      <p style={muted}>{TIME_LEFT_PLAIN}</p>
+      {data.rareCount > 0 ? (
+        <p style={muted}>
+          Saturn takes about 29 years to go round, so its contacts come back roughly once a
+          generation. They tend to ask for structure and maturity in the part of life they touch.
+        </p>
+      ) : null}
+    </PlainWords>
   )
 }
 
