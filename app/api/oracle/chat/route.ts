@@ -19,6 +19,7 @@ import { recallImportedMemories } from '@/lib/memory-import/recall'
 import type { RecalledImportedMemory } from '@/lib/memory-import/recall-selection'
 import { resolveOracleJournalEntriesForPrompt } from '@/lib/journal/oracle-journal-recall'
 import { loadCurrentBlueprint, toBlueprintPromptRecord } from '@/lib/blueprint/load'
+import { houseGridForStelloquy } from '@/lib/blueprint/house-grid-for-stelloquy'
 import { loadStelloquyPatternInsightsForPrompt } from '@/lib/journal/load-stelloquy-pattern-insights'
 import { filterFormQuarterlyReviewRows } from '@/lib/reviews/quarter-review-row'
 import {
@@ -262,7 +263,24 @@ export async function POST(req: Request) {
       'oracle-chat',
     )
 
+    const areaGoalRows = (areaGoalsRes.data ?? []) as unknown as Array<{
+      title: string
+      status: string
+      goal_categories: { name: string } | { name: string }[] | null
+    }>
+    // The year by house, with the member's active goals in their houses. Optional: Stelloquy answers the same without it.
+    const houseGrid = houseGridForStelloquy({
+      natalChart: profileRes.data?.natal_chart ?? null,
+      birthDate: profileRes.data?.birth_date ?? null,
+      blueprint: blueprintRes,
+      goals: areaGoalRows.flatMap((g) => {
+        const cat = Array.isArray(g.goal_categories) ? g.goal_categories[0] : g.goal_categories
+        return g.status === 'active' && cat?.name ? [{ title: g.title, areaName: cat.name }] : []
+      }),
+    })
+
     const { cached, dynamic } = buildOracleSystemPromptSegments({
+      houseGrid,
       profile: profileRes.data,
       ephemeris: (ephemerisRes.data?.data as unknown as YearEphemeris) ?? null,
       blueprint: toBlueprintPromptRecord(blueprintRes),
