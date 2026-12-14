@@ -84,16 +84,16 @@ export async function SkyCyclesYearList({ profileId, today }: { profileId: strin
         </>
       ) : null}
       {past.length > 0 ? (
-        <>
-          <h3 style={{ margin: '22px 0 10px', fontSize: 15, fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em', color: K.inkDim }}>
-            Earlier this year
-          </h3>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 16 }}>
+        <details style={{ marginTop: 22 }} open={now.length === 0}>
+          <summary style={{ cursor: 'pointer', fontSize: 15, fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em', color: K.inkDim }}>
+            Earlier this year · {past.length} ended
+          </summary>
+          <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'grid', gap: 16 }}>
             {past.map((s) => (
               <Row key={s.cycle.id} status={s} withActions saved={saved.has(s.cycle.id)} />
             ))}
           </ul>
-        </>
+        </details>
       ) : null}
     </div>
   )
