@@ -52,6 +52,8 @@ export interface BlueprintPromptContext {
   courses?: CourseForPrompt[]
   /** What the member told last year in their Yearly Unwrapped, when they answered. */
   priorYearAnswers?: PriorYearAnswersForPrompt | null
+  /** Last year's intentions as the member answered them in the threshold's look back. */
+  priorIntentionAnswers?: PriorIntentionAnswerForPrompt[]
 }
 
 export interface PriorYearAnswersForPrompt {
@@ -81,22 +83,57 @@ export function priorYearAnswersToText(a: PriorYearAnswersForPrompt): string | n
 
 export interface GoalChoiceForPrompt {
   title: string
-  choice: 'carry' | 'reshape' | 'release'
+  choice: 'complete' | 'carry' | 'reshape' | 'release'
   reshapedTitle: string | null
+}
+
+/** How the member answered last year's word, vision and release in the threshold's look back. */
+export interface PriorIntentionAnswerForPrompt {
+  key: 'word' | 'vision' | 'release'
+  /** Last year's words. */
+  text: string
+  choice: 'keep' | 'rest' | 'new' | 'came_true' | 'unfolding' | 'changed' | 'done' | 'set_down' | 'loosening' | 'kept'
+  /** The vision in new words, when it changed shape. */
+  newText: string | null
+}
+
+const PRIOR_ANSWER_TEXT: Record<PriorIntentionAnswerForPrompt['choice'], string> = {
+  keep: 'kept as their word for this year too',
+  rest: 'let rest; it did what it came to do',
+  new: 'ready for a new word',
+  came_true: 'came true. Honour it; do not plan it again',
+  unfolding: 'still unfolding; it continues into this year',
+  changed: 'changed shape',
+  done: 'has done its work and was set down with thanks; do not plan around it',
+  set_down: 'released. It stays in last year; do not bring it back up',
+  loosening: 'still loosening. Give the letting go real, gentle support this year (quiet weeks, waning and dark moons) without making it a project',
+  kept: 'turned out to be something they want to keep after all; it is no longer something to release',
+}
+
+/** Last year's intentions as the member answered them, or null when they answered none. */
+export function priorIntentionAnswersToText(answers: readonly PriorIntentionAnswerForPrompt[], priorYear: number): string | null {
+  const label = { word: `Word for ${priorYear}`, vision: `Vision for ${priorYear}`, release: `Releasing in ${priorYear}` }
+  const lines = answers.map((a) => {
+    const changed = a.choice === 'changed' && a.newText ? `; it now reads: "${a.newText}"` : ''
+    return `  - ${label[a.key]}: "${a.text}" — ${PRIOR_ANSWER_TEXT[a.choice]}${changed}`
+  })
+  return lines.length ? lines.join('\n') : null
 }
 
 /** The goals a member carries, reshapes or releases into this year, in their own words. */
 export function goalChoicesToText(choices: readonly GoalChoiceForPrompt[]): string | null {
   if (choices.length === 0) return null
+  const completed = choices.filter((c) => c.choice === 'complete').map((c) => `  - ${c.title}`)
   const carried = choices.filter((c) => c.choice === 'carry').map((c) => `  - ${c.title}`)
   const reshaped = choices
     .filter((c) => c.choice === 'reshape')
     .map((c) => `  - ${c.reshapedTitle?.trim() || c.title} (reshaped from "${c.title}")`)
   const released = choices.filter((c) => c.choice === 'release').map((c) => `  - ${c.title}`)
   const sections = [
-    carried.length > 0 ? `Carrying into this year:\n${carried.join('\n')}` : null,
+    completed.length > 0 ? `Came true last year (honour them; not to plan again):\n${completed.join('\n')}` : null,
+    carried.length > 0 ? `Still unfolding, carrying into this year:\n${carried.join('\n')}` : null,
     reshaped.length > 0 ? `Reshaped for this year:\n${reshaped.join('\n')}` : null,
-    released.length > 0 ? `Released, not to plan around:\n${released.join('\n')}` : null,
+    released.length > 0 ? `Done their work, released, not to plan around:\n${released.join('\n')}` : null,
   ].filter((section): section is string => section !== null)
   return sections.length > 0 ? sections.join('\n\n') : null
 }
@@ -497,6 +534,7 @@ export function assembleBlueprintContext(ctx: BlueprintPromptContext): string {
   const anchorText = ctx.yearAnchors ? anchorsToPromptText(ctx.yearAnchors) : null
   const courseText = coursesToPromptText(ctx.courses ?? [])
   const priorYearText = ctx.priorYearAnswers ? priorYearAnswersToText(ctx.priorYearAnswers) : null
+  const priorIntentionText = priorIntentionAnswersToText(ctx.priorIntentionAnswers ?? [], planYear - 1)
   const transitSummary = summariseTransitWindows(ephemeris)
 
   return `═══════════════════════════════════════════
@@ -520,6 +558,10 @@ ${priorYearText ? `
 How ${userName} remembers ${ctx.priorYearAnswers!.year} (their own taps at the end of that year, not a record):
 ${priorYearText}
 Use this lightly, as context for tone: echo a word of theirs where it fits, and give the months that mirror a hard month extra room for rest. Never treat a hard month as a failure to fix or predict that it will repeat.
+` : ''}${priorIntentionText ? `
+How ${userName} closed what they set for ${planYear - 1} (their own answers when they looked back at it):
+${priorIntentionText}
+Honour what came true or was set down without repeating it as a goal. Continue what is still unfolding. Never frame anything here as unfinished or failed.
 ` : ''}${courseText ? `
 Courses already under way (from their Curriculum; real dates):
 ${courseText}
@@ -531,7 +573,7 @@ GOAL CATEGORIES (in priority order)
 ${goalsToText(goals)}
 ${goalChoiceText ? `
 ═══════════════════════════════════════════
-GOALS CHOSEN FOR ${planYear} (from their look-ahead review; plan around carried and reshaped goals, not released ones)
+GOALS CHOSEN FOR ${planYear} (from their look back; plan around goals still unfolding or reshaped, not ones that came true or were released)
 ═══════════════════════════════════════════
 ${goalChoiceText}
 ` : ''}

@@ -3,17 +3,13 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { K, Kicker } from '@/components/almanac'
-import { MAX_RESHAPED_TITLE, type GoalChoice, type GoalReview as GoalReviewData, type ReviewGoal } from '@/lib/look-ahead/goals'
+import { GOAL_CHOICE_COPY, GOAL_CHOICES, MAX_RESHAPED_TITLE, type GoalChoice, type GoalReview as GoalReviewData, type ReviewGoal } from '@/lib/look-ahead/goals'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.year
 
-const CHOICES: Array<{ value: GoalChoice; label: string }> = [
-  { value: 'carry', label: 'Carry' },
-  { value: 'reshape', label: 'Reshape' },
-  { value: 'release', label: 'Release' },
-]
+const CHOICES: Array<{ value: GoalChoice; label: string }> = GOAL_CHOICES.map((value) => ({ value, label: GOAL_CHOICE_COPY[value].label }))
 
 const mono = { fontFamily: K.fMono, fontWeight: 600, letterSpacing: '0.01em' } as const
 
@@ -66,7 +62,7 @@ function GoalRow({ goal, year, canSave, mockToday }: { goal: ReviewGoal; year: n
     <div className="grid gap-2.5 py-3.5" style={{ borderTop: `1px solid ${K.line}` }}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex min-w-0 flex-col gap-0.5" style={{ flex: '1 1 240px' }}>
-          <span style={{ fontFamily: K.fSerif, fontSize: 20, lineHeight: 1.3, opacity: state.choice === 'release' ? 0.6 : 1 }}>
+          <span style={{ fontFamily: K.fSerif, fontSize: 20, lineHeight: 1.3, opacity: state.choice === 'release' || state.choice === 'complete' ? 0.6 : 1 }}>
             “{state.choice === 'reshape' && state.saved ? state.saved : goal.title}”
           </span>
           <span style={{ fontSize: 12.5, color: K.inkDim }}>
@@ -75,7 +71,7 @@ function GoalRow({ goal, year, canSave, mockToday }: { goal: ReviewGoal; year: n
             {state.choice === 'reshape' && state.saved ? ` · was “${goal.title}”` : ''}
           </span>
         </div>
-        <div role="group" aria-label={`What happens to “${goal.title}” in ${year}`} className="flex gap-1 rounded-full p-1"
+        <div role="group" aria-label={`Where “${goal.title}” got to, going into ${year}`} className="flex flex-wrap gap-1 rounded-2xl p-1"
           style={{ background: K.bg3, border: `1px solid ${K.line}` }}>
           {CHOICES.map((c) => {
             const on = shown === c.value
@@ -113,7 +109,12 @@ function GoalRow({ goal, year, canSave, mockToday }: { goal: ReviewGoal; year: n
   )
 }
 
-/** Step 1 of the year ahead: each goal is carried, reshaped or released. Nothing changes in the current year. */
+/**
+ * Step 1 of the year ahead: each goal came true, is still unfolding, changed
+ * shape or has done its work. Nothing changes in the current year. The same
+ * answers come back in the threshold's look back, beside what each goal
+ * looked like in the year.
+ */
 export function GoalReview({ review, mockToday }: { review: GoalReviewData; mockToday: string | null }) {
   return (
     <section aria-label="What comes with you" className="flex min-w-0 flex-col gap-3.5 rounded-2xl p-5 sm:p-6"
@@ -123,7 +124,7 @@ export function GoalReview({ review, mockToday }: { review: GoalReviewData; mock
         <span style={{ ...mono, fontSize: 10.5, color: K.inkDim }}>Your goals, in your words</span>
       </div>
       <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.65, color: K.inkDim }}>
-        Your journal, captures and patterns come with you untouched. Goals are the one thing worth a second look. Letting one go is a complete answer.
+        Your journal, captures and patterns come with you untouched. Goals are the one thing worth a second look. Letting one go is a complete answer. When you cross into {review.year}, you&apos;ll see these again with a look back at what each one looked like in your year, and can talk any of them through with Stelloquy.
       </p>
       {!review.canSave ? (
         <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.6, color: K.ember }}>
