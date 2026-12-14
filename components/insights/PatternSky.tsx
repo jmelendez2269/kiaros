@@ -38,6 +38,13 @@ const MAX_SHOWN = 6
 const MAX_SHOWN_PHONE = 4
 /** Stars drawn per constellation at most, one per entry. */
 const MAX_STARS = 12
+/** Height kept at the top of each constellation's cell for its two-line label. */
+const LABEL_BAND = 54
+/** Label size: 19px where it fits, down to 13px for a long title in a narrow cell. */
+function fitLabelSize(text: string, room: number): number {
+  // Serif glyphs average a little over half the font size in width.
+  return Math.max(13, Math.min(19, room / (text.length * 0.52)))
+}
 /** Seconds between one constellation starting to draw and the next. */
 const STAGGER = 0.35
 /** Seconds a constellation's line takes to draw. */
@@ -79,10 +86,9 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
   const rows = Math.ceil(shown.length / cols)
   const H = Math.max(cols === 1 ? 240 : 340, rows * rowH)
   const starsFor = (p: SkyPattern) => Math.max(1, Math.min(MAX_STARS, Math.max(p.dates.length, p.count)))
-  const layout = layoutConstellations(shown.map(p => ({ id: p.id, stars: starsFor(p) })), W, H, cols)
+  const layout = layoutConstellations(shown.map(p => ({ id: p.id, stars: starsFor(p) })), W, H, cols, LABEL_BAND)
   const strongest = shown.find(p => !p.forming)?.id
   const types = [...new Set(shown.map(p => p.type))]
-  const edge = Math.min(150, W * 0.35)
   return (
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${shown.length} patterns drawn as constellations`} style={{ display: 'block' }}>
         <defs>
@@ -116,17 +122,19 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
         </g>
 
         {shown.map((p, i) => {
-          const { stars } = layout[p.id]
+          const { stars, cell } = layout[p.id]
           const color = TYPE_COLOR[p.type] ?? ACCENT.base
           const dated = [...p.dates].sort()
           // The newest entries carry dates; earlier stars beyond the evidence list stay undated.
           const dateFor = (j: number) => dated[dated.length - (stars.length - j)] ?? ''
           const meanX = stars.reduce((t, s) => t + s.x, 0) / stars.length
           const meanY = stars.reduce((t, s) => t + s.y, 0) / stars.length
-          const minY = Math.min(...stars.map(s => s.y))
-          const labelX = Math.max(edge, Math.min(meanX, W - edge)), labelY = Math.max(30, minY - 40)
           const base = i * STAGGER
           const title = patternTitle(p.type, p.key)
+          const glyph = patternGlyph(p.type, p.key)
+          // The label sits in the band at the top of the constellation's own cell, shrunk to fit its width.
+          const labelX = (cell.x0 + cell.x1) / 2, labelY = cell.y0 + 30
+          const labelSize = fitLabelSize(`${glyph} ${title}`, cell.x1 - cell.x0 - 24)
           return (
             <a key={p.id} href={`${hrefBase}#pattern-${p.id}`} className="pc-constellation"
               aria-label={`${title}, ${p.count} entries${p.forming ? ', still forming' : ''}`}>
@@ -157,8 +165,8 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
                 )
               })}
               <g className="pc-label" style={{ animationDelay: `${(base + 0.5).toFixed(2)}s` }}>
-                <text x={labelX} y={labelY} textAnchor="middle" fill={K.ink} fontSize={19} fontFamily={K.fSerif}>
-                  <tspan fill={color}>{patternGlyph(p.type, p.key)}</tspan> {title}
+                <text x={labelX} y={labelY} textAnchor="middle" fill={K.ink} fontSize={labelSize} fontFamily={K.fSerif}>
+                  <tspan fill={color}>{glyph}</tspan> {title}
                 </text>
                 <text x={labelX} y={labelY + 17} textAnchor="middle" fill={K.inkDim} fontSize={9.5} fontFamily={K.fMono}>
                   {`${p.count} ${p.count === 1 ? 'entry' : 'entries'}${p.forming ? ' · forming' : ''}`}
