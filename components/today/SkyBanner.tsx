@@ -9,7 +9,14 @@ import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import { buildTransitPlacementExplanation } from '@/lib/human-design'
 import type { HumanDesignTransitWeather } from '@/lib/human-design-transit-model'
 import { buildHumanDesignWeatherPrompt, buildPlacementPrompt } from '@/lib/oracle/preseed'
-import { SKY_MOODS, SKY_MOOD_ORDER, skyMoodForHour, type SkyMoodId } from '@/components/today/sky-moods'
+import {
+  SKY_MOODS,
+  SKY_MOOD_ORDER,
+  SKY_SEASON_TINTS,
+  skyMoodForHour,
+  skySeasonForSunLongitude,
+  type SkyMoodId,
+} from '@/components/today/sky-moods'
 import { MoonDayRitualNudge, type MoonDayRitualNudgeProps } from '@/components/today/MoonDayRitualNudge'
 import type { TodayContext } from '@/lib/today/get-today-context'
 import type { LunarPhase, Planet, ZodiacSign } from '@/types/blueprint'
@@ -156,6 +163,8 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
   const [hdOpen, setHdOpen] = useState(false)
   const { mood: moodId, blendSeconds } = useSkyMood()
   const mood = SKY_MOODS[moodId]
+  // From the Sun's real position, so server and browser agree.
+  const seasonTint = SKY_SEASON_TINTS[skySeasonForSunLongitude(today.sun.longitude)]
   const hdPanelId = useId()
   const illumPct = Math.round(today.moonIllumination * 100)
   const sunDeg = Math.round(today.sun.degreeInSign)
@@ -184,6 +193,7 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
         ['--td-sky-blend' as string]: `${blendSeconds}s`,
       }}
       data-sky-mood={moodId}
+      data-sky-season={seasonTint.id}
     >
       {/* One layer per mood, cross-faded: gradients can't transition, opacity can. */}
       {SKY_MOOD_ORDER.map((id) => (
@@ -199,6 +209,16 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
           }}
         />
       ))}
+      <div
+        aria-hidden
+        className="td-sky-blend"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: seasonTint.background,
+          opacity: seasonTint.strength[moodId],
+        }}
+      />
       <div aria-hidden className="td-sky-blend" style={{ position: 'absolute', inset: 0, opacity: mood.stars }}>
         <StarField count={28} seed={3} opacity={0.5} />
       </div>
