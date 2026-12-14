@@ -4,6 +4,8 @@ import { parseStoredHumanDesign } from '@/lib/human-design'
 import { parsePatternInsightEvidence } from '@/lib/journal/stelloquy-pattern-context'
 import { BRAND } from '@/lib/brand'
 import type { RecalledImportedMemory } from '@/lib/memory-import/recall-selection'
+import type { HouseCell, HouseGrid } from '@/lib/blueprint/house-grid'
+import { ordinal } from '@/lib/blueprint/year-anchors'
 
 export interface AreaGoalForPrompt {
   title: string
@@ -117,6 +119,8 @@ export interface OraclePromptContext {
   > & { goal_title: string | null })[]
   today: string
   tradition?: string | null
+  /** The year by house (lib/blueprint/house-grid.ts), calculated from the ephemeris. Optional so other callers are unaffected. */
+  houseGrid?: HouseGrid | null
 }
 
 function formatPlanetLine(
@@ -475,6 +479,57 @@ function buildLayer4(
   return lines.join('\n')
 }
 
+function natalChartOf(profile: Tables<'user_profiles'>): NatalChart | null {
+  const chart = profile.natal_chart as unknown
+  return chart && typeof chart === 'object' ? (chart as NatalChart) : null
+}
+
+const HOUSE_SYSTEM_WORDS: Record<string, string> = { whole_sign: 'Whole-sign', porphyry: 'Porphyry', placidus: 'Placidus' }
+
+function houseActivityLine(cell: HouseCell): string {
+  const parts = [`${ordinal(cell.house)} house (${cell.sign}): ${cell.topic}. ${cell.level.charAt(0).toUpperCase()}${cell.level.slice(1)}.`]
+  parts.push(`Moving through: ${cell.reasons.join('; ')}.`)
+  if (cell.profection) parts.push(`Lord of the Year: ${cell.profection.lord}.`)
+  if (cell.natal.length) parts.push(`Natal planets here: ${cell.natal.join(', ')}.`)
+  if (cell.areas.length) {
+    parts.push(`The member's goals in this house: ${cell.areas.map((a) => `${a.name} (${a.goals.map((g) => `"${g}"`).join(', ')})`).join('; ')}.`)
+  }
+  return `- ${parts.join(' ')}`
+}
+
+/**
+ * The year by house: what passes through each of the member's houses in the
+ * plan year. Calculated from the ephemeris, so the model reads facts here
+ * rather than working out transits, eclipses or profections by house itself.
+ */
+function buildHouseActivityLayer(grid: HouseGrid | null | undefined, chart: NatalChart | null): string | null {
+  if (!grid) return null
+  const active = grid.cells.filter((c) => c.level !== 'fallow').sort((a, b) => b.score - a.score)
+  const fallow = grid.cells.filter((c) => c.level === 'fallow')
+  const basis =
+    grid.basis === 'solar'
+      ? "Solar houses, counted from the Sun's sign, because the member's birth time is unknown. If you lean on a house, say it is a solar house and that adding a birth time would show their own."
+      : `${HOUSE_SYSTEM_WORDS[chart?.houseSystem ?? 'whole_sign'] ?? 'Whole-sign'} houses from the member's rising sign.`
+  const lines = [
+    `## ${grid.year} by House (calculated)`,
+    `Calculated from the ephemeris, not generated: the slow planets (Jupiter to Pluto) passing through each house with their dates, the year's eclipses by house, and the profection year. ${basis} The member sees this as a twelve-house grid on their Blueprint, where each card is fallow, stirring, lit or bright by how much is moving there.`,
+    '',
+    active.length ? 'Houses with something moving through them, strongest first:' : 'No house has a slow planet, eclipse or profection year moving through it this year.',
+    ...active.map(houseActivityLine),
+  ]
+  if (fallow.length) {
+    lines.push(
+      '',
+      `Fallow houses (nothing slow passing through this year): ${fallow.map((c) => `${ordinal(c.house)} (${c.topic})`).join('; ')}.`,
+    )
+  }
+  lines.push(
+    '',
+    "Use these facts instead of working out house transits, eclipse houses or the profection year yourself. When the member asks about a life area or a goal, name the house it lives in and what is moving there, with the dates. Read an eclipse as a possible turning point, never as a prediction. A fallow house is resting, not lacking: never frame it as behind or stuck.",
+  )
+  return lines.join('\n')
+}
+
 function compactJsonList(value: Json | null, maxItems = 3): string[] {
   if (!Array.isArray(value)) return []
 
@@ -719,6 +774,7 @@ export function buildOracleSystemPrompt(ctx: OraclePromptContext): string {
       ? buildLayer3(ctx.ephemeris, ctx.today)
       : '## Current Cosmic Context\nEphemeris data unavailable.',
     buildLayer4(ctx.profile, ctx.blueprint, ctx.today),
+    buildHouseActivityLayer(ctx.houseGrid, natalChartOf(ctx.profile)),
     buildLayer5(ctx),
   ].filter(Boolean) as string[]
 
@@ -746,6 +802,8 @@ export function buildOracleSystemPromptSegments(ctx: OraclePromptContext): {
     buildLayer2(ctx.profile),
     hdLayer,
     buildLayer4(ctx.profile, ctx.blueprint, ctx.today),
+    // Changes once a year (and when goals change), so it sits with the cached layers.
+    buildHouseActivityLayer(ctx.houseGrid, natalChartOf(ctx.profile)),
   ].filter(Boolean).join('\n\n---\n\n')
 
   const dynamic = [

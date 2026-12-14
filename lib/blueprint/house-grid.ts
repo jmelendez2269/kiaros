@@ -21,7 +21,7 @@ import { allAreaDefinitions, slugifyAreaName } from '@/lib/areas'
 import { lonToSign } from '@/lib/ephemeris/astronomia-adapter'
 import slowData from '@/lib/sky-cycles/data/slow-longitudes.json'
 import { ZODIAC_SIGNS, type NatalChart, type Planet, type ZodiacSign } from '@/types/blueprint'
-import { HOUSE_TOPIC, natalHouseOf, type ProfectionPeriod, type YearEclipse } from './year-anchors'
+import { blueprintYearAnchors, HOUSE_TOPIC, natalHouseOf, type ProfectionPeriod, type YearEclipse } from './year-anchors'
 
 export type SlowPlanet = 'Jupiter' | 'Saturn' | 'Uranus' | 'Neptune' | 'Pluto'
 export type HouseLevel = 'fallow' | 'stirring' | 'lit' | 'bright'
@@ -328,4 +328,17 @@ export function areaHouseCells(grid: HouseGrid, areaName: string): HouseCell[] {
   )
   if (!area) return []
   return area.primaryHouses.flatMap((house) => grid.cells.filter((c) => c.house === house))
+}
+
+/** The year by house for one chart and plan year, from the app's own ephemeris: the usual way to build one. */
+export function houseGridForYear(input: { chart: NatalChart; birthDate: string | null; year: number; goals: HouseGridGoal[] }): HouseGrid {
+  const anchors = blueprintYearAnchors(input.chart, input.birthDate, input.year)
+  return buildHouseGrid({
+    chart: input.chart,
+    year: input.year,
+    series: slowSeriesForYear(input.year),
+    eclipses: anchors.eclipses,
+    profection: anchors.profection,
+    goals: input.goals,
+  })
 }

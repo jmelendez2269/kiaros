@@ -16,6 +16,7 @@ import {
 import type { YearEphemeris } from '@/types/blueprint'
 import type { Tables } from '@/types/database'
 import { loadCurrentBlueprint, toBlueprintPromptRecord } from '@/lib/blueprint/load'
+import { houseGridForStelloquy } from '@/lib/blueprint/house-grid-for-stelloquy'
 import { loadStelloquyPatternInsightsForPrompt } from '@/lib/journal/load-stelloquy-pattern-insights'
 
 export const maxDuration = 30
@@ -146,6 +147,13 @@ export async function POST(req: Request) {
     )
 
     const { cached, dynamic } = buildOracleSystemPromptSegments({
+      // The year by house, as in chat, so the cached part of the prompt reads the same facts.
+      houseGrid: houseGridForStelloquy({
+        natalChart: profileRes.data?.natal_chart ?? null,
+        birthDate: profileRes.data?.birth_date ?? null,
+        blueprint: blueprintRes,
+        goals: [],
+      }),
       profile: profileRes.data,
       ephemeris: (ephemerisRes.data?.data as unknown as YearEphemeris) ?? null,
       blueprint: toBlueprintPromptRecord(blueprintRes),
