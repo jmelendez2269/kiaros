@@ -57,6 +57,14 @@ describe('reflectionLine', () => {
   it('falls back to the sky for a week with nothing recorded', () => {
     assert.equal(reflectionLine({ status: 'empty', content: null, analysis: sky }), 'Saturn sat opposite your Sun.')
   })
+  it('skips an opening sentence about how much was recorded', () => {
+    const opening = "Only two days carry your words this week, so this reflection stays close to what you actually wrote — it isn't a full picture of how the week felt. Tuesday's walk by the river stayed with you."
+    assert.equal(reflectionLine({ status: 'ready', content: { opening: { text: opening } }, analysis: sky }), "Tuesday's walk by the river stayed with you.")
+  })
+  it('falls back to the sky when the opening is only about the records', () => {
+    const opening = 'Only two days carry your words this week. This reflection stays close to them.'
+    assert.equal(reflectionLine({ status: 'ready', content: { opening: { text: opening } }, analysis: sky }), 'Saturn sat opposite your Sun.')
+  })
   it('treats the old blank state, and anything unfinished, as not yet readable', () => {
     assert.equal(reflectionLine({ status: 'empty', content: null, analysis: { observedDays: 0 } }), undefined)
     assert.equal(reflectionLine({ status: 'generating', content: null, analysis: null }), undefined)
