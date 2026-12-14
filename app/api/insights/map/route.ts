@@ -43,8 +43,8 @@ interface CaptureTopicRow {
   label: string
 }
 
-/** Enough to cover every star the chart can draw (8 themes and 7 of each other kind), with room to spare. */
-const EXCERPT_NODES = 60
+/** Enough to cover every star the chart can draw (12 themes and 12 of each other kind), with room to spare. */
+const EXCERPT_NODES = 90
 const EXCERPTS_PER_NODE = 3
 
 function nodeId(kind: CaptureTopicKind, label: string): string {

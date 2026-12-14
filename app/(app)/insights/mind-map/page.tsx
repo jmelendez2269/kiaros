@@ -33,7 +33,7 @@ export default async function MindMapPage() {
         <p style={{ marginTop: 8, fontSize: 15, lineHeight: 1.65, color: K.inkDim, maxWidth: 640 }}>
           Your themes sit near the centre as named stars. The outer band holds the four other kinds of tag Stelloquy notices:
           natal aspects, transit aspects, Human Design and moods. Brighter stars come up more often, and lines join things that
-          came up in the same conversation.
+          came up in the same conversation. Zoom in to see the quieter stars by name, or find one by name.
         </p>
       </header>
       <PageHints page="mind-map" />

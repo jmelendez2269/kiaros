@@ -5,14 +5,14 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { describeStar, layoutStarChart, linesFrom, magnitude, rangeStart, type ChartNode } from '@/lib/insights/star-chart'
+import { describeStar, layoutStarChart, linesFrom, magnitude, nearestInDirection, pickLabels, rangeStart, type ChartNode } from '@/lib/insights/star-chart'
 
 const node = (id: string, kind: ChartNode['kind'], count: number): ChartNode => ({ id, kind, label: id, count })
 const nodes: ChartNode[] = [
   node('Rest', 'theme', 18), node('Work', 'theme', 14), node('Mother', 'theme', 11), node('Money', 'theme', 6),
   node('Tired', 'mood', 9), node('Relieved', 'mood', 5), node('Moon square Saturn', 'natal_aspect', 6),
   node('Saturn square Moon', 'transit_aspect', 8), node('Generator', 'hd_element', 6),
-  ...Array.from({ length: 10 }, (_, i) => node(`mood-${i}`, 'mood', 1)),
+  ...Array.from({ length: 14 }, (_, i) => node(`mood-${i}`, 'mood', 1)),
 ]
 const cx = 366, cy = 350, radius = 292
 
@@ -39,7 +39,29 @@ describe('star chart layout', () => {
   })
 
   it('caps how many stars each kind gets', () => {
-    assert.equal(stars.filter(s => s.kind === 'mood').length, 7)
+    assert.equal(stars.filter(s => s.kind === 'mood').length, 12)
+  })
+
+  it('names stars without overlapping them, and more as the chart zooms in', () => {
+    const atRest = pickLabels(stars, 1)
+    const zoomed = pickLabels(stars, 3)
+    assert.ok(atRest.has('Rest'), 'the brightest theme is always named')
+    assert.ok(atRest.size < stars.length, 'the crowded mood sector leaves some unnamed at rest')
+    assert.ok(zoomed.size > atRest.size)
+  })
+
+  it('always names the selected star and its lines', () => {
+    const quiet = stars.filter(s => s.kind === 'mood').at(-1)!
+    assert.ok(pickLabels(stars, 1, [quiet.id], quiet.id).has(quiet.id))
+  })
+
+  it('steps to the nearest star in an arrow direction', () => {
+    const at = (id: string) => stars.find(s => s.id === id)!
+    const right = nearestInDirection(stars, 'Rest', 'right')
+    assert.ok(right && at(right).x > at('Rest').x)
+    const up = nearestInDirection(stars, 'Rest', 'up')
+    assert.ok(up && at(up).y < at('Rest').y)
+    assert.equal(nearestInDirection(stars, 'missing', 'up'), null)
   })
 
   it('sets magnitude by how often a tag comes up', () => {

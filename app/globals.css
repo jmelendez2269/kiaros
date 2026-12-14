@@ -741,6 +741,10 @@ html[data-theme="dawn"] ::selection {
 .mm-chart .mm-star:hover .mm-dim,
 .mm-chart .mm-star:focus-visible .mm-dim { opacity: 1; }
 .mm-chart .mm-star:focus-visible text { text-decoration: underline; }
+/* Quieter stars are named on hover or focus until the chart is zoomed in. */
+.mm-chart .mm-star .mm-quiet { opacity: 0; transition: opacity 0.25s ease; }
+.mm-chart .mm-star:hover .mm-quiet,
+.mm-chart .mm-star:focus-visible .mm-quiet { opacity: 1; }
 .mm-chart .mm-core-star { animation: pc-twinkle-soft 5s ease-in-out infinite; }
 .mm-chart .mm-edges { opacity: 0; animation: mm-fade 1.2s ease-out forwards; }
 .mm-chart .mm-lit { animation: mm-fade 0.5s ease-out both; }

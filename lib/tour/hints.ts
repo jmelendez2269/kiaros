@@ -88,6 +88,11 @@ export const PAGE_HINTS: Record<HintPage, Hint[]> = {
       title: 'Select a star',
       body: 'You will see the months it was brightest in and a few of the conversations behind it. A month opens in Reviews.',
     },
+    {
+      id: 'mind-map-explore',
+      title: 'Move around the sky',
+      body: 'Pinch or use the zoom buttons to look closer, drag to move, and the arrow keys step from star to star. Quieter stars are named as you zoom in.',
+    },
   ],
   reflections: [
     {

@@ -7,7 +7,8 @@ export type TopicKind = 'theme' | 'natal_aspect' | 'transit_aspect' | 'hd_elemen
 
 export interface ChartNode { id: string; kind: TopicKind; label: string; count: number; sampleCaptureIds?: string[]; months?: Array<{ month: string; count: number }> }
 export interface ChartEdge { source: string; target: string; weight: number }
-export interface PlacedStar extends ChartNode { x: number; y: number; magnitude: 1 | 2 | 3 }
+/** `rank` is the star's place within its kind, 0 for the most frequent. */
+export interface PlacedStar extends ChartNode { x: number; y: number; magnitude: 1 | 2 | 3; rank: number }
 
 export const KIND_META: Record<TopicKind, { label: string; plural: string; color: string }> = {
   theme: { label: 'Theme', plural: 'Themes', color: '#a98aef' },
@@ -31,30 +32,93 @@ const rad = (deg: number) => (deg * Math.PI) / 180
 
 /**
  * Themes go in the inner disc, spread by the golden angle so they never line
- * up; each outer kind fans across its own sector, brighter stars nearer the
- * centre. Caps keep the chart readable.
+ * up; each outer kind fans across its own sector in three staggered bands,
+ * brighter stars nearer the centre. Caps keep the chart readable.
  */
 export function layoutStarChart(
   nodes: ChartNode[],
   opts: { cx: number; cy: number; radius: number; maxThemes?: number; maxPerKind?: number },
 ): PlacedStar[] {
-  const { cx, cy, radius, maxThemes = 8, maxPerKind = 7 } = opts
+  const { cx, cy, radius, maxThemes = 12, maxPerKind = 12 } = opts
   const byCount = [...nodes].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
   const out: PlacedStar[] = []
   byCount.filter(n => n.kind === 'theme').slice(0, maxThemes).forEach((n, i) => {
     const angle = -150 + i * 137.508
     const r = i === 0 ? radius * 0.18 : radius * (0.26 + ((i * 0.37) % 1) * 0.34)
-    out.push({ ...n, x: cx + Math.cos(rad(angle)) * r, y: cy + Math.sin(rad(angle)) * r, magnitude: magnitude(n.count) })
+    out.push({ ...n, x: cx + Math.cos(rad(angle)) * r, y: cy + Math.sin(rad(angle)) * r, magnitude: magnitude(n.count), rank: i })
   })
   for (const [kind, centre] of SECTORS) {
     const list = byCount.filter(n => n.kind === kind).slice(0, maxPerKind)
     list.forEach((n, i) => {
-      const spread = list.length === 1 ? 0 : -30 + (60 / (list.length - 1)) * i
-      const r = radius * (0.8 - Math.min(n.count, 12) * 0.012 + (i % 2) * 0.05)
-      out.push({ ...n, x: cx + Math.cos(rad(centre + spread)) * r, y: cy + Math.sin(rad(centre + spread)) * r, magnitude: magnitude(n.count) })
+      const spread = list.length === 1 ? 0 : -36 + (72 / (list.length - 1)) * i
+      const r = radius * (0.8 - Math.min(n.count, 12) * 0.012 + (i % 3) * 0.045)
+      out.push({ ...n, x: cx + Math.cos(rad(centre + spread)) * r, y: cy + Math.sin(rad(centre + spread)) * r, magnitude: magnitude(n.count), rank: i })
     })
   }
   return out
+}
+
+/**
+ * Where a star's name sits at zoom `k`, in chart units: themes above the
+ * star in a larger face, other tags below. Names keep their size on screen,
+ * so in chart units they shrink as the chart zooms in.
+ */
+export function labelBox(star: PlacedStar, k: number, selected = false): { x0: number; x1: number; y0: number; y1: number; baseline: number; fontSize: number } {
+  const theme = star.kind === 'theme'
+  const m = 1 / Math.sqrt(k), t = 1 / k
+  const fontSize = (theme ? 15 : 10.5) * t
+  const baseline = theme ? star.y - (selected ? 30 : 15) * m : star.y + 17 * m
+  const half = (star.label.length * fontSize * 0.55) / 2 + 3 * t
+  return { x0: star.x - half, x1: star.x + half, y0: baseline - fontSize, y1: baseline + 3 * t, baseline, fontSize }
+}
+
+/**
+ * Which stars are named at zoom `k`: the `first` ids (the selected star and
+ * its lines), then themes, then the other kinds a rank at a time, skipping any
+ * name that would overlap one already placed. Zooming in makes room, so more
+ * stars are named; the rest show their name on hover or focus.
+ */
+export function pickLabels(stars: PlacedStar[], k: number, first: string[] = [], selectedId?: string): Set<string> {
+  const firstSet = new Set(first)
+  const order = [
+    ...first.flatMap(id => stars.filter(s => s.id === id)),
+    ...stars.filter(s => !firstSet.has(s.id)).sort((a, b) =>
+      Number(a.kind !== 'theme') - Number(b.kind !== 'theme') || a.rank - b.rank || b.count - a.count),
+  ]
+  const placed: Array<ReturnType<typeof labelBox>> = []
+  const named = new Set<string>()
+  for (const s of order) {
+    const box = labelBox(s, k, s.id === selectedId)
+    if (!firstSet.has(s.id) && placed.some(p => box.x0 < p.x1 && p.x0 < box.x1 && box.y0 < p.y1 && p.y0 < box.y1)) continue
+    placed.push(box)
+    named.add(s.id)
+  }
+  return named
+}
+
+export type Direction = 'up' | 'down' | 'left' | 'right'
+const DIR: Record<Direction, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+
+/**
+ * The star to move to from `fromId` with an arrow key: the nearest one within
+ * 60 degrees of that direction, favouring stars straight ahead. Null at the edge.
+ */
+export function nearestInDirection(stars: PlacedStar[], fromId: string, direction: Direction): string | null {
+  const from = stars.find(s => s.id === fromId)
+  if (!from) return null
+  const [dx, dy] = DIR[direction]
+  let best: { id: string; score: number } | null = null
+  for (const s of stars) {
+    if (s.id === from.id) continue
+    const vx = s.x - from.x, vy = s.y - from.y
+    const dist = Math.hypot(vx, vy)
+    if (!dist) continue
+    const cos = (vx * dx + vy * dy) / dist
+    if (cos < 0.5) continue
+    const score = dist * (1 + 2 * (1 - cos))
+    if (!best || score < best.score) best = { id: s.id, score }
+  }
+  return best?.id ?? null
 }
 
 /** A node's strongest connections, heaviest first. */
