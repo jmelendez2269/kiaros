@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import type { EphemerisDay } from '@/types/blueprint'
-import { brightestTheme, overheadPatterns, skyPatternsForHome, strongestPattern, timesWritten } from '../home'
+import { brightestTheme, overheadPatterns, returningPatterns, returnsLabel, skyPatternsForHome, timesWritten } from '../home'
 
 const today = { date: '2026-11-10', moon: { lunarPhase: 'new', sign: 'Scorpio' }, retrogrades: ['Mercury'], transits: [] } as unknown as EphemerisDay
 const rows = [
@@ -30,10 +30,31 @@ describe('overheadPatterns', () => {
   })
 })
 
-describe('strongestPattern', () => {
-  it('is the sky written under most', () => {
-    assert.equal(strongestPattern(rows)?.label, 'Mars retrograde')
-    assert.equal(strongestPattern([{ pattern_type: 'lunar_phase', pattern_key: 'New', sample_size: 1 }]), null)
+describe('returningPatterns', () => {
+  const day = (date: string, retrogrades: string[], sign = 'Aries') => ({ date, moon: { lunarPhase: 'waxing_gibbous', sign }, retrogrades, transits: [] }) as unknown as EphemerisDay
+  const days = [
+    day('2026-11-09', []),
+    day('2026-11-10', ['Mercury']),
+    day('2026-11-11', ['Mercury']),
+    day('2026-11-12', ['Mercury'], 'Scorpio'),
+    day('2026-11-13', ['Mercury', 'Mars']),
+  ]
+  it('lists skies overhead now, then the soonest to come round, leaving out single entries', () => {
+    assert.deepEqual(returningPatterns(rows, days, '2026-11-10').map(p => [p.label, p.inDays, p.date]), [
+      ['Mercury retrograde', 0, '2026-11-10'],
+      ['Moon in Scorpio', 2, '2026-11-12'],
+      ['Mars retrograde', 3, '2026-11-13'],
+    ])
+  })
+  it('stops at the horizon, and is empty without the stored day', () => {
+    assert.deepEqual(returningPatterns(rows, days, '2026-11-10', 2).map(p => p.label), ['Mercury retrograde', 'Moon in Scorpio'])
+    assert.deepEqual(returningPatterns(rows, days, '2026-12-01'), [])
+    assert.deepEqual(returningPatterns(rows, null, '2026-11-10'), [])
+  })
+  it('says when', () => {
+    assert.equal(returnsLabel(0), 'Overhead now')
+    assert.equal(returnsLabel(1), 'Back tomorrow')
+    assert.equal(returnsLabel(5), 'Back in 5 days')
   })
 })
 
@@ -117,6 +138,11 @@ describe('skyPatternsForHome', () => {
     assert.deepEqual(sky.map(p => p.id), ['b', 'c', 'a'])
     assert.ok(sky.every(p => p.dates.every(d => d === '')))
     assert.deepEqual(sky.map(p => p.dates.length), [5, 3, 2])
+  })
+  it('puts the quietest skies first with order fewest, leaving out a sky written under once', () => {
+    const rows = [...skyRows, { id: 'd', pattern_type: 'retrograde', pattern_key: 'Venus', sample_size: 1, evidence: [{ entry_date: '2026-05-05' }] }]
+    const sky = skyPatternsForHome(rows, { withDates: false, order: 'fewest' })
+    assert.deepEqual(sky.map(p => p.id), ['a', 'c', 'b'])
   })
   it('caps undated stars and the number of constellations', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, pattern_type: 'retrograde', pattern_key: `K${i}`, sample_size: 40 }))

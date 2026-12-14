@@ -71,6 +71,14 @@ describe('constellation layout', () => {
     }
   })
 
+  it('keeps each constellation inside its own cell, below its label band', () => {
+    const banded = layoutConstellations(input, 1000, 560, 3, 54)
+    for (const { stars, cell } of Object.values(banded)) for (const s of stars) {
+      assert.ok(s.x >= cell.x0 && s.x <= cell.x1, `x ${s.x} outside ${cell.x0}-${cell.x1}`)
+      assert.ok(s.y >= cell.y0 + 54 && s.y <= cell.y1, `y ${s.y} outside ${cell.y0 + 54}-${cell.y1}`)
+    }
+  })
+
   it('is stable for the same pattern', () => {
     assert.deepEqual(layoutConstellations(input, 1000, 380), layout)
   })
