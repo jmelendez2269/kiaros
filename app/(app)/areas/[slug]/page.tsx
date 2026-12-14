@@ -18,6 +18,9 @@ import { loadCoursesByGoal, type GoalCourse } from '@/lib/curriculum/course-goal
 import { BRAND } from '@/lib/brand'
 import { recentEntryRow, type RecentEntrySource } from '@/lib/journal/recent-entries'
 import { Stars } from '@/components/insights/HomeParts'
+import { AreaHouses } from '@/components/areas/AreaHouses'
+import { areaHouseCells, buildHouseGrid, slowSeriesForYear } from '@/lib/blueprint/house-grid'
+import { blueprintYearAnchors } from '@/lib/blueprint/year-anchors'
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10)
@@ -92,7 +95,7 @@ export default async function AreaDetailPage({
       .select('id, name, icon_key, success, description'),
     supabase
       .from('user_profiles')
-      .select('id, natal_chart, year_vision, word_of_year')
+      .select('id, natal_chart, year_vision, word_of_year, birth_date')
       .maybeSingle(),
   ])
   const loadedPromise = profileRes.data?.id
@@ -143,6 +146,24 @@ export default async function AreaDetailPage({
   const upcomingWindows = activeWeeks.filter((week) => week !== currentWindow).slice(0, 5)
   const primaryHouse = houseDetails[0] ?? null
   const primaryPlacement = natalPlacements[0] ?? null
+  // This area's houses from the Blueprint's year by house. Year-level content, so only with full access, as on the Blueprint.
+  const areaHouses = loaded && natalChart && (!loaded.access || loaded.access.access === 'full') ? (() => {
+    try {
+      const anchors = blueprintYearAnchors(natalChart, (profileRes.data?.birth_date as string | null) ?? null, loaded.planYear)
+      const grid = buildHouseGrid({
+        chart: natalChart,
+        year: loaded.planYear,
+        series: slowSeriesForYear(loaded.planYear),
+        eclipses: anchors.eclipses,
+        profection: anchors.profection,
+        goals: [],
+      })
+      return { grid, cells: areaHouseCells(grid, category.name) }
+    } catch (error) {
+      console.error('[areas] house grid unavailable:', error)
+      return null
+    }
+  })() : null
   const areaYearNarrative = buildAreaYearNarrative({
     nameOrSlug: category.name,
     blueprintTheme: loaded?.blueprint.yearTheme,
@@ -271,6 +292,17 @@ export default async function AreaDetailPage({
           {category.success || area.plannerPrompt}
         </p>
       </section>
+
+      {/* THE YEAR IN THIS AREA'S HOUSES — from the Blueprint's year by house */}
+      {areaHouses ? (
+        <AreaHouses
+          areaName={category.name}
+          cells={areaHouses.cells}
+          basis={areaHouses.grid.basis}
+          year={areaHouses.grid.year}
+          today={today}
+        />
+      ) : null}
 
       {/* CHART ANCHORS — inline reference */}
       <section>

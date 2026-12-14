@@ -6,7 +6,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import type { NatalChart } from '@/types/blueprint'
-import { buildHouseGrid, houseLocator, levelFor, slowSeriesForYear, spanWords } from '../house-grid'
+import { areaHouseCells, buildHouseGrid, houseLocator, levelFor, slowSeriesForYear, spanWords } from '../house-grid'
 import { eclipsesInYear, profectionYears } from '../year-anchors'
 
 const pos = (longitude: number) => ({ longitude, sign: 'Aries' as const, degree: longitude % 30, house: 1 })
@@ -139,5 +139,16 @@ describe('spanWords', () => {
 describe('levelFor', () => {
   it('groups scores into four levels', () => {
     assert.deepEqual([0, 0.5, 2, 5].map(levelFor), ['fallow', 'stirring', 'lit', 'bright'])
+  })
+})
+
+describe('areaHouseCells', () => {
+  const grid = grid2026()
+  it('returns an area’s houses in its own order, home house first', () => {
+    assert.deepEqual(areaHouseCells(grid, 'Relationships').map((c) => c.house), [7, 5, 8])
+    assert.deepEqual(areaHouseCells(grid, 'work-career').map((c) => c.house), [10, 6, 2])
+  })
+  it('is empty for an area of the member’s own making', () => {
+    assert.deepEqual(areaHouseCells(grid, 'Learning Portuguese'), [])
   })
 })
