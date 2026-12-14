@@ -743,6 +743,10 @@ html[data-theme="dawn"] ::selection {
 .mm-chart .mm-star:focus-visible text { text-decoration: underline; }
 /* Quieter stars are named on hover or focus until the chart is zoomed in. */
 .mm-chart .mm-star .mm-quiet { opacity: 0; transition: opacity 0.25s ease; }
+/* While the chart pans or zooms, the looping twinkles, glows and spins stop (pausing them is not
+   enough: a paused SVG animation still repaints), so every frame goes to the movement. Entrance
+   animations are left alone, since they end on the visible state. */
+.mm-chart.mm-moving :is(.mm-twinkle, .mm-core-star, .mm-core, .mm-rim, .mm-heart, .mm-spin, .mm-orbit, .mm-ring, .mm-pulse, .mm-flow) { animation: none; }
 .mm-chart .mm-star:hover .mm-quiet,
 .mm-chart .mm-star:focus-visible .mm-quiet { opacity: 1; }
 .mm-chart .mm-core-star { animation: pc-twinkle-soft 5s ease-in-out infinite; }

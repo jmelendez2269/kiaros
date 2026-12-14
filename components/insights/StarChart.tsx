@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { K, Kicker } from '@/components/almanac'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import {
@@ -37,10 +37,19 @@ const MIN_K = 1, MAX_K = 4
 type View = { k: number; x: number; y: number; smooth: boolean }
 const REST: View = { k: 1, x: 0, y: 0, smooth: true }
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
-/** Keeps the zoomed chart covering the frame, so it can't be dragged off. */
+/**
+ * How far the middle of the frame can move from the chart's centre, in chart
+ * units: far enough that the sky's edge can come at most a fifth of the way
+ * into the frame. Closer in, the outer stars reach the middle. It opens over
+ * the first half step of zoom, so zooming out drifts back to the whole chart.
+ */
 function fitView(v: View): View {
   const k = clamp(v.k, MIN_K, MAX_K)
-  return { k, x: clamp(v.x, W * (1 - k), 0), y: clamp(v.y, H * (1 - k), 0), smooth: v.smooth }
+  const reach = (R - 26) * Math.max(0, 1 - 0.8 / k) * Math.min(1, (k - 1) * 2)
+  let ux = (CX - v.x) / k - CX, uy = (CY - v.y) / k - CY
+  const d = Math.hypot(ux, uy)
+  if (d > reach) { const f = d ? reach / d : 0; ux *= f; uy *= f }
+  return { k, x: CX - (CX + ux) * k, y: CY - (CY + uy) * k, smooth: v.smooth }
 }
 /** Zoom by `factor` about the viewBox point (px, py), which stays put on screen. */
 function zoomAbout(v: View, factor: number, px: number, py: number, smooth: boolean): View {
@@ -72,6 +81,18 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
   const [view, setView] = useState<View>(REST)
   const [dragging, setDragging] = useState(false)
   const [hint, setHint] = useState(false)
+  /** True while the chart is moving: the decorative twinkles pause so panning stays smooth. */
+  const [moving, setMoving] = useState(false)
+  const movingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const settle = useCallback((after = 250) => {
+    setMoving(true)
+    clearTimeout(movingTimer.current)
+    movingTimer.current = setTimeout(() => setMoving(false), after)
+  }, [])
+  /** A drag's last velocity, in viewBox units per ms, and the glide that carries it on after release. */
+  const glide = useRef<{ vx: number; vy: number; t: number; frame: number }>({ vx: 0, vy: 0, t: 0, frame: 0 })
+  const stopGlide = () => { cancelAnimationFrame(glide.current.frame); glide.current.frame = 0 }
+  useEffect(() => () => { clearTimeout(movingTimer.current); cancelAnimationFrame(glide.current.frame) }, [])
   const [query, setQuery] = useState('')
   const svgRef = useRef<SVGSVGElement | null>(null)
   const viewRef = useRef(view)
@@ -122,14 +143,16 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
     return { x: p.x, y: p.y }
   }, [])
 
-  const zoomBy = (factor: number) => setView(v => zoomAbout(v, factor, CX, CY, true))
-  const resetView = () => setView(REST)
+  const zoomBy = (factor: number) => { stopGlide(); settle(500); setView(v => zoomAbout(v, factor, CX, CY, true)) }
+  const resetView = () => { stopGlide(); settle(500); setView(REST) }
 
   /** Selects a star and, if the zoomed view has left it out, brings it to the middle. */
   const goTo = useCallback((id: string, opts: { focus?: boolean; zoom?: number } = {}) => {
     const star = byId.get(id)
     if (!star) return
     setSelectedId(id)
+    stopGlide()
+    settle(500)
     setView(v => {
       const k = Math.max(v.k, opts.zoom ?? v.k)
       const sx = v.x + star.x * v.k, sy = v.y + star.y * v.k
@@ -137,10 +160,10 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
       return inFrame ? v : fitView({ k, x: CX - star.x * k, y: CY - star.y * k, smooth: true })
     })
     if (opts.focus) starRefs.current.get(id)?.focus({ preventScroll: true })
-  }, [byId])
+  }, [byId, settle])
 
-  // Ctrl or Cmd with the wheel, and trackpad pinches, zoom. Once zoomed, the plain wheel pans;
-  // at rest it scrolls the page as usual, with a hint on how to zoom.
+  // Ctrl or Cmd with the wheel, and trackpad pinches, zoom. The plain wheel always scrolls the
+  // page, so the chart never traps it; a hint says how to zoom.
   const hasChart = Boolean(data && stars.length)
   useEffect(() => {
     const svg = svgRef.current
@@ -150,12 +173,11 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
+        stopGlide()
+        settle()
         const p = toChart(e.clientX, e.clientY)
         // A trackpad pinch sends small steps; a mouse wheel notch is large, so cap each step.
         setView(v => zoomAbout(v, Math.exp(clamp(-e.deltaY * unit * 0.01, -0.3, 0.3)), p.x, p.y, false))
-      } else if (viewRef.current.k > 1) {
-        e.preventDefault()
-        setView(v => fitView({ ...v, x: v.x - e.deltaX * unit, y: v.y - e.deltaY * unit, smooth: false }))
       } else if (Math.abs(e.deltaY) > 2) {
         setHint(true)
         clearTimeout(hintTimer)
@@ -164,14 +186,15 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
     }
     svg.addEventListener('wheel', onWheel, { passive: false })
     return () => { svg.removeEventListener('wheel', onWheel); clearTimeout(hintTimer) }
-  }, [hasChart, toChart])
+  }, [hasChart, toChart, settle])
 
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
     const g = gesture.current
     const p = toChart(e.clientX, e.clientY)
+    stopGlide()
     g.points.set(e.pointerId, p)
-    if (g.points.size === 1) { g.moved = false; g.start = p }
+    if (g.points.size === 1) { g.moved = false; g.start = p; glide.current.vx = glide.current.vy = 0; glide.current.t = e.timeStamp }
   }
   const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
     const g = gesture.current
@@ -185,12 +208,20 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
         setDragging(true)
         e.currentTarget.setPointerCapture(e.pointerId)
       }
-      setView(v => fitView({ ...v, x: v.x + (p.x - prev.x), y: v.y + (p.y - prev.y), smooth: false }))
+      const dx = p.x - prev.x, dy = p.y - prev.y, dt = Math.max(1, e.timeStamp - glide.current.t)
+      // Smoothed, so one jittery sample doesn't decide the glide.
+      glide.current.vx = glide.current.vx * 0.3 + (dx / dt) * 0.7
+      glide.current.vy = glide.current.vy * 0.3 + (dy / dt) * 0.7
+      glide.current.t = e.timeStamp
+      settle()
+      setView(v => fitView({ ...v, x: v.x + dx, y: v.y + dy, smooth: false }))
     } else if (g.points.size === 2) {
       const [other] = [...g.points.entries()].filter(([id]) => id !== e.pointerId).map(([, q]) => q)
       const before = Math.hypot(prev.x - other.x, prev.y - other.y)
       const after = Math.hypot(p.x - other.x, p.y - other.y)
       g.moved = true
+      glide.current.vx = glide.current.vy = 0
+      settle()
       if (before > 0) {
         const mid = { x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 }
         setView(v => zoomAbout(v, after / before, mid.x, mid.y, false))
@@ -202,7 +233,25 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
     const g = gesture.current
     g.points.delete(e.pointerId)
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId)
-    if (!g.points.size) setDragging(false)
+    if (!g.points.size) {
+      setDragging(false)
+      // A flick carries on and eases to a stop; a drag that came to rest before release doesn't.
+      const gl = glide.current
+      const stale = e.timeStamp - gl.t > 80
+      if (g.moved && !stale && Math.hypot(gl.vx, gl.vy) > 0.05) {
+        let last = performance.now()
+        const step = (now: number) => {
+          const dt = Math.min(32, now - last)
+          last = now
+          const decay = Math.pow(0.94, dt / 16)
+          gl.vx *= decay; gl.vy *= decay
+          setView(v => fitView({ ...v, x: v.x + gl.vx * dt, y: v.y + gl.vy * dt, smooth: false }))
+          settle()
+          gl.frame = Math.hypot(gl.vx, gl.vy) > 0.01 ? requestAnimationFrame(step) : 0
+        }
+        gl.frame = requestAnimationFrame(step)
+      }
+    }
   }
 
   /** Arrow keys step between stars; + and − zoom; 0 puts the chart back. */
@@ -278,7 +327,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
           </p>
         </div>
       ) : (
-        <section aria-label="Star chart mind map" className="mm-chart grid overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_320px]"
+        <section aria-label="Star chart mind map" className={`mm-chart${moving ? ' mm-moving' : ''} grid overflow-hidden rounded-2xl lg:grid-cols-[minmax(0,1fr)_320px]`}
           style={{ background: `radial-gradient(70% 60% at 30% 30%, ${ACCENT.deeper}1f, transparent 70%), radial-gradient(60% 50% at 80% 90%, #2f5e9a1a, transparent 70%), hsl(var(--stone-950))`, border: `1px solid ${K.line}` }}>
           <div className="relative" onKeyDown={onChartKey}>
           <form className="absolute left-3 top-3 z-10" role="search" onSubmit={e => { e.preventDefault(); findStar(query) }}>
@@ -306,7 +355,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
           <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" role="group" aria-roledescription="star chart"
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
             onClickCapture={e => { if (gesture.current.moved) { e.stopPropagation(); gesture.current.moved = false } }}
-            onDoubleClick={e => { const p = toChart(e.clientX, e.clientY); setView(v => zoomAbout(v, 1.8, p.x, p.y, true)) }}
+            onDoubleClick={e => { stopGlide(); settle(500); const p = toChart(e.clientX, e.clientY); setView(v => zoomAbout(v, 1.8, p.x, p.y, true)) }}
             style={{ display: 'block', touchAction: zoomed ? 'none' : 'pan-y', cursor: dragging ? 'grabbing' : zoomed ? 'grab' : undefined, userSelect: 'none', WebkitUserSelect: 'none' }}
             aria-label={`Star chart of ${stars.length} themes and tags from ${data.captureCount} saved conversations. ${selected ? `${selected.label} is selected.` : ''} Use the arrow keys to move between stars, plus and minus to zoom.`}>
             <defs>
@@ -334,19 +383,7 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
             </defs>
             <circle className="mm-rim" cx={CX} cy={CY} r={R} fill="none" stroke={ACCENT.base} strokeOpacity={0.35} strokeWidth={6} filter="url(#chart-rim)" />
             <circle cx={CX} cy={CY} r={R} fill="url(#chart-disc)" stroke="hsl(var(--bone) / 0.2)" />
-            <g clipPath="url(#chart-clip)">
-              {SECTORS.map(([kind]) => <circle key={kind} cx={CX} cy={CY} r={R} fill={`url(#chart-neb-${kind})`} />)}
-              <circle className="mm-core" cx={CX} cy={CY} r={R * 0.42} fill="url(#chart-core)" />
-              {FIELD.map((s, i) => (
-                <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={K.ink} opacity={s.o} className={i % 3 === 0 ? 'mm-twinkle' : undefined}
-                  style={i % 3 === 0 ? { animationDelay: `${(s.t * 6).toFixed(2)}s`, animationDuration: `${(4 + s.t * 4).toFixed(2)}s` } : undefined} />
-              ))}
-            </g>
             <circle cx={CX} cy={CY} r={R - 26} fill="none" stroke="hsl(var(--bone) / 0.16)" />
-            {[70, 140, 210].map((r, i) => (
-              <circle key={r} className="mm-orbit" cx={CX} cy={CY} r={r} fill="none" stroke="hsl(var(--bone) / 0.09)" strokeDasharray="2 5"
-                style={{ animationDuration: `${180 + i * 90}s`, animationDirection: i % 2 ? 'reverse' : 'normal' }} />
-            ))}
             <g className="mm-spin">
               {Array.from({ length: 120 }, (_, i) => {
                 const t = (i * 3 * Math.PI) / 180, len = i % 5 === 0 ? 9 : 4
@@ -366,6 +403,8 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
             })}
             <g clipPath="url(#chart-clip)">
             <g style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transformBox: 'view-box', transformOrigin: '0 0', transition: view.smooth ? 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)' : 'none' }}>
+            {/* The sky travels with the stars, so a moved chart still sits in its own nebulae. */}
+            <Sky k={view.k} />
             <g key={range}>
               <g className="mm-edges" style={{ animationDelay: `${(0.25 + stars.length * 0.04).toFixed(2)}s` }}>
                 {edges.map(e => {
@@ -504,6 +543,25 @@ export function StarChart({ today, patternsHref }: { today: string; patternsHref
   )
 }
 
+/** The background inside the disc: a nebula per kind, the core glow, the starfield and orbit rings. Redrawn only on zoom. */
+const Sky = memo(function Sky({ k }: { k: number }) {
+  const m = 1 / Math.sqrt(k)
+  return (
+    <g>
+      {SECTORS.map(([kind]) => <circle key={kind} cx={CX} cy={CY} r={R} fill={`url(#chart-neb-${kind})`} />)}
+      <circle className="mm-core" cx={CX} cy={CY} r={R * 0.42} fill="url(#chart-core)" />
+      {FIELD.map((s, i) => (
+        <circle key={i} cx={s.x} cy={s.y} r={s.r * m} fill={K.ink} opacity={s.o} className={i % 6 === 0 ? 'mm-twinkle' : undefined}
+          style={i % 6 === 0 ? { animationDelay: `${(s.t * 6).toFixed(2)}s`, animationDuration: `${(4 + s.t * 4).toFixed(2)}s` } : undefined} />
+      ))}
+      {[70, 140, 210].map((r, i) => (
+        <circle key={r} className="mm-orbit" cx={CX} cy={CY} r={r} fill="none" stroke="hsl(var(--bone) / 0.09)" strokeDasharray="2 5" vectorEffect="non-scaling-stroke"
+          style={{ animationDuration: `${180 + i * 90}s`, animationDirection: i % 2 ? 'reverse' : 'normal' }} />
+      ))}
+    </g>
+  )
+})
+
 function Star({ star, index, k, selected, lit, named, tabIndex, onSelect, starRef }: {
   star: PlacedStar; index: number; k: number; selected: boolean; lit: boolean; named: boolean; tabIndex: number
   onSelect: () => void; starRef: (el: SVGGElement | null) => void
@@ -534,7 +592,7 @@ function Star({ star, index, k, selected, lit, named, tabIndex, onSelect, starRe
             <line x1={star.x} y1={star.y - spike} x2={star.x} y2={star.y + spike} stroke="#ffffff" strokeOpacity={0.6} strokeWidth={0.7} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </g>
         ) : null}
-        <circle className="mm-core-star" cx={star.x} cy={star.y} r={r} fill={theme || selected ? '#ffffff' : color}
+        <circle className={star.magnitude === 1 || selected ? 'mm-core-star' : undefined} cx={star.x} cy={star.y} r={r} fill={theme || selected ? '#ffffff' : color}
           style={{ animationDelay: `${((index * 0.83) % 5).toFixed(2)}s` }} />
         <text className={named ? undefined : 'mm-quiet'} x={star.x} y={label.baseline} textAnchor="middle"
           fill={theme || selected ? K.ink : K.inkDim} fontSize={label.fontSize} fontFamily={theme ? K.fSerif : undefined} fontStyle={theme ? 'italic' : undefined}
