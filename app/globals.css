@@ -854,6 +854,10 @@ html[data-theme="dawn"] ::selection {
 .td-banner .td-cell { transition: background-color 0.2s ease; }
 .td-banner .td-cell:hover { background-color: hsl(var(--bone) / 0.06) !important; }
 .td-banner .td-hd-open { animation: td-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* Time of day (components/today/sky-moods.ts): the sky, stars and Moon blend
+   between moods. A few seconds on load, about a minute and a half at the turn
+   of an hour; the banner sets the length in --td-sky-blend. */
+.td-banner .td-sky-blend { transition: opacity var(--td-sky-blend, 3s) ease, filter var(--td-sky-blend, 3s) ease, fill var(--td-sky-blend, 3s) ease; }
 .td-banner .td-meteor { opacity: 0; animation: td-meteor 15s linear 4s infinite; }
 .td-pill { transition: box-shadow 0.25s ease, background 0.2s ease, border-color 0.2s ease, scale 0.15s ease; }
 .td-pill:active { scale: 0.95; }
@@ -1232,6 +1236,10 @@ div.st-set-glyph { width: 2.5rem; height: 2.5rem; border-radius: 1rem; }
   .td-banner .td-live,
   .td-banner .td-hd-open {
     animation: none !important;
+  }
+
+  .td-banner .td-sky-blend {
+    transition: none !important;
   }
 
   .td-banner .td-meteor {

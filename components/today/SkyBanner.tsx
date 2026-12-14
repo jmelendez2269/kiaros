@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { StarField, K } from '@/components/almanac'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
@@ -9,6 +9,7 @@ import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import { buildTransitPlacementExplanation } from '@/lib/human-design'
 import type { HumanDesignTransitWeather } from '@/lib/human-design-transit-model'
 import { buildHumanDesignWeatherPrompt, buildPlacementPrompt } from '@/lib/oracle/preseed'
+import { SKY_MOODS, SKY_MOOD_ORDER, skyMoodForHour, type SkyMoodId } from '@/components/today/sky-moods'
 import { MoonDayRitualNudge, type MoonDayRitualNudgeProps } from '@/components/today/MoonDayRitualNudge'
 import type { TodayContext } from '@/lib/today/get-today-context'
 import type { LunarPhase, Planet, ZodiacSign } from '@/types/blueprint'
@@ -74,7 +75,7 @@ function daysLeftInYear(isoDate: string, dayOfYear: number): { daysLeft: number;
  * while waxing and on the left while waning (as seen from the northern
  * hemisphere). The dark side keeps a faint earthshine so the whole disc reads.
  */
-function BannerMoon({ illumination, waning }: { illumination: number; waning: boolean }) {
+function BannerMoon({ illumination, waning, darkSide }: { illumination: number; waning: boolean; darkSide: string }) {
   const k = Math.max(0, Math.min(1, illumination))
   const rx = Math.abs(1 - 2 * k) * 50
   // Right half of the disc, then back up along the terminator: it bulges
@@ -88,7 +89,7 @@ function BannerMoon({ illumination, waning }: { illumination: number; waning: bo
           <stop offset="1" stopColor="#cfcbe3" />
         </radialGradient>
       </defs>
-      <circle cx="50" cy="50" r="50" fill="#1b1d36" />
+      <circle className="td-sky-blend" cx="50" cy="50" r="50" style={{ fill: darkSide }} />
       {k > 0.02 ? (
         <g transform={waning ? 'translate(100 0) scale(-1 1)' : undefined}>
           {k >= 0.98 ? (
@@ -129,10 +130,32 @@ const cellSub: React.CSSProperties = {
 // The editorial moment of the page: tonight's Moon as the hero, the week's
 // theme beside it, and one readout bar for the Sun, the Moon, the year and
 // the live Human Design weather.
+/**
+ * The sky's mood from the user's own clock. The server can't know the
+ * viewer's local time, so the first render is always night; after mount the
+ * banner blends to the right mood in a few seconds, then rechecks each minute
+ * and drifts slowly when the hour crosses into the next mood.
+ */
+function useSkyMood(): { mood: SkyMoodId; blendSeconds: number } {
+  const [state, setState] = useState<{ mood: SkyMoodId; blendSeconds: number }>({ mood: 'night', blendSeconds: 3 })
+  useEffect(() => {
+    const read = (blendSeconds: number) => {
+      const mood = skyMoodForHour(new Date().getHours())
+      setState((prev) => (prev.mood === mood ? prev : { mood, blendSeconds }))
+    }
+    read(3)
+    const timer = window.setInterval(() => read(90), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return state
+}
+
 export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge }: Props) {
   const { today, sabian, meta } = context
   const { hasOracleAccess } = useStelloquy()
   const [hdOpen, setHdOpen] = useState(false)
+  const { mood: moodId, blendSeconds } = useSkyMood()
+  const mood = SKY_MOODS[moodId]
   const hdPanelId = useId()
   const illumPct = Math.round(today.moonIllumination * 100)
   const sunDeg = Math.round(today.sun.degreeInSign)
@@ -157,15 +180,33 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
         borderRadius: 14,
         padding: '28px 28px 20px',
         border: `1px solid ${K.stelloBlueSoft}2e`,
-        background: [
-          `radial-gradient(circle 280px at 86% 30%, ${K.stelloBlueSoft}24, transparent 70%)`,
-          `radial-gradient(ellipse 55% 60% at 8% 118%, ${ACCENT.base}38, transparent 62%)`,
-          `linear-gradient(180deg, ${K.midnight} 0%, ${K.bg2} 45%, ${K.stelloBlueDeep}aa 100%)`,
-        ].join(', '),
+        background: K.midnight,
+        ['--td-sky-blend' as string]: `${blendSeconds}s`,
       }}
+      data-sky-mood={moodId}
     >
-      <StarField count={28} seed={3} opacity={0.5} />
-      <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {/* One layer per mood, cross-faded: gradients can't transition, opacity can. */}
+      {SKY_MOOD_ORDER.map((id) => (
+        <div
+          key={id}
+          aria-hidden
+          className="td-sky-blend"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: SKY_MOODS[id].background,
+            opacity: id === moodId ? 1 : 0,
+          }}
+        />
+      ))}
+      <div aria-hidden className="td-sky-blend" style={{ position: 'absolute', inset: 0, opacity: mood.stars }}>
+        <StarField count={28} seed={3} opacity={0.5} />
+      </div>
+      <div
+        aria-hidden
+        className="td-sky-blend"
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: mood.stars }}
+      >
         {BANNER_STARS.map((star, i) => (
           <span
             key={i}
@@ -206,7 +247,10 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
       ) : null}
 
       <div className="relative z-[1] flex items-start justify-between gap-6">
-        <div className="min-w-0 flex-1" style={{ maxWidth: 680 }}>
+        <div
+          className="min-w-0 flex-1"
+          style={{ maxWidth: 680, textShadow: '0 1px 14px hsl(var(--stone-950) / 0.45)' }}
+        >
           <div
             className="td-rise"
             style={{
@@ -277,16 +321,30 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
           <div className="relative h-20 w-20 sm:h-32 sm:w-32 lg:h-36 lg:w-36">
             <div
               aria-hidden
-              className="td-moon-halo"
-              style={{
-                position: 'absolute',
-                inset: '-45%',
-                borderRadius: '50%',
-                background: `radial-gradient(circle, ${K.starlight}33, transparent 62%)`,
-              }}
-            />
+              className="td-sky-blend"
+              style={{ position: 'absolute', inset: '-45%', opacity: mood.halo }}
+            >
+              <div
+                className="td-moon-halo"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '50%',
+                  background: `radial-gradient(circle, ${K.starlight}33, transparent 62%)`,
+                }}
+              />
+            </div>
             <div className="td-moon" style={{ position: 'absolute', inset: 0 }}>
-              <BannerMoon illumination={today.moonIllumination} waning={isWaning(today.moonPhase)} />
+              <div
+                className="td-sky-blend"
+                style={{ width: '100%', height: '100%', opacity: mood.moon, filter: mood.moonFilter }}
+              >
+                <BannerMoon
+                  illumination={today.moonIllumination}
+                  waning={isWaning(today.moonPhase)}
+                  darkSide={mood.moonDark}
+                />
+              </div>
             </div>
             <div
               aria-hidden
