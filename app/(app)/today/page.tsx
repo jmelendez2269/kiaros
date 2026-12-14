@@ -307,14 +307,18 @@ export default async function TodayPage({
       <SkyTurnMoment turns={skyTurns} headline={turnsHeadline(skyTurns)} today={todayDate} dateLabel={skyTurnDateLabel} onToday />
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        {/* Left column — stacks naturally, no row-height coupling to SkyNow */}
+        {/* Left column — you, today: what you set and say. Stacks naturally, no row-height coupling to SkyNow */}
         <div className="td-col flex flex-col gap-4 min-w-0">
+          <ColumnHead title="You, today" sub="what you set and say" />
+          {/* The intention and the line are one pair: the line answers the intention. */}
+          <div className="flex flex-col gap-1.5">
+            <TodayIntention result={intention} />
+            <LineForToday
+              streak={journalStreak}
+              intention={intention.status === 'ok' ? intention.data.line : null}
+            />
+          </div>
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
-          <TodayIntention result={intention} />
-          <LineForToday streak={journalStreak} />
-          <Frame tone="umber" padding={18}>
-            <RightNowCard windows={nowEnergyWindows} hours={almanac?.hours} />
-          </Frame>
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <Kicker color={FEATURE_TONE.today}>Today&rsquo;s plan</Kicker>
@@ -329,20 +333,11 @@ export default async function TodayPage({
               />
             </div>
           </Frame>
-          <Frame tone="umber" padding={22}>
-            <ShapeOfTodayCards
-              shape={shape}
-              isoWeek={context.meta.isoWeek}
-              dayOfYear={context.meta.dayOfYear}
-              writtenUnder={overheadMoonAndRetrogrades(patternRows, todaySky)}
-              goodFor={almanac?.goodFor.tags}
-              ofTheDay={ofTheDay}
-            />
-          </Frame>
         </div>
 
-        {/* Right column */}
+        {/* Right column — the sky, today: what is happening */}
         <div className="td-col td-col-right flex flex-col gap-4 min-w-0">
+          <ColumnHead title="The sky, today" sub="what’s happening" />
           {skyNow.status === 'ok' ? (
             <SkyNow
               data={skyNow.data}
@@ -377,16 +372,34 @@ export default async function TodayPage({
               </p>
             </Frame>
           )}
-          <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} lunarReturn={almanac?.lunarReturn} />
-          <Frame tone="umber" padding={20} feature="year">
-            <WeekRibbon week={context.week} voids={almanac?.weekVoids} nextSabbat={almanac?.nextSabbat} />
+          <Frame tone="umber" padding={18}>
+            <RightNowCard windows={nowEnergyWindows} hours={almanac?.hours} />
           </Frame>
-          <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
-          <ForecastMomentsTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+          <Frame tone="umber" padding={22}>
+            <ShapeOfTodayCards
+              shape={shape}
+              isoWeek={context.meta.isoWeek}
+              dayOfYear={context.meta.dayOfYear}
+              writtenUnder={overheadMoonAndRetrogrades(patternRows, todaySky)}
+              goodFor={almanac?.goodFor.tags}
+              ofTheDay={ofTheDay}
+            />
+          </Frame>
+          <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} lunarReturn={almanac?.lunarReturn} />
         </div>
       </div>
 
-      <TodayCurriculum result={curriculum} />
+      {/* The week needs its width: seven days in one strip. */}
+      <Frame tone="umber" padding={20} feature="year">
+        <WeekRibbon week={context.week} voids={almanac?.weekVoids} nextSabbat={almanac?.nextSabbat} />
+      </Frame>
+
+      {/* Looking back, looking ahead, study. Any card that has nothing to show drops out and the rest widen. */}
+      <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
+        <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+        <ForecastMomentsTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+        <TodayCurriculum result={curriculum} />
+      </div>
 
       <DeeperToday defaultOpen={deeperOpenByDefault}>
         <div className="grid gap-5">
@@ -416,6 +429,18 @@ export default async function TodayPage({
           {lifeArc.status === 'ok' ? <LifeArcRead data={lifeArc} /> : null}
         </div>
       </DeeperToday>
+    </div>
+  )
+}
+
+/** A quiet label over each Today column. */
+function ColumnHead({ title, sub }: { title: string; sub: string }) {
+  return (
+    <div className="flex items-baseline gap-2.5 px-1">
+      <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.ink }}>
+        {title}
+      </span>
+      <span style={{ fontFamily: K.fMono, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim }}>{sub}</span>
     </div>
   )
 }

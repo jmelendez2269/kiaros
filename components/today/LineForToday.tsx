@@ -11,6 +11,8 @@ interface Props {
   /** Optional starting streak. Bumps by 1 on a successful save when the user
    *  didn't already have an entry today. */
   streak?: number
+  /** Today's intention, echoed under the prompt so the line reads as its answer. */
+  intention?: string | null
 }
 
 const TAGS = ['body', 'craft', 'love', 'work', 'rest', 'mind'] as const
@@ -18,7 +20,7 @@ type TagKey = (typeof TAGS)[number]
 
 const PROMPT = 'What did the day try to teach me?'
 
-export function LineForToday({ streak = 0 }: Props) {
+export function LineForToday({ streak = 0, intention = null }: Props) {
   const [draft, setDraft] = useState('')
   const [tags, setTags] = useState<TagKey[]>([])
   const [streakNow, setStreakNow] = useState(streak)
@@ -96,6 +98,24 @@ export function LineForToday({ streak = 0 }: Props) {
       >
         {PROMPT}
       </div>
+
+      {intention ? (
+        <div
+          style={{
+            marginTop: 6,
+            fontFamily: K.fMono,
+            fontSize: 12,
+            color: K.inkDim,
+            letterSpacing: '0.01em',
+            lineHeight: 1.5,
+          }}
+        >
+          Under today&rsquo;s intention &middot;{' '}
+          <span style={{ fontFamily: K.fSerif, fontStyle: 'italic', fontSize: 15, color: K.ink }}>
+            {intention}
+          </span>
+        </div>
+      ) : null}
 
       <textarea
         value={draft}
