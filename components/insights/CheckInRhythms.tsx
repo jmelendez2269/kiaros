@@ -13,10 +13,11 @@ const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpaci
 
 /**
  * Patterns: how the member's daily check-ins have sat under each moon phase.
- * Read through their own row-level access. Renders nothing before their
- * first check-in, and never fails the page it sits on.
+ * Read through their own row-level access. Before their first check-in it
+ * renders nothing, or with `emptyNote` a short invitation (for a tab of its
+ * own). Never fails the page it sits on.
  */
-export async function CheckInRhythms() {
+export async function CheckInRhythms({ emptyNote = false }: { emptyNote?: boolean } = {}) {
   let rows: CheckInRow[] = []
   try {
     const supabase = await createServerSupabase()
@@ -32,7 +33,18 @@ export async function CheckInRhythms() {
   }
 
   const rhythms = checkInRhythms(rows)
-  if (rhythms.total === 0) return null
+  if (rhythms.total === 0) {
+    if (!emptyNote) return null
+    return (
+      <section aria-labelledby="check-in-rhythms" className="relative grid gap-3 rounded-2xl p-6" style={{ background: K.bg2, border: `1px dashed ${ACCENT.base}44` }}>
+        <h2 id="check-in-rhythms" style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 24 }}>Under each moon</h2>
+        <p style={{ margin: 0, maxWidth: 620, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
+          Once you check in on Today, this shows how your energy and mood have sat under each moon phase. It waits for a few check-ins before saying anything.
+        </p>
+        <Link href="/today" className="ih-link w-fit" style={{ ...mono, color: ACCENT.hi, textDecoration: 'none' }}>Check in on today <span className="ih-arrow inline-block">→</span></Link>
+      </section>
+    )
+  }
   const phases = phaseOverview(rows)
 
   return (

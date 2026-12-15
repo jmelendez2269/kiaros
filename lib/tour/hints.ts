@@ -74,7 +74,7 @@ export const PAGE_HINTS: Record<HintPage, Hint[]> = {
     {
       id: 'patterns-moon',
       title: 'Under each moon',
-      body: 'As you check in on Today, this page begins to show how your energy and mood have sat under each moon phase. It waits for about eight check-ins before saying anything.',
+      body: 'The Under each moon tab shows how your energy and mood have sat under each moon phase, from your check-ins on Today. It waits for about eight check-ins before saying anything. Sky view draws your patterns as constellations and across the year.',
     },
   ],
   'mind-map': [

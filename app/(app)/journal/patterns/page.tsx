@@ -42,7 +42,7 @@ export default async function JournalPatternsPage({
 
   const rhythms = (
     <Suspense fallback={null}>
-      <CheckInRhythms />
+      <CheckInRhythms emptyNote />
     </Suspense>
   )
 
