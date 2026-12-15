@@ -28,6 +28,7 @@ import { VoicePanel } from "@/components/journal/VoicePanel";
 import { JournalMemorySettingsPanel } from "@/components/settings/JournalMemorySettingsPanel";
 import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
+import { SkySeasonsSettingsPanel } from "@/components/settings/SkySeasonsSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
 import { startTour } from "@/lib/tour/config";
 import { TRADITION_HOUSE_DEFAULTS, type HouseSystem, type Tradition } from "@/types/blueprint";
@@ -673,6 +674,9 @@ export default function SettingsPageIa() {
               <ThemePicker value={form.theme} onChange={handleThemeChange} />
               <div className="mt-5 rounded-[1rem] border border-border/60 bg-stone-950/50 px-4 py-4">
                 <p className="text-sm leading-7 text-bone-muted"><span className="font-medium text-bone">{selectedTheme.name} — </span>{selectedTheme.description}</p>
+              </div>
+              <div className="mt-5">
+                <SkySeasonsSettingsPanel />
               </div>
             </div>
             <div className="mt-6"><VoicePanel /></div>

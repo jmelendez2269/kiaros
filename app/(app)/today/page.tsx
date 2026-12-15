@@ -1,5 +1,6 @@
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import { getAppProfile } from '@/lib/app/get-app-profile'
@@ -8,6 +9,7 @@ import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { getTodayContext } from '@/lib/today/get-today-context'
 import { getShapeOfToday } from '@/lib/today/shape-of-today'
 import { SkyBanner } from '@/components/today/SkyBanner'
+import { SKY_HEMISPHERE_COOKIE, parseSkyHemisphere } from '@/components/today/sky-moods'
 import { ShapeOfTodayCards } from '@/components/today/ShapeOfToday'
 import { WeekRibbon } from '@/components/today/WeekRibbon'
 import { RightNowCard } from '@/components/today/RightNowCard'
@@ -127,6 +129,7 @@ export default async function TodayPage({
   const todayDate = resolveTodayDateISO({ timeZone, mockToday })
 
   const context = getTodayContext({ dateISO: todayDate, timeZone })
+  const skyHemisphere = parseSkyHemisphere((await cookies()).get(SKY_HEMISPHERE_COOKIE)?.value)
   // Optional: the almanac lines are extras; Today reads the same without them.
   let almanac: AlmanacToday | null = null
   if (isAlmanacTodayEnabled()) {
@@ -276,6 +279,7 @@ export default async function TodayPage({
         weekTheme={currentWeek?.theme ?? null}
         humanDesignWeather={humanDesignWeather}
         moonDayNudge={moonDayNudge}
+        hemisphere={skyHemisphere}
       />
 
       {/* Look backs show only for a few days after a period closes, so they lead while they are here. */}

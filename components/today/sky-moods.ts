@@ -102,8 +102,9 @@ export function skyMoodForHour(hour: number): SkyMoodId {
 /**
  * A soft seasonal tint laid over whichever mood is showing. The season comes
  * from the Sun's real position, so it turns at the equinoxes and solstices
- * (Aries, Cancer, Libra, Capricorn ingress), the same day for everyone. It
- * follows the northern-hemisphere seasons.
+ * (Aries, Cancer, Libra, Capricorn ingress), the same day for everyone.
+ * Northern seasons by default; south of the equator they are flipped
+ * (Settings → the sky's seasons).
  */
 export type SkySeason = 'spring' | 'summer' | 'autumn' | 'winter'
 
@@ -156,11 +157,26 @@ export const SKY_SEASON_TINTS: Record<SkySeason, SkySeasonTint> = {
   },
 }
 
+export type SkyHemisphere = 'north' | 'south'
+
+/** Where the user's choice lives: a cookie, so Today can read it on the server and paint the right season first time. */
+export const SKY_HEMISPHERE_COOKIE = 'kiaros-sky-hemisphere'
+
+/** Anything but an explicit 'south' means the northern seasons. */
+export function parseSkyHemisphere(value: string | null | undefined): SkyHemisphere {
+  return value === 'south' ? 'south' : 'north'
+}
+
+const OPPOSITE_SEASON: Record<SkySeason, SkySeason> = {
+  spring: 'autumn',
+  summer: 'winter',
+  autumn: 'spring',
+  winter: 'summer',
+}
+
 /** The season from the Sun's ecliptic longitude in degrees (0 = 0° Aries). */
-export function skySeasonForSunLongitude(longitude: number): SkySeason {
+export function skySeasonForSunLongitude(longitude: number, hemisphere: SkyHemisphere = 'north'): SkySeason {
   const lon = ((longitude % 360) + 360) % 360
-  if (lon < 90) return 'spring'
-  if (lon < 180) return 'summer'
-  if (lon < 270) return 'autumn'
-  return 'winter'
+  const northern: SkySeason = lon < 90 ? 'spring' : lon < 180 ? 'summer' : lon < 270 ? 'autumn' : 'winter'
+  return hemisphere === 'south' ? OPPOSITE_SEASON[northern] : northern
 }
