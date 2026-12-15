@@ -2254,6 +2254,7 @@ export type Database = {
           planner_lng: number | null
           planner_tz: string | null
           study_focus: string | null
+          sky_hemisphere: string | null
           theme: string
           tradition: string | null
           updated_at: string | null
@@ -2291,6 +2292,7 @@ export type Database = {
           planner_lng?: number | null
           planner_tz?: string | null
           study_focus?: string | null
+          sky_hemisphere?: string | null
           theme?: string
           tradition?: string | null
           updated_at?: string | null
@@ -2328,6 +2330,7 @@ export type Database = {
           planner_lng?: number | null
           planner_tz?: string | null
           study_focus?: string | null
+          sky_hemisphere?: string | null
           theme?: string
           tradition?: string | null
           updated_at?: string | null
