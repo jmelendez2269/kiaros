@@ -9,7 +9,7 @@ import { FEATURE_TONE, Frame, K, Kicker } from '@/components/almanac'
 import { getTodayContext } from '@/lib/today/get-today-context'
 import { getShapeOfToday } from '@/lib/today/shape-of-today'
 import { SkyBanner } from '@/components/today/SkyBanner'
-import { SKY_HEMISPHERE_COOKIE, parseSkyHemisphere } from '@/components/today/sky-moods'
+import { SKY_HEMISPHERE_COOKIE, parseSkyHemisphereChoice, resolveSkyHemisphere } from '@/components/today/sky-moods'
 import { ShapeOfTodayCards } from '@/components/today/ShapeOfToday'
 import { WeekRibbon } from '@/components/today/WeekRibbon'
 import { RightNowCard } from '@/components/today/RightNowCard'
@@ -129,7 +129,19 @@ export default async function TodayPage({
   const todayDate = resolveTodayDateISO({ timeZone, mockToday })
 
   const context = getTodayContext({ dateISO: todayDate, timeZone })
-  const skyHemisphere = parseSkyHemisphere((await cookies()).get(SKY_HEMISPHERE_COOKIE)?.value)
+  // Read on its own so a missing column (before migration 0070 runs) can't
+  // take the planner location down with it: the sky just falls back.
+  const { data: skyProfile, error: skyProfileError } = await admin
+    .from('user_profiles')
+    .select('sky_hemisphere')
+    .eq('id', supabaseUserId)
+    .maybeSingle()
+  if (skyProfileError) console.warn('[today] sky_hemisphere unavailable', skyProfileError.message)
+  const skyHemisphere = resolveSkyHemisphere({
+    accountChoice: parseSkyHemisphereChoice(skyProfile?.sky_hemisphere),
+    deviceChoice: parseSkyHemisphereChoice((await cookies()).get(SKY_HEMISPHERE_COOKIE)?.value),
+    latitude: plannerLocation.lat,
+  })
   // Optional: the almanac lines are extras; Today reads the same without them.
   let almanac: AlmanacToday | null = null
   if (isAlmanacTodayEnabled()) {

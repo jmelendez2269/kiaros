@@ -159,12 +159,35 @@ export const SKY_SEASON_TINTS: Record<SkySeason, SkySeasonTint> = {
 
 export type SkyHemisphere = 'north' | 'south'
 
-/** Where the user's choice lives: a cookie, so Today can read it on the server and paint the right season first time. */
+/**
+ * The account's choice (user_profiles.sky_hemisphere): a hemisphere, or null
+ * to follow the planner location.
+ */
+export type SkyHemisphereChoice = SkyHemisphere | null
+
+/**
+ * The device-only choice from before it moved to the account. Still read as a
+ * fallback for members who chose on a device and haven't chosen since.
+ */
 export const SKY_HEMISPHERE_COOKIE = 'kiaros-sky-hemisphere'
 
-/** Anything but an explicit 'south' means the northern seasons. */
-export function parseSkyHemisphere(value: string | null | undefined): SkyHemisphere {
-  return value === 'south' ? 'south' : 'north'
+/** 'north' or 'south' from a stored value; anything else is no choice. */
+export function parseSkyHemisphereChoice(value: string | null | undefined): SkyHemisphereChoice {
+  return value === 'north' || value === 'south' ? value : null
+}
+
+/** South of the equator gets the southern seasons. */
+export function hemisphereForLatitude(latitude: number | null | undefined): SkyHemisphere {
+  return typeof latitude === 'number' && latitude < 0 ? 'south' : 'north'
+}
+
+/** The account's choice, then the old device choice, then where they plan from. */
+export function resolveSkyHemisphere(input: {
+  accountChoice: SkyHemisphereChoice
+  deviceChoice: SkyHemisphereChoice
+  latitude: number | null | undefined
+}): SkyHemisphere {
+  return input.accountChoice ?? input.deviceChoice ?? hemisphereForLatitude(input.latitude)
 }
 
 const OPPOSITE_SEASON: Record<SkySeason, SkySeason> = {
