@@ -97,8 +97,8 @@ export const PAGE_HINTS: Record<HintPage, Hint[]> = {
   reflections: [
     {
       id: 'reflections-cards',
-      title: 'One card per period',
-      body: 'Ready to read means it was written from what you recorded. From the sky means nothing was recorded, so it reads the sky you moved through.',
+      title: 'One mark per period',
+      body: 'A filled dot is ready to read; a ring can be prepared now. Hover or focus a period for its status. One read from the sky means nothing was recorded, so it reads the sky you moved through.',
     },
     {
       id: 'reflections-perspective',
