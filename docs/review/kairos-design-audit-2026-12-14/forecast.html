@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Kairos · Forecast companion concept</title><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090e19;--paper:#111a2a;--line:#2c384d;--ink:#f3f0e8;--muted:#b0becf;--sea:#93dfd5;--gold:#f6c591;--lilac:#c7b4ff;--red:#ffac9e;--font:Georgia,'Times New Roman',serif;--radius:19px}
+html{scroll-padding-top:88px}
+body{margin:0;background:radial-gradient(ellipse 900px 530px at 85% 150px,#20244175,transparent),var(--bg);color:var(--ink);font:16px/1.58 'Segoe UI',Arial,sans-serif}
+a{color:var(--sea);text-underline-offset:.22em}a:hover{text-decoration-thickness:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;border-radius:24px;background:#172336;color:var(--ink);border:1px solid #3a4b64;font-weight:600;font-size:.9rem;line-height:1.35;padding:10px 17px;text-decoration:none;gap:7px;text-align:center}
+button:hover,.btn:hover{background:#283858;border-color:var(--sea)}.primary,.primary:hover{color:#0b2730;background:var(--sea);border-color:var(--sea)}.primary:hover{background:#c3fff4}
+button[aria-pressed=true]{background:#23403e;border-color:#6cc8bf;color:#c2f6ec}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+input,select,textarea{background:var(--bg);border:1px solid #455675;border-radius:10px;padding:11px 14px;min-height:46px;max-width:100%}textarea{width:100%;resize:vertical}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0}h1,h2,h3,h4{font-family:var(--font);font-weight:400;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(2.65rem,5.3vw,4.9rem);letter-spacing:-.043em}h2{font-size:clamp(2rem,3.55vw,3.4rem);letter-spacing:-.034em}h3{font-size:clamp(1.5rem,2.2vw,2rem);letter-spacing:-.02em}h4{font-size:1.35rem}
+em{color:var(--sea)}small,.small,figcaption{font-size:.87rem;line-height:1.55;color:var(--muted)}
+p{max-width:74ch}p+p{margin-top:12px}strong{font-weight:620;color:var(--ink)}
+.wrap{width:min(1140px,91%);margin:auto}
+.nav{position:sticky;top:0;background:#090e19fa;z-index:10;border-bottom:1px solid var(--line)}
+.nav .wrap,.row,.spread,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.nav .wrap,.spread{justify-content:space-between}
+.nav .wrap{min-height:74px}.nav nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.nav a{color:var(--muted);padding:10px 11px;text-decoration:none;border-radius:8px;display:inline-flex;align-items:center;min-height:44px;font-size:.91rem}
+.nav .logo{font:1.5rem var(--font);letter-spacing:-.025em;color:var(--ink);gap:10px;padding-left:0}
+.logo svg{width:34px;height:34px}.nav nav a:hover,.nav nav a[aria-current]{background:#202a40;color:white}
+.nav .special{color:var(--sea);border:1px solid #385762;border-radius:22px;padding-inline:16px}
+.eyebrow,.tag{font-size:.76rem;font-weight:650;letter-spacing:.13em;line-height:1.5;text-transform:uppercase;color:var(--sea)}
+.eyebrow{margin-bottom:14px}.tag{letter-spacing:.055em;border:1px solid var(--line);padding:5px 10px;border-radius:20px;display:inline-block}
+.gold{color:var(--gold)}.lilac{color:var(--lilac)}.muted{color:var(--muted)}.sea{color:var(--sea)}.red{color:var(--red)}
+.lead{color:#c7d1df;font-size:clamp(1.07rem,1.5vw,1.24rem);line-height:1.58;max-width:65ch}
+.g2,.g3,.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}.g3{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:1.38fr 1fr}
+.g2>*,.g3>*,.split>*,.row>*,.spread>*{min-width:0}
+.stack{display:grid;gap:16px;align-content:start}.stack>*{margin:0;min-width:0}
+.panel{border:1px solid var(--line);background:linear-gradient(128deg,#131d2f,#101826);border-radius:var(--radius);padding:clamp(20px,2.6vw,33px)}
+.panel p,.prose p,li{color:#c4cede}.panel .eyebrow,.prose .eyebrow{color:var(--sea)}.panel .gold,.prose .gold{color:var(--gold)}
+.panel .lilac{color:var(--lilac)}.panel .red{color:var(--red)}
+.glass{background:linear-gradient(115deg,#152735,#111b2f);border-color:#325461}.tint{background:linear-gradient(115deg,#241d37,#131d31);border-color:#493d68}
+.section{padding:60px 0;border-top:1px solid var(--line)}
+.head{display:grid;gap:14px;margin-bottom:28px}.head .eyebrow{margin:0}
+.buttons{margin-top:8px;gap:9px}.buttons a:not(.btn){padding-block:8px}
+.block{display:block;width:100%}hr{border:none;border-top:1px solid var(--line);margin:12px 0}
+code{color:#b3d4ea;font-size:.87em;overflow-wrap:anywhere;white-space:normal}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;margin-top:30px}
+summary{cursor:pointer;min-height:44px;padding-block:10px;color:var(--sea);font-weight:600}
+summary:hover{color:#cefff9}details[open] summary{margin-bottom:10px}
+[hidden]{display:none!important}ul,ol{padding-left:1.3em}li+li{margin-top:.65em}
+@media(max-width:920px){.g3{grid-template-columns:1fr}.nav{position:static}.nav .wrap{gap:0;padding-block:8px}.nav nav{width:100%;gap:2px}.nav nav a{padding:8px 10px}html{scroll-padding-top:18px}}
+@media(max-width:735px){.g2,.split{grid-template-columns:1fr}.section{padding:40px 0}.nav .logo{font-size:1.28rem}.nav .special{font-size:.83rem}.nav nav a{font-size:.86rem;padding:9px 8px}.panel{padding:19px}.wrap{width:91%}.nav .wrap{flex-wrap:wrap}.buttons{gap:9px}.buttons .btn,.buttons button{padding-inline:14px}}
+
+.dial{width:min(100%,340px);margin:auto;display:block}.intro{padding:36px 0 22px}.intro h1{font-size:clamp(2.4rem,4.35vw,4rem)}
+.lede{font-size:1.08rem;color:var(--muted);margin-top:10px}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{margin-bottom:12px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 20px}
+.choices button{border-radius:14px;text-align:left;display:grid;justify-content:start;gap:4px;padding:15px 20px;background:#0e1626;border-color:#313850}
+.choices button[aria-pressed=true]{border-color:var(--sea);background:#162934;box-shadow:inset 0 -3px var(--sea)}.choices small{font-weight:400}.choices button:hover{background:#1d2940}
+.title{max-width:19ch}.cardstage{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:16px;background:radial-gradient(ellipse at 86%,#252748 0,transparent 54%),linear-gradient(110deg,#162637,#101826);margin-bottom:20px}
+.by{color:var(--gold);font-size:1.14rem;font-weight:600}.tag{width:fit-content}.source{padding-top:10px;border-top:1px solid var(--line);margin-top:3px}.source a{display:inline-block;padding:8px 0}
+.knot{position:relative;background:radial-gradient(circle at center,#372d53 0%,#12192b 58%,#0e1522);min-height:390px;overflow:hidden;border:1px solid var(--line);border-radius:20px}
+.knot>svg{position:absolute;inset:0;width:100%;height:100%}.knot button{position:absolute;transform:translate(-50%,-50%);background:#10192a;border-color:#657098;max-width:44%;padding:10px 13px}.knot button[aria-pressed=true]{background:#294b4a;border-color:var(--sea)}
+.knot .core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:1.6rem Georgia;color:var(--gold)}
+.bar{border-radius:6px;background:#27344c;height:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sea)}.alt i{background:var(--lilac)}
+.note{padding:16px 18px;border-left:2px solid var(--gold);background:#162133;border-radius:0 10px 10px 0;overflow-wrap:anywhere}
+.quote{font:1.33rem/1.45 Georgia;color:#fff}
+.tabs{margin-bottom:20px}.line{border-bottom:1px solid var(--line);padding:12px 0}
+#status{font-size:.93rem;color:var(--sea);position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#173133;max-width:90vw;width:max-content;padding:12px 18px;border-radius:15px;box-shadow:0 6px 32px #0007;z-index:15}#status:empty{display:none}
+@media(max-width:735px){.cardstage{grid-template-columns:1fr}.dial{display:none}.choices button{padding:11px 7px;font-size:.88rem}.choices{gap:6px}.choices small{font-size:.78rem}.knot button{font-size:.82rem;padding:8px}.intro{padding-top:22px}.by{font-size:1.02rem}.intro h1{font-size:2.34rem}.knot .core{font-size:1.24rem}.knot{min-height:330px}}
+@media(max-width:920px){.nav nav{order:3}.nav nav a{font-size:.86rem;padding:9px 6px}.nav .special{font-size:.84rem;padding:8px 13px}.nav .wrap{width:94%}}@media(max-width:400px){.nav nav{justify-content:space-between;gap:0}.nav nav a{padding:8px 4px;font-size:.8rem}.nav .logo{padding-right:4px}}.panel{overflow-wrap:anywhere}.panel input,.panel select{width:100%;min-width:0}.small{overflow-wrap:anywhere}@media(max-width:405px){.nav nav a{font-size:.78rem;padding:8px 3px}}@media(max-width:352px){.nav nav{justify-content:start}.nav nav a{font-size:.84rem;padding:8px 5px}}dialog{width:min(590px,94%);max-height:92dvh;background:#111a2a;color:var(--ink);padding:clamp(16px,4vw,30px);border:1px solid #49637c;border-radius:20px}dialog::backdrop{background:#050915d9}dialog .note{overflow-wrap:anywhere}dialog form{margin:0}dialog h3{overflow-wrap:anywhere}dialog h4{letter-spacing:0}.note p{white-space:pre-wrap}
+</style>
+<body>
+<header class="nav"><div class="wrap"><a class="logo" href="index.html"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="22" cy="22" r="15.5"/><ellipse cx="22" cy="22" rx="22" ry="8.5" transform="rotate(-38 22 22)" stroke="#93dfd5"/><path d="M22 12Q22 22 31 22Q22 22 22 32Q22 22 13 22Q22 22 22 12" fill="#f6c591" stroke="none"/><circle cx="35" cy="13" r="2.4" fill="#93dfd5"/></svg>Kairos</a><nav aria-label="Try the proposed screens"><a href="#forecasts">Forecasts</a><a href="#following">Following</a><a href="#insights">Insights</a><a href="#patterns">Patterns</a><a href="#map">Mind map</a></nav><a class="special" href="index.html">Read the audit ↗</a></div></header>
+<main class="wrap" id="screen"></main>
+<footer><div class="wrap spread"><p class="small">Interactive concept · Public YouTube links are examples. No affiliation or endorsement.<br>Journal examples are fictional. Try sample notes. Changes stay in this tab and reset on reload.</p><button id="reset">Reset demo</button></div></footer><dialog aria-labelledby="reviewTitle" id="rewatch"></dialog><div id="status" role="status"></div>
+<script>
+const dial=(title='18',sub='DECEMBER',active=0)=>{let seed=628,r=()=>((seed=seed*16807%2147483647)/2147483647),p=(d,a)=>[210+d*Math.cos(a*Math.PI/180),210+d*Math.sin(a*Math.PI/180)].map(v=>v.toFixed(2)),c=['#f7ce9f','#94e3d7','#c2abfb'];let s='<svg viewBox="0 0 420 420" aria-hidden="true" class="dial"><defs><radialGradient id="aura"><stop stop-color="#9569cc" stop-opacity=".18"/><stop offset="1" stop-color="#171d34" stop-opacity="0"/></radialGradient><radialGradient id="flare"><stop stop-color="#fff"/><stop offset=".17" stop-color="'+c[active]+'"/><stop offset="1" stop-color="'+c[active]+'" stop-opacity="0"/></radialGradient></defs><circle fill="url(#aura)" cx="210" cy="210" r="210"/>';for(let i=0;i<170;i++){let [x,y]=p(Math.sqrt(r())*205,r()*360);s+='<circle cx="'+x+'" cy="'+y+'" r="'+(.25+r()*.9)+'" fill="white" opacity="'+(.18+r()*.57)+'"/>'}for(let i=0;i<144;i++){let [x,y]=p(i%12?179:167,i*2.5),[u,v]=p(184,i*2.5);s+='<path d="M'+x+' '+y+' L'+u+' '+v+'" stroke="#b3c9e4" opacity="'+(i%12?.34:.76)+'"/>'}for(let [i,d] of [86,122,158].entries()){let [x,y]=p(d,[205,312,62][i]);s+='<circle cx="210" cy="210" r="'+d+'" fill="none" stroke="'+c[i]+'" opacity="'+(active===i?.85:.4)+'" stroke-dasharray="'+(active===i?'none':'2 4')+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(i===active?20:7)+'" fill="url(#flare)"/><circle cx="'+x+'" cy="'+y+'" r="'+(i===active?5:3)+'" fill="'+c[i]+'"/>'}for(let i=0;i<12;i++){let [x,y]=p(196,30*i-90);s+='<text x="'+x+'" y="'+(+y+4)+'" font-size="11" text-anchor="middle" fill="#b5c5db">'+('XII I II III IV V VI VII VIII IX X XI'.split(' ')[i])+'</text>'}return s+'<circle cx="210" cy="210" r="60" fill="#101727" stroke="#404867"/><text x="210" y="217" text-anchor="middle" fill="#f3f0e8" font-family="Georgia" font-size="52">'+title+'</text><text x="210" y="242" text-anchor="middle" fill="'+c[active]+'" font-family="Segoe UI" font-weight="600" letter-spacing="2" font-size="11">'+sub+'</text></svg>'};
+const docs=[
+{channel:'mia_astral',by:'Mia Astral',name:'December 14–20',span:'Dec 14–20',scope:'Week',time:'From the start',video:'hUI3lQRIAJk',sec:0,why:'Start with the whole week. Which day do you want to leave open for something unexpected?',more:'https://miastral.com/',label:'Mia Astral’s website and classes'},
+{channel:'TheAstrologyPodcast',by:'Chris Brennan & Austin Coppock',name:'December forecast',span:'December',scope:'Month',time:'1:23:47',video:'hXfehfVATb4',sec:5027,why:'Jump to the December 18 discussion. What conversation would you like to make time for this Friday?',more:'https://theastrologypodcast.com/2026/11/29/december-astrology-forecast-2026/',label:'Episode notes, courses and membership'},
+{channel:'TheAstrologyPodcast',by:'Chris Brennan & Austin Coppock',name:'The year ahead in 2026',span:'2026',scope:'Year',time:'4:17:30',video:'oW_xqLHvn7o',sec:15450,why:'Revisit the December chapter. Which intention from the start of the year still feels like yours?',more:'https://theastrologypodcast.com/2025/12/30/2026-year-ahead-astrology-forecast/',label:'Episode notes, courses and membership'}]
+const root=document.getElementById('screen'),statusBox=document.getElementById('status')
+let current=1,following=new Set(),pins=new Set(),notes=['','',''],saved=['','',''],selected=0,mode='chart',lens='windows',intent=false,timer
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const watch=d=>'https://www.youtube.com/watch?v='+d.video+(d.sec?'&t='+d.sec+'s':'')
+const external=(url,text,cl='')=>'<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+text+' ↗</a>'
+const btn=(action,label,cl='',pressed)=>'<button type="button" class="'+cl+'" data-do="'+action+'" '+(pressed!==undefined?' aria-pressed="'+pressed+'"':'')+'>'+label+'</button>'
+const goto=(route,label,cl='btn')=>'<a class="'+cl+'" href="#'+route+'">'+label+' →</a>'
+const header=(label,title,blurb)=>'<header class="intro"><div class="eyebrow">Concept · '+label+'</div><h1 tabindex="-1">'+title+'</h1><p class="lede">'+blurb+'</p></header>'
+const notify=s=>{clearTimeout(timer);statusBox.textContent=s;timer=setTimeout(()=>statusBox.textContent='',3500)}
+function forecasts(){
+ const d=docs[current],f=following.has(d.channel),pin=pins.has(current)
+ return header('Forecasts · Friday, December 18, 2026','One Friday, three perspectives.','Choose a timeframe. Listen to the astrologer, then decide what you want to carry into your day.')+
+ '<div class="choices" role="group" aria-label="Forecast period">'+docs.map((o,i)=>btn('period'+i,o.scope+'<small>'+o.span+'</small>','',i===current)).join('')+'</div>'+
+ '<section class="panel cardstage"><div class="stack"><div class="eyebrow gold">YouTube · Public forecast</div><h2 class="title">'+d.name+'</h2><div class="by">'+d.by+'</div><p>'+(!current?'Mia Astral · Week of December 14':'The Astrology Podcast · '+(current===1?'December 18 discussion':'December chapter'))+'</p><div class="buttons">'+external(watch(d),d.sec?'Watch on YouTube at '+d.time:'Watch on YouTube','btn primary')+btn('follow',f?'Following · Unfollow':'Follow in Kairos','',f)+'</div><small>'+(f?'You’re following this channel in the demo.' : 'Your YouTube subscriptions stay the same.')+'</small><div class="source">'+external(d.more,d.label)+'<br>'+external('https://www.youtube.com/@'+d.channel,'Channel on YouTube')+'</div></div>'+dial('18','DECEMBER',current)+'</section>'+
+ '<div class="g2"><section class="panel stack"><div class="eyebrow">Kairos · Private prompt</div><h3>'+d.why+'</h3><label for="note">My note · visible only to me</label><textarea id="note" rows="3" maxlength="600" placeholder="A thought I want to revisit…">'+esc(notes[current])+'</textarea><div class="row">'+btn('save','Save privately','primary')+btn('pin',pin?'Pinned to Dec 18':'Pin to Dec 18','',pin)+'</div><small>Saving adds your note to this demo’s private notebook. The text stays out of Patterns and Mind map.</small></section>'+
+ '<section class="panel stack glass"><div class="eyebrow">On my calendar · Dec 18</div><h3>'+pins.size+' saved '+(pins.size===1?'forecast':'forecasts')+'</h3>'+pinned()+'<hr><h4>Following in Kairos</h4>'+(following.size?[...following].map(by=>'<div class="row"><span>'+(esc(channels.find(c=>c.handle===by).name))+'</span>'+docs.map((o,i)=>by===o.channel?btn('jump'+i,o.scope):'').join('')+'</div>').join(''):'<p>Follow a channel to collect its forecasts here.</p>')+'<div class="buttons">'+goto('following','Manage Following')+goto('insights','Open Insights')+'</div></section></div>'
+}
+function pinned(){return pins.size?[...pins].map(i=>'<div class="line"><strong>'+docs[i].scope+' · '+docs[i].by+'</strong><br>'+external(watch(docs[i]),'YouTube · '+docs[i].time)+'<div class="buttons">'+btn('revisit'+i,docs[i].outcome?'Review my notes':'Reflect before replay')+'</div>'+'</div>').join(''):'<p>Pin a forecast to revisit it on Friday. It will appear here and in Insights.</p>'}
+function insights(){return header('Insights · Friday, December 18','What came back this week?','A personal observation first. Forecasts and private notes each have their own space.')+
+ '<div class="split"><div class="stack"><section class="panel stack glass"><div class="row"><span class="tag">Journal · Fictional example</span><span class="small">3 distinct windows</span></div><h2>Making room before saying yes</h2><p class="lead">You wrote about boundaries on three of the four days you journaled with the Moon in Virgo. One entry went a different way.</p><blockquote class="note quote">“This time I asked for a morning to think.”<br><small>My journal · Window 3</small></blockquote><div class="buttons">'+goto('patterns','Read the four days','btn primary')+goto('map','Explore related themes')+'</div></section>'+
+ '<section class="panel stack"><div class="eyebrow gold">A small experiment</div><h3>Leave one decision overnight.</h3><p>You choose the day. Revisit it on Sunday and record whether the pause helped.</p><div>'+btn('plan',intent?'On my plan · Remove':'Add to Friday’s plan','',intent)+'</div></section></div>'+
+ '<div class="stack"><section class="panel stack"><div class="eyebrow gold">Saved forecasts · Dec 18</div>'+pinned()+goto('forecasts','Explore week, month and year')+'</section><section class="panel stack"><div class="eyebrow lilac">My private notebook</div>'+(saved.some(Boolean)?saved.map((s,i)=>s?'<div class="note"><strong>'+docs[i].scope+' · My words</strong><p>'+esc(s)+'</p></div>':'').join(''):'<p>Save your own note from a forecast. Only you can see it here.</p>')+'<small>These notes are excluded from analysis and sharing.</small></section>'+'</div></div>'}
+const lines=['I asked to see the scope before promising anything.','I said yes immediately. It felt good to help.','I moved one deadline to protect the weekend.','This time I asked for a morning to think.']
+function patterns(){let windows=lens==='windows';return header('Patterns · Example journal','Boundaries under a Virgo Moon','Four journal days, across three separate visits of the Moon to Virgo. You decide what the repetition means.')+
+ '<div class="split"><section class="panel stack"><div class="row">'+btn('windows','By visit','',windows)+btn('compare','Compare days','',!windows)+'</div>'+
+ (windows?'<div class="eyebrow">4 dated observations · Illustrative</div>'+lines.map((s,i)=>'<div class="line"><small class="'+(i===1?'gold':'sea')+'">Visit '+[1,1,2,3][i]+' · Day '+(i+1)+(i===1?' · Different outcome':' · Boundaries')+'</small><p class="quote">“'+s+'”</p></div>').join(''):'<h3>How often did I mention boundaries?</h3><p>Moon in Virgo · 3 of 4 journal days</p><div class="bar"><i style="width:75%"></i></div><p>Other Moon signs · 6 of 20 journal days</p><div class="bar alt"><i style="width:30%"></i></div><p>You wrote on 4 of 7 eligible Virgo days and 20 of 83 other days in this fictional 90-day period. Unrecorded days remain unknown.</p><div class="note">Early observation. Four days are too few to draw a firm conclusion. Two fall in the same visit.</div>')+
+ '<div class="buttons">'+goto('map','Explore boundaries','btn primary')+goto('insights','Return to Insights')+'</div></section>'+
+ '<aside class="stack"><div class="panel stack tint"><div class="eyebrow lilac">Astrologer’s view · Example data</div><h3>Two different questions</h3><p>“Moon in Virgo” is a shared sky condition. “Moon approaching a square to my natal Mercury” would be a personal contact. Those require separate evidence.</p><details><summary>How Kairos counted</summary><p>One day can contain several entries. We counted each day once, grouped consecutive matching days into one visit and used only entries included in Insights. The topic here is a fictional member tag.</p></details></div><div class="panel stack"><h3>Try it once</h3><p>Pause before the next commitment. On Sunday ask whether it helped.</p>'+btn('plan',intent?'On my plan · Remove':'Add to Friday’s plan','',intent)+'</div></aside></div>'}
+const nodes=[['My words','Journal · 3 days','You named boundaries on three days under a Virgo Moon.','Read all four days','patterns'],['Rest','Saved together · 2 moments','Two included moments from Stelloquy contain both topics. One also contains a question from you.','Read the two moments','excerpts'],['Moon in Virgo','Calculated context · 3 visits','The Moon was in Virgo on the four dates in this example. A sky match alone says nothing about what you felt.','Compare days','patterns'],['Next step','Member choice','An experiment you can edit. Leave one decision overnight and revisit it on Sunday.','Review my plan','insights']]
+function map(){const node=nodes[selected];let list=mode==='list';return header('Mind map · Example connections','What travels with boundaries?','Choose a connection to see why it exists. Every line has a meaning and a source.')+
+ '<div class="row tabs">'+btn('chart','Map','',!list)+btn('list','List','',list)+'</div><div class="split">'+(list?'<div class="stack">'+nodes.map(([title,kind],i)=>btn('node'+i,title+' · '+kind,'block',i===selected)).join('')+'</div>':'<div class="knot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="50" rx="43" ry="44" stroke="#424665" stroke-width=".2" fill="none"/><ellipse cx="50" cy="50" rx="36" ry="32" stroke="#52567a" stroke-dasharray=".5 1" stroke-width=".23" fill="none"/>'+nodes.map((n,i)=>'<path d="M50 50 L'+(i%2?75:25)+' '+(i<2?21:79)+'" stroke="'+(i===selected?'#98f1de':'#81799d')+'" stroke-width=".4" stroke-dasharray="'+(i===selected?'none':'.8 1')+'"/>').join('')+'</svg><div class="core">Boundaries</div>'+nodes.map(([title],i)=>btn('node'+i,title,'',i===selected).replace('<button','<button style="left:'+(i%2?75:25)+'%;top:'+(i<2?21:79)+'%"')).join('')+'</div>')+
+ '<aside class="panel stack glass" aria-live="polite"><div class="eyebrow">'+node[1]+'</div><h2>'+node[0]+'</h2><p class="lead">'+node[2]+'</p>'+(node[4]==='excerpts'?'<details><summary>'+node[3]+'</summary><p class="note">My words · “I need a clear stopping time so I can rest.”</p><p class="note">Stelloquy · “Which boundary might protect your evening off?”</p></details>':goto(node[4],node[3],'btn primary'))+goto('forecasts','Find a forecast to watch')+'</aside></div><p class="small" style="margin-top:20px">Only included sources appear. Pinning a video alone creates no link to a personal pattern.</p>'}
+const channels=[{name:'Mia Astral',handle:'mia_astral',i:0},{name:'The Astrology Podcast',handle:'TheAstrologyPodcast',i:1}],viewed=new Set(),custom=[],cadences=['Week','Month','Year']
+function library(){
+return header('Following · Personal library','The voices you come back to.','Choose which videos to track. These are your own bookmarks and watch labels. The demo uses three real examples and links you enter yourself.')+
+'<div class="split"><div class="stack"><div class="spread"><h3>Channels</h3><span class="tag">'+following.size+' followed</span></div>'+
+channels.map((c,k)=>{const active=following.has(c.handle);return '<section class="panel stack"><div class="eyebrow">'+(active?'Following in Kairos':'Available example')+'</div><div class="spread"><h3>'+esc(c.name)+'</h3>'+btn('track'+k,active?'Unfollow':'Follow in Kairos','',active)+'</div><div>'+external('https://www.youtube.com/@'+encodeURIComponent(c.handle),'Visit channel on YouTube')+'</div>'+docs.map((d,i)=>c.handle===d.channel?'<div class="line stack"><strong>'+d.scope+' · '+d.name+'</strong><div class="row">'+btn('open'+i,'Open forecast')+btn('seen'+i,viewed.has(i)?'Watched ✓':'Mark watched','',viewed.has(i))+btn('revisit'+i,d.outcome?'Review my notes':'Reflect before replay')+'</div></div>':'').join('')+'</section>'}).join('')+
+'<h3>My linked videos</h3>'+(custom.length?custom.map((v,i)=>'<article class="panel stack"><div class="eyebrow gold">'+v.cadence+' · '+esc(v.start)+' to '+esc(v.end)+'</div><h3>'+esc(v.label)+'</h3><div>'+external(watch(v),'Watch on YouTube'+(v.sec?' at '+esc(v.time):''))+'</div>'+(v.note?'<small>Includes a private note</small>':'')+'<div class="row">'+btn('watched'+i,v.seen?'Watched ✓':'Mark watched','',v.seen)+btn('compareLink'+i,v.outcome?'Review my notes':'Reflect before replay')+btn('remove'+i,'Remove')+'</div></article>').join(''):'<p class="muted">Add a YouTube video to make your own dated bookmark.</p>')+'</div>'+
+'<div class="stack"><form id="followForm" class="panel stack glass"><h3>Follow a channel</h3><label for="handle">YouTube @handle or channel URL with @handle</label><input required id="handle" placeholder="@channel" maxlength="140"><button class="primary">Add to Following</button><small>Handles are saved locally for this session. No channel lookup or automatic syncing in this demo.</small></form>'+
+'<form id="addVideo" class="panel stack"><h3>Track a forecast</h3><label for="link">YouTube video link</label><input id="link" required type="url" placeholder="https://youtu.be/…"><label for="videoName">My label or astrologer</label><input id="videoName" required maxlength="90" placeholder="My weekly pick"><label for="scale">Timeframe</label><select id="scale">'+cadences.map(t=>'<option>'+t+'</option>').join('')+'</select><label for="from">Forecast starts</label><input id="from" type="date" value="2026-12-14" required><label for="until">Forecast ends</label><input id="until" type="date" value="2026-12-20" required><label for="stamp">Chapter time · optional</label><input id="stamp" placeholder="1:23:47 or 23:47" maxlength="9"><label for="private">Private note · optional</label><textarea rows="2" id="private" maxlength="500"></textarea><button class="primary">Save to my library</button><small>Use sample notes. Changes clear on reload.</small></form></div></div>'}
+const value=id=>document.getElementById(id).value.trim()
+function extractVideo(raw){
+ let u;try{u=new URL(raw)}catch{return null}
+ let host=u.hostname.replace(/^(www|m)\./,''),parts=u.pathname.split('/'),id=host==='youtu.be'?parts[1]:host==='youtube.com'?(parts[1]==='watch'?u.searchParams.get('v'):['shorts','live','embed'].includes(parts[1])?parts[2]:null):null
+ if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id))return null
+ let ts=u.searchParams.get('t')||u.searchParams.get('start')||'0',m=ts.match(/^(?:(\d+)h)?(?:(\d+)m)?(\d+)s?$/),sec=m?Number(m[1]||0)*3600+Number(m[2]||0)*60+Number(m[3]):0
+ return {video:id,sec:sec<360000?sec:0}}
+root.addEventListener('submit',e=>{e.preventDefault()
+ if(e.target.id==='followForm'){
+ const handle=value('handle').replace(/^(https?:\/\/)?(www\.|m\.)?youtube\.com\/@/i,'').replace(/^@/,'').split('/')[0]
+ if(!/^[\p{L}\p{N}_.-]{1,50}$/u.test(handle)){notify('Enter a YouTube @handle.');return}
+ let c=channels.find(c=>c.handle.toLowerCase()===handle.toLowerCase());if(!c){c={name:'@'+handle,handle};channels.unshift(c)}following.add(c.handle);e.target.reset();notify('Added to this demo’s Following list.');draw();root.querySelector('h1').focus();return}
+ let info=extractVideo(value('link')),time=value('stamp')
+ if(!info){notify('Enter a YouTube watch or youtu.be video URL.');return}
+ if(time&&!/^(\d{1,3}:)?\d{1,2}:[0-5]\d$/.test(time)){notify('Use minutes and seconds, or hours, minutes and seconds.');return}
+ if(time)info.sec=time.split(':').reduce((v,n)=>60*v+Number(n),0)
+ if(value('until')<value('from')){notify('Choose an end date on or after the start date.');return}
+ if(!value('videoName')){notify('Enter a label.');return}
+ custom.unshift({...info,label:value('videoName'),cadence:value('scale'),start:value('from'),end:value('until'),time:time||info.sec+'s',note:value('private'),seen:false})
+ e.target.reset();draw();root.querySelector('article button').focus();notify('Video saved to this tab.')})
+const modal=document.getElementById('rewatch')
+let review
+function showReflection(source,before){
+review={source,before}
+modal.innerHTML='<div class="stack"><div class="spread"><div class="tag">Private review</div><button id="dismiss">Close</button></div><h3 id="reviewTitle">'+esc(source.name||source.label)+'</h3><p>Before revisiting the forecast, what happened in your own words? “Nothing stood out” is a useful answer too.</p><form id="unseal" class="stack"><label for="record">What I noticed</label><textarea id="record" rows="3" maxlength="800" placeholder="Leave blank to skip this step.">'+esc(source.outcome||'')+'</textarea><button class="primary">Reveal my original note</button></form><div id="reveal"></div><small>Private to this demo tab. Nothing is sent to a creator or AI.</small></div>'
+modal.showModal()
+}
+modal.addEventListener('click',e=>{if(e.target.id==='dismiss')modal.close()})
+modal.onsubmit=e=>{e.preventDefault();const {source,before}=review
+source.outcome=document.getElementById('record').value.trim()
+document.getElementById('reveal').innerHTML='<div class="stack"><div class="note"><h4>My original note</h4><p>'+esc(before||'No earlier note saved. You can still revisit the source.')+'</p></div><p>What held up? What would you ask the astrologer now?</p>'+external(watch(source),'Return to the original on YouTube','btn')+'</div>'
+document.getElementById('reveal').querySelector('a').focus()
+}
+modal.onclose=()=>{draw();root.querySelector('[data-do="'+review.origin+'"]')?.focus({preventScroll:true})}
+const screens={forecasts,insights,patterns,map,following:library}
+function draw(focus=false){let drafts=Array.from(root.querySelectorAll('form input,form select,form textarea')).map(e=>[e.id,e.value]);let name=location.hash.slice(1);if(!Object.hasOwn(screens,name))name='forecasts';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));root.innerHTML=screens[name]();if(name==='following')drafts.forEach(([id,v])=>{document.getElementById(id).value=v});if(focus){window.scrollTo(0,0);root.querySelector('h1').focus({preventScroll:true})}}
+root.addEventListener('input',e=>{if(e.target.id==='note')notes[current]=e.target.value})
+root.addEventListener('click',e=>{const a=e.target.closest('[data-do]')?.dataset.do;if(!a)return;let dest=a
+ if(a.startsWith('revisit')){let i=Number(a.slice(7));showReflection(docs[i],saved[i]);review.origin=a;return}
+ if(a.startsWith('compareLink')){let v=custom[Number(a.slice(11))];showReflection(v,v.note);review.origin=a;return}
+ if(a.startsWith('jump')){current=Number(a.at(-1));dest='period'+current;window.scrollTo(0,0)}
+ if(a.startsWith('period'))current=Number(a.at(-1))
+ if(a.startsWith('node'))selected=Number(a.at(-1))
+ if(a==='chart'||a==='list')mode=a
+ if(a==='compare'||a==='windows')lens=a
+ if(a==='follow'||a==='unfollow'){let by=docs[current].channel;if(following.has(by)){following.delete(by);notify('Channel removed. Your pins stay.')}else{following.add(by);notify('Channel followed in this demo.')}dest='follow'}
+ if(a==='pin'){if(pins.has(current)){pins.delete(current);notify('Removed from Friday.')}else{pins.add(current);notify('Pinned to Friday. See it in Insights.')}} 
+ if(a==='save'){let t=notes[current].trim();if(!t){notify('Write a note first.');document.querySelector('#note').focus();return}saved[current]=t;notify('Private note saved in the demo notebook.')}
+ if(a==='plan'){intent=!intent;notify(intent?'Added to Friday’s plan.':'Removed from Friday’s plan.')}
+ if(a.startsWith('track')){let h=channels[Number(a.slice(5))].handle;if(following.has(h))following.delete(h);else following.add(h);notify(following.has(h)?'Following in this demo.':'Unfollowed. Saved notes stay.')}
+ if(a.startsWith('open')){current=Number(a.slice(4));location.hash='forecasts';return}
+ if(a.startsWith('seen')){let id=Number(a.slice(4));if(viewed.has(id))viewed.delete(id);else viewed.add(id)}
+ if(a.startsWith('watched')){let v=custom[Number(a.slice(7))];v.seen=!v.seen}
+ if(a.startsWith('remove')){custom.splice(Number(a.slice(6)),1);notify('Removed from the demo.');dest='track0'}
+ draw();root.querySelector('[data-do="'+dest+'"]')?.focus({preventScroll:true})})
+window.addEventListener('hashchange',()=>draw(true));document.querySelector('#reset').onclick=()=>location.reload();draw()
+</script></body></html>
