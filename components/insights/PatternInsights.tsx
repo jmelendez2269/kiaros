@@ -10,6 +10,7 @@ import { PatternFocus } from './PatternFocus'
 import { NewPatternMark, NewPatterns, type NewPatternCandidate } from './NewPatterns'
 import { PatternBackdrop } from './PatternBackdrop'
 import { RevealHash } from './RevealHash'
+import { PatternTabs, type PatternTab } from './PatternTabs'
 import type { BackdropSky } from '@/lib/insights/backdrop'
 import { monthLabel, monthReviewHref } from '@/lib/insights/star-chart'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
@@ -382,7 +383,7 @@ interface PatternInsightsProps {
   backdrop?: BackdropSky[]
   /** Established patterns the member has not opened yet, worked out on the server. */
   newPatterns?: NewPatternCandidate[]
-  /** Check-in rhythms, placed after the patterns and before the year view. */
+  /** Check-in rhythms: their own tab, "Under each moon". */
   rhythms?: ReactNode
 }
 
@@ -457,20 +458,8 @@ export function PatternInsights({
     )
   }
 
-  return (
-    <div className="space-y-8">
-      <Suspense fallback={null}>
-        <PatternFocus newIds={newIds} />
-      </Suspense>
-      <NewPatterns patterns={newPatterns} />
-      <div className="space-y-2">
-        <PatternConstellations patterns={skyPatterns} />
-        <p className="text-xs leading-5 text-bone-muted/80">
-          Each pattern is a constellation. Every star is an entry you wrote while that sky was overhead, joined in the order you
-          wrote them. Bright ones have enough entries to trust; dotted ones are still forming.
-        </p>
-      </div>
-
+  const listPanel = (
+    <>
       {featured.length > 0 ? (
         <section className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -530,22 +519,39 @@ export function PatternInsights({
         </section>
       ) : null}
 
-      {rhythms}
-
-      <details className="group rounded-2xl" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
-        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-6 py-4 [&::-webkit-details-marker]:hidden">
-          <span className="channel-kicker min-w-0 flex-1" style={{ margin: 0, color: ACCENT.hi }}>Every pattern across {strip.year}</span>
-          <span className="shrink-0 rounded-full px-2.5 py-0.5" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12, letterSpacing: '0.01em', color: K.inkDim, border: `1px solid ${K.line}` }}>
-            {patterns.length} {patterns.length === 1 ? 'pattern' : 'patterns'}
-          </span>
-          <span aria-hidden="true" className="shrink-0 text-bone-muted/60 transition-transform duration-300 group-open:rotate-90">›</span>
-        </summary>
-        <section aria-label={`Every pattern across ${strip.year}`} className="px-6 pb-6">
-          <PatternYearStrips patterns={skyPatterns} year={strip.year} today={strip.today} skyDaysByPatternId={skyDaysByPatternId} />
-        </section>
-      </details>
-
       <PatternBackdrop backdrop={backdrop} />
+    </>
+  )
+
+  const skyPanel = (
+    <>
+      <div className="space-y-2">
+        <PatternConstellations patterns={skyPatterns} />
+        <p className="text-xs leading-5 text-bone-muted/80">
+          Each pattern is a constellation. Every star is an entry you wrote while that sky was overhead, joined in the order you
+          wrote them. Bright ones have enough entries to trust; dotted ones are still forming. Select one to open it.
+        </p>
+      </div>
+      <section aria-label={`Every pattern across ${strip.year}`} className="rounded-2xl p-5 sm:p-6" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
+        <p className="channel-kicker mb-3" style={{ color: ACCENT.hi }}>Every pattern across {strip.year}</p>
+        <PatternYearStrips patterns={skyPatterns} year={strip.year} today={strip.today} skyDaysByPatternId={skyDaysByPatternId} />
+      </section>
+    </>
+  )
+
+  const tabs: PatternTab[] = [
+    { id: 'patterns', label: 'Patterns', count: patterns.length, panel: listPanel },
+    { id: 'sky', label: 'Sky view', panel: skyPanel },
+    ...(rhythms ? [{ id: 'moon', label: 'Under each moon', panel: rhythms }] : []),
+  ]
+
+  return (
+    <div className="space-y-6">
+      <Suspense fallback={null}>
+        <PatternFocus newIds={newIds} />
+      </Suspense>
+      <NewPatterns patterns={newPatterns} />
+      <PatternTabs tabs={tabs} />
       <RevealHash />
     </div>
   )
