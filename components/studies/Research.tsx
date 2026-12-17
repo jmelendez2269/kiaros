@@ -58,6 +58,28 @@ type Draft = { type: string; key: string; pattern?: string }
 type Command = Parameters<typeof studyAction>[0]
 type Run = (c: Command) => void
 const outcomes = { yes: 'Yes', no: 'No', unsure: 'Unsure' }
+function ResearchExample() {
+  return (
+    <div className="grid gap-3">
+      <p className={kicker}>Example · sample answers</p>
+      <h2 className={heading}>Do I make art more often when the Moon is in Pisces?</h2>
+      <p className={muted}>Each evening, answer “Did I spend half an hour making art?” even on days when the Moon is in another sign.</p>
+      {([['Moon in Pisces', 3, 4], ['Other days', 4, 12]] as const).map(([name, yes, total]) => (
+        <div key={name} className="grid gap-1 text-sm">
+          <div className="flex flex-wrap justify-between gap-1">
+            <span>{name}</span>
+            <span className="text-moss-200">{yes} of {total} days</span>
+          </div>
+          <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-moss-300" style={{ width: (100 * yes) / total + '%' }} />
+          </div>
+        </div>
+      ))}
+      <p className={muted}>You made art on 75% of Pisces days and 33% of other days in this example. Four Pisces days is a small sample. See if it repeats next month.</p>
+    </div>
+  )
+}
+
 function Setup({
   today,
   initial,
@@ -129,7 +151,7 @@ function Setup({
       </ol>
       {step === 0 && (
         <>
-          <h2 className={heading}>What would you like to notice?</h2>
+          <h2 className={heading}>What could you answer each day?</h2>
           {!initial && (
             <div className="flex flex-wrap gap-2">
               <button
@@ -164,31 +186,41 @@ function Setup({
           <p className={muted}>
             {chart
               ? 'Pick a daily question, then compare it with a transit to your birth chart.'
-              : 'Choose a starter or write something you’re curious about.'}
+              : initial
+                ? 'You’re comparing ' + condition + ' days with other days. Pick a question or write your own.'
+                : 'Try an example or write your own. You can edit everything before you start.'}
           </p>
           <div className="grid gap-2 sm:grid-cols-3">
             {(
               [
-                ['Creativity', Palette, 'Did I spend half an hour making art?'],
-                ['Rest', Coffee, 'Did I take a lunch break away from my desk?'],
-                ['Boundaries', Clock, 'Did I turn down extra work today?'],
+                ['Creativity', Palette, 'Did I spend half an hour making art?', 'lunar_sign', 'Pisces'],
+                ['Rest', Coffee, 'Did I take a lunch break away from my desk?', 'lunar_sign', 'Taurus'],
+                ['Boundaries', Clock, 'Did I turn down extra work today?', 'lunar_phase', 'Full'],
               ] as const
-            ).map(([title, Icon, text]) => (
+            ).map(([title, Icon, text, starterType, starterKey]) => (
               <button
                 type="button"
                 key={title}
-                className={button + ' !rounded-xl flex-wrap sm:flex-col'}
+                className={button + ' !rounded-xl !items-start !justify-start flex-col text-left !p-3'}
                 aria-pressed={question === text}
                 onClick={() => {
                   write(text)
+                  measure('binary')
                   if (!chart && !initial) {
-                    choose(title === 'Boundaries' ? 'lunar_phase' : 'lunar_sign')
-                    set(title === 'Creativity' ? 'Pisces' : title === 'Rest' ? 'Taurus' : 'Full')
+                    choose(starterType)
+                    set(starterKey)
                   }
                 }}
               >
-                <Icon aria-hidden size={18} />
-                {title}
+                <span className="flex items-center gap-2 font-medium text-moss-200">
+                  <Icon aria-hidden size={16} />{title}
+                </span>
+                <span>{text}</span>
+                {!initial && !chart && (
+                  <span className="mt-auto text-xs text-bone-muted">
+                    {label({ condition_type: starterType, condition_key: starterKey })} vs. other days
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -1044,7 +1076,7 @@ export function Research({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className={kicker}>Insights / Personal research</p>
-          <h1 className="font-display text-4xl">{dashboard ? 'Your research' : 'Your studies'}</h1>
+          <h1 className="font-display text-4xl">{dashboard || creating ? 'Your research' : 'Your studies'}</h1>
         </div>
         {!creating && (
           <Link href={base + '?new=1'} className={primary}>
@@ -1054,8 +1086,17 @@ export function Research({
         )}
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-        {!dashboard && (
+      {(creating || dashboard) && (
+        <div className="max-w-2xl">
+          <p>Pick a habit and a sky event. Answer the same question each day, and Kairos shows how often the habit happens during that event compared with other days.</p>
+          <details className={'mt-2' + (studies.length ? '' : ' lg:hidden')}>
+              <summary className="cursor-pointer text-sm text-moss-200">See an example with answers</summary>
+              <div className={panel + ' mt-2'}><ResearchExample /></div>
+          </details>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm empty:hidden">
+        {!dashboard && !!studies.length && (
           <Link className="text-moss-200" href={back}>
             ← {origin === 'Exploring' ? 'All research' : origin}
           </Link>
@@ -1127,10 +1168,11 @@ export function Research({
             <p>This study is unavailable.</p>
           )}
           <aside className={panel}>
-            <Orbit size={28} className="text-moss-200" />
-            <h2 className={heading + ' hidden lg:block'}>
-              {studies.length ? 'Study library' : 'How to begin'}
-            </h2>
+            {!studies.length ? <div className="hidden lg:block"><ResearchExample /></div> : (
+              <h2 className={heading + ' hidden lg:flex items-center gap-2'}>
+                <Orbit size={24} className="text-moss-200" /> Study library
+              </h2>
+            )}
             <div className="hidden max-h-96 overflow-auto lg:grid">
               {studies.map((s) => (
                 <Link

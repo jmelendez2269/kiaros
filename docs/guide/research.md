@@ -2,6 +2,12 @@
 
 Open **Insights → Research** to test a question about your routine. Each study compares days when a chosen sky condition was present with other days.
 
+## Try an example
+
+Choose **Creativity**, **Rest** or **Boundaries** to fill in an editable daily question. If you came from a pattern, the example keeps that sky event. Nothing saves until you select **Start study**.
+
+The sample chart shows someone making art on 3 of 4 Moon in Pisces days and 4 of 12 other days. Compare the shares (75% and 33%) because the groups have different numbers of days. These are practice numbers. A difference can be worth tracking over more cycles and does not establish a cause.
+
 ## Your dashboard
 
 The five numbered shortcuts work in any order.
