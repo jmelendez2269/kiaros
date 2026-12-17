@@ -2,6 +2,7 @@
 import { navigateResearch, slug, useResearchView, studyViews, sections } from './navigation'
 import { Telescope } from 'lucide-react'
 import { metrics, type Metric } from '@/lib/studies/measure'
+import type { Suggestion } from '@/lib/studies/suggestions'
 import { Overview } from './Overview'
 import { History } from './History'
 import { Advanced } from './Advanced'
@@ -80,24 +81,68 @@ function ResearchExample() {
   )
 }
 
+function JournalIdeas({ items, picked, pick }: {
+  items: Suggestion[]
+  picked?: Suggestion
+  pick?: (item: Suggestion) => void
+}) {
+  return (
+    <section aria-label="Questions from your journal" className="grid gap-2">
+      <p className={kicker}>From your journal</p>
+      <div className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(175px,1fr))]">
+        {items.map((s) => (
+          <div key={s.theme} className="flex min-w-0 flex-col gap-2 rounded-2xl border border-moss-300/25 bg-moss-900/15 p-3">
+            <p className="text-xs text-moss-200">{s.theme} · {label(s)}</p>
+            <p className="flex-1 font-display text-base leading-snug">{s.question}</p>
+            <details className="text-sm">
+              <summary className="cursor-pointer py-1 text-bone-muted">Why this question?</summary>
+              <p className="mt-1">Words related to {s.theme.toLowerCase()} appeared on {s.count} of {s.total} days you journaled under this sky.</p>
+              <p className="my-2 text-xs text-bone-muted">Recent examples · open an entry in a new tab</p>
+              {s.examples.map((e) => (
+                <Link key={e.day} className="block py-1 text-moss-200 hover:underline" href={'/journal?entry=' + e.id} target="_blank" rel="noopener">
+                  <span className="block text-xs text-bone-muted">{pretty(e.day)}</span>
+                  <span className="font-display text-bone">{e.title} ↗</span>
+                </Link>
+              ))}
+            </details>
+            {pick ? (
+              <button type="button" aria-label={'Use question · ' + s.theme} className={button} aria-pressed={picked === s} onClick={() => pick(s)}>
+                {picked === s ? 'Selected ✓' : 'Use question'}
+              </button>
+            ) : (
+              <Link className={button} href={base + '?new=1&idea=' + s.pattern + '.' + s.theme}>Try question →</Link>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="text-xs text-bone-muted">Based on repeated words in recent journal titles, excerpts and mood tags. Only your check-ins count as answers.</p>
+    </section>
+  )
+}
+
 function Setup({
   today,
   initial,
+  suggestions,
+  preset,
   run,
   pending,
 }: {
   today: string
   initial?: Draft
+  suggestions: Suggestion[]
+  preset?: Suggestion
   run: Run
   pending: boolean
 }) {
-  const [type, choose] = useState((initial?.type ?? 'lunar_sign') as Study['condition_type'])
-  const [key, set] = useState(initial?.key ?? 'Pisces')
+  const [picked, selectIdea] = useState(preset)
+  const [type, choose] = useState((preset?.condition_type ?? initial?.type ?? 'lunar_sign') as Study['condition_type'])
+  const [key, set] = useState(preset?.condition_key ?? initial?.key ?? 'Pisces')
   const [direction, expect] = useState<Study['direction']>('unknown')
   const [metric, measure] = useState<Metric>('binary')
   const [threshold, goal] = useState('1')
   const [chart, focusChart] = useState(false)
-  const [question, write] = useState('')
+  const [question, write] = useState(preset?.question ?? '')
   const idea = /creativ|\bart\b|paint|draw|writ|craft/i.test(question)
     ? ['Did I spend half an hour making art?', 'lunar_sign', 'Pisces']
     : /rest|sleep|break|lunch/i.test(question)
@@ -109,7 +154,8 @@ function Setup({
           : null
   const [step, advance] = useState(0)
   const [start, begin] = useState(today)
-  const linked = initial?.type === type && initial.key === key ? initial.pattern : undefined
+  const source = picked ? { type: picked.condition_type, key: picked.condition_key, pattern: picked.pattern } : initial
+  const linked = source?.type === type && source.key === key ? source.pattern : undefined
   const transit = key.split(':')
   const condition = label({ condition_type: type, condition_key: key })
   return (
@@ -152,6 +198,15 @@ function Setup({
       {step === 0 && (
         <>
           <h2 className={heading}>What could you answer each day?</h2>
+          {!!suggestions.length && !chart && (
+            <JournalIdeas items={suggestions} picked={picked} pick={(s) => {
+              selectIdea(s)
+              write(s.question)
+              choose(s.condition_type)
+              set(s.condition_key)
+              measure('binary')
+            }} />
+          )}
           {!initial && (
             <div className="flex flex-wrap gap-2">
               <button
@@ -159,6 +214,7 @@ function Setup({
                 className={button}
                 aria-pressed={!chart}
                 onClick={() => {
+                  selectIdea(undefined)
                   focusChart(false)
                   choose('lunar_sign')
                   set('Pisces')
@@ -174,6 +230,7 @@ function Setup({
                 className={button}
                 aria-pressed={chart}
                 onClick={() => {
+                  selectIdea(undefined)
                   focusChart(true)
                   choose('aspect')
                   set('Venus:trine:Moon')
@@ -183,6 +240,8 @@ function Setup({
               </button>
             </div>
           )}
+          <details key={String(chart)} open={!suggestions.length || chart}>
+          <summary className="cursor-pointer py-1 text-sm text-moss-200">Browse starter questions</summary>
           <p className={muted}>
             {chart
               ? 'Pick a daily question, then compare it with a transit to your birth chart.'
@@ -204,6 +263,7 @@ function Setup({
                 className={button + ' !rounded-xl !items-start !justify-start flex-col text-left !p-3'}
                 aria-pressed={question === text}
                 onClick={() => {
+                  selectIdea(undefined)
                   write(text)
                   measure('binary')
                   if (!chart && !initial) {
@@ -224,6 +284,7 @@ function Setup({
               </button>
             ))}
           </div>
+          </details>
           <label>
             Daily question
             <input
@@ -236,7 +297,7 @@ function Setup({
             />
           </label>
 
-          {idea && !initial && !chart && question !== idea[0] && (
+          {idea && !picked && !initial && !chart && question !== idea[0] && (
             <div className="rounded-xl bg-white/5 p-3 text-sm">
               <p>
                 {idea[0]} Try comparing{' '}
@@ -413,7 +474,7 @@ function Setup({
             Your question appears in Connections and your year in review. Answers and notes stay in Research.
             Log ordinary days too, before checking the sky.
           </p>
-          {initial?.pattern && !linked && (
+          {source?.pattern && !linked && (
             <p className="text-sm text-amber-200">
               Changing the sky condition leaves the original pattern unlinked.
             </p>
@@ -1003,6 +1064,8 @@ function StudyDetail({
   )
 }
 export function Research({
+  suggestions,
+  idea,
   dashboard,
   logs,
   windows,
@@ -1017,6 +1080,8 @@ export function Research({
   creating,
   initial,
 }: Extras & {
+  suggestions: Suggestion[]
+  idea?: Suggestion
   dashboard: boolean
   logs: Record<string, Observation[]>
   windows: Record<string, string[]>
@@ -1089,7 +1154,7 @@ export function Research({
       {(creating || dashboard) && (
         <div className="max-w-2xl">
           <p>Pick a habit and a sky event. Answer the same question each day, and Kairos shows how often the habit happens during that event compared with other days.</p>
-          <details className={'mt-2' + (studies.length ? '' : ' lg:hidden')}>
+          <details className={'mt-2' + (studies.length || suggestions.length ? '' : ' lg:hidden')}>
               <summary className="cursor-pointer text-sm text-moss-200">See an example with answers</summary>
               <div className={panel + ' mt-2'}><ResearchExample /></div>
           </details>
@@ -1153,11 +1218,14 @@ export function Research({
         </p>
       )}
       {dashboard ? (
-        <Overview {...{ studies, logs, windows, today, run, pending, blind }} />
+        <>
+          <Overview {...{ studies, logs, windows, today, run, pending, blind }} />
+          {ready && !blind && !!suggestions.length && <JournalIdeas items={suggestions} />}
+        </>
       ) : (
         <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
           {creating ? (
-            <Setup {...{ today, initial, run, pending }} />
+            <Setup {...{ today, initial, run, pending, suggestions }} preset={idea} />
           ) : selected ? (
             <StudyDetail
               key={selected.id}
@@ -1168,7 +1236,14 @@ export function Research({
             <p>This study is unavailable.</p>
           )}
           <aside className={panel}>
-            {!studies.length ? <div className="hidden lg:block"><ResearchExample /></div> : (
+            {!studies.length ? suggestions.length ? (
+              <div className="grid gap-2">
+                <h2 className={heading}>How to try a question</h2>
+                <p className={muted}>Open “Why this question?” to revisit the journal days behind it.</p>
+                <p className={muted}>Choose “Use question” to fill in the form. Edit the wording, then review the sky event.</p>
+                <p className={muted}>After “Start study”, answer on ordinary days too so you can compare.</p>
+              </div>
+            ) : <div className="hidden lg:block"><ResearchExample /></div> : (
               <h2 className={heading + ' hidden lg:flex items-center gap-2'}>
                 <Orbit size={24} className="text-moss-200" /> Study library
               </h2>

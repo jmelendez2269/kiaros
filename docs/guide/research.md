@@ -2,6 +2,12 @@
 
 Open **Insights → Research** to test a question about your routine. Each study compares days when a chosen sky condition was present with other days.
 
+## From your journal
+
+Research suggests up to three editable questions when a theme appears on at least two separate journal days under the same sky event. Suggestions use keywords in titles, the first 320 characters and mood tags of up to 365 included entries from the past year. They do not establish a link or supply answers.
+
+Open **Why this question?** to check dates and short titles. Select **Use question**, edit the wording, then choose **Choose days** to review the event. **Start study** links the pattern if you kept its sky event. You can also arrive from **Investigate** in Patterns to see questions for just that pattern. Questions with the same wording as an existing study are skipped.
+
 ## Try an example
 
 Choose **Creativity**, **Rest** or **Boundaries** to fill in an editable daily question. If you came from a pattern, the example keeps that sky event. Nothing saves until you select **Start study**.

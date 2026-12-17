@@ -9,6 +9,7 @@ import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { Research } from '@/components/studies/Research'
 import { conditionFor } from '@/lib/studies/sky'
+import { loadSuggestions } from '@/lib/studies/load-suggestions'
 import { dateSeries, validCondition, type Observation, type Study } from '@/lib/studies/model'
 import { addDays } from '@/lib/reflections/periods'
 import { z } from 'zod'
@@ -24,6 +25,7 @@ export default async function ResearchPage({
     type?: string
     key?: string
     new?: string
+    idea?: string
   }>
 }) {
   const db = await createServerSupabase()
@@ -77,7 +79,7 @@ export default async function ResearchPage({
   const [items, edges, denied, levels, loaded] = await Promise.all([
     selected ? loadItems().catch(() => []) : [],
     selected ? loadEdges().catch(() => []) : [],
-    selected && userId ? requireOracleAccess(userId) : true,
+    userId ? requireOracleAccess(userId) : true,
     selected?.metric === 'energy'
       ? db
           .from('daily_logs')
@@ -119,6 +121,10 @@ export default async function ResearchPage({
     ),
   ])
   if (loaded.includes(false)) return <DataUnavailable title="Your research couldn’t load." />
+  const suggestions = !denied && !selected && (!initial || initial.pattern)
+    ? await loadSuggestions(today, studies, initial?.pattern).catch(() => [])
+    : []
+  const idea = creating ? suggestions.find((s) => s.pattern + '.' + s.theme === params.idea) : undefined
   if (selected) {
     for (const r of levels?.data ?? []) if (r.energy_level != null) energy[r.log_date] = r.energy_level
     const visible = items
@@ -152,7 +158,9 @@ export default async function ResearchPage({
         energy,
         related: related.slice(0, 5),
       }}
-      key={creating ? 'new' + initial?.key : (selected?.id ?? 'home')}
+      key={creating ? 'new' + initial?.key + params.idea : (selected?.id ?? 'home')}
+      suggestions={suggestions}
+      idea={idea}
       studies={studies}
       selected={selected}
       today={today}
