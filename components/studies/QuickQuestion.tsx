@@ -21,7 +21,7 @@ export function QuickQuestion({ id, title, today, binary, count, journal }: Prop
   const link = '/insights/research?study=' + id
   // Keep the unsaved journal and its current scroll position when opening the full study.
   const target = journal ? '_blank' : undefined
-  const heading = 'Your research · ' + count + (count === 1 ? ' question' : ' questions') + ' today'
+  const heading = 'Self-discovery · ' + count + (count === 1 ? ' question' : ' questions') + ' today'
   function answer(outcome: Observation['outcome']) {
     start(async () => {
       warn('')
@@ -50,12 +50,12 @@ export function QuickQuestion({ id, title, today, binary, count, journal }: Prop
                 onClick={() => answer(outcome)}
                 className="min-h-11 rounded-full border border-moss-300/30 text-bone hover:bg-white/10 disabled:opacity-50"
               >
-                {outcome === 'yes' ? 'Yes' : outcome === 'no' ? 'No' : 'Unsure'}
+                {outcome === 'yes' ? 'Yes' : outcome === 'no' ? 'No' : 'Not sure'}
               </button>
             ))}
           </div>
           <p role="status" className="text-xs text-bone-muted">
-            {pending ? 'Saving…' : 'Tap to save in Research.'}
+            {pending ? 'Saving…' : 'Tap an answer to save it.'}
           </p>
         </>
       ) : null}
@@ -72,7 +72,7 @@ export function QuickQuestion({ id, title, today, binary, count, journal }: Prop
     </details>
   ) : (
     <section className="min-w-0 rounded-2xl border border-moss-400/30 bg-moss-900/20 p-4 text-sm text-moss-200">
-      <Link href="/insights/research" className="hover:underline">{heading} →</Link>
+      <Link href="/insights/research?section=following" className="hover:underline">{heading} →</Link>
       {question}
     </section>
   )

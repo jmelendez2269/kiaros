@@ -10,6 +10,7 @@ import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { Research } from '@/components/studies/Research'
 import { conditionFor } from '@/lib/studies/sky'
 import { loadSuggestions } from '@/lib/studies/load-suggestions'
+import { guidedIdeas, researchTab } from '@/lib/studies/guided'
 import { dateSeries, validCondition, type Observation, type Study } from '@/lib/studies/model'
 import { addDays } from '@/lib/reflections/periods'
 import { z } from 'zod'
@@ -26,6 +27,9 @@ export default async function ResearchPage({
     key?: string
     new?: string
     idea?: string
+    section?: string
+    advanced?: string
+    explore?: string
   }>
 }) {
   const db = await createServerSupabase()
@@ -67,14 +71,15 @@ export default async function ResearchPage({
           pattern: z.string().uuid().safeParse(params.pattern).success ? params.pattern : undefined,
         }
       : undefined
-  const creating = !!initial || params.new === '1' || !studies.length
+  const tab = researchTab(params, !!initial)
+  const creating = tab === 'Advanced' && (!!initial || params.new === '1' || !studies.length)
   const dashboard = !params.study && !creating
   const logs: Record<string, Observation[]> = {},
     windows: Record<string, string[]> = {}
   const journals: Record<string, { id: string; title: string }> = {}
   const energy: Record<string, number> = {}
   const related: (Item & { reason: string })[] = []
-  const scope = creating ? [] : selected ? [selected] : dashboard ? studies : []
+  const scope = creating ? [] : selected ? [selected] : dashboard && tab !== 'For you' ? studies : []
   const { userId } = await auth()
   const [items, edges, denied, levels, loaded] = await Promise.all([
     selected ? loadItems().catch(() => []) : [],
@@ -121,10 +126,12 @@ export default async function ResearchPage({
     ),
   ])
   if (loaded.includes(false)) return <DataUnavailable title="Your research couldn’t load." />
-  const suggestions = !denied && !selected && (!initial || initial.pattern)
+  const suggestions = !denied && !selected && (tab === 'For you' || tab === 'Advanced') && (!initial || initial.pattern)
     ? await loadSuggestions(today, studies, initial?.pattern).catch(() => [])
     : []
-  const idea = creating ? suggestions.find((s) => s.pattern + '.' + s.theme === params.idea) : undefined
+  const idea = creating ? guidedIdeas(suggestions, studies).find(
+    (s) => (s.pattern ?? 'starter') + '.' + s.theme === params.idea,
+  ) : undefined
   if (selected) {
     for (const r of levels?.data ?? []) if (r.energy_level != null) energy[r.log_date] = r.energy_level
     const visible = items
@@ -150,6 +157,8 @@ export default async function ResearchPage({
   const dates = selected ? (windows[selected.id] ?? []) : []
   return (
     <Research
+      tab={tab}
+      explore={params.explore}
       {...{
         dashboard,
         logs,
@@ -158,7 +167,7 @@ export default async function ResearchPage({
         energy,
         related: related.slice(0, 5),
       }}
-      key={creating ? 'new' + initial?.key + params.idea : (selected?.id ?? 'home')}
+      key={creating ? 'new' + initial?.key + params.idea : (selected?.id ?? tab)}
       suggestions={suggestions}
       idea={idea}
       studies={studies}

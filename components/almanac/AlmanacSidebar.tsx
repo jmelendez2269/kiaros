@@ -67,7 +67,7 @@ const NAV: ReadonlyArray<{
     collapsible: true,
     subItems: [
       { label: 'Patterns', href: '/insights/map', hint: 'what keeps coming up' },
-      { label: 'Research', href: '/insights/research', hint: 'test a question over time' },
+      { label: 'Self-discovery', href: '/insights/research', hint: 'explore personal questions' },
       { label: 'Connections', href: '/insights/connections', hint: 'link moments and explore threads' },
       { label: 'Mind map', href: '/insights/mind-map', hint: 'how your themes connect' },
       // Yearly Unwrapped opens from the end of the Reviews timeline now.

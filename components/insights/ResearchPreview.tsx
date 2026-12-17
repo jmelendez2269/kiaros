@@ -92,9 +92,9 @@ export async function ResearchPreview({ today }: { today: string }) {
   return (
     <section className="shell-panel p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-2xl">Your research</h2>
-        <Link className="text-sm text-moss-200" href="/insights/research">
-          {error ? 'Open research' : cards.length ? 'All questions' : 'Track a question'} →
+        <h2 className="font-display text-2xl">Self-discovery</h2>
+        <Link className="text-sm text-moss-200" href={cards.length ? '/insights/research?section=following' : '/insights/research'}>
+          {error ? 'Open self-discovery' : cards.length ? 'Following' : 'Explore questions'} →
         </Link>
       </div>
       {!!cards.length && (

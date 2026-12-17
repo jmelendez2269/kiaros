@@ -1,12 +1,18 @@
-# Personal research
+# Self-discovery and Advanced Research
 
-Open **Insights → Research** to test a question about your routine. Each study compares days when a chosen sky condition was present with other days.
+Open **Insights → Self-discovery** to explore a question about your routine.
+
+- **For you** offers up to three questions. Choose **Explore this** to read the astrological context, revisit matching memories and preview your daily question. Starter questions work without journal history. Opening a card saves nothing.
+- **Start noticing** begins today. Your original pattern is linked when available. Choose **Customize in Advanced** before starting if you want to change the wording or sky event.
+- **Following** shows active questions. Answer on Today or here, including on ordinary days. Each tap saves that day's answer. Choose **Manage in Advanced** for corrections or to stop a question.
+- **Discoveries** compares the share of yes answers across the two groups after three definite answers in each and two separate periods of the event with answers. This can take a long time for slow planets. Blank days and Not sure are excluded from the percentages. You can also find saved conclusions here.
+- **Advanced** keeps the full Research dashboard, custom questions, measurements, blind check-ins, calendar, links and reports. Existing links to studies and specific patterns still open these tools.
 
 ## From your journal
 
 Research suggests up to three editable questions when a theme appears on at least two separate journal days under the same sky event. Suggestions use keywords in titles, the first 320 characters and mood tags of up to 365 included entries from the past year. They do not establish a link or supply answers.
 
-Open **Why this question?** to check dates and short titles. Select **Use question**, edit the wording, then choose **Choose days** to review the event. **Start study** links the pattern if you kept its sky event. You can also arrive from **Investigate** in Patterns to see questions for just that pattern. Questions with the same wording as an existing study are skipped.
+In **Advanced**, open **Why this question?** to check dates and short titles. Select **Use question**, edit the wording, then choose **Choose days** to review the event. **Start study** links the pattern if you kept its sky event. You can also arrive from **Investigate** in Patterns to see questions for just that pattern. Questions with the same wording as an existing study are skipped.
 
 ## Try an example
 
@@ -14,7 +20,7 @@ Choose **Creativity**, **Rest** or **Boundaries** to fill in an editable daily q
 
 The sample chart shows someone making art on 3 of 4 Moon in Pisces days and 4 of 12 other days. Compare the shares (75% and 33%) because the groups have different numbers of days. These are practice numbers. A difference can be worth tracking over more cycles and does not establish a cause.
 
-## Your dashboard
+## Your Advanced dashboard
 
 The five numbered shortcuts work in any order.
 

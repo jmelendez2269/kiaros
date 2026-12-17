@@ -18,6 +18,6 @@ Start with the energy bars. Compare days in one Moon phase with all scored days,
 
 Browse last week’s journal entries or open a review. Under **Your life in seasons**, choose a month to see journal entries, moments and saved conversations. A saved Chapter supplies the cover title when present.
 
-**Your research** shows up to three active questions. Select one to see individual answers. **Forecasts you connected** appears for records linked to multiple saved forecasts. Compare sources covering the record’s day or open individual forecasts for creator credit and the original video when available.
+**Self-discovery** shows up to three active questions. Choose **Explore questions** to start, or **Following** to check in. Select a question for its detailed Research tools in **Advanced**. **Forecasts you connected** appears for records linked to multiple saved forecasts. Compare sources covering the record’s day or open individual forecasts for creator credit and the original video when available.
 
 Use **Check in**, **Journal** or **Record a moment** to add something. Forecasts are optional.

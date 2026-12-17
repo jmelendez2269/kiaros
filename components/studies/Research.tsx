@@ -3,6 +3,8 @@ import { navigateResearch, slug, useResearchView, studyViews, sections } from '.
 import { Telescope } from 'lucide-react'
 import { metrics, type Metric } from '@/lib/studies/measure'
 import type { Suggestion } from '@/lib/studies/suggestions'
+import type { GuidedIdea, GuidedTab } from '@/lib/studies/guided'
+import { GuidedResearch, DiscoveryNav } from './GuidedResearch'
 import { Overview } from './Overview'
 import { History } from './History'
 import { Advanced } from './Advanced'
@@ -83,7 +85,7 @@ function ResearchExample() {
 
 function JournalIdeas({ items, picked, pick }: {
   items: Suggestion[]
-  picked?: Suggestion
+  picked?: GuidedIdea
   pick?: (item: Suggestion) => void
 }) {
   return (
@@ -131,7 +133,7 @@ function Setup({
   today: string
   initial?: Draft
   suggestions: Suggestion[]
-  preset?: Suggestion
+  preset?: GuidedIdea
   run: Run
   pending: boolean
 }) {
@@ -1064,6 +1066,8 @@ function StudyDetail({
   )
 }
 export function Research({
+  tab,
+  explore,
   suggestions,
   idea,
   dashboard,
@@ -1080,8 +1084,10 @@ export function Research({
   creating,
   initial,
 }: Extras & {
+  tab: GuidedTab
+  explore?: string
   suggestions: Suggestion[]
-  idea?: Suggestion
+  idea?: GuidedIdea
   dashboard: boolean
   logs: Record<string, Observation[]>
   windows: Record<string, string[]>
@@ -1095,7 +1101,7 @@ export function Research({
 }) {
   const router = useRouter()
   const origin = useResearchView(sections, 'Exploring', 'from')
-  const back = origin === 'Exploring' ? base : base + '?view=' + slug(origin)
+  const back = origin === 'Exploring' ? base + '?advanced=1' : base + '?view=' + slug(origin)
   const [blind, hide] = useState(true)
   const [ready, init] = useState(false)
   useEffect(() => {
@@ -1127,7 +1133,7 @@ export function Research({
         if (c.op === 'erase') notify('Answer deleted.')
         if (c.op === 'finish')
           notify(c.finished ? 'Study closed. Daily prompts have stopped.' : 'Study reopened.')
-        if (c.op === 'start') router.push(href(result.id))
+        if (c.op === 'start') router.push(tab === 'Advanced' ? href(result.id) : base + '?section=following')
         if (c.op === 'delete') router.replace(base)
       } catch {
         say('Could not confirm the change. Refresh and check your log.')
@@ -1138,9 +1144,14 @@ export function Research({
       id="study-top"
       className="mx-auto grid grid-cols-1 min-w-0 max-w-5xl gap-4 px-3 pt-5 pb-32 text-bone sm:px-6"
     >
+      {tab !== 'Advanced' ? (
+        <GuidedResearch {...{ tab, explore, studies, suggestions, today, logs, windows, pending, run, blind, ready, error, message }} />
+      ) : (
+      <>
+      <DiscoveryNav tab={tab} />
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className={kicker}>Insights / Personal research</p>
+          <p className={kicker}>Self-discovery / Advanced</p>
           <h1 className="font-display text-4xl">{dashboard || creating ? 'Your research' : 'Your studies'}</h1>
         </div>
         {!creating && (
@@ -1270,6 +1281,8 @@ export function Research({
             </Link>
           </aside>
         </div>
+      )}
+      </>
       )}
     </div>
   )
