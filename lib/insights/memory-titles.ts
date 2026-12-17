@@ -10,7 +10,7 @@ const aspect = /\b(?:opposition|opposite|opposes?|conjunct(?:ion)?|square[sd]?|t
 const planet = /\b(?:sun|moon|mercury|venus|mars|jupiter|saturn|uranus|neptune|pluto|chiron|ascendant|midheaven|node)\b|[☉☽☿♀♂♃♄♅♆♇]/i
 const clean = (s: string) => s.trim().replace(/^[#>*•\s-]+/, '').replace(/\*\*|__/g, '').replace(/\s+/g, ' ').trim()
 const key = (s: string) => clean(s).toLowerCase()
-const long = (s: string) => s.length > 46 || s.split(' ').length > 8
+const long = (s: string) => s.length > 46 || s.split(' ').length > 9
 
 function useful(s: string) {
   return /[\p{L}\p{N}]/u.test(s) && !generic.test(s) && !(aspect.test(s) && planet.test(s))
@@ -27,6 +27,30 @@ function shorten(s: string) {
     words.pop()
   }
   return words.length ? words.join(' ').replace(/[,;:.…]+$/, '') + '…' : ''
+}
+
+// A trailing reaction can fit perfectly in the card and still say nothing on its own.
+const dependent = /^(?:and|but|so|because|with|that|which|though|even though|in (?:the|a) (?:\w+ ){0,3}way)\b/i
+const reaction = /^(?:it|this|that) (?:was|is|felt) (?:really |so )?(?:good|great|amazing|nice|hard|strange|weird|a lot)$/i
+
+function excerptPhrases(excerpt: string, title: string) {
+  const phrases: string[] = []
+  const partial: string[] = []
+  for (const chunk of excerpt.split(/\n|(?<=[.!?…])\s+|\s[—–-]\s|: /)) {
+    const s = clean(chunk).replace(/[.!…]+$/, '')
+    if (!useful(s) || key(s) === key(title) || s.endsWith('?')) continue
+    // Keep a concrete comparison intact when the conversational lead-in is too long.
+    const image = long(s) && s.match(/\b(?:feel|feels|felt) like ((?:the|an?) .+)$/i)?.[1]
+    if (image && !long(image) && image.split(' ').length >= 3 && useful(image)) {
+      phrases.push(image[0].toUpperCase() + image.slice(1).replace(/\bive\b/gi, 'I’ve'))
+    }
+    if (dependent.test(s) || reaction.test(s)) continue
+    const label = shorten(s)
+    if (!label || (excerpt.length === 640 && excerpt.endsWith(label))) continue
+    if (!label.endsWith('…') && label.length >= 10) phrases.push(label)
+    else partial.push(label)
+  }
+  return [...phrases, ...partial]
 }
 
 function duplicates(entries: Entry[]) {
@@ -65,20 +89,12 @@ export function memoryTitles(entries: Entry[]) {
     if (labels.has(e.id)) continue
     const title = clean(e.title ?? '')
     const excerpt = (e.body ?? '').slice(0, 640)
-    const body = excerpt.split(/\n|(?<=[.!?])\s+|\s[—–-]\s|: /)
-      .map((s) => clean(s).replace(/[.!]+$/, ''))
-      .filter((s) => key(s) !== key(title) && !s.endsWith('?') && useful(s))
-    const phrases = body.map(shorten).filter((s) =>
-      !s.endsWith('…') && s.length >= 10 && !/^(and|but|so|because|with|that)\b/i.test(s)
-      && !(excerpt.length === 640 && excerpt.endsWith(s)),
-    )
     const parts = title.split(/\s[—–-]\s|: |\s*[·|]\s*/).map(clean)
     const candidates = [
       ...(!repeated.has(key(title)) && !title.endsWith('?')
         ? parts.filter((part) => part.length >= 5 && !shorten(part).endsWith('…'))
         : []),
-      ...phrases,
-      ...body,
+      ...excerptPhrases(excerpt, title),
       title,
       e.mood_tag ?? '',
     ]

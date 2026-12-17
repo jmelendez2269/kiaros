@@ -2,6 +2,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { memoryTitles, needsExcerpt } from '../memory-titles'
 
+test('keep the image or event instead of a short reaction after a pause', () => {
+  const labels = memoryTitles([
+    { id: 'a', title: null, body: 'All day the studio felt like a garden ive never had time to visit before... in the best way... and I love that' },
+    { id: 'b', title: null, body: 'It was amazing. We finished the mural.' },
+    { id: 'c', title: null, body: 'I finally took my first solo train trip across the country… in a surprising way.' },
+  ])
+  assert.equal(labels.get('a'), 'A garden I’ve never had time to visit before')
+  assert.equal(labels.get('b'), 'We finished the mural')
+  assert.match(labels.get('c')!, /^I finally took my first solo train trip/)
+})
+
 test('keep distinct short titles and shorten a longer one at a clause boundary', () => {
   const entries = [
     { id: 'a', title: 'Starting pottery', body: 'Something else' },
