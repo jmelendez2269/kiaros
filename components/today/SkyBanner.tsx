@@ -110,8 +110,8 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
         }}
       />
       {moonGlyphInFlow ? null : (
-        <div style={{ position: 'absolute', top: 30, left: '32%', zIndex: 1 }}>
-          <span className="td-moon" style={{ display: 'inline-block' }}><MoonGlyph phase={today.moonIllumination} size={28} color={K.ink} /></span>
+        <div style={{ position: 'absolute', top: 6, right: 10, pointerEvents: 'none' }}>
+          <span className="td-moon" style={{ display: 'inline-block' }}><MoonGlyph phase={today.moonIllumination} size={18} color={K.ink} /></span>
         </div>
       )}
 

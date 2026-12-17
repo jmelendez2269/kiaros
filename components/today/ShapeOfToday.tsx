@@ -9,6 +9,8 @@ interface Props {
   dayOfYear: number
   /** Moon and retrograde skies overhead today that the member has written under before. */
   writtenUnder?: HomePattern[]
+  previousMoonEntry?: { id: string; title: string | null; entry_date: string } | null
+  moonSign?: string
 }
 
 const TONE_TO_COLOR: Record<ShapeTone['toneKey'], string> = {
@@ -63,7 +65,7 @@ function ToneCard({ tone }: { tone: ShapeTone }) {
   )
 }
 
-export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = [] }: Props) {
+export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = [], previousMoonEntry, moonSign }: Props) {
   return (
     <div>
       <div
@@ -108,6 +110,20 @@ export function ShapeOfTodayCards({ shape, isoWeek, dayOfYear, writtenUnder = []
               </li>
             ))}
           </ul>
+          {previousMoonEntry?.title && writtenUnder.some((p) => p.label === 'Moon in ' + moonSign) && (
+            <Link
+              href={'/journal?entry=' + previousMoonEntry.id}
+              className="mt-3 flex min-h-11 items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 hover:bg-white/10"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs" style={{ color: K.inkDim }}>
+                  Moon in {moonSign} · Your journal · {new Date(previousMoonEntry.entry_date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+                </span>
+                <span className="line-clamp-2 text-sm [overflow-wrap:anywhere]">{previousMoonEntry.title}</span>
+              </span>
+              <span className="text-sm" style={{ color: K.copperHi }}>Read entry</span>
+            </Link>
+          )}
         </div>
       ) : null}
     </div>

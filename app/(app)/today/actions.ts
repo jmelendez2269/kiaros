@@ -16,7 +16,7 @@ const MAX_TAGS = 6
 const MAX_TAG_LEN = 32
 
 export type SaveLineResult =
-  | { ok: true; entryId: string }
+  | { ok: true; entryId: string; patternCount: number }
   | { ok: false; error: string }
 
 /** Server action for Today's quick-line composer. */
@@ -69,7 +69,7 @@ export async function saveLineForToday(
 
   revalidatePath('/today')
   revalidatePath('/insights')
-  return { ok: true, entryId: result.data.id }
+  return { ok: true, entryId: result.data.id, patternCount: result.data.patterns.length }
 }
 
 export type SaveCheckInResult = { ok: true; checkIn: CheckIn } | { ok: false; error: string }

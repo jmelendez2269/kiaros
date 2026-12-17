@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useState } from 'react'
+import { CaptureMoment } from '@/components/connections/CaptureMoment'
 import Link from 'next/link'
 import { FEATURE_TONE, Frame, K, Kicker, GLYPH } from '@/components/almanac'
 import { AskOracleButton } from '@/components/oracle/AskOracleButton'
@@ -298,6 +299,7 @@ function SkyLinks({ row, written }: { row: ActiveTransitRow; written?: TransitWr
       <Link href={`/journal?${new URLSearchParams({ prompt: transitJournalPrompt(row) }).toString()}`} style={{ ...skyLink, color: FEATURE_TONE.journal }}>
         Write under this sky →
       </Link>
+      <CaptureMoment transit={row.technical} />
       {written ? (
         <Link href={written.href} style={{ ...skyLink, color: K.copperHi }}>
           You have written under it {written.count === 1 ? 'once' : `${written.count} times`} →

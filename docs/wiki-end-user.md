@@ -1,5 +1,13 @@
 # Kiaros — End User Wiki
 
+## Forecasts and connected insights · December 2026
+
+Start with the [feature guide and practice walkthrough](guide/README.md). The linked guides cover the new branch features beyond the July snapshot below.
+
+- [Today and Insights](guide/today.md) and [following astrologers](forecasts.md)
+- [Comparing forecasts](guide/forecast-intelligence.md) and [private review history](guide/reviews.md)
+- [Connections](connections.md), [Patterns and Mind Map](guide/patterns-and-map.md) and [personal studies](research.md)
+
 > Internal source document for user-facing help content, Etsy listing material, and homepage copy.
 > Written from a full read-through of the live code as of 2026-07-01. Anywhere the code disagrees with
 > `PRODUCT_BIBLE.md` or public marketing copy, this doc follows the code and flags the conflict.

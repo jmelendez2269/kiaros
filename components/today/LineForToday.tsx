@@ -22,6 +22,7 @@ export function LineForToday({ streak = 0 }: Props) {
   const [tags, setTags] = useState<TagKey[]>([])
   const [streakNow, setStreakNow] = useState(streak)
   const [savedFlash, setSavedFlash] = useState(false)
+  const [savedPatternCount, setSavedPatternCount] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -43,9 +44,10 @@ export function LineForToday({ streak = 0 }: Props) {
       setDraft('')
       setTags([])
       setStreakNow((s) => s + 1)
+      setSavedPatternCount(result.patternCount)
       setSavedFlash(true)
       if (flashTimer.current) clearTimeout(flashTimer.current)
-      flashTimer.current = setTimeout(() => setSavedFlash(false), 2400)
+      flashTimer.current = setTimeout(() => setSavedFlash(false), result.patternCount > 0 ? 4000 : 2400)
     })
   }
 
@@ -98,7 +100,7 @@ export function LineForToday({ streak = 0 }: Props) {
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Write a sentence. Tomorrow Stelloquy will fold it into the pattern."
+        placeholder="What would you like to remember?"
         disabled={pending}
         style={{
           width: '100%',
@@ -167,7 +169,9 @@ export function LineForToday({ streak = 0 }: Props) {
                 letterSpacing: '0.01em',
               }}
             >
-              Saved · Stelloquy is listening
+              {savedPatternCount > 0
+                ? `Saved · joined ${savedPatternCount} sky ${savedPatternCount === 1 ? 'pattern' : 'patterns'}`
+                : 'Saved · Stelloquy is listening'}
             </span>
           ) : null}
           <Link

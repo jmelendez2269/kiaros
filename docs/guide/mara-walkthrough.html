@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kairos · Mara’s week · Design preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:650px;padding:16px;color:#faf4ed;background:radial-gradient(ellipse at top,#25243e,#10101c 70%) fixed;font:16px/1.45 system-ui}
+header,nav,.row{display:flex;align-items:center;gap:12px}
+header,nav{justify-content:space-between}
+header{font:24px Georgia;color:#ffdfaa}
+small,summary,nav{font:14px/1.45 system-ui;color:#cdc9e4}
+nav{margin:14px 0}
+button{font:inherit;font-weight:600;cursor:pointer;background:#302e46;color:inherit;border:1px solid #585574;border-radius:14px;padding:10px 14px;min-height:44px}
+button:hover,button:focus-visible,summary:focus-visible{outline:2px solid #ffc889;outline-offset:2px}
+button:disabled{visibility:hidden}
+article{background:#1c1b30;border:1px solid #46425d;border-radius:22px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+section{padding:clamp(16px,4vw,26px)}
+h1{font:normal clamp(28px,5vw,38px)/1.1 Georgia;margin:6px 0 16px}
+p{margin:6px 0 12px}
+.row{border-top:1px solid #39374f;padding:12px 0}
+.row p{margin:2px 0}
+.badge{flex:none;display:grid;place-items:center;width:42px;height:42px;background:#403958;color:#ffdbaa;border-radius:50%;font:19px Georgia}
+.row:nth-child(even) .badge{background:#22454a;color:#b3f3da}
+#next{background:#ffd8a2;color:#251b28;width:100%;margin-top:10px;padding:14px}
+summary{cursor:pointer;padding:14px 0 0}
+details p{color:#e1daff;font-size:15px}
+footer{margin:14px auto;color:#bcb5d6;text-align:center;font-size:13px}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:linear-gradient(90deg,transparent 49.8%,#8275b1 50%,transparent 50.2%);padding:6px}
+.map b,.map span{background:#36324e;padding:10px;border-radius:25px;text-align:center}
+.map b{grid-column:1/-1;color:#ffda9f;justify-self:center}
+</style>
+<header>✧ Kairos <small>Design preview · Mara Vesper</small></header>
+<nav><button id="back">‹ Back</button><span id="step"></span><button id="home">Today</button></nav>
+<article>
+<svg id="art" viewBox="0 0 600 126" aria-label="An art studio at dusk, with a mountain print and an ink roller by the window" role="img">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#474780"/><stop offset="1" stop-color="#faad89"/></linearGradient></defs>
+<rect width="600" height="126" fill="url(#sky)"/>
+<circle cx="458" cy="41" r="26" fill="#ffedba"/>
+<path fill="#555284" d="M0 78L80 34 210 88 340 54 430 81 542 43 600 66V126H0"/>
+<path fill="#292d54" d="M0 98Q140 48 290 92T600 69V126H0"/>
+<path stroke="#24213c" stroke-width="8" d="M30 0v110M359 0v110M570 0v110"/>
+<path fill="#95616a" d="M0 103H600V126H0z"/>
+<g transform="translate(100 12) rotate(-5 80 45)"><rect width="146" height="99" fill="#ffdfb2"/><path fill="#343654" d="M9 89V58L68 17 104 55 137 36V89Z"/><circle cx="110" cy="23" r="12" fill="#db805d"/><path stroke="#ffdfb2" fill="none" d="M10 72L68 32 115 80M10 81L68 42 105 81M24 82L68 52 94 80"/></g>
+<path d="M270 99L300 113 331 99" stroke="#efbf85" stroke-width="5" fill="none"/><rect x="260" y="87" width="82" height="18" rx="6" fill="#1b1c39"/>
+<g fill="#fff2cd"><circle cx="66" cy="22" r="2"/><circle cx="285" cy="32" r="2"/><circle cx="534" cy="21" r="2"/><circle cx="395" cy="13" r="1.5"/></g>
+</svg>
+<section aria-live="polite">
+<small id="label"></small><h1 tabindex="-1"></h1>
+<div id="content"></div>
+<button id="next"></button>
+<details><summary>Why am I seeing this?</summary><p id="why"></p></details>
+</section></article>
+<footer>Fictional demo · Nothing is saved</footer>
+<script>
+const pages=[
+['Today · Tue, Dec 15','Can you keep Fridays for art?',
+'An old client offered you full-time work. Yesterday you asked for three days a week.',
+[['KA','Kit Alder · Your reminder for today','You saved a note about getting the terms in writing.']],
+'See what you saved from Kit','You chose Dec 15 to revisit Kit’s Dec 14–20 forecast. The summary also uses your December work notes.'],
+['Saved forecast · Dec 14–20','Get the terms in writing',
+'Your note from Kit Alder’s weekly forecast',
+[['KA','Tidal Almanac · Demo','“Ask for written terms and sleep on the answer before signing.”']],
+'Compare with Mina and Sol','All three forecasts cover Dec 15 and have notes you marked as work. These are your takeaways, not transcripts.'],
+['Compare forecasts · Work','One offer, two perspectives',
+'Your notes from December’s forecasts',
+[['ML','Mina Lark · The Slow Sky','“Take the steady offer while it is on the table.”'],['SA','Sol Arden · Open Orbit','“Counter with fewer days and protect Friday for the studio.”']],
+'See what happened next','Both notes cover December. You can disagree with either. Neither is a recommendation from Kairos.'],
+['Journal · Work','You proposed three days',
+'',
+[['14','Dec 14 · Your counteroffer','“I countered with a three-day contract.”'],['15','Dec 15 · Your update','“The client agreed to talk on Thursday. I still have my Friday at the press.”']],
+'See when this came up before','These are Mara’s demo notes. A call is scheduled. The client has yet to accept the counteroffer.'],
+['Insights · Work and art','You’ve asked for Fridays before',
+'',
+[['Apr','Your journal','“I offered a two-month trial.”'],['Dec','Your journal','“I priced the commute and the lost studio hours.”']],
+'See the sky on days you wrote','Both entries mention making time for the studio. The examples in this walkthrough were chosen by hand.'],
+['Patterns · Your journal','The Moon is in Pisces today',
+'You’ve written 9 entries with the Moon in this sign.',
+[['☽','What that means','These dates share a Moon sign. Your entries may tell very different stories.']],
+'See how work and art connect','A count tells you when you wrote. It doesn’t tell you why you wrote or predict Thursday’s call.'],
+['Mind Map · Work and art','Making a living from art',
+'<div class="map"><b>Friday studio time</b><span>April · Trial</span><span>December · Offer</span></div>',
+[],'See the notes behind this map','This sketch groups two memories around the same question. It illustrates a proposed view of saved connections.'],
+['Connections · Friday studio time','What ties these notes together?',
+'',
+[['SA','Your note from Sol’s forecast','Keep Friday for the studio.'],['14','Your Dec 14 counteroffer','Ask for three days of client work.']],
+'See your art check-in','These examples share a topic. You decide which connections to save.'],
+['Research · Your daily question','Did you spend half an hour making art?',
+'You’re tracking whether you make art more often when the Moon is in Pisces.',
+[['☽','Today · Moon in Pisces','A day off work doesn’t automatically count as time making art.']],
+'Return to Today','This is a preview of your existing study. It compares days with the Moon in Pisces with other days. No answer is recorded here.']
+]
+const el=id=>document.getElementById(id)
+let index=0
+function show(i){
+ index=i
+ const [label,title,intro,rows,next,why]=pages[i]
+ el('step').textContent=(i+1)+' of '+pages.length
+ el('back').disabled=!i
+ el('home').disabled=!i
+ el('art').style.display=i===0?'block':'none'
+ el('label').textContent=label
+ const heading=document.querySelector('h1')
+ heading.textContent=title
+ el('content').innerHTML=intro+rows.map(([icon,source,note])=>
+ '<div class="row"><span aria-hidden="true" class="badge">'+icon+'</span><div><small>'+source+'</small><p>'+note+'</p></div></div>').join('')
+ el('next').textContent=next
+ el('why').textContent=why
+ document.querySelector('details').open=false
+ heading.focus({preventScroll:true})
+ window.scrollTo(0,0)
+}
+el('next').onclick=()=>show((index+1)%pages.length)
+el('back').onclick=()=>show(Math.max(0,index-1))
+el('home').onclick=()=>show(0)
+show(0)
+</script>
+</html>

@@ -39,8 +39,8 @@ export const PAGE_HINTS: Record<HintPage, Hint[]> = {
   insights: [
     {
       id: 'insights-home',
-      title: 'Three ways in',
-      body: `Your latest look backs, the sky overhead that you have written under before, and the theme that comes up most in your saved ${BRAND.oracle} conversations. Each card opens onto the fuller page.`,
+      title: 'Follow a discovery',
+      body: 'Open the evidence to see what you recorded. Pin a discovery to keep it in view, or choose In a week to revisit it later.',
     },
   ],
   reviews: [
@@ -68,12 +68,12 @@ export const PAGE_HINTS: Record<HintPage, Hint[]> = {
     },
     {
       id: 'patterns-months',
-      title: 'Each one has its months',
-      body: 'A pattern lists the months its entries fall in. Select one to open that month in Reviews.',
+      title: 'Start with a memory',
+      body: 'Choose a pattern, then open a dated card for the original entry. Try a question like “When did I set boundaries?” to search across your records.',
     },
     {
       id: 'patterns-moon',
-      title: 'Under each moon',
+      title: 'Energy and mood',
       body: 'As you check in on Today, this page begins to show how your energy and mood have sat under each moon phase. It waits for about eight check-ins before saying anything.',
     },
   ],
@@ -81,12 +81,12 @@ export const PAGE_HINTS: Record<HintPage, Hint[]> = {
     {
       id: 'mind-map-stars',
       title: 'Each star is a thread',
-      body: `Themes from your saved ${BRAND.oracle} conversations sit near the centre. Brighter stars come up more often, and lines join things that came up together.`,
+      body: `Each star counts saved ${BRAND.oracle} conversations. Choose a line to read the memories those two stars share.`,
     },
     {
       id: 'mind-map-select',
-      title: 'Select a star',
-      body: 'You will see the months it was brightest in and a few of the conversations behind it. A month opens in Reviews.',
+      title: 'Explore your sky',
+      body: 'Drag the map or use Grow branch. Choose Emotions, Astrology or Timeline to explore the same memories another way.',
     },
   ],
   reflections: [

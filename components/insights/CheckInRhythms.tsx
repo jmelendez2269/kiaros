@@ -37,7 +37,7 @@ export async function CheckInRhythms() {
     <section aria-labelledby="check-in-rhythms" className="grid gap-4 rounded-2xl p-6" style={{ background: K.bg2, border: `1px solid ${K.sage}44` }}>
       <header className="grid gap-1.5">
         <span style={{ ...mono, color: K.stelloBlueSoft }}>From your check-ins</span>
-        <h2 id="check-in-rhythms" style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 28 }}>Under each moon</h2>
+        <h2 id="check-in-rhythms" style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 28 }}>Energy and mood by Moon phase</h2>
         <p style={{ margin: 0, maxWidth: 620, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
           {rhythms.toGo > 0
             ? `${rhythms.total} ${rhythms.total === 1 ? 'check-in' : 'check-ins'} so far. After about ${rhythms.toGo} more, this begins to show how your energy and mood have sat in each phase.`
@@ -58,7 +58,7 @@ export async function CheckInRhythms() {
             </div>
             <span style={{ fontSize: 13.5 }}>{p.phase}</span>
             {p.mood ? <span style={{ fontFamily: K.fSerif, fontSize: 15 }}>{p.mood}</span> : null}
-            <span style={{ ...mono, fontSize: 11, color: K.ink }}>{p.verb} · {p.checkIns} {p.checkIns === 1 ? 'check-in' : 'check-ins'}</span>
+            <span style={{ ...mono, fontSize: 11, color: K.ink }}>{p.energy!==null?p.energy.toFixed(1)+'/5 · ':''}{p.checkIns} {p.checkIns === 1 ? 'check-in' : 'check-ins'}</span>
           </li>
         ))}
       </ul>

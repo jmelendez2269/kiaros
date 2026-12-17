@@ -64,7 +64,7 @@ export function featureForPath(
   }
   if (pathname.startsWith('/journal')) return 'journal'
   if (pathname.startsWith('/oracle')) return 'stelloquy'
-  if (pathname.startsWith('/year') || pathname.startsWith('/look-ahead')) return 'year'
+  if (pathname === '/forecasts' || pathname.startsWith('/forecasts/') || pathname.startsWith('/year') || pathname.startsWith('/look-ahead')) return 'year'
   if (pathname.startsWith('/blueprint')) return 'blueprint'
   if (pathname.startsWith('/areas') || pathname.startsWith('/curriculum')) {
     return opts.goalsIaEnabled ? 'goalsStudy' : 'self'

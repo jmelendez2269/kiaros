@@ -6,7 +6,11 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BRAND } from '@/lib/brand'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
-import { PATTERN_DISCOVERY_CHECK_EVENT } from '@/lib/journal/pattern-discoveries'
+import {
+  PATTERN_DISCOVERY_CHECK_EVENT,
+  summarizeTouchedPatterns,
+  type TouchedPattern,
+} from '@/lib/journal/pattern-discoveries'
 import { JournalConsentControls } from '@/components/journal/JournalConsentControls'
 import { JournalMemoryModePrompt } from '@/components/journal/JournalMemoryModePrompt'
 import { journalConsentSaveMessage, type JournalConsentState } from '@/lib/journal/consent'
@@ -147,7 +151,7 @@ export function JournalComposer({
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
-  const [lastSavedEntry, setLastSavedEntry] = useState<{ title: string | null; body: string } | null>(null)
+  const [lastSavedEntry, setLastSavedEntry] = useState<{ title: string | null; body: string; linkId?: string } | null>(null)
   const router = useRouter()
   const { openDrawer, openWith, hasOracleAccess: hasOracleAccessContext } = useStelloquy()
   const hasOracleAccess = hasOracleAccessProp || hasOracleAccessContext
@@ -247,7 +251,10 @@ export function JournalComposer({
         }),
       })
 
-      const payload = (await response.json()) as (RecentJournalEntry & { error?: string })
+      const payload = (await response.json()) as (RecentJournalEntry & {
+        error?: string
+        patterns?: TouchedPattern[]
+      })
 
       if (!response.ok) {
         throw new Error(payload.error || 'Failed to save journal entry')
@@ -266,18 +273,22 @@ export function JournalComposer({
         if (isNowInMemory) setMemoryCount((current) => current + 1)
       }
 
+      const patternLine = initialEntry ? null : summarizeTouchedPatterns(payload.patterns ?? [])
+      const withPatterns = (message: string) => (patternLine ? `${message} ${patternLine}` : message)
       if (initialEntry) {
         setSavedMessage('Changes saved.')
       } else if (consentV2Enabled) {
-        setSavedMessage(journalConsentSaveMessage(consent))
+        setSavedMessage(withPatterns(journalConsentSaveMessage(consent)))
       } else {
         setSavedMessage(
-          legacyOracleMemory
-            ? 'Saved. This entry is now part of Stelloquy memory.'
-            : 'Saved. This entry can stay in your journal without being added to Stelloquy memory.',
+          withPatterns(
+            legacyOracleMemory
+              ? 'Saved. This entry is now part of Stelloquy memory.'
+              : 'Saved. This entry can stay in your journal without being added to Stelloquy memory.',
+          ),
         )
       }
-      setLastSavedEntry({ title: title.trim() || null, body })
+      setLastSavedEntry({ title: title.trim() || null, body, linkId: payload.include_in_insights ? payload.id : undefined })
       if (!initialEntry) {
         setBody(initialPrompt ? `${initialPrompt}\n\n` : '')
         setTitle(initialPrompt ? truncate(initialPrompt, 120) : '')
@@ -506,6 +517,9 @@ export function JournalComposer({
             >
               Continue with Stelloquy →
             </button>
+            {lastSavedEntry?.linkId && (
+              <Link className="text-sm text-moss-200 underline" href={'/insights/connections?focus=entry:'+lastSavedEntry.linkId}>Connect this entry →</Link>
+            )}
           </div>
         </form>
         <Stars seed={101} count={18} />

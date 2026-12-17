@@ -1,3 +1,4 @@
+import { loadReferences } from '@/lib/forecasts/load'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { PatternsUpgradeState } from '@/components/insights/PatternsUpgradeState'
@@ -44,12 +45,10 @@ export default async function JournalPatternsPage({
       <ConsentEmptyState variant="patterns" />
     ) : (
       <PatternInsights
+        references={await loadReferences()}
         patterns={data.patterns}
-        bodyByEntryId={data.bodyByEntryId}
         journalEntriesCount={data.journalEntriesCount}
         voiceLabel={data.savedVoiceLabel}
-        skyYear={data.skyYear}
-        skyDaysByPatternId={data.skyDaysByPatternId}
         backdrop={data.backdrop}
       />
     )
@@ -57,7 +56,7 @@ export default async function JournalPatternsPage({
   const capturesBody = (
     <section className="space-y-2">
       <header className="max-w-2xl space-y-2">
-        <h2 className="font-display text-[1.4rem] text-bone">Conversation fragments</h2>
+        <h2 className="font-display text-[1.4rem] text-bone">Recent saved conversations</h2>
         <p className="shell-prose text-sm">
           Highlighted Stelloquy moments and saved full threads. Anything marked for insights is included in future
           Stelloquy context — and saved threads can be reopened to read the whole conversation.
@@ -76,9 +75,9 @@ export default async function JournalPatternsPage({
         <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-2xl">
             <p className="channel-ai channel-kicker mb-2.5">Patterns</p>
-            <h2 className="shell-hero-title">Everything {BRAND.product} has noticed</h2>
+            <h2 className="shell-hero-title">What keeps coming up in your life?</h2>
             <p className="mt-4 shell-prose">
-              Observed personal evidence drawn from your entries and captures — not a fixed rule.
+              Explore your journal, check-ins and saved conversations.
             </p>
           </div>
           <Link

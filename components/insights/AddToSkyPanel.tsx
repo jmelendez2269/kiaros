@@ -1,5 +1,6 @@
 'use client'
 
+import {CaptureMoment} from '@/components/connections/CaptureMoment'
 import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
 import { K, Kicker } from '@/components/almanac'
@@ -17,22 +18,25 @@ const prompt = { fontFamily: K.fSerif, fontSize: 22, lineHeight: 1.25, color: K.
 /**
  * Insights home, "Add to today's sky": the check-in and a line for today side
  * by side in one panel. Same saves as Today's cards, which stay as they are.
- * Both are optional, and nothing here is scored.
+ * Choose what to save, and nothing here is scored.
  */
-export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
-  initial: CheckIn
+export function AddToSkyPanel({ today,initial, rhythm = null, streak = 0, context }: {
+ today:string
+ initial: CheckIn
   /** What earlier check-ins say about today's moon phase, shown once today's is noted. */
   rhythm?: string | null
   streak?: number
   /** e.g. "Saturn square your Moon overhead". */
   context?: string | null
 }) {
+ const [mode,setMode]=useState("")
   const [checkIn, setCheckIn] = useState<CheckIn>(initial)
   const [checkError, setCheckError] = useState<string | null>(null)
   const [checkPending, startCheck] = useTransition()
   const [draft, setDraft] = useState('')
   const [streakNow, setStreakNow] = useState(streak)
   const [saved, setSaved] = useState(false)
+  const [savedPatternCount, setSavedPatternCount] = useState(0)
   const [lineError, setLineError] = useState<string | null>(null)
   const [linePending, startLine] = useTransition()
   const flash = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -62,9 +66,10 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
       window.dispatchEvent(new Event(PATTERN_DISCOVERY_CHECK_EVENT))
       setDraft('')
       setStreakNow((s) => s + 1)
+      setSavedPatternCount(result.patternCount)
       setSaved(true)
       if (flash.current) clearTimeout(flash.current)
-      flash.current = setTimeout(() => setSaved(false), 2400)
+      flash.current = setTimeout(() => setSaved(false), result.patternCount > 0 ? 4000 : 2400)
     })
   }
 
@@ -88,8 +93,9 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
         <span style={mono}>{headline || 'Both are optional'}</span>
       </div>
 
-      <div className="flex flex-wrap items-start gap-7">
-        <div className="grid min-w-0 flex-[1_1_300px] gap-3">
+      <div className="flex flex-wrap gap-3">{['Check in','Journal'].map(name=><button key={name} aria-expanded={mode===name} style={pill(mode===name)} onClick={()=>setMode(mode===name?'':name)}>{name}</button>)}<CaptureMoment today={today} inline/></div>
+ <div hidden={!mode}>
+        <div className={mode==="Check in"?"grid gap-3":"hidden"}>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <span style={prompt}>How are you arriving today?</span>
             <span role="status" style={{ fontSize: 12, color: K.inkDim }}>{checkPending ? 'Saving…' : summary ? `Noted · ${summary}` : ''}</span>
@@ -124,7 +130,7 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
           {checkError ? <p role="alert" style={{ margin: 0, fontSize: 13, color: '#E8A0A0' }}>{checkError}</p> : null}
         </div>
 
-        <div className="grid min-w-0 flex-[1.3_1_340px] gap-3">
+        <div className={mode==="Journal"?"grid gap-3":"hidden"}>
           <label htmlFor="line-home" style={prompt}>What did the day try to teach me?</label>
           <textarea id="line-home" rows={3} value={draft} disabled={linePending} placeholder="One line is enough."
             onChange={(e) => setDraft(e.target.value)}
@@ -136,7 +142,13 @@ export function AddToSkyPanel({ initial, rhythm = null, streak = 0, context }: {
               {linePending ? 'Saving…' : 'Save line'}
             </button>
             <Link href="/journal" style={{ ...mono, textDecoration: 'none' }}>Write a full entry →</Link>
-            {saved ? <span role="status" style={{ ...mono, color: K.sage }}>Saved · Stelloquy is listening</span> : null}
+            {saved ? (
+              <span role="status" style={{ ...mono, color: K.sage }}>
+                {savedPatternCount > 0
+                  ? `Saved · joined ${savedPatternCount} sky ${savedPatternCount === 1 ? 'pattern' : 'patterns'}`
+                  : 'Saved · Stelloquy is listening'}
+              </span>
+            ) : null}
           </div>
           {lineError ? <p role="alert" style={{ margin: 0, fontSize: 13.5, color: ACCENT.deep }}>{lineError}</p> : null}
         </div>

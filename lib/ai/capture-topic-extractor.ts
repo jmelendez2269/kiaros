@@ -19,6 +19,7 @@ import { z } from 'zod'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { recordUsage } from './usage'
 import { BRAND } from '@/lib/brand'
+import type { CaptureTopic, CaptureTopicKind } from '@/lib/oracle/capture-topic-summary'
 
 const MODEL_ID = 'claude-haiku-4-5'
 const MAX_OUTPUT_TOKENS = 600
@@ -37,6 +38,8 @@ const extractionSchema = z.object({
 })
 
 export type CaptureExtraction = z.infer<typeof extractionSchema>
+
+export type { CaptureTopic, CaptureTopicKind }
 
 const SYSTEM_INSTRUCTIONS = `You extract structured tags from a saved ${BRAND.product} conversation moment so the user can see longitudinal patterns in their own data. Tag only what is explicitly named or strongly implied in the source text. Do not add astrology or Human Design content the conversation did not use.
 
@@ -69,16 +72,19 @@ function buildUserPrompt(prompt: string | null, reply: string): string {
 }
 
 /**
- * End-to-end: run extraction for a capture and write its tags. Designed
- * to be called from a Next 15 `after()` callback so it never blocks the
- * capture POST response.
+ * End-to-end: run extraction for a capture and write its tags. Usually run
+ * from a Next 15 `after()` callback so it never blocks the capture POST
+ * response; a thread save may wait on it briefly to show what was found.
+ *
+ * Resolves with the topics written ([] when none cleared the confidence bar),
+ * or null when extraction or the write failed. Never rejects on those paths.
  */
 export async function tagCaptureInBackground(params: {
   userProfileId: string
   captureId: string
   capturedText: string
   precedingPrompt: string | null
-}): Promise<void> {
+}): Promise<CaptureTopic[] | null> {
   const model = anthropic(MODEL_ID)
 
   let extraction: CaptureExtraction | null = null
@@ -98,20 +104,20 @@ export async function tagCaptureInBackground(params: {
     outputTokens = result.usage.outputTokens ?? 0
   } catch (err) {
     console.error(`[capture-topic-extractor] capture=${params.captureId} extraction failed:`, err)
-    return
+    return null
   }
 
-  if (!extraction) return
+  if (!extraction) return null
 
   const rows: Array<{
     capture_id: string
     user_id: string
-    kind: 'theme' | 'natal_aspect' | 'transit_aspect' | 'hd_element' | 'mood'
+    kind: CaptureTopicKind
     label: string
     confidence: number
   }> = []
 
-  const axes: Array<[keyof CaptureExtraction, 'theme' | 'natal_aspect' | 'transit_aspect' | 'hd_element' | 'mood']> = [
+  const axes: Array<[keyof CaptureExtraction, CaptureTopicKind]> = [
     ['themes', 'theme'],
     ['natal_aspects', 'natal_aspect'],
     ['transit_aspects', 'transit_aspect'],
@@ -134,13 +140,13 @@ export async function tagCaptureInBackground(params: {
     }
   }
 
-  if (rows.length === 0) return
+  if (rows.length === 0) return []
 
   const admin = createAdminSupabase()
   const { error } = await admin.from('capture_topics').insert(rows)
   if (error) {
     console.error(`[capture-topic-extractor] capture=${params.captureId} insert failed:`, error)
-    return
+    return null
   }
 
   await recordUsage({
@@ -153,4 +159,6 @@ export async function tagCaptureInBackground(params: {
     cacheCreationTokens: 0,
     outputTokens,
   }).catch((err) => console.error('[capture-topic-extractor] usage record failed:', err))
+
+  return rows.map(({ kind, label }) => ({ kind, label }))
 }

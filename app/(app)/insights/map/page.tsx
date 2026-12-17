@@ -1,3 +1,4 @@
+import { loadReferences } from '@/lib/forecasts/load'
 import { currentUser } from '@clerk/nextjs/server'
 import { PatternsUpgradeState } from '@/components/insights/PatternsUpgradeState'
 import {
@@ -8,11 +9,7 @@ import {
 } from '@/lib/commerce/entitlements'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { createServerSupabase } from '@/lib/supabase/server'
-import {
-  PatternInsights,
-  parseEvidence,
-  type PatternRow,
-} from '@/components/insights/PatternInsights'
+import { PatternInsights, type PatternRow } from '@/components/insights/PatternInsights'
 import { JournalHistoryList, type RecentJournalEntry } from '@/components/insights/JournalHistoryList'
 import { CaptureHistoryList, type OracleCaptureRow } from '@/components/insights/CaptureHistoryList'
 import { InsightsTabs } from '@/components/insights/InsightsTabs'
@@ -24,9 +21,7 @@ import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled 
 import { redirect } from 'next/navigation'
 import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
 import { CheckInRhythms } from '@/components/insights/CheckInRhythms'
-import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
-import { todayISO } from '@/lib/today/get-today-context'
 import { K, Kicker } from '@/components/almanac'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
@@ -35,7 +30,8 @@ const ACCENT = FEATURE_ACCENT.insights
 
 export const metadata = {
   title: `Patterns — ${BRAND.product}`,
-  description: 'Everything Stelloquy and your journal have noticed — recurring moons, transits, saved entries, saved conversations, and the living mind map.',
+  description:
+    'Everything Stelloquy and your journal have noticed — recurring moons, transits, saved entries, saved conversations, and the living mind map.',
 }
 
 export default async function PatternsPage() {
@@ -90,62 +86,52 @@ export default async function PatternsPage() {
     includedEntriesCountQuery = includedEntriesCountQuery.eq('include_in_insights', true)
   }
 
-  const [patternsRes, entryCountRes, includedCountRes, settingsRes, entriesRes, oracleCapturesRes] = await Promise.all([
-    supabase
-      .from('user_pattern_insights')
-      .select(
-        'id, pattern_type, pattern_key, sample_size, confidence, first_seen, last_seen, summary, evidence, updated_at, ai_summary, ai_summary_voice_label, ai_synthesizing_at',
-      )
-      .order('sample_size', { ascending: false })
-      .order('last_seen', { ascending: false }),
-    supabase.from('journal_entries').select('id', { count: 'exact', head: true }),
-    includedEntriesCountQuery,
-    supabase
-      .from('user_settings')
-      .select('journal_insight_voice, journal_insight_voice_label')
-      .maybeSingle(),
-    supabase
-      .from('journal_entries')
-      .select('id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context, mood_tag')
-      .order('entry_date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(12),
-    supabase
-      .from('oracle_captures')
-      .select('id, captured_text, source_role, include_in_insights, include_in_planner, thread_messages, tradition, created_at')
-      .order('created_at', { ascending: false })
-      .limit(12),
-  ])
+  const [patternsRes, entryCountRes, includedCountRes, settingsRes, entriesRes, oracleCapturesRes] =
+    await Promise.all([
+      supabase
+        .from('user_pattern_insights')
+        .select(
+          'id, pattern_type, pattern_key, sample_size, confidence, first_seen, last_seen, summary, evidence, updated_at, ai_summary, ai_summary_voice_label, ai_synthesizing_at',
+        )
+        .order('sample_size', { ascending: false })
+        .order('last_seen', { ascending: false }),
+      supabase.from('journal_entries').select('id', { count: 'exact', head: true }),
+      includedEntriesCountQuery,
+      supabase
+        .from('user_settings')
+        .select('journal_insight_voice, journal_insight_voice_label')
+        .maybeSingle(),
+      supabase
+        .from('journal_entries')
+        .select(
+          'id, title, body, entry_date, is_ritual, created_at, oracle_memory, include_in_insights, include_in_stelloquy, memory_pinned, memory_importance, lunar_phase, lunar_sign, transit_context, mood_tag',
+        )
+        .order('entry_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(12),
+      supabase
+        .from('oracle_captures')
+        .select(
+          'id, captured_text, source_role, include_in_insights, include_in_planner, thread_messages, tradition, created_at',
+        )
+        .order('created_at', { ascending: false })
+        .limit(12),
+    ])
 
-  const { patterns, backdrop } = await separateBackdrop(supabase, profile?.id, (patternsRes.data ?? []) as PatternRow[])
+  const { patterns, backdrop } = await separateBackdrop(
+    supabase,
+    profile?.id,
+    (patternsRes.data ?? []) as PatternRow[],
+  )
   const settingsRow = settingsRes.data
-  const journalEntriesCount = entryCountRes.error ? 0 : entryCountRes.count ?? 0
-  const includedEntriesCount = includedCountRes.error ? 0 : includedCountRes.count ?? 0
+  const journalEntriesCount = entryCountRes.error ? 0 : (entryCountRes.count ?? 0)
+  const includedEntriesCount = includedCountRes.error ? 0 : (includedCountRes.count ?? 0)
   const recentEntries = (entriesRes.data ?? []) as RecentJournalEntry[]
   const oracleCaptures = (oracleCapturesRes.data ?? []) as OracleCaptureRow[]
 
   const showEmptyState = consentV2Enabled && includedEntriesCount === 0
 
-  const evidenceEntryIds = Array.from(
-    new Set(patterns.flatMap((p) => parseEvidence(p.evidence).map((e) => e.entry_id))),
-  )
-  const bodyByEntryId = new Map<string, string>()
-  if (evidenceEntryIds.length > 0) {
-    const { data: entryBodies } = await supabase
-      .from('journal_entries')
-      .select('id, body')
-      .in('id', evidenceEntryIds)
-      .eq('include_in_insights', true)
-    for (const row of entryBodies ?? []) {
-      const id = row.id as unknown as string | null
-      const body = (row.body as unknown as string | null) ?? null
-      if (id && body) bodyByEntryId.set(id, body)
-    }
-  }
-
   const inFlightCount = patterns.filter((p) => Boolean(p.ai_synthesizing_at)).length
-  const skyYear = Number(todayISO().slice(0, 4))
-  const skyDaysByPatternId = await loadPatternSkyDays(supabase, profile?.id, skyYear, patterns).catch(() => ({}))
 
   const savedVoiceLabel = settingsRow?.journal_insight_voice_label ?? VOICE_PRESETS[DEFAULT_VOICE_KEY].label
 
@@ -155,15 +141,31 @@ export default async function PatternsPage() {
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="grid max-w-2xl gap-2">
             <Kicker color={ACCENT.hi}>Insights · patterns</Kicker>
-            <h1 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 42, lineHeight: 1.08 }}>Everything {BRAND.product} has noticed</h1>
+            <h1 style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 42, lineHeight: 1.08 }}>
+              What keeps coming up in your life?
+            </h1>
             <p style={{ margin: 0, fontSize: 15.5, lineHeight: 1.65, color: K.inkDim }}>
-              Observed personal evidence drawn from your entries and captures, not a fixed rule.
+              Look for familiar moments in your journal, check-ins and saved conversations.
             </p>
           </div>
           <div className="flex gap-7">
-            {[['Entries on file', journalEntriesCount], ['Patterns', patterns.length]].map(([label, value]) => (
+            {[
+              ['Entries on file', journalEntriesCount],
+              ['Patterns', patterns.length],
+            ].map(([label, value]) => (
               <div key={label} className="grid gap-1">
-                <span style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 13, letterSpacing: '0.01em', color: K.ink, opacity: 0.8 }}>{label}</span>
+                <span
+                  style={{
+                    fontFamily: K.fMono,
+                    fontWeight: 600,
+                    fontSize: 13,
+                    letterSpacing: '0.01em',
+                    color: K.ink,
+                    opacity: 0.8,
+                  }}
+                >
+                  {label}
+                </span>
                 <span style={{ fontFamily: K.fSerif, fontSize: 26, lineHeight: 1 }}>{value}</span>
               </div>
             ))}
@@ -182,21 +184,22 @@ export default async function PatternsPage() {
             showEmptyState ? (
               <ConsentEmptyState variant="patterns" />
             ) : (
-              <PatternInsights
-                patterns={patterns}
-                bodyByEntryId={bodyByEntryId}
-                journalEntriesCount={journalEntriesCount}
-                voiceLabel={savedVoiceLabel}
-                skyYear={skyYear}
-                skyDaysByPatternId={skyDaysByPatternId}
-                backdrop={backdrop}
-              />
+              <>
+                <PatternInsights
+                  references={await loadReferences()}
+                  patterns={patterns}
+                  journalEntriesCount={journalEntriesCount}
+                  voiceLabel={savedVoiceLabel}
+                  backdrop={backdrop}
+                />
+                <CheckInRhythms />
+              </>
             )
           }
           journal={
             <section className="space-y-2">
               <header className="max-w-2xl space-y-2">
-                <h2 className="font-display text-[1.4rem] text-bone">Your saved reflections</h2>
+                <h2 className="font-display text-[1.4rem] text-bone">Recent journal entries</h2>
                 <p className="shell-prose text-sm">
                   Revisit past entries, rituals, and timing-window notes in one place.
                 </p>
@@ -212,20 +215,17 @@ export default async function PatternsPage() {
           captures={
             <section className="space-y-2">
               <header className="max-w-2xl space-y-2">
-                <h2 className="font-display text-[1.4rem] text-bone">Conversation fragments</h2>
+                <h2 className="font-display text-[1.4rem] text-bone">Recent saved conversations</h2>
                 <p className="shell-prose text-sm">
-                  Highlighted Stelloquy moments and saved full threads. Anything marked for insights is included in
-                  future Stelloquy context — and saved threads can be reopened to read the whole conversation.
+                  Highlighted Stelloquy moments and saved full threads. Anything marked for insights is
+                  included in future Stelloquy context — and saved threads can be reopened to read the whole
+                  conversation.
                 </p>
               </header>
-              <CaptureHistoryList
-                captures={oracleCaptures}
-                memoryDefaultsEnabled={memoryDefaultsEnabled}
-              />
+              <CaptureHistoryList captures={oracleCaptures} memoryDefaultsEnabled={memoryDefaultsEnabled} />
             </section>
           }
         />
-        <CheckInRhythms />
       </InsightsPollingShell>
     </div>
   )

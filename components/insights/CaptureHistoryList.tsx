@@ -73,6 +73,7 @@ export function CaptureHistoryList({
                 </div>
               </div>
               <p className="mt-3 text-sm leading-7 text-bone-muted">{truncate(capture.captured_text, 220)}</p>
+              {capture.include_in_insights && <a className="inline-block py-2 text-sm text-moss-200 underline" href={'/insights/connections?focus=capture:'+capture.id}>Explore connections →</a>}
               <div className="mt-3 flex flex-wrap items-center gap-2">
               <Link
                 href={journalFromCaptureHref(capture)}

@@ -1,4 +1,6 @@
 import { auth } from '@clerk/nextjs/server'
+import { StudyPrompt } from '@/components/studies/StudyPrompt'
+import { ForecastToday } from '@/components/forecasts/ForecastToday'
 import { redirect } from 'next/navigation'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
@@ -139,6 +141,7 @@ export default async function TodayPage({
     humanDesignWeather,
     todayPlanItemsRes,
     todayCurriculumSessions,
+    previousMoonEntry,
     ritualTodayRes,
   ] = await Promise.all([
     // Optional: Today still loads if the check-in cannot be read.
@@ -162,6 +165,16 @@ export default async function TodayPage({
       .eq('item_date', todayDate)
       .order('sort_order', { ascending: true }),
     getDueCurriculumSessions(supabaseUserId, todayDate),
+    admin.from('journal_entries')
+      .select('id, title, entry_date')
+      .eq('user_id', supabaseUserId)
+      .eq('include_in_insights', true)
+      .eq('lunar_sign', context.today.moon.sign)
+      .lt('entry_date', todayDate)
+      .neq('title', '')
+      .order('entry_date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(1).maybeSingle(),
     admin
       .from('journal_entries')
       .select('id', { count: 'exact', head: true })
@@ -230,7 +243,7 @@ export default async function TodayPage({
     >
       <SkyBanner
         context={context}
-        weekTheme={currentWeek?.theme ?? null}
+        weekTheme={currentWeek?.theme && !/^Week \d+ theme$/i.test(currentWeek.theme) ? currentWeek.theme : 'Today’s sky'}
         humanDesignWeather={humanDesignWeather}
         moonDayNudge={moonDayNudge}
       />
@@ -265,6 +278,7 @@ export default async function TodayPage({
         {/* Left column — stacks naturally, no row-height coupling to SkyNow */}
         <div className="td-col flex flex-col gap-4 min-w-0">
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
+          <ForecastToday today={todayDate} todayFirst />
           <TodayIntention result={intention} />
           <Frame tone="umber" padding={18}>
             <RightNowCard windows={nowEnergyWindows} />
@@ -288,10 +302,13 @@ export default async function TodayPage({
               shape={shape}
               isoWeek={context.meta.isoWeek}
               dayOfYear={context.meta.dayOfYear}
+              previousMoonEntry={previousMoonEntry.data}
+              moonSign={context.today.moon.sign}
               writtenUnder={overheadMoonAndRetrogrades(patternRows, todaySky)}
             />
           </Frame>
           <LineForToday streak={journalStreak} />
+          <StudyPrompt today={todayDate} />
         </div>
 
         {/* Right column */}

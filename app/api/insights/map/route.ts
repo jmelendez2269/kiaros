@@ -66,7 +66,8 @@ export async function GET(request: Request) {
   const since = new URL(request.url).searchParams.get('since')
   let query = supabase
     .from('capture_topics')
-    .select('capture_id, kind, label')
+    .select('capture_id, kind, label, oracle_captures!inner(include_in_insights)')
+    .eq('oracle_captures.include_in_insights', true)
     .order('created_at', { ascending: false })
     .limit(5000)
   if (since) {
@@ -132,7 +133,7 @@ export async function GET(request: Request) {
   const nodes = Array.from(nodeMap.values()).sort((a, b) => b.count - a.count)
 
   // When each conversation was saved, to say which months a star was brightest in.
-  const { data: captureDates } = await supabase.from('oracle_captures').select('id, created_at').order('created_at', { ascending: false }).limit(5000)
+  const { data: captureDates } = await supabase.from('oracle_captures').select('id, created_at').eq('include_in_insights', true).order('created_at', { ascending: false }).limit(5000)
   const monthByCapture = new Map((captureDates ?? []).map((c) => [String(c.id), String(c.created_at).slice(0, 7)]))
   const monthCounts = new Map<string, Map<string, number>>()
   for (const [captureId, topics] of byCapture.entries()) {
@@ -155,7 +156,7 @@ export async function GET(request: Request) {
   const excerptIds = [...new Set(nodes.slice(0, EXCERPT_NODES).flatMap((n) => n.sampleCaptureIds.slice(0, EXCERPTS_PER_NODE)))]
   const excerpts: Record<string, MapExcerpt> = {}
   if (excerptIds.length) {
-    const { data: captures } = await supabase.from('oracle_captures').select('id, captured_text, source_role, created_at').in('id', excerptIds)
+    const { data: captures } = await supabase.from('oracle_captures').select('id, captured_text, source_role, created_at').eq('include_in_insights', true).in('id', excerptIds)
     for (const c of captures ?? []) {
       const text = String(c.captured_text ?? '').replace(/\s+/g, ' ').trim()
       if (!text) continue

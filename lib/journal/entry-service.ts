@@ -23,6 +23,8 @@ import {
   humanizeLunarPhase,
 } from '@/lib/journal/intelligence'
 import { collectRpcErrors, resolveEntrySkyDay } from '@/lib/journal/entry-sky'
+import { formatPatternLabel, type TouchedPattern } from '@/lib/journal/pattern-discoveries'
+import type { PatternRefreshTarget } from '@/lib/journal/intelligence'
 import { computeNatalChart, computeYearEphemeris } from '@/lib/ephemeris'
 import { createServerSupabase } from '@/lib/supabase/server'
 import type { HouseSystem, NatalChart, YearEphemeris } from '@/types/blueprint'
@@ -58,8 +60,13 @@ export type CreatedJournalEntry = Pick<
   | 'transit_context'
 >
 
+export type CreatedJournalEntryWithPatterns = CreatedJournalEntry & {
+  /** Sky patterns this entry was counted toward; empty when it joined none. */
+  patterns: TouchedPattern[]
+}
+
 export type CreateJournalEntryResult =
-  | { success: true; data: CreatedJournalEntry }
+  | { success: true; data: CreatedJournalEntryWithPatterns }
   | {
       success: false
       code: 'profile_not_found' | 'profile_read_failed' | 'entry_write_failed'
@@ -268,7 +275,7 @@ export async function createJournalEntry(
     }
 
     const shouldRefreshPatterns = !consentV2Enabled || consentState.include_in_insights
-    if (!shouldRefreshPatterns) return { success: true, data }
+    if (!shouldRefreshPatterns) return { success: true, data: { ...data, patterns: [] } }
 
     const refreshTargets = getPatternRefreshTargets(ephemerisDay)
     try {
@@ -294,6 +301,8 @@ export async function createJournalEntry(
       console.error(`[journal/create:${input.source}] Failed to refresh pattern insights:`, patternError)
     }
 
+    const patterns = await readTouchedPatterns(supabase, profile.id, refreshTargets, input.source)
+
     after(() =>
       resyncPatternSynthesisForTargets({ userProfileId: profile.id, targets: refreshTargets }).catch(
         (error: unknown) =>
@@ -303,7 +312,44 @@ export async function createJournalEntry(
           ),
       ),
     )
+
+    return { success: true, data: { ...data, patterns } }
   }
 
-  return { success: true, data }
+  return { success: true, data: { ...data, patterns: [] } }
+}
+
+/**
+ * Reads back the pattern rows the entry was just counted toward, so the save
+ * confirmation can name them with their new sizes. A failed read still lists
+ * the patterns, without sizes: the refresh itself already ran.
+ */
+async function readTouchedPatterns(
+  supabase: SupabaseClient<Database>,
+  userProfileId: string,
+  targets: PatternRefreshTarget[],
+  source: JournalEntrySource,
+): Promise<TouchedPattern[]> {
+  if (targets.length === 0) return []
+
+  const sizes = new Map<string, number>()
+  const { data: rows, error } = await supabase
+    .from('user_pattern_insights')
+    .select('pattern_type, pattern_key, sample_size')
+    .eq('user_id', userProfileId)
+    .in('pattern_type', Array.from(new Set(targets.map((t) => t.patternType))))
+    .in('pattern_key', Array.from(new Set(targets.map((t) => t.patternKey))))
+
+  if (error) {
+    console.error(`[journal/create:${source}] Could not read back touched patterns:`, error)
+  } else {
+    for (const row of rows ?? []) sizes.set(`${row.pattern_type}:${row.pattern_key}`, row.sample_size)
+  }
+
+  return targets.map((target) => ({
+    patternType: target.patternType,
+    patternKey: target.patternKey,
+    label: formatPatternLabel(target.patternType, target.patternKey),
+    sampleSize: sizes.get(`${target.patternType}:${target.patternKey}`) ?? null,
+  }))
 }

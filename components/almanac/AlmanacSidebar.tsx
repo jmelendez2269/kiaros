@@ -18,6 +18,7 @@ import { K } from './tokens'
 import { FEATURE_TONE, isInsightsPath } from './feature-tones'
 import { StarField } from './StarField'
 import { AppHelpMenu } from '@/components/feedback/AppHelpMenu'
+import { CaptureMoment } from '@/components/connections/CaptureMoment'
 import { IaOverlaysNoticeStack } from '@/components/overlays/IaOverlaysNoticeStack'
 import { useMobileNavOpen } from '@/components/app/MobileNavOpenContext'
 
@@ -66,6 +67,8 @@ const NAV: ReadonlyArray<{
     collapsible: true,
     subItems: [
       { label: 'Patterns', href: '/insights/map', hint: 'what keeps coming up' },
+      { label: 'Research', href: '/insights/research', hint: 'test a question over time' },
+      { label: 'Connections', href: '/insights/connections', hint: 'link moments and explore threads' },
       { label: 'Mind map', href: '/insights/mind-map', hint: 'how your themes connect' },
       // Yearly Unwrapped opens from the end of the Reviews timeline now.
       { label: 'Reviews', href: '/reviews', hint: 'every week, month and quarter' },
@@ -99,6 +102,7 @@ const NAV: ReadonlyArray<{
       { label: 'Week', href: '/year?view=week', hint: 'this week, day by day' },
       { label: 'Month', href: '/year?view=month', hint: 'calendar grid · this month' },
       { label: 'Year', href: '/year', hint: 'seasons · arcs' },
+      { label: 'Forecasts', href: '/forecasts', hint: 'follow astrologers · saved videos' },
     ],
   },
   {
@@ -219,7 +223,7 @@ function isSectionActive(
     // Calendar: week, month and year views (and the calendar month page).
     if (isInsightsPath(pathname)) return false
     if (calendarDayEnabled && pathname.startsWith('/calendar/month')) return true
-    return pathname.startsWith('/year')
+    return pathname.startsWith('/year') || pathname === '/forecasts' || pathname.startsWith('/forecasts/')
   }
   if (key === 'self') {
     if (goalsIaEnabled) {
@@ -597,6 +601,14 @@ function CrossingLink({
   )
 }
 
+// Clerk can finish loading before hydration. Reserve the same space on both first renders.
+function SidebarAccount() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  if (!mounted) return <span aria-hidden style={{ width: 30, height: 30, flexShrink: 0 }} />
+  return <UserButton appearance={{ elements: { userButtonAvatarBox: { width: 30, height: 30 } } }} />
+}
+
 function SidebarBody({
   navItems,
   pathname,
@@ -696,6 +708,7 @@ function SidebarBody({
         ) : null}
 
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: collapsed ? 0 : 2 }}>
+          <div className="mb-3"><CaptureMoment compact={collapsed} /></div>
           <NavRow
             navItems={navItems}
             pathname={pathname}
@@ -740,13 +753,7 @@ function SidebarBody({
                 boxSizing: 'border-box',
               }}
             >
-              <UserButton
-                appearance={{
-                  elements: {
-                    userButtonAvatarBox: { width: 30, height: 30 },
-                  },
-                }}
-              />
+              <SidebarAccount />
               {!collapsed ? (
                 <div
                   style={{
@@ -824,13 +831,7 @@ function SidebarBody({
               boxSizing: 'border-box',
             }}
           >
-            <UserButton
-              appearance={{
-                elements: {
-                  userButtonAvatarBox: { width: 30, height: 30 },
-                },
-              }}
-            />
+            <SidebarAccount />
             {!collapsed ? (
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div

@@ -9,15 +9,13 @@ import {
 } from '@/lib/commerce/entitlements'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { createServerSupabase } from '@/lib/supabase/server'
-import { parseEvidence, type PatternRow } from '@/components/insights/PatternInsights'
+import { type PatternRow } from '@/components/insights/PatternInsights'
 import type { RecentJournalEntry } from '@/components/insights/JournalHistoryList'
 import type { OracleCaptureRow } from '@/components/insights/CaptureHistoryList'
 import { DEFAULT_VOICE_KEY, VOICE_PRESETS } from '@/lib/ai/journal-insight-synthesis'
 import { isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
-import { loadPatternSkyDays } from '@/lib/insights/load-pattern-sky'
 import { separateBackdrop } from '@/lib/insights/load-backdrop'
 import type { BackdropSky } from '@/lib/insights/backdrop'
-import { todayISO } from '@/lib/today/get-today-context'
 
 export type PatternsPageData = {
   isAppAdmin: boolean
@@ -32,13 +30,8 @@ export type PatternsPageData = {
   recentEntries: RecentJournalEntry[]
   oracleCaptures: OracleCaptureRow[]
   showEmptyState: boolean
-  bodyByEntryId: Map<string, string>
   inFlightCount: number
   savedVoiceLabel: string
-  /** The year the pattern strips show. */
-  skyYear: number
-  /** Per pattern id: dates in skyYear when that sky was overhead. */
-  skyDaysByPatternId: Record<string, string[]>
 }
 
 export async function loadPatternsPageData(): Promise<PatternsPageData> {
@@ -121,27 +114,8 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
 
   const showEmptyState = consentV2Enabled && includedEntriesCount === 0
 
-  const evidenceEntryIds = Array.from(
-    new Set(patterns.flatMap((p) => parseEvidence(p.evidence).map((e) => e.entry_id))),
-  )
-  const bodyByEntryId = new Map<string, string>()
-  if (evidenceEntryIds.length > 0) {
-    const { data: entryBodies } = await supabase
-      .from('journal_entries')
-      .select('id, body')
-      .in('id', evidenceEntryIds)
-      .eq('include_in_insights', true)
-    for (const row of entryBodies ?? []) {
-      const id = row.id as unknown as string | null
-      const body = (row.body as unknown as string | null) ?? null
-      if (id && body) bodyByEntryId.set(id, body)
-    }
-  }
-
   const inFlightCount = patterns.filter((p) => Boolean(p.ai_synthesizing_at)).length
   const savedVoiceLabel = settingsRow?.journal_insight_voice_label ?? VOICE_PRESETS[DEFAULT_VOICE_KEY].label
-  const skyYear = Number(todayISO().slice(0, 4))
-  const skyDaysByPatternId = await loadPatternSkyDays(supabase, profile?.id, skyYear, patterns).catch(() => ({}))
 
   return {
     isAppAdmin,
@@ -155,10 +129,7 @@ export async function loadPatternsPageData(): Promise<PatternsPageData> {
     recentEntries,
     oracleCaptures,
     showEmptyState,
-    bodyByEntryId,
     inFlightCount,
     savedVoiceLabel,
-    skyYear,
-    skyDaysByPatternId,
   }
 }

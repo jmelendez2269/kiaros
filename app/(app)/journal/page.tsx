@@ -1,5 +1,6 @@
 import { createServerSupabase } from '@/lib/supabase/server'
 import { JournalComposer } from '@/components/journal/JournalComposer'
+import { studyPromptForDay } from '@/components/studies/StudyPrompt'
 import { memberHasOracleAccess } from '@/lib/commerce/member-oracle-access'
 import type { ProductEntitlementRecord } from '@/lib/commerce/entitlements'
 import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled } from '@/lib/feature-flags'
@@ -105,9 +106,12 @@ export default async function JournalPage({
   const rawMock = params[MOCK_TODAY_QUERY_PARAM]
   const mockToday = isMockTodayDateAllowed() ? parseMockTodayDateParam(Array.isArray(rawMock) ? rawMock[0] : rawMock) : null
   const skyStampDate = selectedEntryRes.data?.entry_date ?? dayFilter ?? resolveTodayDateISO({ timeZone: stampTz, mockToday })
-  const [skyStamp, dayLogRes] = await Promise.all([
+  const [skyStamp, dayLogRes, research] = await Promise.all([
     loadSkyStamp(supabase, profileRes.data?.id, skyStampDate).catch(() => null),
     supabase.from('daily_logs').select('energy_level, mood_tag').eq('log_date', skyStampDate).maybeSingle(),
+    skyStampDate === resolveTodayDateISO({ timeZone: stampTz }) && (!selectedEntryId || selectedEntryRes.data)
+      ? studyPromptForDay(skyStampDate, true).catch(() => null)
+      : null,
   ])
   const dayCheckIn = checkInSummary(checkInFromRow(dayLogRes.data))
   const stampIsToday = skyStampDate === resolveTodayDateISO({ timeZone: stampTz, mockToday })
@@ -118,7 +122,12 @@ export default async function JournalPage({
       key={selectedEntryRes.data?.id ?? `new-entry:${dayFilter ?? ''}`}
       iaJournalShell={iaJournalShell}
       skyStampDate={skyStampDate}
-      skyStampSlot={skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} /> : null}
+      skyStampSlot={skyStamp || research ? (
+        <>
+          {skyStamp && <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} />}
+          {research}
+        </>
+      ) : null}
       initialEntry={selectedEntryRes.data}
       entryLoadError={
         selectedEntryId && (selectedEntryRes.error || !selectedEntryRes.data)
