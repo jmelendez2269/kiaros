@@ -98,7 +98,9 @@ export function MemorySky({ patterns, today }: { patterns: MemoryPattern[]; toda
                       <BookOpen size={13} />
                       {pretty(m.day)}
                     </span>
-                    <span className="line-clamp-2 text-sm">{m.label} ↗</span>
+                    <span className="mt-1 line-clamp-2 font-display text-base font-normal leading-snug">
+                      {m.label}<span aria-hidden="true" className="font-sans text-xs text-bone-muted">&nbsp;↗</span>
+                    </span>
                   </Link>
                 ))}
             </div>
