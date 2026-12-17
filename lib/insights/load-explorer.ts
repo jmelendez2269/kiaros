@@ -11,6 +11,7 @@ import type { PatternRow } from '@/components/insights/PatternInsights'
 import { classify, nextWindow, type PatternCard, type RecordCard } from './pattern-explorer'
 import { patternTitle, type PatternKind } from './pattern-sky'
 import { loadPatternSkyDays } from './load-pattern-sky'
+import { memoryTitles } from './memory-titles'
 
 async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
   const rows: T[] = []
@@ -112,6 +113,7 @@ export async function loadExplorer(patterns: PatternRow[]) {
       .filter((p) => p.type === 'retrograde' && validCondition(p.type, p.key))
       .map((p) => [p.id, conditionFor({ condition_type: 'retrograde', condition_key: p.key })]),
   )
+  const titles = memoryTitles(entries ?? [])
   for (const e of entries ?? []) {
     const sky = skyById.get(e.id)
     const matches = cards.filter((p) =>
@@ -134,7 +136,7 @@ export async function loadExplorer(patterns: PatternRow[]) {
       id: e.id,
       day: e.entry_date,
       source: 'Journal',
-      title,
+      title: titles.get(e.id) ?? title,
       excerpt,
       mood,
       energy: log?.energy_level ?? null,

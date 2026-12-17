@@ -2,6 +2,8 @@
 
 Choose a constellation to see dated journal titles and open the original entries. The selector also works with a keyboard. The 30, 90 and 365 day filters include today and affect only the sky. The artwork samples larger groups. The count shows matching entries. Date previews require access to pattern details.
 
+Short, distinct journal titles stay as written. For missing, repeated, long or aspect-only titles, Insights shows a shorter phrase from the title or entry. Open the date to read the original. These labels are created locally by the app without sending your writing to an AI service or editing your journal.
+
 ## Discoveries
 
 Start with the energy bars. Compare days in one Moon phase with all scored days, including that phase, from the latest 400 check-ins. Expand the card to see individual scores. The largest average difference is shown first. Small samples and coincidence can produce differences.

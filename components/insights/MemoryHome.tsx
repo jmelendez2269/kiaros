@@ -4,6 +4,8 @@ import { DiscoveryFeed } from '@/components/connections/DiscoveryFeed'
 import { loadItems, loadSkies } from '@/lib/connections/load'
 import { kind, hub, oracleOnly, type Item } from '@/lib/connections/model'
 import { memoryPatterns, pretty } from '@/lib/insights/memories'
+import { memoryTitles, needsExcerpt } from '@/lib/insights/memory-titles'
+import { createServerSupabase } from '@/lib/supabase/server'
 import type { InsightsHome } from '@/lib/insights/load-home'
 import { addDays } from '@/lib/reflections/periods'
 import { PatternConstellations } from './PatternSky'
@@ -12,6 +14,32 @@ import { ResearchPreview } from './ResearchPreview'
 import { Seasons } from './Seasons'
 
 const panel = 'shell-panel min-w-0 p-5'
+async function labelJournalItems(items: Item[], today: string) {
+  const entries = items
+    .filter((item) => kind(item.key) === 'entry')
+    .map((item) => ({ id: item.key.slice(6), title: item.label }))
+  const pending = needsExcerpt(entries)
+  if (pending.length) {
+    const db = await createServerSupabase()
+    for (let i = 0; i < pending.length; i += 80) {
+      const batch = pending.slice(i, i + 80)
+      const { data } = await db
+        .from('journal_entries')
+        .select('id,body,mood_tag')
+        .eq('include_in_insights', true)
+        .lte('entry_date', today)
+        .in('id', batch.map((entry) => entry.id))
+      for (const row of data ?? []) {
+        const entry = batch.find((e) => e.id === row.id)
+        if (entry) Object.assign(entry, { body: row.body?.slice(0, 640), mood_tag: row.mood_tag })
+      }
+    }
+  }
+  const titles = memoryTitles(entries)
+  return items.map((item) => kind(item.key) === 'entry'
+    ? { ...item, label: titles.get(item.key.slice(6)) ?? item.label }
+    : item)
+}
 const action = 'inline-flex items-center min-h-11 text-sm text-moss-200 hover:text-white'
 export async function MemoryHome({
   home,
@@ -34,7 +62,7 @@ export async function MemoryHome({
     loadItems().catch(() => [] as Item[]),
     oracle ? loadSkies().catch(() => []) : [],
   ])
-  const items = all
+  const visible = all
     .filter(
       (i) =>
         i.day &&
@@ -43,6 +71,7 @@ export async function MemoryHome({
         ['entry', 'moment', 'capture'].includes(kind(i.key)),
     )
     .sort((a, b) => b.day!.localeCompare(a.day!))
+  const items = oracle ? await labelJournalItems(visible, today) : visible
   const patterns = memoryPatterns(
     home.sky,
     skies,
