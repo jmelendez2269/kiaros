@@ -1,5 +1,6 @@
 import { createServerSupabase } from '@/lib/supabase/server'
 import { JournalComposer } from '@/components/journal/JournalComposer'
+import { studyPromptForDay } from '@/components/studies/StudyPrompt'
 import { memberHasOracleAccess } from '@/lib/commerce/member-oracle-access'
 import type { ProductEntitlementRecord } from '@/lib/commerce/entitlements'
 import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
@@ -119,7 +120,8 @@ export default async function JournalPage({
   const stampIsToday = skyStampDate === resolveTodayDateISO({ timeZone: stampTz, mockToday })
   const skyStampLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${skyStampDate}T12:00:00Z`))
 
-  const skyStampSlot = skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} /> : null
+  const research = stampIsToday ? await studyPromptForDay(skyStampDate, true).catch(() => null) : null
+  const skyStampSlot = <>{skyStamp ? <JournalSkyStamp stamp={skyStamp} dateLabel={skyStampLabel} checkIn={dayCheckIn} offerCheckIn={stampIsToday} /> : null}{research}</>
 
   // A reading brought in from elsewhere opens as the conversation, the cards and Kairos's read.
   if (importedReading) {

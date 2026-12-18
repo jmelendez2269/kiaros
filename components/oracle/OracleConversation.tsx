@@ -198,7 +198,7 @@ export function OracleConversation({
       if (!response.ok) {
         throw new Error(payload.error || 'Failed to save thread.')
       }
-      setThreadTopicLine(summarizeCaptureTopics(payload.topics ?? null))
+      setThreadTopicLine(option.insights ? summarizeCaptureTopics(payload.topics ?? null) : null)
       setThreadSavedMode(option.mode)
       setShowThreadPanel(false)
     } catch (err) {
@@ -388,7 +388,7 @@ export function OracleConversation({
               </div>
               {savingThread ? (
                 <p role="status" className="mt-2 text-xs text-bone-muted">
-                  Saving, and reading the thread for topics…
+                  Saving your thread…
                 </p>
               ) : null}
             </div>

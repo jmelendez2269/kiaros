@@ -1,4 +1,6 @@
 import { auth } from '@clerk/nextjs/server'
+import { StudyPrompt } from '@/components/studies/StudyPrompt'
+import { ForecastToday } from '@/components/forecasts/ForecastToday'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createAdminSupabase } from '@/lib/supabase/admin'
@@ -180,6 +182,7 @@ export default async function TodayPage({
     humanDesignWeather,
     todayPlanItemsRes,
     todayCurriculumSessions,
+    previousMoonEntry,
     ritualTodayRes,
   ] = await Promise.all([
     // Optional: Today still loads if the check-in cannot be read.
@@ -203,6 +206,16 @@ export default async function TodayPage({
       .eq('item_date', todayDate)
       .order('sort_order', { ascending: true }),
     getDueCurriculumSessions(supabaseUserId, todayDate),
+    admin.from('journal_entries')
+      .select('id, title, entry_date')
+      .eq('user_id', supabaseUserId)
+      .eq('include_in_insights', true)
+      .eq('lunar_sign', context.today.moon.sign)
+      .lt('entry_date', todayDate)
+      .neq('title', '')
+      .order('entry_date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(1).maybeSingle(),
     admin
       .from('journal_entries')
       .select('id', { count: 'exact', head: true })
@@ -288,7 +301,7 @@ export default async function TodayPage({
     >
       <SkyBanner
         context={context}
-        weekTheme={currentWeek?.theme ?? null}
+        weekTheme={currentWeek?.theme && !/^Week \d+ theme$/i.test(currentWeek.theme) ? currentWeek.theme : 'Today’s sky'}
         humanDesignWeather={humanDesignWeather}
         moonDayNudge={moonDayNudge}
         hemisphere={skyHemisphere}
@@ -334,6 +347,7 @@ export default async function TodayPage({
               intention={intention.status === 'ok' ? intention.data.line : null}
             />
           </div>
+          <StudyPrompt today={todayDate} />
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -393,6 +407,8 @@ export default async function TodayPage({
           </Frame>
           <Frame tone="umber" padding={22}>
             <ShapeOfTodayCards
+              previousMoonEntry={previousMoonEntry.data}
+              moonSign={context.today.moon.sign}
               shape={shape}
               isoWeek={context.meta.isoWeek}
               dayOfYear={context.meta.dayOfYear}
@@ -413,6 +429,7 @@ export default async function TodayPage({
       {/* Looking back, looking ahead, study. Any card that has nothing to show drops out and the rest widen. */}
       <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
         <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+        <ForecastToday today={todayDate} todayFirst />
         <ForecastMomentsTodayCard todayDate={todayDate} profileId={supabaseUserId} />
         <TodayCurriculum result={curriculum} />
       </div>

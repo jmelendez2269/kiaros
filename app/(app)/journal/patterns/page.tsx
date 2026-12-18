@@ -1,3 +1,5 @@
+import { loadReferences } from '@/lib/forecasts/load'
+import { PatternInsights as PatternMemories } from '@/components/insights/PatternMemories'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -53,7 +55,9 @@ export default async function JournalPatternsPage({
         {rhythms}
       </div>
     ) : (
-      <PatternInsights
+      <>
+        <Link className="inline-block py-3 text-sm text-moss-200" href={params.view === "skies" ? "/journal/patterns" : "/journal/patterns?view=skies"}>{params.view === "skies" ? "Explore memories" : "Sky view and readings"}</Link>
+        {params.view === "skies" ? (<PatternInsights
         patterns={data.patterns}
         bodyByEntryId={data.bodyByEntryId}
         journalEntriesCount={data.journalEntriesCount}
@@ -63,7 +67,8 @@ export default async function JournalPatternsPage({
         backdrop={data.backdrop}
         newPatterns={data.newPatterns}
         rhythms={rhythms}
-      />
+      />) : <PatternMemories references={await loadReferences()} patterns={data.patterns} journalEntriesCount={data.journalEntriesCount} voiceLabel={data.savedVoiceLabel} backdrop={data.backdrop} />}
+      </>
     )
 
   const capturesBody = (

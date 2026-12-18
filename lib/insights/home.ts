@@ -87,6 +87,10 @@ export interface HomeStar {
 
 /** The theme that comes up in the most saved conversations. */
 export function brightestTheme(topics: Array<{ capture_id: string; kind: string; label: string }>): HomeStar | null {
+  return rankedThemes(topics)[0] ?? null
+}
+
+export function rankedThemes(topics: Array<{ capture_id: string; kind: string; label: string }>): HomeStar[] {
   const all = new Set<string>(), byLabel = new Map<string, Set<string>>()
   for (const topic of topics) {
     all.add(topic.capture_id)
@@ -95,8 +99,9 @@ export function brightestTheme(topics: Array<{ capture_id: string; kind: string;
     ids.add(topic.capture_id)
     byLabel.set(topic.label, ids)
   }
-  const top = [...byLabel.entries()].sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))[0]
-  return top ? { label: top[0], count: top[1].size, of: all.size } : null
+  return [...byLabel.entries()]
+    .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
+    .map(([label, ids]) => ({ label, count: ids.size, of: all.size }))
 }
 
 /** One pattern as the constellation on the Insights home draws it. */
@@ -189,4 +194,9 @@ export function writtenUnderTransitLinks(rows: PatternRowForHome[]): Record<stri
 /** For Today's "shape of today": the moon and retrograde skies overhead that the member has written under. Transits have their own list. */
 export function overheadMoonAndRetrogrades(rows: PatternRowForHome[], day: EphemerisDay | null | undefined, limit = 3): HomePattern[] {
   return overheadPatterns(rows.filter((row) => row.pattern_type !== 'aspect'), day, limit)
+}
+
+export function strongestPattern(rows: PatternRowForHome[]): HomePattern | null {
+  const top = rows.filter((row) => row.sample_size >= MIN_ENTRIES).sort(byEntries)[0]
+  return top ? toHome(top) : null
 }

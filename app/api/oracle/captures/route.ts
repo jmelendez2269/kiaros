@@ -108,6 +108,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
+    if (!data.include_in_insights) return NextResponse.json({ ...data, topics: null }, { status: 201 })
+
     const tagging = tagCaptureInBackground({
       userProfileId: profile.id,
       captureId: data.id,

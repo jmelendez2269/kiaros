@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test'
+import { clerk, setupClerkTestingToken } from '@clerk/testing/playwright'
+test('Mara explores research, history, comparisons and measured setup', async ({ page }) => {
+  test.setTimeout(210000)
+  test.skip(
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== 'http://127.0.0.1:54321' ||
+      !process.env.CLERK_SECRET_KEY?.startsWith('sk_test_'),
+    'Local demo only',
+  )
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(new URL(page.url()).pathname + ' ' + e.message.slice(-1500)))
+  page.setDefaultTimeout(60000)
+  await setupClerkTestingToken({ page })
+  await page.goto('/sign-in')
+  await clerk.signIn({ page, emailAddress: 'mara@example.com' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const button = (name: string | RegExp) =>
+    page.getByRole('button', { name, exact: typeof name === 'string' })
+  const fits = () =>
+    expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+  await page.goto('/insights/research', { timeout: 60000 })
+  await expect(page.getByText('Today’s check-in')).toBeVisible()
+  await fits()
+  const blind = page.getByLabel('Hide the sky until I answer')
+  await expect(blind).not.toBeChecked()
+  await blind.check()
+  await expect(page.getByText('Moon in Pisces', { exact: true })).toHaveCount(0)
+  await blind.uncheck()
+  await button(/^Discoveries/).click()
+  await expect(page).toHaveURL(/view=discoveries/)
+  await expect(page.getByText('Today’s check-in')).toHaveCount(0)
+  await fits()
+  await expect(page.getByText('Unexpected result')).toBeVisible()
+  await page.getByRole('link', { name: /half an hour making art.*View results/i }).click()
+  await expect(page.getByText(/You spent half an hour/)).toBeVisible()
+  await page.getByText(/Related memories ·/).click()
+  await expect(page.getByRole('link', { name: /Thursday call.*Through Moon in Pisces/ })).toBeVisible()
+  await button('Results').click()
+  await button(/Review matching days/).click()
+  await expect(page.getByText('Your answers · 4')).toBeVisible()
+  await button('All days').click()
+  await page.getByRole('searchbox').fill('carved')
+  await expect(page.getByText(/Carved a little/)).toBeVisible()
+  await button('Calendar').click()
+  for (const view of ['3 months', 'All months', 'Cycles']) {
+    await button(view).click()
+    await fits()
+  }
+  await expect(page.getByText(/Oct 22, 2026/).first()).toBeVisible()
+  await expect(page).toHaveURL(/range=cycles/)
+  await page.reload()
+  await expect(button('Cycles')).toHaveAttribute('aria-pressed', 'true', { timeout: 30000 })
+  await button('Advanced').click()
+  const mode = page.getByLabel('Compare by')
+  await mode.selectOption({ label: 'Weekdays & weekends' })
+  await fits()
+  await mode.selectOption({ label: 'Another sky condition' })
+  await button('Compare recorded days').click()
+  await expect(button('Download private report')).toBeVisible({ timeout: 30000 })
+  await page.getByRole('link', { name: 'New study' }).click()
+  await button('Creativity').click()
+  await button('Rating · 1–5').click()
+  await expect(button('Rating · 1–5')).toHaveAttribute('aria-pressed', 'true')
+  await button('Minutes').click()
+  await button(/Choose days/).click()
+  await button(/Review study/).click()
+  await expect(page.getByText(/Minutes.*30 or higher/)).toBeVisible()
+  await fits()
+  expect(errors).toEqual([])
+})

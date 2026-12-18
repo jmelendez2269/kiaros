@@ -10,7 +10,7 @@
  * The call and the cache are in lib/forecasts/service.ts.
  */
 
-import type { AstrologerTake } from '@/lib/forecasts/compare'
+import type { AstrologerTake } from '@/lib/forecasts/meetings'
 import type { ForecastSkyEvent } from '@/lib/forecasts/sky-events'
 
 export const FORECAST_COMPARISON_SYSTEM_PROMPT = `You help a member of an astrology planner see how the astrologers they follow read the same moment of the sky.

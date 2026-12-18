@@ -20,6 +20,7 @@ export interface SkyPattern {
   dates: string[]
   /** Entries behind the pattern (the evidence list may be shorter). */
   count: number
+  activeToday?:boolean
   forming: boolean
 }
 
@@ -63,7 +64,7 @@ function idPrefix(ids: string[]): string {
  * trust; dotted ones are still forming. Lines draw in and stars light one by
  * one; the newest star breathes. All motion stops under reduced motion.
  */
-export function PatternConstellations({ patterns, hrefBase = '' }: { patterns: SkyPattern[]; /** Page the pattern anchors live on, when it is not this one. */ hrefBase?: string }) {
+export function PatternConstellations({ patterns, hrefBase = '', phonePattern }: { patterns: SkyPattern[]; phonePattern?: SkyPattern; /** Page the pattern anchors live on, when it is not this one. */ hrefBase?: string }) {
   const shown = patterns.slice(0, MAX_SHOWN)
   if (!shown.length) return null
   const pre = idPrefix(shown.map(p => p.id))
@@ -76,7 +77,7 @@ export function PatternConstellations({ patterns, hrefBase = '' }: { patterns: S
         <ConstellationSvg shown={shown} hrefBase={hrefBase} pre={`${pre}w`} W={1000} rowH={280} cols={cols} />
       </div>
       <div className="sm:hidden">
-        <ConstellationSvg shown={shown.slice(0, MAX_SHOWN_PHONE)} hrefBase={hrefBase} pre={`${pre}n`} W={420} rowH={220} cols={1} />
+        <ConstellationSvg shown={phonePattern ? [phonePattern] : shown.slice(0, MAX_SHOWN_PHONE)} hrefBase={hrefBase} pre={`${pre}n`} W={420} rowH={220} cols={1} />
       </div>
     </section>
   )
@@ -136,7 +137,7 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
           const labelX = (cell.x0 + cell.x1) / 2, labelY = cell.y0 + 30
           const labelSize = fitLabelSize(`${glyph} ${title}`, cell.x1 - cell.x0 - 24)
           return (
-            <a key={p.id} href={`${hrefBase}#pattern-${p.id}`} className="pc-constellation"
+            <a key={p.id} href={`${hrefBase}#pattern-${p.id}`} className="pc-constellation" data-sky-id={p.id}
               aria-label={`${title}, ${p.count} entries${p.forming ? ', still forming' : ''}`}>
               <circle className="pc-halo" cx={meanX} cy={meanY} r={p.id === strongest ? 150 : 110}
                 fill={`url(#${pre}-halo-${p.type})`} style={{ animationDelay: `${base.toFixed(2)}s` }} />
@@ -152,7 +153,7 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
                 const r = newest ? 5 : 3.2
                 const delay = base + 0.2 + (stars.length > 1 ? (j / (stars.length - 1)) * DRAW : 0)
                 return (
-                  <g key={j} className="pc-star" style={{ animationDelay: `${delay.toFixed(2)}s` }}>
+                  <g key={j} className="pc-star" data-sky-day={dateFor(j)} style={{ animationDelay: `${delay.toFixed(2)}s` }}>
                     <title>{dateFor(j)}</title>
                     <circle cx={s.x} cy={s.y} r={r * 2.4} fill={color} opacity={p.forming ? 0.35 : 0.6} filter={`url(#${pre}-glow)`} />
                     <circle cx={s.x} cy={s.y} r={r} fill={p.forming ? color : K.ink} opacity={p.forming ? 0.75 : 1}
@@ -168,8 +169,8 @@ function ConstellationSvg({ shown, hrefBase, pre, W, rowH, cols }: { shown: SkyP
                 <text x={labelX} y={labelY} textAnchor="middle" fill={K.ink} fontSize={labelSize} fontFamily={K.fSerif}>
                   <tspan fill={color}>{glyph}</tspan> {title}
                 </text>
-                <text x={labelX} y={labelY + 17} textAnchor="middle" fill={K.inkDim} fontSize={9.5} fontFamily={K.fMono}>
-                  {`${p.count} ${p.count === 1 ? 'entry' : 'entries'}${p.forming ? ' · forming' : ''}`}
+                <text x={labelX} y={labelY + 17} textAnchor="middle" fill={p.activeToday?'#ffe2a9':K.inkDim} fontSize={12} fontFamily={K.fMono}>
+                  {`${p.count} ${p.count === 1 ? 'entry' : 'entries'}${p.activeToday?' · TODAY':p.forming ? ' · forming' : ''}`}
                 </text>
               </g>
             </a>

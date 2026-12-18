@@ -4,6 +4,24 @@
 > 0025+). **Updated 2026-12-02**: §2–§8 carry dated status notes where the July findings have changed, and
 > **§14 covers everything added since July** (migrations 0026–0063, switches, scheduled jobs, new modules).
 > Git history on `main` starts 2026-10-21, so July–October work is documented from the code itself.
+
+## Forecasts and connected insights · December 2026 branch update
+
+See the [page index](guide/README.md) and [local setup](forecasts.md). Apply migrations 0071–0081 in order. These features use authenticated Supabase reads with owner policies. No new model, cron job or YouTube key is needed for the manual flow.
+
+| Area | Implementation and data |
+| --- | --- |
+| Forecast library | 0071 creates channel bookmarks and attributed forecasts. The actions in app/(app)/forecasts use planner access for writes and allow removal. |
+| Connections | 0072–0075 migrate links, restrict visibility, store discovery preferences and add constellations. Keep the catalogue and entitlement checks in sync with [Connections](connections.md). |
+| Studies | 0076 stores questions as moments. Observations remain separate. See [Research](research.md). |
+| Reviews | 0077 adds outcome and reviewed_on to forecasts. The record_forecast_review trigger maintains private, cascading forecast_reviews in the same transaction. Existing text has a null review date. Clearing the current review via the explicit clear action erases its history. |
+| Today and Insights | ForecastToday reads scheduling metadata without private text. lib/forecasts/reviews.ts derives reminder dates and status from the planner date. |
+| Comparison | /forecasts/compare uses day and span with optional repeated pick IDs. lib/forecasts/compare.ts intersects picks with the owner’s overlapping forecasts before comparing tags and links. Coverage counts, life records and chart contacts stay period-wide. day-sky.ts computes the selected interval in memory. Confirmed suggestions use updateConnections. |
+
+Run `node --import tsx --test lib/forecasts/model.test.ts lib/forecasts/reviews.test.ts lib/forecasts/compare.test.ts lib/connections/model.test.ts lib/connections/discoveries.test.ts lib/studies/model.test.ts` and `npx tsc --noEmit`. Follow the [practice walkthrough](guide/README.md) with temporary local records. Keep this table and the page guides current when changing storage, interpretation or permissions.
+
+> Not for public/user-facing use. Written from a live code read on 2026-07-01 (schema at migration 0025+,
+> branch `main`). Verifies/corrects claims in `PRODUCT_BIBLE.md` and `CLAUDE.md` where they've drifted.
 > Companion doc: [wiki-end-user.md](./wiki-end-user.md).
 
 ---
