@@ -1,3 +1,6 @@
+import Link from 'next/link'
+import { loadReferences } from '@/lib/forecasts/load'
+import { PatternInsights as PatternMemories } from '@/components/insights/PatternMemories'
 import { currentUser } from '@clerk/nextjs/server'
 import { PatternsUpgradeState } from '@/components/insights/PatternsUpgradeState'
 import {
@@ -39,9 +42,10 @@ export const metadata = {
   description: 'Everything Stelloquy and your journal have noticed — recurring moons, transits, saved entries, saved conversations, and the living mind map.',
 }
 
-export default async function PatternsPage() {
+export default async function PatternsPage({ searchParams }: { searchParams: Promise<{view?: string}> }) {
+  const params = await searchParams
   if (isIaJournalEnabled()) {
-    redirect('/journal/patterns')
+    redirect(params.view === 'skies' ? '/journal/patterns?view=skies' : '/journal/patterns')
   }
 
   const supabase = await createServerSupabase()
@@ -186,7 +190,9 @@ export default async function PatternsPage() {
             showEmptyState ? (
               <ConsentEmptyState variant="patterns" />
             ) : (
-              <PatternInsights
+              <>
+        <Link className="inline-block py-3 text-sm text-moss-200" href={params.view === "skies" ? "/insights/map" : "/insights/map?view=skies"}>{params.view === "skies" ? "Explore memories" : "Sky view and readings"}</Link>
+        {params.view === "skies" ? (<PatternInsights
                 patterns={patterns}
                 bodyByEntryId={bodyByEntryId}
                 journalEntriesCount={journalEntriesCount}
@@ -195,7 +201,8 @@ export default async function PatternsPage() {
                 skyDaysByPatternId={skyDaysByPatternId}
                 backdrop={backdrop}
                 newPatterns={newPatternCandidates(patterns, openedSkies)}
-              />
+              />) : <PatternMemories references={await loadReferences()} patterns={patterns} journalEntriesCount={journalEntriesCount} voiceLabel={savedVoiceLabel} backdrop={backdrop} />}
+      </>
             )
           }
           journal={

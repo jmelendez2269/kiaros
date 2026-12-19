@@ -162,6 +162,7 @@ function JournalHistoryCard({
       </div>
 
       <p className="ih-excerpt mt-3 pl-3 text-sm leading-7 text-bone-muted">{truncate(entry.body, 180)}</p>
+      {savedConsent.include_in_insights && <a className="relative inline-block py-2 text-sm text-moss-200 underline" href={'/insights/connections?focus=entry:'+entry.id}>Explore connections →</a>}
 
       {consentV2Enabled ? (
         <div className="mt-4 border-t border-border/55 pt-4">

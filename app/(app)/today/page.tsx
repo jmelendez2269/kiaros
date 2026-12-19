@@ -1,4 +1,8 @@
 import { auth } from '@clerk/nextjs/server'
+import { Suspense } from 'react'
+import { LastTime } from '@/components/insights/LastTime'
+import { StudyPrompt } from '@/components/studies/StudyPrompt'
+import { ForecastToday } from '@/components/forecasts/ForecastToday'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { createAdminSupabase } from '@/lib/supabase/admin'
@@ -20,7 +24,7 @@ import { LifeArcRead } from '@/components/today/LifeArcRead'
 import { JupiterSeason } from '@/components/today/JupiterSeason'
 import { TodayIntention } from '@/components/today/TodayIntention'
 import { TodayCheckIn } from '@/components/today/TodayCheckIn'
-import { PageHints } from '@/components/tour/PageHints'
+import { FirstToday, TodayHints } from '@/components/onboarding/FirstToday'
 import { loadCheckIn, loadRhythmLine } from '@/lib/today/check-in'
 import { overheadMoonAndRetrogrades, writtenUnderTransitLinks } from '@/lib/insights/home'
 import { humanizeLunarPhase } from '@/lib/journal/intelligence'
@@ -58,7 +62,7 @@ import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodRe
 import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
 import { invitationPhase, thresholdStorageKeys, todayInNewYork } from '@/lib/threshold/state'
-import { isAlmanacTodayEnabled, isCalendarDayEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
+import { isAlmanacTodayEnabled, isCalendarDayEnabled, isJournalConsentV2Enabled, isReadingImportEnabled } from '@/lib/feature-flags'
 import { getAlmanacToday, type AlmanacToday } from '@/lib/today/get-almanac-today'
 import { getTodayCorrespondences } from '@/lib/today/get-today-correspondences'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
@@ -180,6 +184,7 @@ export default async function TodayPage({
     humanDesignWeather,
     todayPlanItemsRes,
     todayCurriculumSessions,
+    previousMoonEntry,
     ritualTodayRes,
   ] = await Promise.all([
     // Optional: Today still loads if the check-in cannot be read.
@@ -203,6 +208,16 @@ export default async function TodayPage({
       .eq('item_date', todayDate)
       .order('sort_order', { ascending: true }),
     getDueCurriculumSessions(supabaseUserId, todayDate),
+    admin.from('journal_entries')
+      .select('id, title, entry_date')
+      .eq('user_id', supabaseUserId)
+      .eq('include_in_insights', true)
+      .eq('lunar_sign', context.today.moon.sign)
+      .lt('entry_date', todayDate)
+      .neq('title', '')
+      .order('entry_date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(1).maybeSingle(),
     admin
       .from('journal_entries')
       .select('id', { count: 'exact', head: true })
@@ -254,7 +269,7 @@ export default async function TodayPage({
   const todaySky = yearEphemeris?.days?.find((d) => d.date === todayDate) ?? null
 
   const currentWeek = blueprintLoaded?.blueprint.weeks.find(
-    (w) => w.weekNumber === context.meta.isoWeek
+    (w) => w.startDate <= todayDate && todayDate <= w.endDate
   ) ?? null
   const calendarDayEnabled = isCalendarDayEnabled()
 
@@ -288,11 +303,13 @@ export default async function TodayPage({
     >
       <SkyBanner
         context={context}
-        weekTheme={currentWeek?.theme ?? null}
+        weekTheme={currentWeek?.theme && !/^Week \d+ theme$/i.test(currentWeek.theme) ? currentWeek.theme : 'Today’s sky'}
         humanDesignWeather={humanDesignWeather}
         moonDayNudge={moonDayNudge}
         hemisphere={skyHemisphere}
       />
+
+      <FirstToday consentEnabled={isJournalConsentV2Enabled()} today={todayDate} recurring={patternRows.some(row => row.sample_size >= 3)} />
 
       {/* Look backs show only for a few days after a period closes, so they lead while they are here. */}
       <PeriodReviewTodayCards todayDate={todayDate} />
@@ -311,7 +328,7 @@ export default async function TodayPage({
         periodReviewAutoOpen
       )}
 
-      <PageHints page="today" />
+      <TodayHints />
 
       {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
 
@@ -334,6 +351,7 @@ export default async function TodayPage({
               intention={intention.status === 'ok' ? intention.data.line : null}
             />
           </div>
+          <StudyPrompt today={todayDate} />
           <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -393,6 +411,8 @@ export default async function TodayPage({
           </Frame>
           <Frame tone="umber" padding={22}>
             <ShapeOfTodayCards
+              previousMoonEntry={previousMoonEntry.data}
+              moonSign={context.today.moon.sign}
               shape={shape}
               isoWeek={context.meta.isoWeek}
               dayOfYear={context.meta.dayOfYear}
@@ -401,6 +421,9 @@ export default async function TodayPage({
               ofTheDay={ofTheDay}
             />
           </Frame>
+          <Suspense fallback={null}>
+            <LastTime profileId={supabaseUserId} today={todayDate} clerkId={userId} />
+          </Suspense>
           <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} lunarReturn={almanac?.lunarReturn} />
         </div>
       </div>
@@ -413,6 +436,7 @@ export default async function TodayPage({
       {/* Looking back, looking ahead, study. Any card that has nothing to show drops out and the rest widen. */}
       <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
         <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+        <ForecastToday today={todayDate} todayFirst />
         <ForecastMomentsTodayCard todayDate={todayDate} profileId={supabaseUserId} />
         <TodayCurriculum result={curriculum} />
       </div>

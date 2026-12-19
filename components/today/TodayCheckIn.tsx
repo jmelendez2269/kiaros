@@ -68,7 +68,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
         <Kicker color={FEATURE_TONE.today} opacity={1}>Check in</Kicker>
         <span role="status" style={{ fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpacing: '0.01em', color: K.inkDim }}>
-          {pending ? 'Saving…' : summary ? `Noted · ${summary}` : 'Two taps · moon-stamped'}
+          {pending ? 'Saving…' : summary ? `Noted · ${summary}` : 'Saves as you tap'}
         </span>
       </div>
 
@@ -124,7 +124,7 @@ export function TodayCheckIn({ initial, rhythm = null }: { initial: CheckIn; /**
         <p role="alert" style={{ margin: '12px 0 0', fontSize: 13, color: '#E8A0A0' }}>{error}</p>
       ) : (
         <p style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.5, color: K.inkDim }}>
-          Optional, and never scored. Your look backs and Stelloquy read it alongside the sky. Tap again to clear.
+          Tap again to clear. Your reviews and Stelloquy can use this check-in.
         </p>
       )}
     </Frame>

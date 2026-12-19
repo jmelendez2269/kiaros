@@ -16,8 +16,8 @@ type TabKey = 'patterns' | 'map' | 'journal' | 'captures'
  */
 const TABS: { key: TabKey; label: string; channel: string }[] = [
   { key: 'patterns', label: 'Patterns', channel: 'channel-ai' },
-  { key: 'journal', label: 'Your entries', channel: 'channel-mine' },
-  { key: 'captures', label: 'Captures', channel: 'channel-memory' },
+  { key: 'journal', label: 'Recent entries', channel: 'channel-mine' },
+  { key: 'captures', label: 'Recent saved conversations', channel: 'channel-memory' },
 ]
 
 interface InsightsTabsProps {
@@ -37,7 +37,7 @@ export function InsightsTabs({ counts, patterns, map, journal, captures }: Insig
 
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Insight views" className="flex flex-wrap gap-1.5 self-start rounded-full p-1" style={{ width: 'fit-content', maxWidth: '100%', background: K.bg3, border: `1px solid ${K.line}` }}>
+      <div role="tablist" aria-label="Insight views" className="flex flex-wrap gap-1.5 self-start rounded-2xl p-1" style={{ width: 'fit-content', maxWidth: '100%', background: K.bg3, border: `1px solid ${K.line}` }}>
         {TABS.map((tab) => {
           const count = counts[tab.key]
           const on = active === tab.key

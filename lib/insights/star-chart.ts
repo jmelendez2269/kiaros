@@ -37,25 +37,32 @@ const rad = (deg: number) => (deg * Math.PI) / 180
  */
 export function layoutStarChart(
   nodes: ChartNode[],
-  opts: { cx: number; cy: number; radius: number; maxThemes?: number; maxPerKind?: number },
+  opts: { cx: number; cy: number; radius: number; maxThemes?: number; maxPerKind?: number; focus?: string | null },
 ): PlacedStar[] {
   const { cx, cy, radius, maxThemes = 12, maxPerKind = 12 } = opts
   const byCount = [...nodes].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
   const out: PlacedStar[] = []
-  byCount.filter(n => n.kind === 'theme').slice(0, maxThemes).forEach((n, i) => {
+  function visible(kind: TopicKind, cap: number) {
+    const group = byCount.filter(n => n.kind === kind)
+    const list = group.slice(0, cap)
+    const focus = group.find(n => n.id === opts.focus)
+    if (focus && cap && !list.includes(focus)) list[list.length - 1] = focus
+    return list
+  }
+  visible('theme', maxThemes).forEach((n, i) => {
     const angle = -150 + i * 137.508
     const r = i === 0 ? radius * 0.18 : radius * (0.26 + ((i * 0.37) % 1) * 0.34)
     out.push({ ...n, x: cx + Math.cos(rad(angle)) * r, y: cy + Math.sin(rad(angle)) * r, magnitude: magnitude(n.count), rank: i })
   })
   for (const [kind, centre] of SECTORS) {
-    const list = byCount.filter(n => n.kind === kind).slice(0, maxPerKind)
+    const list = visible(kind, maxPerKind)
     list.forEach((n, i) => {
       const spread = list.length === 1 ? 0 : -36 + (72 / (list.length - 1)) * i
       const r = radius * (0.8 - Math.min(n.count, 12) * 0.012 + (i % 3) * 0.045)
       out.push({ ...n, x: cx + Math.cos(rad(centre + spread)) * r, y: cy + Math.sin(rad(centre + spread)) * r, magnitude: magnitude(n.count), rank: i })
     })
   }
-  return out
+  return out.map(s=>({...s, x:Number(s.x.toFixed(4)), y:Number(s.y.toFixed(4))}))
 }
 
 /**
@@ -136,7 +143,9 @@ export function linesFrom(id: string, edges: ChartEdge[], visible: Set<string>, 
  * Stelloquy, where the member can push back.
  */
 export function describeStar(star: ChartNode, rank: number, captureCount: number, companions: string[]): string {
-  const how = star.kind === 'theme' && rank === 0
+  const how = captureCount === 1
+    ? `${star.label} appeared in the one saved conversation in this view.`
+    : star.kind === 'theme' && rank === 0
     ? `${star.label} is the theme you return to most, in ${star.count} of your ${captureCount} saved conversations.`
     : `${star.label} came up in ${star.count} of your ${captureCount} saved conversations.`
   if (!companions.length) return how

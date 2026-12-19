@@ -152,7 +152,7 @@ export function JournalComposer({
   const [error, setError] = useState<string | null>(null)
   const [savedMessage, setSavedMessage] = useState<string | null>(null)
   const [joinedPatterns, setJoinedPatterns] = useState<JoinedPattern[]>([])
-  const [lastSavedEntry, setLastSavedEntry] = useState<{ title: string | null; body: string } | null>(null)
+  const [lastSavedEntry, setLastSavedEntry] = useState<{ title: string | null; body: string; linkId?: string } | null>(null)
   const router = useRouter()
   const { openDrawer, openWith, hasOracleAccess: hasOracleAccessContext } = useStelloquy()
   const hasOracleAccess = hasOracleAccessProp || hasOracleAccessContext
@@ -287,7 +287,7 @@ export function JournalComposer({
             : 'Saved. This entry can stay in your journal without being added to Stelloquy memory.',
         )
       }
-      setLastSavedEntry({ title: title.trim() || null, body })
+      setLastSavedEntry({ title: title.trim() || null, body, linkId: payload.include_in_insights ? payload.id : undefined })
       if (!initialEntry) {
         setBody(initialPrompt ? `${initialPrompt}\n\n` : '')
         setTitle(initialPrompt ? truncate(initialPrompt, 120) : '')
@@ -512,6 +512,7 @@ export function JournalComposer({
           ) : null}
 
           <JoinedPatternsNote patterns={joinedPatterns} />
+          {lastSavedEntry?.linkId && <Link className="text-sm text-moss-200 underline" href={'/insights/connections?focus=entry:'+lastSavedEntry.linkId}>Connect this entry →</Link>}
 
           <div className="flex flex-wrap items-center gap-3">
             <button

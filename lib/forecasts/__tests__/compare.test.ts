@@ -4,7 +4,7 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { skyEventMeetings, type ComparableMoment } from '../compare'
+import { skyEventMeetings, type ComparableMoment } from '../meetings'
 
 const f = (id: string) => ({ id, channel_name: `Channel ${id}`, video_id: `vid${id}`.padEnd(11, 'x') })
 const m = (forecast: string, cycle_id: string | null, take: string | null, start_seconds = 0): ComparableMoment => ({

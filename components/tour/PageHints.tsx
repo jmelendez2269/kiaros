@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { K } from '@/components/almanac/tokens'
 import { FloatingNotice } from '@/components/overlays/FloatingNotices'
 import { TOUR_RESTART_EVENT, getTourState } from '@/lib/tour/config'
@@ -28,9 +28,11 @@ export function PageHints({ page }: { page: HintPage }) {
   if (!current) return null
   const { hint, position, total } = current
   const last = position === total
+  // Keep the Insights evidence and preference controls clear on narrow screens.
+  const Placement = page === 'insights' || page === 'mind-map' ? Fragment : FloatingNotice
 
   return (
-    <FloatingNotice>
+    <Placement>
       <aside
         aria-label="New on this page"
         style={{
@@ -71,6 +73,6 @@ export function PageHints({ page }: { page: HintPage }) {
           {last ? 'Got it' : 'Next'}
         </button>
       </aside>
-    </FloatingNotice>
+    </Placement>
   )
 }

@@ -10,18 +10,17 @@ const POLL_TIMEOUT_MS = 3 * 60 * 1000;
 /** Limited-reading week preview generation (formerly /onboarding/generating-week). */
 export function WeekPreviewGeneratingPanel() {
   const router = useRouter();
-  const started = useRef(false);
+  const started = useRef<Promise<Response> | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-
     let interval: ReturnType<typeof setInterval> | null = null;
     let canceled = false;
 
     async function begin() {
-      const response = await fetch("/api/preview/week/generate", { method: "POST" });
+      started.current ??= fetch("/api/preview/week/generate", { method: "POST" });
+      const response = await started.current;
+      if (canceled) return;
       if (!response.ok) {
         setError("Your birth-chart week reading could not be started. Please try again.");
         return;
@@ -36,8 +35,8 @@ export function WeekPreviewGeneratingPanel() {
           return;
         }
 
-        const statusResponse = await fetch("/api/preview/week/status", { cache: "no-store" });
-        if (!statusResponse.ok) return;
+        const statusResponse = await fetch("/api/preview/week/status", { cache: "no-store" }).catch(()=>null);
+        if (canceled || !statusResponse?.ok) return;
         const result = (await statusResponse.json()) as { status: string; error?: string | null };
 
         if (result.status === "ready") {

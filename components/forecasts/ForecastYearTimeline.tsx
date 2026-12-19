@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { loadComparisons, skyForForecast, yearMoments, type MomentInRange } from '@/lib/forecasts/service'
-import { skyEventMeetings } from '@/lib/forecasts/compare'
+import { skyEventMeetings } from '@/lib/forecasts/meetings'
 import { momentChartNote, momentWhen } from '@/lib/forecasts/present'
 import { isWholeYear } from '@/lib/forecasts/reading'
 import { chartNoteFor } from '@/lib/forecasts/sky-events'

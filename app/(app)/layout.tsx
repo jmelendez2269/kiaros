@@ -11,6 +11,8 @@ import type { CSSProperties } from 'react'
 import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
 import { TourOverlay } from '@/components/tour/TourOverlay'
+import { FirstVisitProvider } from '@/components/onboarding/FirstVisitProvider'
+import { loadFirstVisit } from '@/lib/onboarding/load-first-visit'
 import { FeedbackButton } from '@/components/feedback/FeedbackButton'
 import { FloatingNoticeStack } from '@/components/overlays/FloatingNotices'
 import { ReflectionNotification } from '@/components/reflections/ReflectionNotification'
@@ -59,6 +61,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
     .eq('user_id', profile.id)
     .neq('status', 'revoked')
+  const firstVisit = await loadFirstVisit(profile.id)
 
   // An entitlements query that *failed* looks exactly like a user who owns
   // nothing. Don't tell a paying subscriber their access lapsed because the
@@ -256,7 +259,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   </div>
                 )}
                 {!iaOverlaysEnabled ? <div data-print-hide><ReflectionNotification /></div> : null}
-                {children}
+                <FirstVisitProvider key={profile.id} initial={access.hasPlannerAccess ? firstVisit : null}>
+                  {children}
+                </FirstVisitProvider>
               </div>
             </FeatureToneScope>
           </div>

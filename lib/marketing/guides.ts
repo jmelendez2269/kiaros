@@ -32,6 +32,7 @@ export function isGuideSlug(value: string): value is GuideSlug {
 }
 
 export function parseGuideMarkdown(raw: string, slug: GuideSlug): GuideDocument {
+  raw = raw.replace(/\r\n/g, "\n");
   const seoTitleMatch = /^\*\*SEO title:\*\* (.+)$/m.exec(raw);
   const metaDescriptionMatch = /^\*\*Meta description:\*\* (.+)$/m.exec(raw);
   if (!seoTitleMatch?.[1] || !metaDescriptionMatch?.[1]) {

@@ -30,7 +30,7 @@ import {
   FORECAST_COMPARISON_SYSTEM_PROMPT,
   assembleForecastComparisonPrompt,
 } from '@/lib/ai/forecast-comparison-system-prompt'
-import { skyEventMeetings } from './compare'
+import { skyEventMeetings } from './meetings'
 import type { NatalChart } from '@/types/blueprint'
 import { resolveReading, ZODIAC } from './reading'
 import { chartNoteFor, skyEventsForYear, type ForecastSkyEvent } from './sky-events'
