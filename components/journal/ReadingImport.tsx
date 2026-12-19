@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { SkyHeader, Stars } from '@/components/insights/HomeParts'
 import { JournalConsentControls } from '@/components/journal/JournalConsentControls'
+import { JournalModeSwitch } from '@/components/journal/JournalModeSwitch'
 import { BRAND } from '@/lib/brand'
 import type { JournalConsentState } from '@/lib/journal/consent'
 import {
@@ -21,6 +22,25 @@ const PRIVATE_CONSENT: JournalConsentState = {
   include_in_stelloquy: false,
   memory_pinned: false,
   memory_importance: null,
+}
+
+/** What bringing something in gives back, so it's clear before anything is pasted. */
+function WhatYouGet() {
+  const items = [
+    { title: 'Kept word for word', body: 'The whole conversation, shown as a chat. Nothing is reworded.' },
+    { title: 'Stamped with that day’s sky', body: 'The moon and transits of the day it happened, not today.' },
+    { title: `${BRAND.product}’s own read`, body: 'What it meant against your chart and your Blueprint week. ChatGPT couldn’t see those.' },
+  ]
+  return (
+    <ul className="mb-6 grid gap-3 sm:grid-cols-3">
+      {items.map((item) => (
+        <li key={item.title} className="rounded-xl border border-border/60 bg-stone-950/40 px-4 py-3">
+          <p className="text-sm text-bone">{item.title}</p>
+          <p className="mt-1 text-xs leading-5 text-bone-muted">{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /** Long edge in pixels. Claude reads images up to about this size, and it keeps uploads small. */
@@ -149,21 +169,22 @@ export function ReadingImport({
         feature="journal"
         level={iaJournalShell ? 2 : 1}
         kicker={iaJournalShell ? null : 'Journal'}
-        title="Bring in a reading"
-        lede={`A conversation or a card pull you had somewhere else. ${BRAND.product} keeps it as it happened, then reads it against your chart and the sky of that day.`}
+        title="Bring in a conversation"
+        lede={`A ChatGPT chat, a talk with another AI, or a reading from anywhere. Cards are optional. ${BRAND.product} keeps it word for word, then reads it against your chart and the sky of that day.`}
         aside={
           <div className="flex flex-wrap items-center gap-2">
             <Link href="/journal/readings" className="channel-mine channel-pill transition-colors hover:text-bone">
-              Your readings
-            </Link>
-            <Link href="/journal" className="channel-pill transition-colors hover:text-bone">
-              Write instead
+              Brought in
             </Link>
           </div>
         }
       />
 
       <section className="jr-desk channel-mine channel-panel relative overflow-hidden px-6 py-6">
+        <div className="mb-5">
+          <JournalModeSwitch active="bring-in" />
+        </div>
+        <WhatYouGet />
         <form onSubmit={handleSubmit} className="space-y-5">
           <fieldset>
             <legend className={labelClass}>Where it came from</legend>
@@ -209,7 +230,7 @@ export function ReadingImport({
           </label>
 
           <div>
-            <span className={labelClass}>A photo of the spread</span>
+            <span className={labelClass}>A photo of the spread (optional)</span>
             <div className="flex flex-wrap items-start gap-4">
               <label className="inline-flex cursor-pointer items-center rounded-xl border border-border/70 bg-stone-950/60 px-4 py-2.5 text-sm text-bone-muted transition-colors hover:text-bone has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-moss-400">
                 <input
@@ -243,7 +264,7 @@ export function ReadingImport({
               <input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="For example: cards before my second interview"
+                placeholder="For example: talking through the job offer, or cards before my interview"
                 maxLength={READING_TITLE_MAX}
                 className={fieldClass}
               />
