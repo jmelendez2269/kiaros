@@ -73,6 +73,18 @@ async function parseMigrations() {
     for (const m of sql.matchAll(RE_ALTER_TABLE)) {
       const table = clean(m[1])
       const body = m[2]
+      // Follow table renames so the probe checks the final REST resource.
+      const rename = body.match(/^\s*RENAME\s+TO\s+("?\w+"?)/i)
+      if (rename) {
+        const next = clean(rename[1])
+        if (tables.delete(table)) tables.add(next)
+        for (const entry of [...columns]) {
+          if (!entry.startsWith(`${table}.`)) continue
+          columns.delete(entry)
+          columns.add(next + entry.slice(table.length))
+        }
+        continue
+      }
       for (const c of body.matchAll(RE_ADD_COLUMN)) columns.add(`${table}.${clean(c[1])}`)
       for (const c of body.matchAll(RE_DROP_COLUMN)) columns.delete(`${table}.${clean(c[1])}`)
       for (const c of body.matchAll(RE_RENAME_COLUMN)) {
