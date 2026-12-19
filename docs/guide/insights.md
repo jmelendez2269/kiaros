@@ -4,6 +4,12 @@ Choose a constellation to see dated journal titles and open the original entries
 
 Short, distinct journal titles stay as written. For missing, repeated, long or aspect-only titles, Insights shows a shorter phrase from the title or entry. Open the date to read the original. These labels are created locally by the app without sending your writing to an AI service or editing your journal.
 
+## Last time this happened
+
+Open **Compare then and now** to reread an earlier entry alongside today’s latest entry or a reflection question. You’ll also see available weekly Blueprint guidance. Up to three saved forecasts that cover the earlier date link back to the astrologer’s work when a source is available. Date overlap alone doesn’t mean a forecast mentioned this transit or predicted the event.
+
+With pattern detail access, Kairos checks up to 500 recent matching journal records included in Insights. It looks for the same moving planet, angle and birth planet at the same birth chart position. It needs a day in between when the angle was outside its usual range. The date is a recorded match in your journal. Short breaks can be missed because Kairos samples days. The card stays hidden without a verified match.
+
 ## Discoveries
 
 Start with the energy bars. Compare days in one Moon phase with all scored days, including that phase, from the latest 400 check-ins. Expand the card to see individual scores. The largest average difference is shown first. Small samples and coincidence can produce differences.

@@ -1,0 +1,118 @@
+.shell {
+  width: min(100%, 1050px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+  background: #101422ed;
+  border: 1px solid #ffffff21;
+  box-shadow: 0 18px 75px #0003;
+  border-radius: 30px;
+  overflow: hidden;
+  color: #f6f1e9;
+  line-height: 1.5;
+}
+.sky {
+  display: grid;
+  align-content: center;
+  align-items: center;
+  padding: 24px 10px;
+  text-align: center;
+  background: radial-gradient(ellipse at 44% 38%, #52688765, transparent 54%),
+    radial-gradient(ellipse at 38% 86%, #2936528c, transparent 60%), #111827;
+  min-width: 0;
+}
+.wheel {
+  width: min(100%,435px);
+  aspect-ratio: 1;
+  margin: auto;
+  position: relative;
+}
+.wheel svg {display: block; width: 100%}
+.wheel circle, .wheel g {transition: opacity .65s ease}
+.glow {filter: drop-shadow(0 0 6px #fff9cf)}
+.wheel button {
+  border: 1px solid #ffe1b593;
+  font: 24px Georgia, serif;
+  width: 11.5%;
+  aspect-ratio: 1;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  color: #ffe5ba;
+  background: #1c2941;
+  display: grid;
+  place-items: center;
+  transition: background .24s, box-shadow .24s;
+}
+.wheel button[aria-pressed="true"], .wheel button:hover:enabled {
+  color: #152138;
+  background: #ffdea9;
+  box-shadow: 0 0 26px #f0ca7d85;
+}
+.sky p {font: italic 18px Georgia, serif; color:#f1d7a8; margin: 10px; overflow-wrap: anywhere}
+.body {padding: clamp(24px, 3vw, 45px); align-self:center; min-width:0; overflow-wrap:anywhere}
+.kicker {font-size: 11px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:#93dcd4; display:block}
+.body h1 {font: 400 clamp(34px, 3.6vw, 49px)/1.09 Georgia,serif; letter-spacing:-.03em; margin:10px 0 12px; text-wrap:balance}
+.body p {color:#c5cbd7; margin: 12px 0}
+.body p[role=alert] {color: #ffbbb9}
+.body strong {color:#f1d7a8; font-weight:500}
+.body .note, .back, .body div[role=status] {font-size:14px; color:#b9c2d7; margin:8px 0}
+.body a {text-decoration:underline; text-underline-offset:4px}
+.body label, .body legend {font-size:14px; color:#e5e7f2; display:block; min-width:0}
+.body fieldset {min-width:0}
+.body input, .row button {
+  display:block;
+  min-width:0;
+  width:100%;
+  color:#fff;
+  background:#f4f7ff06;
+  border:1px solid #ffffff35;
+  border-radius:14px;
+  text-align:left;
+  padding:10px 12px;
+  font-size:16px;
+  color-scheme:dark;
+}
+.body input {margin:4px 0 10px; min-height:46px}
+.pair, .row {display:flex; gap:10px}
+.pair label, .row button {flex:1}
+.row {margin:6px 0 10px}
+.row button {padding:9px 4px; text-align:center; font-size:14px; min-height:44px}
+.row strong {display:block}
+.row button:hover, .matches button:hover {background:#ffffff11}
+.row button[aria-pressed=true] {border-color:#87d1ca; background:#74e0d814}
+.matches {overflow:auto; max-height:164px; border:1px solid #ffffff24; border-radius:12px; margin-bottom:10px}
+.matches button {display:block; text-align:left; width:100%; padding:10px 14px}
+.body .go {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  background:#a5e1d6;
+  color:#0e2526;
+  border-radius:100px;
+  font-weight:600;
+  margin-top:18px;
+  padding:14px 23px;
+}
+.body .go:hover {background:#bff3e8}
+.body button:disabled {opacity:.7}
+.body :focus-visible, .wheel button:focus-visible {outline:2px solid #f0cc92; outline-offset:2px}
+@media (max-width:760px) {
+  .shell {grid-template-columns:minmax(0,1fr); border-radius:21px}
+  .sky {grid-template-columns:115px 1fr; padding:0 10px}
+  .wheel button {font-size:11px; width:22%}
+  .sky p {font-size:16px}
+  .body {padding:20px}
+  .body h1 {font-size:30px}
+  .row {gap:6px}
+  .row button {font-size:13px}
+  .pair label:last-child {flex: 1.4}
+}
+@media (max-width:375px) {
+  .pair {display:block}
+  .body {padding:16px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .wheel circle, .wheel g, .wheel button {transition:none}
+}

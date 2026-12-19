@@ -6,6 +6,7 @@ import { MonthSection } from './MonthSection'
 import { WeekRow } from '@/components/cosmic-plan/WeekRow'
 import type { MonthBlueprint, QuarterBlueprint, WeekBlueprint } from '@/types/blueprint'
 import { cn } from '@/lib/utils'
+import { weekQuarter } from '@/lib/blueprint/week-navigation'
 
 const QUARTER_WINDOWS = ['', 'Jan-Mar', 'Apr-Jun', 'Jul-Sep', 'Oct-Dec']
 
@@ -61,22 +62,16 @@ interface QuarterSectionProps {
   months: MonthBlueprint[]
   weeks: WeekBlueprint[]
   isCurrentQuarter: boolean
-  isPast: boolean
+  initiallyOpen: boolean
+  planYear: number
 }
 
-export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPast }: QuarterSectionProps) {
-  const [collapsed, setCollapsed] = useState(isPast)
+export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, initiallyOpen, planYear }: QuarterSectionProps) {
+  const [collapsed, setCollapsed] = useState(!initiallyOpen)
   const quarterMonths = months.filter((month) => Math.ceil(month.month / 3) === quarter.quarter)
   const tone = QUARTER_TONES[quarter.quarter] ?? QUARTER_TONES[1]
 
-  const startMonth = (quarter.quarter - 1) * 3 + 1
-  const endMonth = quarter.quarter * 3
-  const quarterWeeks = isCurrentQuarter
-    ? weeks.filter((w) => {
-        const month = parseInt(w.startDate.slice(5, 7), 10)
-        return Number.isFinite(month) && month >= startMonth && month <= endMonth
-      })
-    : []
+  const quarterWeeks = weeks.filter(w => weekQuarter(w.startDate, planYear) === quarter.quarter)
 
   if (collapsed) {
     return (
@@ -87,6 +82,7 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
         <button
           type="button"
           onClick={() => setCollapsed(false)}
+          aria-expanded={false}
           className="flex w-full flex-wrap items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.02] md:px-6"
         >
           <span
@@ -127,15 +123,14 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
               Current
             </span>
           ) : null}
-          {isPast ? (
             <button
               type="button"
+              aria-expanded={true}
               onClick={() => setCollapsed(true)}
               className="ml-auto text-xs text-bone-muted/60 underline underline-offset-2 hover:text-bone-muted"
             >
               Collapse
             </button>
-          ) : null}
         </div>
         <h3 className="mt-3 font-display text-[1.55rem] leading-tight text-bone">
           {quarter.theme}
@@ -238,14 +233,14 @@ export function QuarterSection({ quarter, months, weeks, isCurrentQuarter, isPas
         ) : null}
 
         {quarterWeeks.length > 0 ? (
-          <div className="space-y-3 border-t border-border/50 pt-5">
-            <p className={cn('shell-eyebrow', tone.heading)}>This quarter's weeks</p>
+          <details className="space-y-3 border-t border-border/50 pt-5">
+            <summary className={cn('cursor-pointer font-medium', tone.heading)}>Explore {quarterWeeks.length} weeks in Q{quarter.quarter}</summary>
             <div className="space-y-3">
               {quarterWeeks.map((week) => (
                 <WeekRow key={week.weekNumber} week={week} tone={tone.tone} />
               ))}
             </div>
-          </div>
+          </details>
         ) : null}
       </div>
     </section>

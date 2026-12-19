@@ -11,6 +11,8 @@ import type { CSSProperties } from 'react'
 import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
 import { TourOverlay } from '@/components/tour/TourOverlay'
+import { FirstVisitProvider } from '@/components/onboarding/FirstVisitProvider'
+import { loadFirstVisit } from '@/lib/onboarding/load-first-visit'
 import { FeedbackButton } from '@/components/feedback/FeedbackButton'
 import { FloatingNoticeStack } from '@/components/overlays/FloatingNotices'
 import { ReflectionNotification } from '@/components/reflections/ReflectionNotification'
@@ -55,7 +57,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const admin = createAdminSupabase()
 
-  const [entitlementsResult, establishedPatternsResult] = await Promise.all([
+  const [firstVisit, entitlementsResult, establishedPatternsResult] = await Promise.all([
+    loadFirstVisit(profile.id),
     admin
       .from('product_entitlements')
       .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
@@ -266,7 +269,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   </div>
                 )}
                 {!iaOverlaysEnabled ? <ReflectionNotification /> : null}
-                {children}
+                <FirstVisitProvider key={profile.id} initial={access.hasPlannerAccess ? firstVisit : null}>
+                  {children}
+                </FirstVisitProvider>
               </div>
             </FeatureToneScope>
           </div>

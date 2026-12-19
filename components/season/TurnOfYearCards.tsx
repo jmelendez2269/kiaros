@@ -99,7 +99,7 @@ function WriteCard({ year, ahead, blueprint, mockToday }: Pick<TurnOfYearCardsPr
     return (
       <Card label={`Your ${year} Blueprint`}>
         <Kicker color={K.ember}>Your {year} Blueprint</Kicker>
-        <p style={{ ...serif, margin: 0, fontSize: 24, lineHeight: 1.25 }}>All 52 weeks are written.</p>
+        <p style={{ ...serif, margin: 0, fontSize: 24, lineHeight: 1.25 }}>Your full year is ready.</p>
         <p style={body}>
           If your goals change, you can write it again before the year begins. The newest one is the one you will see.
         </p>
@@ -118,7 +118,7 @@ function WriteCard({ year, ahead, blueprint, mockToday }: Pick<TurnOfYearCardsPr
   return (
     <Card label={`Your ${year} Blueprint`}>
       <Kicker color={K.ember}>Your {year} Blueprint</Kicker>
-      <p style={{ ...serif, margin: 0, fontSize: 24, lineHeight: 1.25 }}>All 52 weeks, written from this sky and the goals you carry.</p>
+      <p style={{ ...serif, margin: 0, fontSize: 24, lineHeight: 1.25 }}>Your year, written from this sky and the goals you carry.</p>
       <p style={body}>
         Included with your yearly membership, and yours to read for as long as it runs. It takes about five minutes to
         write, and you can change your goals and write it again before the year begins.
@@ -172,7 +172,7 @@ function RenewCard({ offer, today, onDismiss }: { offer: RenewalOffer; today: st
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1 rounded-xl p-3" style={{ background: K.bg3 }}>
           <span style={{ ...mono, color: K.ember }}>Opens today</span>
-          <span style={{ fontSize: 14, lineHeight: 1.5 }}>All 52 weeks of your {offer.year} Blueprint, written when you choose.</span>
+          <span style={{ fontSize: 14, lineHeight: 1.5 }}>Your full {offer.year} Blueprint, written when you choose.</span>
         </div>
         <div className="grid gap-1 rounded-xl p-3" style={{ background: K.bg3 }}>
           <span style={{ ...mono, color: K.inkDim }}>Stays as it is</span>
@@ -238,7 +238,7 @@ function SwitchCard({ offer, onDismiss }: { offer: SwitchOffer; onDismiss: () =>
     return (
       <Card label={`See all of ${offer.year}`}>
         <Kicker color={K.ember}>You’re on yearly</Kicker>
-        <p style={{ ...serif, margin: 0, fontSize: 22, lineHeight: 1.3 }}>All 52 weeks of {offer.year} are open to you.</p>
+        <p style={{ ...serif, margin: 0, fontSize: 22, lineHeight: 1.3 }}>Every week of {offer.year} is open to you.</p>
         {error ? <p style={body}>{error}</p> : null}
         <button
           type="button"
@@ -255,7 +255,7 @@ function SwitchCard({ offer, onDismiss }: { offer: SwitchOffer; onDismiss: () =>
   return (
     <Card label={`See all of ${offer.year}`}>
       <Kicker color={K.ember}>If you want the whole year now</Kicker>
-      <p style={{ ...serif, margin: 0, fontSize: 22, lineHeight: 1.3 }}>Yearly opens all 52 weeks of {offer.year} today.</p>
+      <p style={{ ...serif, margin: 0, fontSize: 22, lineHeight: 1.3 }}>Yearly opens every week of {offer.year} today.</p>
       <p style={body}>
         {usd(offer.yearlyPriceCents)} a year for {planName(offer.productTier)}, the price of {months} months at{' '}
         {usd(offer.monthlyPriceCents)}. Your journal, patterns and saved conversations stay as they are either way.

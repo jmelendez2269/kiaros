@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 
     const { data: blueprint, error: blueprintError } = await admin
       .from("blueprints")
-      .select("status, id, error_message")
+      .select("status, id, error_message, created_at")
       .eq("user_id", profile.id)
       .eq("plan_year", plan_year)
       .order("version", { ascending: false })
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
 
     if (!blueprint) {
       console.warn("[status] No blueprint found for user:", profile.id, "year:", plan_year);
-      return NextResponse.json({ status: "error", error: "Blueprint not found" });
+      return NextResponse.json({ status: "error", error: "Blueprint not found", missing:true });
     }
 
     // Recovery: if the generator set the blueprint to ready but failed to update
@@ -59,6 +59,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ 
       status: blueprint.status, 
+      stalled: blueprint.status === "generating" && Date.now() - Date.parse(blueprint.created_at) > 20 * 60_000,
       error: blueprint.error_message ?? null,
       plannerYear: plan_year
     });

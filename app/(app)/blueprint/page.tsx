@@ -2,6 +2,9 @@ import Link from 'next/link'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { BlueprintView } from '@/components/blueprint/BlueprintView'
+import { StarterBlueprint } from '@/components/onboarding/StarterBlueprint'
+import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
+import { localDateInTimeZone } from '@/lib/journal/entry-sky'
 import { getAppProfile, appProfileId } from '@/lib/app/get-app-profile'
 import { getAccessWindow } from '@/lib/commerce/get-access-window'
 import {
@@ -57,7 +60,7 @@ export default async function BlueprintPage({
     appProfileUserId ? getAccessWindow(appProfileUserId) : Promise.resolve(null),
     supabase
       .from('user_profiles')
-      .select('tradition, house_system')
+      .select('tradition, house_system, planner_lat, planner_lng, planner_tz, birth_lat, birth_lng, birth_tz')
       .maybeSingle(),
   ])
 
@@ -95,7 +98,7 @@ export default async function BlueprintPage({
     const rowExists = appProfileUserId ? await currentBlueprintRowExists(appProfileUserId) : false
 
     if (rowExists) {
-      return (
+      return <StarterBlueprint fallback={
         <div className="shell-panel flex flex-col items-center justify-center space-y-5 py-24 text-center">
           <div className="text-4xl text-bone-muted">✦</div>
           <h1 className="font-serif text-3xl text-bone">Your {currentYear} Blueprint is locked</h1>
@@ -110,10 +113,10 @@ export default async function BlueprintPage({
             See plans
           </Link>
         </div>
-      )
+      }/>
     }
 
-    return (
+    return <StarterBlueprint fallback={
       <div className="shell-panel flex flex-col items-center justify-center space-y-5 py-24 text-center">
         <div className="text-4xl text-bone-muted">✦</div>
         <h1 className="font-serif text-3xl text-bone">No blueprint yet</h1>
@@ -128,11 +131,12 @@ export default async function BlueprintPage({
           Complete Setup
         </Link>
       </div>
-    )
+    }/>
   }
 
   return (
     <>
+      <StarterBlueprint ready year={loaded.planYear}/>
       {needsRegeneration && (
         <div className="mx-auto mb-6 max-w-3xl rounded-2xl border border-leather-400/40 bg-leather-500/15 px-5 py-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -191,6 +195,8 @@ export default async function BlueprintPage({
         </div>
       ) : null}
       <BlueprintView
+        key={loaded.planYear}
+        today={localDateInTimeZone(new Date(), resolvePlannerLocation(profile).timeZone)}
         blueprint={loaded.blueprint}
         planYear={loaded.planYear}
         accessEndsAt={accessWindow?.endsAt ?? null}
