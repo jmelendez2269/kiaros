@@ -1,6 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import type { NextRequest, NextFetchEvent } from "next/server";
 
 import { featureFlagEnabled } from "@/lib/calendar/calendar-day-routes";
 import { ia5LegacyOnboardingRedirect } from "@/lib/onboarding/ia-onboarding-routes";
@@ -34,7 +34,7 @@ function iaJournalInsightsMapRedirect(req: NextRequest): NextResponse | null {
   return NextResponse.redirect(new URL("/journal/patterns", req.url), 307);
 }
 
-export default clerkMiddleware(async (auth, req) => {
+const authenticatedMiddleware = clerkMiddleware(async (auth, req) => {
   const iaOnboardingRedirect = iaOnboarding5LegacyRedirect(req);
   if (iaOnboardingRedirect) return iaOnboardingRedirect;
 
@@ -59,6 +59,13 @@ export default clerkMiddleware(async (auth, req) => {
   signInUrl: "/sign-in",
   signUpUrl: "/sign-up",
 });
+
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  if (process.env.NODE_ENV === "development" && req.nextUrl.pathname === "/first-visit-demo") {
+    return NextResponse.next();
+  }
+  return authenticatedMiddleware(req, event);
+}
 
 export const config = {
   matcher: [

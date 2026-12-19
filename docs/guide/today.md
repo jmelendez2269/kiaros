@@ -1,8 +1,18 @@
 # Today
 
+When a transit returns, look above active transits for [Last time this happened](insights.md#last-time-this-happened). Open the comparison, then choose **Write about what’s changed** to start a journal entry. Nothing is saved until you save the entry.
+
 ## Today
 
 The sky banner leads into your check-in, daily intention, plan and journal. In **The shape of today**, when a Moon sign matches an existing pattern, **Read entry** opens an earlier titled journal entry you included in Insights with the Moon in that sign.
+
+## Your first week
+
+When you arrive from the guided Blueprint, the card below the sky banner carries your first action. If you chose to explore first, **Add to Today** accepts the suggestion. This action lives in its own card, separate from your daily checklist.
+
+Check the action to tell Kairos how it felt. You can also write a line and choose **Save to journal**. Your action becomes the title and your normal journal privacy settings apply. **Revisit my Blueprint** takes you back to your plan.
+
+**Hide welcome** clears the card without deleting the action. The welcome card also clears after the first week. For the first month, a short suggestion may appear when you have something to explore, such as a recurring pattern or a week to review. **Dismiss** hides that suggestion permanently and keeps the space quiet for the rest of the day.
 
 ## Forecasts
 

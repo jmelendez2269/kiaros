@@ -108,7 +108,7 @@ const NAV: ReadonlyArray<{
   {
     key: 'blueprint',
     label: 'Blueprint',
-    hint: 'the full 52-week read',
+    hint: 'your year, week by week',
     glyph: '◐',
     tone: FEATURE_TONE.blueprint,
     href: '/blueprint',

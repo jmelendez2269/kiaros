@@ -9,6 +9,7 @@ import { FEATURE_TONE, K } from '@/components/almanac'
 import { AddToSkyPanel } from '@/components/insights/AddToSkyPanel'
 
 import { NewMemberSky } from '@/components/insights/NewMemberSky'
+import { LastTime } from '@/components/insights/LastTime'
 
 import { SeasonBand } from '@/components/look-ahead/SeasonBand'
 import { SkyTurnBand } from '@/components/sky-cycles/SkyTurnBand'
@@ -127,6 +128,9 @@ export default async function InsightsHomePage({
       <SkyTurnMoment turns={turns} headline={turnsLine} today={today} dateLabel={dateLabel} />
 
       <NewPatterns patterns={home.newPatterns} />
+      {hasStelloquy && <Suspense fallback={null}>
+        <LastTime profileId={profileId} today={today} accessGranted />
+      </Suspense>}
       {beginning && <NewMemberSky patterns={home.sky} hasStelloquy={hasStelloquy} />}
       <Suspense
         fallback={

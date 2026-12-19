@@ -41,11 +41,13 @@ export async function POST(request: Request) {
 
     // Parse optional planYear from request body
     let requestedYear: number | undefined;
+    let retryStalled = false;
     // The browser's timezone, from onboarding. Only seeds reflections; an
     // unrecognised value is dropped rather than failing generation.
     let localTimezone: string | undefined;
     try {
       const body = await request.json();
+      retryStalled = body.retryStalled === true;
       if (typeof body.localTimezone === "string" && validTimezone(body.localTimezone)) {
         localTimezone = body.localTimezone;
       }
@@ -118,14 +120,19 @@ export async function POST(request: Request) {
 
     const { data: existing } = await admin
       .from("blueprints")
-      .select("id, status")
+      .select("id, status, created_at")
       .eq("user_id", profile.id)
       .eq("plan_year", plan_year)
       .order("version", { ascending: false })
       .limit(1)
       .maybeSingle();
 
-    if (existing?.status === "generating" || existing?.status === "ready") {
+    // Only an explicit retry can retire a job long past this handler's execution window.
+    if (retryStalled && existing?.status === "generating" && Date.now() - Date.parse(existing.created_at) > 20 * 60_000) {
+      const {data: retired} = await admin.from("blueprints").update({status:"error",error_message:"Generation interrupted"})
+        .eq("user_id",profile.id).eq("id",existing.id).eq("status","generating").select("id").maybeSingle();
+      if (!retired) return NextResponse.json({error:"Status changed"}, {status:409});
+    } else if (existing?.status === "generating" || existing?.status === "ready") {
       return NextResponse.json({
         blueprintId: existing.id,
         status: existing.status,
@@ -156,10 +163,6 @@ export async function POST(request: Request) {
       console.error("[generate] Blueprint insert failed:", insertError);
       return NextResponse.json({ error: "Failed to create blueprint record" }, { status: 500 });
     }
-
-    // onboarding_completed_at is set by runBlueprintGeneration on success,
-    // not here — otherwise a failed generation locks the user out of /onboarding
-    // while leaving them with no ready blueprint on /dashboard.
 
     // Run generation in the background after this response is sent.
     // after() is a Next.js 15 primitive that runs the callback post-response.

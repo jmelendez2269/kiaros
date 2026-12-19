@@ -123,8 +123,8 @@ export function BlueprintListMode({ blueprint, currentQuarter }: BlueprintListMo
               <th className="px-4 py-2.5 font-semibold">#</th>
               <th className="px-4 py-2.5 font-semibold">Dates</th>
               <th className="px-4 py-2.5 font-semibold">Type</th>
-              <th className="px-4 py-2.5 font-semibold">Theme</th>
-              <th className="px-4 py-2.5 font-semibold">Cosmic context</th>
+              <th className="px-4 py-2.5 font-semibold">What to try</th>
+              <th className="px-4 py-2.5 font-semibold">Astrology</th>
             </tr>
           </thead>
           <tbody className="bl-body divide-y divide-border/50">
@@ -139,8 +139,8 @@ export function BlueprintListMode({ blueprint, currentQuarter }: BlueprintListMo
                     {ENERGY_LABEL[w.energyType]}
                   </span>
                 </td>
-                <td className="px-4 py-3 font-serif text-[0.98rem] text-bone">{w.theme || '—'}</td>
-                <td className="px-4 py-3 text-bone-muted/70">{w.cosmicContext || '—'}</td>
+                <td className="px-4 py-3 font-medium text-bone">{w.intentions[0] || w.theme || '—'}</td>
+                <td className="px-4 py-3 text-bone-muted/70"><details><summary className="cursor-pointer">{w.theme || 'Read more'}</summary>{w.cosmicContext}</details></td>
               </tr>
             ))}
           </tbody>

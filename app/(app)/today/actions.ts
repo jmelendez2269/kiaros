@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { auth } from '@clerk/nextjs/server'
 import { createJournalEntry } from '@/lib/journal/entry-service'
 import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
-import { requireActivePlannerAccess } from '@/lib/commerce/access'
+import { requireActivePlannerAccess, requireOracleAccess } from '@/lib/commerce/access'
 import { localDateInTimeZone } from '@/lib/journal/entry-sky'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -24,6 +24,8 @@ export type SaveLineResult =
 export async function saveLineForToday(
   rawBody: string,
   tags: string[],
+  starterAction?: string,
+  includeInInsights?: boolean,
 ): Promise<SaveLineResult> {
   const body = rawBody.trim()
   if (body.length < MIN_BODY_LEN) return { ok: false, error: 'Write at least a sentence.' }
@@ -49,7 +51,8 @@ export async function saveLineForToday(
   const entryDate = localDateInTimeZone(new Date(), resolvePlannerLocation(locationProfile).timeZone)
 
   const result = await createJournalEntry({
-    title: null,
+    consent: typeof includeInInsights === 'boolean' ? {include_in_insights: includeInInsights, include_in_stelloquy:false} : undefined,
+    title: typeof starterAction === 'string' ? starterAction.trim().slice(0, 160) : null,
     body,
     entryDate,
     isRitual: false,
@@ -74,6 +77,25 @@ export async function saveLineForToday(
 }
 
 export type SaveCheckInResult = { ok: true; checkIn: CheckIn } | { ok: false; error: string }
+
+/** Only requested for members using the guided experience. All queries use member RLS. */
+export async function firstVisitMilestones() {
+  const { userId } = await auth()
+  if (!userId) return null
+  const db = await createServerSupabase()
+  const [entries, included, denied] = await Promise.all([
+    db.from('journal_entries').select('id').limit(1),
+    db.from('journal_entries').select('id').eq('include_in_insights', true).limit(3),
+    requireOracleAccess(userId),
+  ])
+  const basic = { hasEntry: !!entries.data?.length, included: included.data?.length ?? 0 }
+  if (denied) return { ...basic, oracle: false, map: false, following: false }
+  const [captures, channels] = await Promise.all([
+    db.from('oracle_captures').select('id,capture_topics!inner(kind)').eq('include_in_insights', true).limit(2),
+    db.from('forecast_channels').select('id').limit(1),
+  ])
+  return { ...basic, oracle: true, map: captures.data?.length === 2, following: !!channels.data?.length }
+}
 
 /** Server action for Today's check-in: an energy level and a mood word, either of which may be cleared. */
 export async function saveTodayCheckIn(input: { energy: number | null; mood: string | null }): Promise<SaveCheckInResult> {

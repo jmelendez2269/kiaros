@@ -1,4 +1,3 @@
-import { ArrowDownCircle } from 'lucide-react'
 import type { EnergyType, WeekBlueprint } from '@/types/blueprint'
 import { cn } from '@/lib/utils'
 
@@ -39,77 +38,24 @@ export function WeekRow({ week, tone }: WeekRowProps) {
   const energy = ENERGY_TONES[week.energyType]
   const accent = TONE_ACCENT[tone]
 
+  const dates = [week.startDate,week.endDate].map(date =>
+    new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}))
+  const [first,...more] = week.intentions.filter(Boolean)
   return (
-    <article className="ar-card rounded-[1.15rem] border border-border/55 border-l-2 border-l-leather-400/50 bg-stone-950/45 px-4 py-4 md:px-5">
-      <div className="grid gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)_minmax(0,1.05fr)]">
-        <div className="space-y-3 md:border-r md:border-border/40 md:pr-4">
-          <div>
-            <h4 className="font-serif text-[1.2rem] text-bone">Week {week.weekNumber}</h4>
-            <p className="mt-1 text-xs text-bone-muted/65">{week.startDate}</p>
-          </div>
-
-          {week.theme && (
-            <span
-              className={cn(
-                'inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.7rem] font-medium',
-                energy?.chip ?? 'border-border/55 bg-stone-900/60 text-bone-muted'
-              )}
-            >
-              <span className="h-1 w-1 rounded-full bg-current opacity-70" />
-              <span className="truncate">{week.theme}</span>
-            </span>
-          )}
-
-          {week.cosmicContext && (
-            <div>
-              <p className="shell-eyebrow text-bone-muted/55">Climate</p>
-              <p className="mt-1 text-[0.85rem] italic leading-[1.65] text-bone-muted/85">
-                &ldquo;{week.cosmicContext}&rdquo;
-              </p>
-            </div>
-          )}
-        </div>
-
-        {week.intentions.length > 0 ? (
-          <div>
-            <p className={cn('shell-eyebrow mb-2', accent)}>Primary intentions</p>
-            <ul className="space-y-1.5">
-              {week.intentions.map((intention, i) => (
-                <li key={i} className="flex items-start gap-2 text-[0.86rem] leading-6 text-bone">
-                  <ArrowDownCircle
-                    size={14}
-                    className="mt-1 shrink-0 text-bone-muted/55"
-                    aria-hidden="true"
-                  />
-                  <span>{intention}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : (
-          <div />
-        )}
-
-        {week.goalCategoryFocus.length > 0 ? (
-          <div>
-            <p className="shell-eyebrow mb-2 text-bone-muted/65">Goal focus</p>
-            <div className="flex flex-wrap gap-1.5">
-              {week.goalCategoryFocus.map((g) => (
-                <span key={g} className="shell-pill">
-                  {g}
-                </span>
-              ))}
-            </div>
-            {energy && (
-              <p className="mt-3 text-[0.8rem] text-bone-muted/55 font-semibold">
-                Energy · <span className="text-bone-muted/80">{energy.label}</span>
-              </p>
-            )}
-          </div>
-        ) : (
-          <div />
-        )}
+    <article className="rounded-2xl border border-border/55 bg-stone-950/45 p-4 sm:px-5">
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <h4 className={cn('font-semibold',accent)}>Week {week.weekNumber}</h4>
+        <span className="text-bone-muted">{dates[0]}{dates[0]!==dates[1] && ' – '+dates[1]}</span>
+        {energy && <span className={cn('rounded-full border px-2 py-0.5 text-xs',energy.chip)}>{energy.label}</span>}
       </div>
+      <p className="mt-3 text-lg leading-snug text-bone">{first || week.theme}</p>
+      {more.map((idea,i)=><p key={i} className="mt-2 text-sm leading-relaxed text-bone-muted">{idea}</p>)}
+      {week.goalCategoryFocus.length>0 && <p className="mt-2 text-sm text-bone-muted">{week.goalCategoryFocus.join(' · ')}</p>}
+      {((first && week.theme) || week.cosmicContext) && <details className="mt-3">
+        <summary className={cn('cursor-pointer text-sm font-semibold',accent)}>Astrology behind this week</summary>
+        {first && week.theme && <p className="mt-3 text-bone">{week.theme}</p>}
+        <p className="mt-1 text-sm leading-relaxed text-bone-muted">{week.cosmicContext}</p>
+      </details>}
     </article>
   )
 }

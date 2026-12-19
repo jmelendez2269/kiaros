@@ -396,7 +396,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
     log(`parsed ok (${blueprint.weeks.length} weeks, ${blueprint.months?.length ?? 0} months, ${blueprint.quarters?.length ?? 0} quarters)`)
 
     // ── 9. Write to blueprints table ──────────────────────────────────
-    await admin
+    const { error: writeError } = await admin
       .from('blueprints')
       .update({
         status: 'ready',
@@ -418,12 +418,14 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
         house_system: profile.house_system ?? null,
       })
       .eq('id', blueprintId)
+    if (writeError) throw new Error('Could not save the generated Blueprint')
 
-    // Mark onboarding complete only after a blueprint is successfully written.
+    // Classic setup waits for the full year. Guided members already have a starter plan.
     const { error: completionError } = await admin
       .from('user_profiles')
       .update({ onboarding_completed_at: new Date().toISOString() })
       .eq('id', userId)
+      .is('onboarding_completed_at', null)
 
     if (completionError) {
       console.error('[blueprint-generator] Failed to set onboarding_completed_at:', completionError)

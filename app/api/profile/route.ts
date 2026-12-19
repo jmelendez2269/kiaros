@@ -8,6 +8,7 @@ import type { HouseSystem, NatalChart } from "@/types/blueprint";
 import { computeHumanDesign } from "@/lib/human-design";
 import { getAccessWindow } from "@/lib/commerce/get-access-window";
 import { getPlannerYearWithOverride } from "@/lib/commerce/planner-year";
+import { moonChangesSign } from "@/lib/onboarding/sky";
 
 export async function GET() {
   const { userId } = await auth();
@@ -42,6 +43,10 @@ export async function PATCH(req: Request) {
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
+  // First-visit state is saved through the scoped onboarding endpoints.
+  delete body.first_visit;
+  const reveal = req.headers.get("x-kairos-chart") === "reveal";
+  let reading: {chart: NatalChart; moonUncertain: boolean} | undefined;
   // plan_year is server-authoritative: the client's calendar year is wrong from
   // Dec 1 (planner year already rolled) and ignores PLANNER_YEAR_OVERRIDE.
   if ("plan_year" in body) {
@@ -108,10 +113,11 @@ export async function PATCH(req: Request) {
       try {
         const houseSystem = (profile.house_system ?? "whole_sign") as HouseSystem;
         const natalChart = computeNatalChart(birthData, houseSystem);
-        await admin
+        const { error: chartError } = await admin
           .from("user_profiles")
           .update({ natal_chart: natalChart as unknown as Record<string, unknown> })
           .eq("clerk_user_id", userId);
+        if (reveal && !chartError) reading = {chart: natalChart, moonUncertain: moonChangesSign(birthData)};
       } catch (chartErr) {
         // Non-fatal: natal chart computation is best-effort at this stage.
         console.error("[profile] natal chart computation failed:", chartErr);
@@ -133,5 +139,6 @@ export async function PATCH(req: Request) {
     }
   }
 
+  if (reveal) return reading ? NextResponse.json(reading) : NextResponse.json({error:"Chart unavailable"}, {status:503});
   return response;
 }

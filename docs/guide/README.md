@@ -4,6 +4,7 @@ These pages cover the connected forecast workflow on the forecast-following bran
 
 | Page | What you can do |
 | --- | --- |
+| [First visit and Blueprint](first-visit.md) | Explore your chart and bring a first step into Today |
 | [Today](today.md) | Find active forecasts, upcoming coverage and reviews due |
 | [Insights](insights.md) | Explore memories, discoveries, monthly chapters and research |
 | [Forecasts](../forecasts.md) | Follow creators, save chapters and find a forecast |

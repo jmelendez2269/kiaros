@@ -2225,6 +2225,7 @@ export type Database = {
       }
       user_profiles: {
         Row: {
+          first_visit: Json | null
           avg_cycle_length: number | null
           avg_period_length: number | null
           birth_city: string | null
@@ -2263,6 +2264,7 @@ export type Database = {
           year_vision: string | null
         }
         Insert: {
+          first_visit?: Json | null
           avg_cycle_length?: number | null
           avg_period_length?: number | null
           birth_city?: string | null
@@ -2301,6 +2303,7 @@ export type Database = {
           year_vision?: string | null
         }
         Update: {
+          first_visit?: Json | null
           avg_cycle_length?: number | null
           avg_period_length?: number | null
           birth_city?: string | null

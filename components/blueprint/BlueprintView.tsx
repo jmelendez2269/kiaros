@@ -11,6 +11,9 @@ import type { BlueprintYearCapability } from '@/lib/commerce/capabilities'
 import { cn } from '@/lib/utils'
 import { CalendarTabs } from '@/components/calendar/CalendarTabs'
 import { BlueprintYearStrip } from './BlueprintYearStrip'
+import { openingWeek, weekQuarter } from '@/lib/blueprint/week-navigation'
+import { WeekRow } from '@/components/cosmic-plan/WeekRow'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { AsideLines, ShareRing, SkyHeader, Stars } from '@/components/insights/HomeParts'
 import { dayOfYear, daysInYear } from '@/lib/reviews/year-timeline'
 import { currentWeekNumber } from '@/lib/blueprint/year-strip'
@@ -22,6 +25,7 @@ const ACCENT = FEATURE_ACCENT.blueprint
 interface BlueprintViewProps {
   blueprint: BlueprintOutput
   planYear: number
+  today: string
   /** ISO date the user's purchased window runs through; null when never entitled. */
   accessEndsAt?: string | null
   /** ISO date full access extends through (may be later than accessEndsAt for eligible annual subs); null when never entitled. */
@@ -60,6 +64,7 @@ function longDate(date: string) {
 export function BlueprintView({
   blueprint,
   planYear,
+  today,
   accessEndsAt = null,
   fullAccessThrough = null,
   accessState = null,
@@ -69,12 +74,16 @@ export function BlueprintView({
   houseGrid = null,
   printHref,
 }: BlueprintViewProps) {
-  const currentMonth = new Date().getMonth() + 1
-  const currentQuarter = Math.ceil(currentMonth / 3)
+  const currentQuarter = Number(today.slice(0,4)) === planYear ? weekQuarter(today, planYear) : 0
+  const start = openingWeek(blueprint.weeks, today)
+  const [selected, setSelected] = useState<number | null>(null)
+  const index = selected ?? start
+  const week = blueprint.weeks[index]
+  const openQuarter = week ? weekQuarter(week.startDate, planYear) : currentQuarter || 1
 
   const [mode, setMode] = useState<Mode>('layered')
-  const todayIso = new Date().toISOString().slice(0, 10)
-  const thisYear = new Date().getFullYear()
+  const todayIso = today
+  const thisYear = Number(today.slice(0, 4))
 
   useEffect(() => {
     const stored = window.localStorage.getItem(MODE_KEY)
@@ -93,7 +102,7 @@ export function BlueprintView({
         kicker={`${planYear} Blueprint`}
         title={blueprint.yearTheme || 'Your year, laid out'}
         lede={<>
-          Everything for the year — quarters, months, and weeks — on one page.
+          {blueprint.weeks.length} weekly entries · {capability?.access === 'windowed' ? 'Your available dates' : 'Explore at your own pace'}
           {accessEndsAt ? (
             <span className="mt-2 block text-sm text-bone-muted/80">
               {accessState === 'active' ? (
@@ -149,26 +158,39 @@ export function BlueprintView({
         <WindowedAccessBanner windowEnd={capability.windowEnd} />
       ) : null}
 
-      <YearOverview blueprint={blueprint} />
+      {week && <section aria-label="Explore a week" className="shell-panel p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="shell-kicker">{today >= week.startDate && today <= week.endDate ? 'This week' : index === 0 ? 'Where to begin' : 'Explore your weeks'}</p>
+          <div className="flex items-center gap-1">
+            {index !== start && <button className="px-3 py-2 text-sm text-bone-muted underline" onClick={()=>setSelected(null)}>Back to start</button>}
+            <button aria-label="Previous week" disabled={index===0} className="rounded-full border border-white/20 p-2 disabled:opacity-30" onClick={()=>setSelected(index-1)}><ChevronLeft size={20}/></button>
+            <button aria-label="Next week" disabled={index===blueprint.weeks.length-1} className="rounded-full border border-white/20 p-2 disabled:opacity-30" onClick={()=>setSelected(index+1)}><ChevronRight size={20}/></button>
+          </div>
+        </div>
+        <div aria-live="polite"><WeekRow key={week.weekNumber} week={week} tone="leather"/></div>
+      </section>}
 
       {turningPoints}
 
       {houseGrid}
 
-      {planYear === new Date().getFullYear() ? (
-        <BlueprintYearStrip weeks={blueprint.weeks} planYear={planYear} today={new Date().toISOString().slice(0, 10)} />
+      {blueprint.yearSummary && <YearOverview blueprint={blueprint} />}
+
+      {currentQuarter !== 0 ? (
+        <BlueprintYearStrip weeks={blueprint.weeks} planYear={planYear} today={today} />
       ) : null}
 
       {mode === 'layered' ? (
         <div className="space-y-6">
           {blueprint.quarters.map((quarter) => (
             <QuarterSection
-              key={quarter.quarter}
+              key={quarter.quarter + '-' + openQuarter}
               quarter={quarter}
               months={blueprint.months}
               weeks={blueprint.weeks}
               isCurrentQuarter={quarter.quarter === currentQuarter}
-              isPast={quarter.quarter < currentQuarter}
+              initiallyOpen={quarter.quarter === openQuarter}
+              planYear={planYear}
             />
           ))}
         </div>
