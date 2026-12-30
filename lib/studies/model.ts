@@ -45,6 +45,8 @@ export type Study = Condition & {
   metric?: string
   threshold?: number | null
   conclusion?: string
+  mode?: 'compare' | 'reflect'
+  shared?: boolean
 }
 export type Observation = {
   value?: number | null

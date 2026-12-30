@@ -9,7 +9,7 @@ export function StudyPrompt({ today }: { today: string }) {
 export async function studyPromptForDay(today: string, journal = false) {
   const db = await createServerSupabase()
   const [studies, logs] = await Promise.all([
-    loadStudies(db, { columns: 'id,metric', activeOn: today, oldestFirst: true }),
+    loadStudies(db, { columns: 'id,metric,mode', activeOn: today, oldestFirst: true }),
     db.from('study_observations').select('study_id').eq('day', today),
   ])
   if (logs.error) logStudyError('observations lookup', logs.error)
@@ -24,7 +24,8 @@ export async function studyPromptForDay(today: string, journal = false) {
       id={study.id}
       title={study.title}
       today={today}
-      binary={study.metric === 'binary'}
+      binary={study.metric === 'binary' && study.mode !== 'reflect'}
+      reflect={study.mode === 'reflect'}
       count={open.length}
       journal={journal}
     />

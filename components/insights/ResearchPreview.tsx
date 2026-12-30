@@ -46,12 +46,14 @@ export async function researchCards(today: string, limit = 3) {
         key: study.condition_key,
         card: (
           <Link
-            href={'/insights/research?study=' + study.id + '&view=results'}
+            href={study.mode === 'reflect' ? '/insights/research?section=following' : '/insights/research?study=' + study.id + '&view=results'}
             key={study.id}
             className="grid content-start gap-2 rounded-2xl border border-white/10 p-4 hover:bg-white/5"
           >
             <h3 className="font-display text-xl">{study.title}</h3>
-            {result ? (
+            {result && study.mode === 'reflect' ? (
+              <span className="text-xs text-leather-200">{result.days - result.missing} notes during {label(study)}</span>
+            ) : result ? (
               <>
                 <span className="text-xs text-leather-200">
                   {result.days - result.missing} days logged · {result.stage}

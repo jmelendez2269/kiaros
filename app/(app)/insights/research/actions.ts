@@ -27,6 +27,7 @@ const schema = z.discriminatedUnion('op', [
     start: day,
     pattern: id.optional(),
     forecast: id.optional(),
+    mode: z.enum(['compare', 'reflect']).optional(),
   }),
   z.object({
     op: z.literal('log'),
@@ -100,6 +101,10 @@ export async function studyAction(
     if (error) logStudyError('start', error)
     if (error || !data) return { error: 'Could not create the study. Try again.' }
     saved = data
+    if (c.mode === 'reflect') {
+      const mode = await db.from('personal_studies').update({ mode: 'reflect' }).match({ user_id, id: data })
+      if (mode.error) logStudyError('set mode', mode.error)
+    }
     if (c.forecast) {
       // The connection's own checks keep this inside the member's records.
       const link = await db.from('personal_connections').insert({ user_id, a: 'moment:' + data, b: 'take:' + c.forecast })

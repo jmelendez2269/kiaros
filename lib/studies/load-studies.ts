@@ -4,7 +4,7 @@ import type { Study } from './model'
 export type StudyRow = Study & { natal_degrees: number | null }
 export type LoadError = { code?: string; message: string }
 
-const COLUMNS = 'id,condition_type,condition_key,started,finished,metric,threshold,conclusion,direction,natal_degrees'
+const COLUMNS = 'id,condition_type,condition_key,started,finished,metric,threshold,conclusion,direction,natal_degrees,mode,shared'
 
 /** Logs which read failed. Only the code and message: never a member's words. */
 export function logStudyError(where: string, error: LoadError) {

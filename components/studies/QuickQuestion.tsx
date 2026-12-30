@@ -12,13 +12,14 @@ type Props = {
   binary: boolean
   count: number
   journal: boolean
+  reflect?: boolean
 }
 
-export function QuickQuestion({ id, title, today, binary, count, journal }: Props) {
+export function QuickQuestion({ id, title, today, binary, count, journal, reflect }: Props) {
   const [pending, start] = useTransition()
   const [error, warn] = useState('')
   const [saved, confirm] = useState(false)
-  const link = '/insights/research?study=' + id
+  const link = reflect ? '/insights/research?section=following' : '/insights/research?study=' + id
   // Keep the unsaved journal and its current scroll position when opening the full study.
   const target = journal ? '_blank' : undefined
   const heading = 'Self-discovery · ' + count + (count === 1 ? ' question' : ' questions') + ' today'
@@ -61,7 +62,7 @@ export function QuickQuestion({ id, title, today, binary, count, journal }: Prop
       ) : null}
       {error && <p role="alert" className="text-amber-200">{error}</p>}
       <Link href={link} target={target} rel="noopener" className="w-fit py-1 hover:underline">
-        {binary ? 'Open question' : 'Record a measurement'} {journal ? 'in a new tab ↗' : '→'}
+        {binary ? 'Open question' : reflect ? 'Write what you noticed' : 'Record a measurement'} {journal ? 'in a new tab ↗' : '→'}
       </Link>
     </div>
   )
