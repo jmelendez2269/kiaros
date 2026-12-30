@@ -63,7 +63,7 @@ const forecasts = g('Forecasts', 'year',
 const PAGES: Array<[string, PageGuide]> = [
   ['/today', g('Today', 'today',
     ['The sky and your day', 'The banner shows the sky now. Below it are an intention from your Blueprint and a place for one line about today.'],
-    ['An optional check-in', 'Note your energy and mood if you like. It is never scored, and your look backs can read it.'],
+    ['An optional check-in', 'Note your energy and mood if you like. It is never scored, and you choose whether your look backs can read it.'],
     ['When a sky returns', 'If you have written under today’s sky before, Today can bring that earlier entry back.'],
     ['Questions and forecasts', 'Self-discovery questions you follow and this week’s forecast topics appear here too.'])],
   ['/planner', g('Day planner', 'today', ['Plan the day', 'Give the things you want to do a place in your day, beside the sky.'])],

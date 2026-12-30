@@ -1,4 +1,5 @@
 import 'server-only'
+import { loadOwnConsent } from '@/lib/context/load-consent'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { localDate } from '@/lib/reflections/periods'
@@ -90,7 +91,9 @@ export async function loadMapHistory() {
       .sort()
       .reverse()
   }
-  for (let offset = 0; ; offset += 500) {
+  const consent = await loadOwnConsent(db)
+  if (consent.failed) partial = true
+  for (let offset = 0; consent.checkIns; offset += 500) {
     const { data, error } = await db
       .from('daily_logs')
       .select('log_date,mood_tag,energy_level,lunar_phase')

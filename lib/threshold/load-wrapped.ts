@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { ifShared, loadConsent } from '@/lib/context/load-consent'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { preferences, reports } from '@/lib/reflections/repository'
 import { hasReflectionAccess } from '@/lib/reflections/service'
@@ -67,10 +68,11 @@ export async function loadThresholdWrapped(profile: ProfileBits, priorYear: numb
     console.error('[threshold] year report lookup failed', err instanceof Error ? err.message : err)
   }
 
+  const consent = await loadConsent(profile.id)
   // Dates and counts only: no entry text crosses into these frames.
   const [entries, logs, timeline, joined, answers] = await Promise.all([
     admin.from('journal_entries').select('entry_date').eq('user_id', profile.id).gte('entry_date', from).lte('entry_date', through),
-    admin.from('daily_logs').select('log_date, energy_level, mood_tag, lunar_phase').eq('user_id', profile.id).gte('log_date', from).lte('log_date', through),
+    ifShared(consent.checkIns, () => admin.from('daily_logs').select('log_date, energy_level, mood_tag, lunar_phase').eq('user_id', profile.id).gte('log_date', from).lte('log_date', through)),
     loadYearTimeline(profile.id, priorYear, todayET, [priorYear]).catch(err => {
       console.error('[threshold] year timeline unavailable', err instanceof Error ? err.message : err)
       return null

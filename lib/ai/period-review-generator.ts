@@ -1,3 +1,4 @@
+import { assertStillShared } from '@/lib/context/load-consent'
 import 'server-only'
 
 import { generateText, Output } from 'ai'
@@ -104,6 +105,8 @@ Return JSON only with optional string fields: thread, sky, plansAndGoals, questi
     inputTokens: usage.inputTokens ?? 0,
     outputTokens: usage.outputTokens ?? 0,
   })
+
+  if (sources.consent) await assertStillShared(userId, sources.consent)
 
   return { summary, sections, sourceChips, model: MODEL_ID }
 }

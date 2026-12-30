@@ -145,16 +145,16 @@ ${returningBlock ? `${returningBlock}\n\n` : ''}${sharedBlock ? `${sharedBlock}\
   Month theme: ${sources.monthBlueprintTheme ?? '(none)'}
   Quarter theme: ${sources.quarterBlueprintTheme ?? '(none)'}
 
-Check-ins:
+${sources.consent?.checkIns === false ? 'Check-ins: left out of this look back. Do not mention check-ins or their absence.' : `Check-ins:
   Daily check-in days: ${sources.dailyLogDays}
-${checkInBlock}
+${checkInBlock}`}
 
-${intentionsBlock ? `Intentions set during period:\n${intentionsBlock}\n\n` : ''}Plans:
+${intentionsBlock ? `Intentions set during period:\n${intentionsBlock}\n\n` : ''}${sources.consent?.plans === false ? 'Plans: left out of this look back. Do not mention planner tasks or their absence.' : `Plans:
   Plan items scheduled: ${sources.planTasksTotal}
   Completed tasks:
 ${completedBlock}
   Still open tasks:
-${openBlock}
+${openBlock}`}
 
 Goals:
   Active goals now: ${sources.goalsActive}

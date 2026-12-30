@@ -57,7 +57,7 @@ export function LookBackPreview({ chips, periodNoun }: { chips: PeriodReviewSour
                   </span>
                 ))
               ) : (
-                <span style={{ fontSize: 12.5, color: 'hsl(var(--bone-muted))', fontStyle: 'italic' }}>nothing this {periodNoun}</span>
+                <span style={{ fontSize: 12.5, color: 'hsl(var(--bone-muted))', fontStyle: 'italic' }}>{g.key === 'plans' ? 'nothing to include' : `nothing this ${periodNoun}`}</span>
               )}
             </div>
           ))}

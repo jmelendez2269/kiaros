@@ -26,6 +26,7 @@ import { TodayIntention } from '@/components/today/TodayIntention'
 import { TodayCheckIn } from '@/components/today/TodayCheckIn'
 import { FirstToday } from '@/components/onboarding/FirstToday'
 import { loadCheckIn, loadRhythmLine } from '@/lib/today/check-in'
+import { loadConsent } from '@/lib/context/load-consent'
 import { overheadMoonAndRetrogrades, writtenUnderTransitLinks } from '@/lib/insights/home'
 import { humanizeLunarPhase } from '@/lib/journal/intelligence'
 import { EMPTY_CHECK_IN } from '@/lib/today/check-in-options'
@@ -169,6 +170,7 @@ export default async function TodayPage({
   const [
     checkIn,
     rhythmLine,
+    consent,
     patternRowsRes,
     activeTransits,
     journalStreak,
@@ -188,6 +190,7 @@ export default async function TodayPage({
     loadCheckIn(todayDate).catch(() => EMPTY_CHECK_IN),
     // Both optional: Today reads the same without them.
     loadRhythmLine(humanizeLunarPhase(context.today.moonPhase)).catch(() => null),
+    loadConsent(supabaseUserId).catch(() => null),
     admin.from('user_pattern_insights').select('id, pattern_type, pattern_key, sample_size').eq('user_id', supabaseUserId),
     getActiveTransits(todayDate, supabaseUserId),
     getJournalStreak(todayDate, supabaseUserId),
@@ -340,7 +343,7 @@ export default async function TodayPage({
             />
           </div>
           <StudyPrompt today={todayDate} />
-          <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
+          <TodayCheckIn initial={checkIn} rhythm={rhythmLine} sharing={!consent || consent.failed ? 'unknown' : !consent.available ? 'shared' : consent.checkIns ? 'choosable' : 'private'} />
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <Kicker color={FEATURE_TONE.today}>Today&rsquo;s plan</Kicker>
