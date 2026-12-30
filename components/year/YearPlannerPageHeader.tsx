@@ -3,6 +3,7 @@ import { YearViewSwitcher } from '@/components/year/YearViewSwitcher'
 import { AsideLines, ShareRing, SkyHeader } from '@/components/insights/HomeParts'
 import { dayOfYear, daysInYear } from '@/lib/reviews/year-timeline'
 import { todayISO } from '@/lib/today/get-today-context'
+import { isIaJournalEnabled } from '@/lib/feature-flags'
 
 type View = 'year' | 'month' | 'week' | 'review'
 
@@ -25,8 +26,8 @@ export function YearPlannerPageHeader({
   current: View
   calendarDayEnabled: boolean
 }) {
-  const showSwitcher =
-    !calendarDayEnabled || current === 'year' || current === 'review' || current === 'week'
+  // By default the shared section tabs (components/app/SectionTabs.tsx) switch views.
+  const showSwitcher = calendarDayEnabled ? current !== 'month' : isIaJournalEnabled()
   const today = todayISO()
   const year = Number(today.slice(0, 4))
   const day = dayOfYear(today), length = daysInYear(year)

@@ -6,6 +6,7 @@ import { UserButton, SignOutButton } from '@clerk/nextjs'
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Settings, Sunrise, X } from 'lucide-react'
 import { useEffect, useId, useState, type CSSProperties } from 'react'
 import { BRAND } from '@/lib/brand'
+import { sectionForPath } from '@/lib/navigation/sections'
 import { BrandMark } from '@/components/shared/BrandMark'
 import { cn } from '@/lib/utils'
 import {
@@ -52,9 +53,6 @@ const NAV: ReadonlyArray<{
     glyph: '☉',
     tone: FEATURE_TONE.today,
     href: '/today',
-    subItems: [
-      { label: 'Day planner', href: '/planner', hint: 'time-blocked daily planning' },
-    ],
   },
   {
     key: 'insights',
@@ -65,10 +63,9 @@ const NAV: ReadonlyArray<{
     href: '/insights',
     collapsible: true,
     subItems: [
+      // Connections and Mind map are tabs inside Patterns (lib/navigation/sections.ts).
       { label: 'Patterns', href: '/insights/map', hint: 'what keeps coming up' },
       { label: 'Self-discovery', href: '/insights/research', hint: 'explore personal questions' },
-      { label: 'Connections', href: '/insights/connections', hint: 'link moments and explore threads' },
-      { label: 'Mind map', href: '/insights/mind-map', hint: 'how your themes connect' },
       // Yearly Unwrapped opens from the end of the Reviews timeline now.
       { label: 'Reviews', href: '/reviews', hint: 'every week, month and quarter' },
     ],
@@ -92,12 +89,13 @@ const NAV: ReadonlyArray<{
   {
     key: 'year',
     label: 'Calendar',
-    hint: 'week · month · year',
+    hint: 'day · week · month · year',
     glyph: '▦',
     tone: FEATURE_TONE.year,
     href: '/year',
     collapsible: true,
     subItems: [
+      { label: 'Planner', href: '/planner', hint: 'time-blocked daily planning' },
       { label: 'Week', href: '/year?view=week', hint: 'this week, day by day' },
       { label: 'Month', href: '/year?view=month', hint: 'calendar grid · this month' },
       { label: 'Year', href: '/year', hint: 'seasons · arcs' },
@@ -143,7 +141,7 @@ const GOALS_STUDY_NAV: (typeof NAV)[number] = {
 }
 
 function navForAccess(
-  hasOracleAccess: boolean,
+  _hasOracleAccess: boolean,
   _journalIaEnabled: boolean,
   goalsIaEnabled: boolean,
   calendarDayEnabled = false,
@@ -158,17 +156,13 @@ function navForAccess(
         ),
       }
     }
-    if (item.key === 'insights' && item.subItems && !hasOracleAccess) {
-      return {
-        ...item,
-        // Patterns stays: without Stelloquy access it opens a preview of the member's own patterns.
-        subItems: item.subItems.filter((sub) => sub.href !== '/insights/mind-map'),
-      }
+    if (item.key === 'today' && calendarDayEnabled) {
+      return { ...item, subItems: [{ label: 'Day planner', href: '/planner', hint: 'time-blocked daily planning' }] }
     }
     if (item.key === 'year' && item.subItems && calendarDayEnabled) {
-      const subItems = calendarDayEnabled
-        ? item.subItems.map((sub) => (sub.label === 'Month' ? { ...sub, href: '/calendar/month' } : sub))
-        : item.subItems
+      const subItems = item.subItems
+        .filter((sub) => sub.href !== '/planner')
+        .map((sub) => (sub.label === 'Month' ? { ...sub, href: '/calendar/month' } : sub))
       return {
         ...item,
         subItems,
@@ -207,22 +201,20 @@ function isSectionActive(
         (pathname.startsWith('/calendar') && !pathname.startsWith('/calendar/month'))
       )
     }
-    return (
-      pathname.startsWith('/today') ||
-      pathname.startsWith('/planner') ||
-      pathname.startsWith('/calendar')
-    )
+    return pathname.startsWith('/today')
   }
+  const quarterReview = !calendarDayEnabled && pathname === '/year' && view === 'review'
   if (key === 'insights') {
-    return isInsightsPath(pathname)
+    return quarterReview || isInsightsPath(pathname)
   }
   if (key === 'blueprint') {
     return pathname.startsWith('/blueprint')
   }
   if (key === 'year') {
     // Calendar: week, month and year views (and the calendar month page).
-    if (isInsightsPath(pathname)) return false
+    if (isInsightsPath(pathname) || quarterReview) return false
     if (calendarDayEnabled && pathname.startsWith('/calendar/month')) return true
+    if (!calendarDayEnabled && (pathname.startsWith('/planner') || pathname.startsWith('/calendar'))) return true
     return pathname.startsWith('/year') || pathname === '/forecasts' || pathname.startsWith('/forecasts/')
   }
   if (key === 'self') {
@@ -305,7 +297,7 @@ function NavRow({
   const [openSections, setOpenSections] = useState<Record<CollapsibleNavKey, boolean>>(() => {
     const initial = {} as Record<CollapsibleNavKey, boolean>
     for (const key of COLLAPSIBLE_KEYS) {
-      initial[key] = isSectionActive(key, pathname, null, calendarDayEnabled, journalIaEnabled, goalsIaEnabled)
+      initial[key] = isSectionActive(key, pathname, view, calendarDayEnabled, journalIaEnabled, goalsIaEnabled)
     }
     // Insights stays open by default so reviews and patterns are always one tap away.
     initial.insights = true
@@ -321,14 +313,14 @@ function NavRow({
 
   useEffect(() => {
     const activeKey = COLLAPSIBLE_KEYS.find((key) =>
-      isSectionActive(key, pathname, null, calendarDayEnabled, journalIaEnabled, goalsIaEnabled),
+      isSectionActive(key, pathname, view, calendarDayEnabled, journalIaEnabled, goalsIaEnabled),
     )
     if (!activeKey) return
 
     setOpenSections((current) =>
       current[activeKey] ? current : { ...current, [activeKey]: true },
     )
-  }, [pathname, calendarDayEnabled, journalIaEnabled, goalsIaEnabled])
+  }, [pathname, view, calendarDayEnabled, journalIaEnabled, goalsIaEnabled])
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -353,7 +345,7 @@ function NavRow({
             href={n.href}
             onClick={onNavigate}
             title={collapsed ? n.label : undefined}
-            aria-current={pathname === n.href ? 'page' : undefined}
+            aria-current={pathname === n.href && isActive ? 'page' : undefined}
             data-active={isActive ? 'true' : undefined}
             className="kiaros-nav-top"
             style={
@@ -476,6 +468,8 @@ function NavRow({
                 const pathMatches =
                   pathname === subParts.pathname ||
                   pathname.startsWith(`${subParts.pathname}/`) ||
+                  (subParts.pathname === '/insights/map' && sectionForPath(pathname) === 'patterns') ||
+                  (subParts.pathname === '/reviews' && sectionForPath(pathname, calendarDayEnabled ? null : view) === 'reviews') ||
                   (subParts.pathname === '/planner' &&
                     pathname.startsWith('/calendar') &&
                     (!calendarDayEnabled || !pathname.startsWith('/calendar/month')))
@@ -486,7 +480,7 @@ function NavRow({
                   subParts.pathname !== '/year'
                     ? true
                     : pathname === '/year' &&
-                      (subView ? view === subView : view !== 'week' && view !== 'month')
+                      (subView ? view === subView : view !== 'week' && view !== 'month' && (calendarDayEnabled || view !== 'review'))
                 const subActive =
                   pathMatches && viewMatches && (!subParts.hash || currentHash === subParts.hash)
                 return (

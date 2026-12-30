@@ -203,9 +203,8 @@ const yearActiveBlock = sidebarSource.slice(
   sidebarSource.indexOf("if (key === 'self')")
 )
 assert.ok(
-  !yearActiveBlock.includes("pathname.startsWith('/calendar')") ||
-    yearActiveBlock.includes('calendarDayEnabled'),
-  'Year section must not treat /calendar as active when flag routes day to Today'
+  yearActiveBlock.includes("!calendarDayEnabled && (pathname.startsWith('/planner')"),
+  'The planner belongs to Calendar, except when the flag routes day to Today'
 )
 console.log('✓ Calendar sidebar nav highlighting\n')
 

@@ -9,7 +9,7 @@ import { AsideLines, ShareRing, SkyHeader, Stars } from '@/components/insights/H
 import { dayOfYear, daysInYear } from '@/lib/reviews/year-timeline'
 import { ReviewsTimeline } from '@/components/reviews/ReviewsTimeline'
 import { loadYearTimeline, timelineYears } from '@/lib/reviews/load-year-timeline'
-import { isPeriodReviewEnabled } from '@/lib/feature-flags'
+import { isCalendarDayEnabled, isIaJournalEnabled, isPeriodReviewEnabled } from '@/lib/feature-flags'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import { BRAND } from '@/lib/brand'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
@@ -111,6 +111,8 @@ export default async function ReviewsPage({
         </>
       )}
 
+      {/* The shared section tabs hold these links unless an older layout is on. */}
+      {isCalendarDayEnabled() || isIaJournalEnabled() ? (
       <section aria-label="More ways to look back" className="relative overflow-hidden rounded-2xl p-4 sm:p-5"
         style={{ background: `radial-gradient(70% 90% at 0% 0%, ${ACCENT.base}12, transparent 65%), ${K.bg2}`, border: `1px solid ${ACCENT.base}2a` }}>
         <Stars seed={53} count={20} />
@@ -136,6 +138,7 @@ export default async function ReviewsPage({
           </ul>
         </div>
       </section>
+      ) : null}
     </div>
   )
 }
