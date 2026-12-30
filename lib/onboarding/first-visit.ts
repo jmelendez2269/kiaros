@@ -8,7 +8,8 @@ export const starter = z.object({
     variant: z.number().int().nonnegative().max(100),
   }),
   insight: line.optional(),
-  sky: z.object({ sun: z.enum(['yes','no']).optional(), moon: z.enum(['yes','no']).optional(), rising: z.enum(['yes','no']).optional() }),
+  sky: z.object({ sun: z.enum(['yes','no']).optional(), moon: z.enum(['yes','no']).optional(), rising: z.enum(['yes','no']).optional(),
+    mercury: z.enum(['yes','no']).optional(), venus: z.enum(['yes','no']).optional(), mars: z.enum(['yes','no']).optional() }),
   approximate: z.boolean(),
   added: z.boolean(),
 })
@@ -27,4 +28,14 @@ export type FirstVisit = z.infer<typeof visitSchema> & {previewLine?:string}
 
 export function localDate(now = new Date()) {
   return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
+}
+
+/** What the member told Kairos about their chart on the first visit, for the Blueprint prompt. Skips anything their vision already says. */
+export function chartNotes(visit: Pick<FirstVisit, 'insight' | 'approximate'> | null, vision: string | null): string {
+  if (!visit) return ''
+  const has = (s: string) => !!vision?.includes(s)
+  return [
+    visit.insight && !has(visit.insight) ? `Chart readings that felt true to them: ${visit.insight}` : '',
+    visit.approximate && !has('Birth time is approximate') ? 'Birth time is approximate. Treat time-sensitive placements as tentative.' : '',
+  ].filter(Boolean).join('\n')
 }

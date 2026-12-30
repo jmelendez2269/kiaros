@@ -39,6 +39,8 @@ export interface BlueprintPromptContext {
   >[]
   oraclePlannerCaptures: Pick<Tables<'oracle_captures'>, 'captured_text' | 'created_at' | 'include_in_insights'>[]
   yearVision: string | null
+  /** Endorsed chart readings and an approximate birth time, from onboarding. */
+  chartNotes?: string
   wordOfYear: string | null
   whatToRelease: string | null
   studyFocus: string | null
@@ -524,6 +526,7 @@ export function assembleBlueprintContext(ctx: BlueprintPromptContext): string {
     journalPatterns,
     oraclePlannerCaptures,
     yearVision,
+    chartNotes,
     wordOfYear,
     whatToRelease,
     studyFocus,
@@ -550,7 +553,7 @@ ${humanDesignToText(humanDesign)}
 ═══════════════════════════════════════════
 YEAR VISION & INTENTIONS
 ═══════════════════════════════════════════
-Year vision: ${yearVision ?? 'Not provided'}
+Year vision: ${yearVision ?? 'Not provided'}${chartNotes ? `\n${chartNotes}` : ''}
 Word of the year: ${wordOfYear ?? 'Not chosen'}
 What ${userName} wants to release: ${whatToRelease ?? 'Not specified'}
 Study / curriculum focus: ${studyFocus ?? 'Not specified'}

@@ -15,6 +15,7 @@
  * sent before this function is called.
  */
 
+import { chartNotes, visitSchema } from '@/lib/onboarding/first-visit'
 import { generateText } from 'ai'
 import { coursesForPlanYear } from '@/lib/blueprint/courses-for-year'
 import { blueprintYearAnchors } from '@/lib/blueprint/year-anchors'
@@ -173,6 +174,9 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       throw new Error('Birth data incomplete — cannot compute natal chart')
     }
     log('profile loaded')
+
+    // Optional: before migration 0082 there is no first visit to read.
+    const visit = visitSchema.safeParse((await admin.from('user_profiles').select('first_visit').eq('id', userId).maybeSingle()).data?.first_visit)
 
     // ── 2. Load goals ─────────────────────────────────────────────────
     const { data: goals } = await admin
@@ -365,6 +369,7 @@ export async function runBlueprintGeneration(opts: GenerateBlueprintOptions): Pr
       journalPatterns: journalPatterns ?? [],
       oraclePlannerCaptures: oraclePlannerCaptures ?? [],
       yearVision: profile.year_vision ?? null,
+      chartNotes: visit.success && visit.data.year === planYear ? chartNotes(visit.data, profile.year_vision ?? null) : '',
       wordOfYear: profile.word_of_year ?? null,
       whatToRelease: profile.what_to_release ?? null,
       studyFocus: profile.study_focus ?? null,
