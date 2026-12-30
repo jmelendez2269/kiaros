@@ -10,6 +10,7 @@ import { FieldNotesFooterSignup } from "@/components/marketing/FieldNotesFooterS
 import { FieldNotesHeroSignup } from "@/components/marketing/FieldNotesHeroSignup";
 import { BrandMark } from "@/components/shared/BrandMark";
 import { BRAND } from "@/lib/brand";
+import { isForecastsEnabled } from "@/lib/feature-flags";
 import { isIaSettingsEnabled } from "@/lib/ia-settings-flag";
 import { settingsPlanHref } from "@/lib/settings/ia-settings-routes";
 
@@ -45,27 +46,35 @@ const HERO_ASPECTS = [
   { a: 340, b: 128, kind: "sextile" as const },
 ];
 
-const INSTRUMENTS: Array<{
-  glyph: string;
-  name: string;
-  body: string;
-  badge?: string;
-}> = [
-  { glyph: "☉", name: "Blueprint", body: "Your full year, generated once from your chart — 52 weeks, 12 months, 4 quarters." },
-  { glyph: "☽", name: "Cosmic Calendar", body: "Year, month, and week views carrying real transits, moon phases, and retrogrades." },
-  { glyph: "✦", name: "Stelloquy · Oracle", body: "A conversation that already knows your chart, your goals, and what you chose to carry forward." },
-  { glyph: "✎", name: "Journal", body: "Every entry stamped with the sky above it. On Planner + Oracle, patterns grow from the entries you choose to include." },
-  { glyph: "▤", name: "Curriculum", body: "Tell it what you're studying. It writes the weeks, then the sessions, one at a time." },
-  {
-    glyph: "⬡",
-    name: "Human Design",
-    body: "Your natal design read alongside the live gates moving through the sky — including resonance and temporary channel connections.",
-    badge: "Now live",
-  },
-  { glyph: "◈", name: "Quarterly Review", body: "Your own words about the last 90 days, reflected back with real timing." },
-  { glyph: "☾", name: "Month Briefs", body: "A short letter for the month ahead, shaped by your chart and the timing of that month." },
-  { glyph: "✳", name: "Insights Map", body: "The shape of what you keep circling back to, drawn from everything you've saved." },
+type Instrument = { glyph: string; name: string; body: string; badge?: string };
+
+function instruments(forecasts: boolean): Instrument[] {
+  return [
+    { glyph: "☉", name: "Blueprint", body: "Your year, written from your chart and your goals across 52 weeks, 12 months and 4 quarters." },
+    { glyph: "☽", name: "Cosmic Calendar", body: "Year, month, and week views carrying real transits, moon phases, and retrogrades." },
+    { glyph: "✎", name: "Journal", body: "Every entry keeps the sky it was written under. On Planner + Oracle, patterns grow from the entries you choose to include." },
+    forecasts
+      ? { glyph: "✧", name: "Forecasts", body: "Bring in videos from astrologers you follow and see their topics across your year, always credited to them.", badge: "New" }
+      : { glyph: "☾", name: "Month Briefs", body: "A short letter for the month ahead, shaped by your chart and the timing of that month." },
+    { glyph: "◇", name: "Self-discovery", body: "Follow one question about yourself and compare your days under different skies. Private unless you share it.", badge: "New" },
+    { glyph: "◈", name: "Reviews", body: "Look back on a month, a quarter or a year. Quiet stretches are read from the sky you moved through." },
+    { glyph: "✦", name: "Stelloquy", body: "An AI guide that knows your chart, your goals, and what you chose to carry forward. Included with Planner + Oracle." },
+    { glyph: "⬡", name: "Human Design", body: "Your natal design read alongside the live gates moving through the sky, including resonance and temporary channel connections." },
+    { glyph: "▤", name: "Curriculum", body: "Tell it what you're studying. It writes the weeks, then the sessions, one at a time." },
+  ];
+}
+
+const MEMORY_STEPS: Array<{ label: string; title: string; body: string }> = [
+  { label: "Write", title: "Keep a moment with its sky", body: "A line in your journal or a quick check-in is enough. Each one is saved with the moon and transits of that day." },
+  { label: "Remember", title: "Meet it again when that sky returns", body: "When the moon comes back to the same sign, Today can bring back what you wrote there before." },
+  { label: "Wonder", title: "Follow your own questions", body: "Self-discovery lets you compare days under one sky with ordinary days. What you find is something to wonder about, and never proof of a cause." },
 ];
+
+const FORECAST_STEP = {
+  label: "Follow",
+  title: "Keep your astrologers close",
+  body: "Save forecasts from the astrologers you trust, with their names on every topic. Later, note what happened for you. Those notes stay private.",
+};
 
 function TickerRow({ items }: { items: string[] }) {
   const doubled = [...items, ...items];
@@ -99,6 +108,7 @@ function NavBar() {
           </span>
         </div>
         <nav className="hidden items-center gap-7 font-almanac-mono text-[0.84rem] tracking-normal text-almanac-ink-dim md:flex font-semibold">
+          <Link href="#memory" className="transition-colors hover:text-almanac-ink">Memory</Link>
           <Link href="#instruments" className="transition-colors hover:text-almanac-ink">Instruments</Link>
           <Link href="/stelloquy" className="transition-colors hover:text-almanac-ink">Stelloquy</Link>
           <Link href="#pricing" className="transition-colors hover:text-almanac-ink">Pricing</Link>
@@ -140,10 +150,10 @@ function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.05fr_0.95fr] md:items-center md:px-8 md:py-24">
         <div className="min-w-0 kairos-rise" style={{ animationDelay: "0.05s" }}>
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.18)] px-3 py-1.5 font-almanac-mono text-[0.78rem] tracking-normal text-almanac-starlight font-semibold">
+          <Link href="#memory" className="mb-5 inline-flex items-center gap-2 rounded-full border border-[rgba(169,138,239,0.5)] bg-[rgba(112,75,210,0.18)] px-3 py-1.5 font-almanac-mono text-[0.78rem] tracking-normal text-almanac-starlight font-semibold">
             <span className="h-1.5 w-1.5 rounded-full bg-almanac-kairos-hi shadow-[0_0_10px_rgba(169,138,239,0.9)]" />
-            Now with Human Design included
-          </div>
+            {BRAND.product} remembers the last time
+          </Link>
           <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
             Your life has its own timing
           </p>
@@ -158,8 +168,9 @@ function Hero() {
           </p>
           <p className="mt-6 max-w-md text-[0.98rem] leading-7 text-almanac-ink-dim">
             You were born under one sky. The sky keeps moving. Kairos brings your astrology,
-            Human Design, the transits ahead, and the life you're actually building into one
-            living plan for your quarters, months, and weeks.
+            Human Design, the transits ahead, and the life you're building into one living plan
+            for your quarters, months, and weeks. When a sky returns, what you wrote under it
+            can come back with it.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -211,9 +222,52 @@ function Hero() {
   );
 }
 
+function MemorySection() {
+  const steps = isForecastsEnabled() ? [...MEMORY_STEPS, FORECAST_STEP] : MEMORY_STEPS;
+  return (
+    <section id="memory" className="scroll-mt-16 border-b border-almanac-line py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-center">
+          <div>
+            <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
+              Astrology with a memory
+            </p>
+            <h2 className="mt-4 font-almanac-serif text-4xl text-almanac-ink md:text-5xl">
+              What was happening the last time?
+            </h2>
+            <p className="mt-5 max-w-xl text-[0.98rem] leading-7 text-almanac-ink-dim">
+              Skies come around again. {BRAND.product} holds what you hoped for and what you
+              lived through beside the sky of each day, so you can look back with your own
+              words in front of you.
+            </p>
+          </div>
+          <figure className="rounded-2xl border border-almanac-line-hi bg-almanac-bg2/70 p-6 md:p-8">
+            <figcaption className="font-almanac-mono text-[0.8rem] font-semibold tracking-normal text-almanac-ink-dim">
+              Sample &middot; the moon is back in Pisces
+            </figcaption>
+            <blockquote className="mt-4 font-almanac-serif text-xl leading-relaxed text-almanac-starlight">
+              &ldquo;Canceled Saturday and slept until noon. I felt lighter on Monday than I have in weeks.&rdquo;
+            </blockquote>
+            <p className="mt-4 text-sm text-almanac-ink-dim">From an entry written four weeks earlier</p>
+          </figure>
+        </div>
+        <ol className={`mt-14 grid gap-8 sm:grid-cols-2 ${steps.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+          {steps.map((step) => (
+            <li key={step.label} className="border-t border-almanac-line-hi pt-5">
+              <p className="font-almanac-mono text-[0.8rem] font-semibold tracking-normal text-almanac-copper-hi">{step.label}</p>
+              <h3 className="mt-2 font-almanac-serif text-xl text-almanac-ink">{step.title}</h3>
+              <p className="mt-2 text-[0.9rem] leading-6 text-almanac-ink-dim">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function InstrumentPanel() {
   return (
-    <section id="instruments" className="relative border-b border-almanac-line bg-almanac-bg2/40 py-20 md:py-28">
+    <section id="instruments" className="relative scroll-mt-16 border-b border-almanac-line bg-almanac-bg2/40 py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="max-w-2xl">
           <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
@@ -228,14 +282,11 @@ function InstrumentPanel() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 divide-y divide-almanac-line border-y border-almanac-line sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5 lg:divide-x">
-          {INSTRUMENTS.map((item, i) => (
+        <div className="mt-12 grid grid-cols-1 border-b border-almanac-line md:grid-cols-3">
+          {instruments(isForecastsEnabled()).map((item) => (
             <div
               key={item.name}
-              className="group relative px-6 py-8 transition-colors hover:bg-almanac-bg3/60 sm:[&:nth-child(2n)]:border-l sm:[&:nth-child(2n)]:border-almanac-line lg:[&:nth-child(2n)]:border-l-0"
-              style={{
-                borderTop: i >= 5 ? undefined : undefined,
-              }}
+              className="group relative border-t border-almanac-line px-6 py-8 transition-colors hover:bg-almanac-bg3/60 md:border-l md:[&:nth-child(3n+1)]:border-l-0"
             >
               <span
                 className="font-almanac-serif text-3xl text-almanac-copper transition-colors group-hover:text-almanac-copper-hi"
@@ -292,12 +343,12 @@ function BlueprintDeepDive() {
             Your birth date, time, and place produce a real natal chart: ten planetary positions,
             house placements, a precise snapshot of the sky the moment you arrived. That chart, plus
             the actual astronomical weather for your year and the goals you name in your own words,
-            becomes a single generated blueprint — quarters, months, weeks, each with its own
+            becomes a single blueprint, written with AI. Each quarter, month and week has its own
             reason for being what it is.
           </p>
           <Divider glyph="&#9737;" />
           <p className="text-[0.95rem] leading-7 text-almanac-ink-dim">
-            Regenerate whenever your year changes shape. Nothing is overwritten — every version
+            Regenerate whenever your year changes shape. Nothing is overwritten. Every version
             is kept, so your history stays intact.
           </p>
         </div>
@@ -323,8 +374,8 @@ function BlueprintDeepDive() {
             <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[rgba(223,155,63,0.7)]" /> Rest</span>
           </div>
           <p className="mt-6 border-t border-almanac-line pt-5 text-[0.88rem] italic leading-6 text-[rgba(193,220,239,0.9)]">
-            "Week 16 asks for withdrawal, not momentum — Venus stations retrograde on your
-            descendant. Week 19 is the one to move on the Q2 goal you named."
+            "Venus stations retrograde on your descendant in week 16, a good stretch to slow
+            down. Week 19 could suit a first step on the Q2 goal you named."
           </p>
         </div>
       </div>
@@ -338,7 +389,7 @@ function OracleDeepDive() {
       <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-[1fr_1.1fr] md:px-8 md:items-center">
         <div>
           <p className="font-almanac-mono text-[0.84rem] tracking-normal text-almanac-copper-hi font-semibold">
-            Stelloquy &middot; the Oracle
+            Stelloquy &middot; your AI guide
           </p>
           <h2 className="mt-4 font-almanac-serif text-4xl text-almanac-ink md:text-5xl">
             A conversation with your context.
@@ -350,7 +401,7 @@ function OracleDeepDive() {
           </p>
           <ul className="mt-6 space-y-3 text-[0.9rem] leading-6 text-almanac-ink-dim">
             <li className="flex gap-3"><span className="text-almanac-copper">&middot;</span> Grounded in your actual transits and chart placements.</li>
-            <li className="flex gap-3"><span className="text-almanac-copper">&middot;</span> Five interpretive lenses — evolutionary, karmic, psychological, traditional, synthesis.</li>
+            <li className="flex gap-3"><span className="text-almanac-copper">&middot;</span> Five interpretive lenses: evolutionary, karmic, psychological, traditional, synthesis.</li>
             <li className="flex gap-3"><span className="text-almanac-copper">&middot;</span> Capture a line or full exchange; you choose whether it feeds Insights, planning, or both.</li>
           </ul>
           <Link
@@ -374,13 +425,13 @@ function OracleDeepDive() {
                 Stelloquy &middot; grounded in your chart, your goals, your memory
               </p>
               <p className="text-sm leading-7 text-almanac-ink-dim">
-                Saturn trine your Midheaven is exact right now — that usually asks for
-                consolidation, not expansion. But your Jupiter–Moon conjunction through June carries
-                a Cancer flavor, which means emotional truth matters more than strategic logic here.
+                Saturn trine your Midheaven is exact right now, which is often read as a time to
+                steady what you have. Jupiter meeting your Cancer Moon through June adds another
+                note: how each project feels may matter as much as the strategy.
               </p>
               <p className="text-sm leading-7 text-almanac-ink-dim">
                 You wrote in your Year Vision that you wanted to stop holding back on work you
-                actually care about. I'd start there.
+                care about. I'd start there.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {["Saturn △ Midheaven", "Jupiter ☌ Moon", "Year Vision"].map((tag) => (
@@ -410,6 +461,11 @@ function Manifesto() {
         <p className="mt-8 font-almanac-serif text-3xl leading-[1.35] text-almanac-ink md:text-4xl">
           Rest belongs in the plan. Timing is data you can work with. {BRAND.product} helps you
           understand the season you're in and plan your year from there.
+        </p>
+        <p className="mx-auto mt-10 max-w-xl text-[0.95rem] leading-7 text-almanac-ink-dim">
+          How it works: software calculates the sky from astronomical data, and AI helps write
+          your Blueprint, reviews and {BRAND.oracle} replies. It is a tool for reflection that you can use
+          on its own or alongside readings from a human astrologer.
         </p>
       </div>
     </section>
@@ -567,6 +623,7 @@ export function KairosHome({ isSignedIn }: Props) {
       <FunnelAttributionCapture />
       <NavBar />
       <Hero />
+      <MemorySection />
       <InstrumentPanel />
       <BlueprintDeepDive />
       <OracleDeepDive />
