@@ -8,8 +8,13 @@ import { parseYouTubeVideoId } from '@/lib/forecasts/youtube'
 import { ERROR_CLASS, INPUT_CLASS, PRIMARY_BUTTON, QUIET_BUTTON, landedHref, send } from './client'
 import { TranscriptInput } from './TranscriptInput'
 
-/** Add a forecast: the link fills in title and astrologer, then the transcript is read. */
-export function FollowForecastForm({ today, plannerYear, startOpen }: { today: string; plannerYear: number; startOpen: boolean }) {
+export type SavedForecast = { id: string; title: string; astrologer: string; read: boolean; problem?: string }
+
+/**
+ * Add a forecast: the link fills in title and astrologer, then the transcript is read.
+ * With `onSaved` the form stays on the page and reports what it saved.
+ */
+export function FollowForecastForm({ today, plannerYear, startOpen, onSaved, onBusy }: { today: string; plannerYear: number; startOpen: boolean; onSaved?: (f: SavedForecast) => void; onBusy?: (busy: boolean) => void }) {
   const router = useRouter()
   const [open, setOpen] = useState(startOpen)
   const [url, setUrl] = useState('')
@@ -43,9 +48,21 @@ export function FollowForecastForm({ today, plannerYear, startOpen }: { today: s
     event.preventDefault()
     if (busy) return
     if (!ready) return lookup(url)
-    setBusy('save'); setError(null)
+    setBusy('save'); setError(null); onBusy?.(true)
     const r = await send<{ id: string; plan_year: number }>('/api/forecasts', 'POST', { url, title, channelName, cadence, day })
-    if (!r.ok) { setBusy(''); setError(r.error); return }
+    if (!r.ok) { setBusy(''); onBusy?.(false); setError(r.error); return }
+    if (onSaved) {
+      const added: SavedForecast = { id: r.data.id, title: title.trim(), astrologer: channelName.trim(), read: false }
+      if (text.trim()) {
+        setBusy('read')
+        const read = await send<{ moments: unknown[] }>(`/api/forecasts/${r.data.id}/reading`, 'POST', { transcript: text })
+        if (read.ok && read.data.moments.length) added.read = true
+        else added.problem = read.ok ? 'No topics were found for those dates.' : read.error
+      }
+      setBusy(''); onBusy?.(false); setOpen(false); setReady(false); setUrl(''); setText(''); asked.current = null
+      onSaved(added)
+      return
+    }
     if (!text.trim()) { router.push(forecastHref(r.data.id)); return }
     setBusy('read')
     const read = await send<{ moments: unknown[]; unreadTail: boolean }>(`/api/forecasts/${r.data.id}/reading`, 'POST', { transcript: text })
@@ -66,7 +83,7 @@ export function FollowForecastForm({ today, plannerYear, startOpen }: { today: s
     <form onSubmit={submit} aria-label="Add a forecast" className="grid max-w-2xl gap-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold text-bone">Add a forecast</h2>
-        {!startOpen && <button type="button" className="min-h-11 text-sm text-bone-muted" onClick={() => setOpen(false)}>Close</button>}
+        {(!startOpen || onSaved) && <button type="button" className="min-h-11 text-sm text-bone-muted" onClick={() => setOpen(false)}>Close</button>}
       </div>
       <label className={label}>
         YouTube link
@@ -112,7 +129,12 @@ export function FollowForecastForm({ today, plannerYear, startOpen }: { today: s
               </label>
             )}
           </div>
-          <TranscriptInput value={text} onChange={setText} />
+          {onSaved ? (
+            <details className="rounded-2xl border border-white/10 px-4 py-1">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm text-bone">Add the transcript now (optional)</summary>
+              <div className="pb-4 pt-2"><TranscriptInput value={text} onChange={setText} /></div>
+            </details>
+          ) : <TranscriptInput value={text} onChange={setText} />}
         </>
       )}
       <button type="submit" disabled={!!busy || !url.trim()} className={PRIMARY_BUTTON + ' justify-self-start'}>

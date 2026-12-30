@@ -52,6 +52,7 @@ export default function RenewingPage() {
   const [errorDetail, setErrorDetail] = useState("");
   const [slideIndex, setSlideIndex] = useState(0);
   const [plannerYear, setPlannerYear] = useState<number | null>(null);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -87,6 +88,7 @@ export default function RenewingPage() {
       return;
     }
 
+    setStarted(true);
     const startedAt = Date.now();
     let pollCount = 0;
     const poll = setInterval(async () => {
@@ -139,6 +141,7 @@ export default function RenewingPage() {
 
   async function handleRetry() {
     setFailed(false);
+    setStarted(false);
     setErrorDetail("");
     hasFired.current = false;
     await startRollover();
@@ -162,6 +165,7 @@ export default function RenewingPage() {
           >
             Try again
           </button>
+          <a href="/today" className="block text-sm text-bone-muted underline underline-offset-4">Go to Today</a>
         </div>
       </div>
     );
@@ -178,10 +182,16 @@ export default function RenewingPage() {
           Building your {plannerYear ?? new Date().getFullYear()} planner
         </h2>
         <p className="mx-auto max-w-sm text-sm text-bone-muted">
-          This takes <strong className="text-bone/80">5–15 minutes</strong>. Your existing journal,
+          This takes <strong className="text-bone/80">5–15 minutes</strong> and carries on in the background. Your existing journal,
           goals, and saved captures are all still here.
         </p>
       </div>
+
+      {started && (
+        <a href="/today" className="inline-flex min-h-12 items-center rounded-full bg-leather-300 px-7 py-3 font-semibold text-stone-950 hover:bg-leather-200">
+          Keep using Kairos while it builds
+        </a>
+      )}
 
       <div className="w-full max-w-xs space-y-4">
         <div className="flex justify-center">

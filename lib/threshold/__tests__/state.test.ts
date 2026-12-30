@@ -78,6 +78,10 @@ describe('shouldSendToThreshold', () => {
     assert.equal(shouldSendToThreshold(thresholdInvitation(base), '2027-01-01'), true)
   })
 
+  it('lets a member who chose Not now into the app', () => {
+    assert.equal(shouldSendToThreshold(thresholdInvitation(base), '2027-01-01', true), false)
+  })
+
   it('never sends a lapsed member', () => {
     const invitation = thresholdInvitation({ ...base, hasAccessToCurrentYear: false, lapsed: true, todayET: '2027-01-05' })
     assert.equal(shouldSendToThreshold(invitation, '2027-01-05'), false)

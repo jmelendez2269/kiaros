@@ -21,7 +21,10 @@ import { shouldRollOver } from '@/lib/commerce/capabilities'
 import { rolloverAction } from '@/lib/season/turn-of-year'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
-import { inCrossingSeason, shouldSendToThreshold, todayInNewYork } from '@/lib/threshold/state'
+import { cookies } from 'next/headers'
+import { inCrossingSeason, shouldSendToThreshold, THRESHOLD_LATER_COOKIE, thresholdLaterNotice, thresholdLaterValue, todayInNewYork } from '@/lib/threshold/state'
+import { NOTICES_KEY, readNotices } from '@/lib/journey/progress'
+import { loadJourney } from '@/lib/journey/progress-store'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import {
@@ -142,8 +145,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     (profile.plan_year ?? 0) < plannerYear || inCrossingSeason(plannerYear, todayET)
       ? await loadThresholdInvitation(profile.id)
       : null
-  if (shouldSendToThreshold(thresholdInvite, todayET)) {
-    redirect('/threshold')
+  if (thresholdInvite && shouldSendToThreshold(thresholdInvite, todayET)) {
+    const later =
+      (await cookies()).get(THRESHOLD_LATER_COOKIE)?.value === thresholdLaterValue(profile.id, thresholdInvite.planYear) ||
+      !!readNotices((await loadJourney(profile.id, NOTICES_KEY)).record?.data)[thresholdLaterNotice(thresholdInvite.planYear)]
+    if (shouldSendToThreshold(thresholdInvite, todayET, later)) redirect('/threshold')
   }
 
   // Expiry banner — only for yearly entitlements (monthly subs are handled by Stripe).

@@ -1,0 +1,45 @@
+.shell {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+}
+.wash {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -5%, rgb(var(--feature-rgb, 169 138 239) / 0.2), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgb(var(--feature-rgb, 169 138 239) / 0.08), transparent 70%);
+}
+.panel {
+  position: relative;
+  border-radius: 24px;
+  border: 1px solid rgb(var(--feature-rgb, 169 138 239) / 0.2);
+  background: linear-gradient(165deg, hsl(var(--stone-900, 255 20% 10%) / 0.82), hsl(var(--stone-950) / 0.9));
+  box-shadow: 0 40px 120px -70px rgb(var(--feature-rgb, 169 138 239) / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  padding: 24px 20px;
+}
+@media (min-width: 640px) {
+  .panel { padding: 36px 40px; }
+}
+.enter { animation: enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.rise { animation: enter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: var(--delay, 0s); }
+.draw { stroke-dasharray: 1; animation: draw 1.4s ease-out backwards; animation-delay: var(--delay, 0.2s); }
+.spinIn { transform-origin: 50% 50%; transform-box: view-box; animation: spinIn 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.orbit { transform-origin: 50% 50%; transform-box: view-box; animation: orbit 90s linear infinite; }
+.glow { animation: glow 4s ease-in-out infinite; }
+.shell :focus-visible { outline: 2px solid hsl(var(--leather-300)); outline-offset: 3px; }
+.shell h1:focus { outline: none; }
+
+@keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes spinIn { from { opacity: 0; transform: rotate(-40deg) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .enter, .rise, .draw, .spinIn, .orbit, .glow { animation: none; }
+  .draw { stroke-dasharray: none; }
+  .shell * { transition: none !important; }
+}

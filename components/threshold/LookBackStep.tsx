@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
@@ -38,16 +38,12 @@ interface Props {
   readings: Partial<Record<LookBackItemKey, LookBackReading>>
   /** False when answers can't be saved just now: they still shape this crossing, but aren't kept. */
   canSave: boolean
-  onBack: () => void
-  onContinue: () => void
+  /** Further things to carry or set down. */
+  children?: ReactNode
 }
 
 const pill =
   'rounded-full border px-4 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60'
-const secondary =
-  'rounded-2xl border border-white/15 px-5 py-3 text-sm text-bone-muted hover:border-white/30 hover:text-bone disabled:opacity-50'
-const primary =
-  'rounded-2xl border border-leather-400/50 bg-leather-500/35 px-6 py-3 font-medium text-bone shadow-glow hover:bg-leather-500/45 disabled:cursor-not-allowed disabled:opacity-50'
 const field =
   'w-full rounded-xl border border-white/10 bg-stone-950/60 px-4 py-3 text-bone placeholder:text-bone-muted/50 focus:border-leather-400/60 focus:outline-none'
 
@@ -222,7 +218,7 @@ function IntentionCard({ itemKey, prior, answer, onAnswer, priorYear, planYear, 
   }
 
   return (
-    <article className="shell-panel space-y-5 px-5 py-6 sm:px-8">
+    <article className="space-y-5 rounded-3xl border border-white/10 bg-stone-900/80 px-5 py-6 sm:px-8">
       <div>
         <p className="shell-kicker">{copy.label}</p>
         <p className={`mt-2 whitespace-pre-line text-bone ${itemKey === 'word' ? 'font-serif text-3xl italic' : 'leading-relaxed'}`}>{prior}</p>
@@ -273,7 +269,7 @@ function GoalCard({ goal, onGoal, priorYear, planYear, reading, canSave }: {
 
   const label = `A goal in ${goal.areaLabel}`
   return (
-    <article className="shell-panel space-y-5 px-5 py-6 sm:px-8">
+    <article className="space-y-5 rounded-3xl border border-white/10 bg-stone-900/80 px-5 py-6 sm:px-8">
       <div>
         <p className="shell-kicker">{goal.areaLabel}{goal.status === 'paused' ? ' · paused' : ''}</p>
         <p className="mt-2 font-serif text-xl leading-snug text-bone">“{goal.choice === 'reshape' && goal.reshapedTitle ? goal.reshapedTitle : goal.title}”</p>
@@ -296,7 +292,7 @@ function GoalCard({ goal, onGoal, priorYear, planYear, reading, canSave }: {
             <button type="submit" disabled={busy} className="rounded-full border border-leather-400/50 bg-leather-500/30 px-4 text-sm text-bone" style={{ minHeight: 44 }}>
               {busy ? 'Saving…' : 'Keep these words'}
             </button>
-            <button type="button" onClick={() => setEditing(false)} className="rounded-full px-3 text-sm text-bone-muted" style={{ minHeight: 44 }}>Not now</button>
+            <button type="button" onClick={() => setEditing(false)} className="rounded-full px-3 text-sm text-bone-muted" style={{ minHeight: 44 }}>Cancel</button>
           </form>
         ) : null}
         {error ? <p role="alert" className="text-sm text-bone-muted">{error}</p> : null}
@@ -306,25 +302,17 @@ function GoalCard({ goal, onGoal, priorYear, planYear, reading, canSave }: {
 }
 
 /**
- * The look back, between Unwrapped and new intentions: each thing set for the
- * closing year, what it looked like in that year, a way to talk it through,
- * and answers that fit it. Nothing has to be answered to move on.
+ * Carry forward: each thing set for the closing year, what it looked like in
+ * that year, a way to talk it through, and answers that fit it. Nothing has
+ * to be answered to move on.
  */
-export function LookBackStep({ priorYear, planYear, prior, answers, onAnswer, goals, onGoal, readings, canSave, onBack, onContinue }: Props) {
+export function LookBackStep({ priorYear, planYear, prior, answers, onAnswer, goals, onGoal, readings, canSave, children }: Props) {
   const keys = (['word', 'vision', 'release'] as IntentionKey[]).filter((k) => prior[k]?.trim())
   return (
-    <section className="ob-step space-y-6">
-      <div className="space-y-2 px-1">
-        <p className="shell-kicker">Looking back</p>
-        <h2 className="font-serif text-3xl text-bone">What you set for {priorYear}</h2>
-        <p className="max-w-2xl text-sm leading-relaxed text-bone-muted">
-          Before you set anything new, see what each of these looked like in your year. Talk any of them through with
-          Stelloquy, then answer in whatever way is true. Nothing here is scored, and you can leave any of them unanswered.
-        </p>
-        {!canSave ? (
-          <p className="text-sm text-bone-muted">Your answers can&apos;t be kept just now, but they still shape this crossing.</p>
-        ) : null}
-      </div>
+    <div className="space-y-6">
+      {!canSave && (keys.length > 0 || goals.length > 0) ? (
+        <p className="text-sm text-bone-muted">Your answers can&apos;t be kept just now, but they still shape this crossing.</p>
+      ) : null}
 
       {keys.map((key) => (
         <IntentionCard
@@ -355,10 +343,7 @@ export function LookBackStep({ priorYear, planYear, prior, answers, onAnswer, go
         </div>
       ) : null}
 
-      <nav className="flex justify-between gap-3">
-        <button type="button" className={secondary} onClick={onBack}>← Back to {priorYear}</button>
-        <button type="button" className={primary} onClick={onContinue}>Set my {planYear} intentions →</button>
-      </nav>
-    </section>
+      {children}
+    </div>
   )
 }
