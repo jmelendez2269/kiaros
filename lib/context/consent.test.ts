@@ -85,3 +85,14 @@ test('0085 clears generated content on withdrawal and leaves other members alone
     await db.close()
   }
 })
+
+test('every check-in and plan read in generated-content loaders is gated', () => {
+  for (const f of ['app/api/oracle/chat/route.ts', 'lib/period-review/load-sources.ts', 'lib/ai/quarterly-review-generator.ts',
+    'lib/threshold/load-wrapped.ts', 'components/connections/DiscoveryFeed.tsx', 'lib/studies/load-suggestions.ts']) {
+    const src = readFileSync(f, 'utf8')
+    for (const m of src.matchAll(/\.from\('(daily_logs|plan_items)'\)/g)) {
+      const gate = m[1] === 'daily_logs' ? 'checkIns' : 'plans'
+      assert.match(src.slice(m.index - 60, m.index), new RegExp(`ifShared\\(consent\\.${gate}, \\(\\) => \\w+\\s*$`), f)
+    }
+  }
+})

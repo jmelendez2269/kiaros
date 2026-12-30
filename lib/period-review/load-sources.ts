@@ -144,13 +144,13 @@ export async function loadPeriodReviewSources(
       .eq('user_id', userId)
       .gte('log_date', period.periodStart)
       .lte('log_date', period.periodEnd)),
-    admin
+    ifShared(consent.checkIns, () => admin
       .from('daily_logs')
       .select('log_date, mood_tag, energy_level')
       .eq('user_id', userId)
       .gte('log_date', period.periodStart)
       .lte('log_date', period.periodEnd)
-      .order('log_date', { ascending: true }),
+      .order('log_date', { ascending: true })),
     ifShared(consent.plans, () => admin
       .from('plan_items')
       .select('title, item_date, completed_at')
