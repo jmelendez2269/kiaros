@@ -46,6 +46,11 @@ const SIGN_FLAVORS: Record<ZodiacSign, string> = {
   Pisces: 'through intuition, compassion, and surrender',
 }
 
+/** The word and theme for a profection house, for callers that only know an age. */
+export function profectionYearWord(house: number): { word: string; theme: string } {
+  return { word: HOUSE_YEAR_WORDS[house], theme: HOUSE_THEMES[house] }
+}
+
 export interface AstrologicalYearWord {
   word: string
   profectionHouse: number

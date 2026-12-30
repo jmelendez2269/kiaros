@@ -21,6 +21,7 @@ const FIELD_NOTES_SOURCE_LABELS: Record<(typeof FIELD_NOTES_SIGNUP_SOURCES)[numb
   sampler_success: "Sampler success",
   onboarding: "Onboarding",
   field_notes_page: "Field Notes page",
+  slow_start: "Slow Start page",
 };
 
 function formatPercent(rate: number): string {
