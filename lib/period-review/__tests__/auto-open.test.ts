@@ -5,7 +5,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { choosePeriodToAutoOpen } from '@/lib/period-review/auto-open'
-import { periodReviewAutoOpenStorageKey } from '@/lib/period-review/auto-open-storage'
 
 // Run: npx tsx --test lib/period-review/__tests__/auto-open.test.ts
 const expect = (a: unknown) => ({
@@ -120,31 +119,6 @@ describe('Period Review Auto-Open Logic', () => {
 
       expect(isPromoWindow('2026-11-15', monthPeriod)).toBe(false)
       expect(isPromoWindow('2026-11-15', quarterPeriod)).toBe(false)
-    })
-  })
-
-  describe('Auto-open storage keys', () => {
-    it('generates unique keys for different users', () => {
-      const period = periodFor('month', 2026, 10)
-      const key1 = periodReviewAutoOpenStorageKey('user1', period)
-      const key2 = periodReviewAutoOpenStorageKey('user2', period)
-      expect(key1).not.toBe(key2)
-    })
-
-    it('generates unique keys for different periods', () => {
-      const oct = periodFor('month', 2026, 10)
-      const nov = periodFor('month', 2026, 11)
-      const key1 = periodReviewAutoOpenStorageKey('user1', oct)
-      const key2 = periodReviewAutoOpenStorageKey('user1', nov)
-      expect(key1).not.toBe(key2)
-    })
-
-    it('generates unique keys for month vs quarter', () => {
-      const month = periodFor('month', 2026, 10)
-      const quarter = periodFor('quarter', 2026, 4)
-      const key1 = periodReviewAutoOpenStorageKey('user1', month)
-      const key2 = periodReviewAutoOpenStorageKey('user1', quarter)
-      expect(key1).not.toBe(key2)
     })
   })
 

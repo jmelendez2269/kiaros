@@ -10,11 +10,12 @@ import { featureAccentVars } from '@/components/almanac/feature-tones'
 import type { CSSProperties } from 'react'
 import { StelloquyShell } from '@/components/oracle/StelloquyShell'
 import { StelloquyProvider } from '@/components/oracle/StelloquyProvider'
-import { TourOverlay } from '@/components/tour/TourOverlay'
+import { GuideDock } from '@/components/guide/GuideDock'
+import { GuideProvider } from '@/components/guide/GuideProvider'
+import { firstSteps, isNewMember } from '@/lib/guide/guide'
+import { stepsTaken } from '@/lib/guide/load'
 import { FirstVisitProvider } from '@/components/onboarding/FirstVisitProvider'
 import { loadFirstVisit } from '@/lib/onboarding/load-first-visit'
-import { FeedbackButton } from '@/components/feedback/FeedbackButton'
-import { FloatingNoticeStack } from '@/components/overlays/FloatingNotices'
 import { ReflectionNotification } from '@/components/reflections/ReflectionNotification'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
 import { shouldRollOver } from '@/lib/commerce/capabilities'
@@ -29,6 +30,7 @@ import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import {
   isCalendarDayEnabled,
+  isForecastsEnabled,
   isIaGoalsEnabled,
   isIaJournalEnabled,
   isIaOverlaysEnabled,
@@ -63,7 +65,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
     .eq('user_id', profile.id)
     .neq('status', 'revoked')
-  const firstVisit = await loadFirstVisit(profile.id)
+  const newMember = isNewMember(profile.onboarding_completed_at, Date.now())
+  const [firstVisit, notices, taken] = await Promise.all([
+    loadFirstVisit(profile.id), loadJourney(profile.id, NOTICES_KEY), newMember ? stepsTaken(profile.id) : undefined,
+  ])
 
   // An entitlements query that *failed* looks exactly like a user who owns
   // nothing. Don't tell a paying subscriber their access lapsed because the
@@ -148,7 +153,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (thresholdInvite && shouldSendToThreshold(thresholdInvite, todayET)) {
     const later =
       (await cookies()).get(THRESHOLD_LATER_COOKIE)?.value === thresholdLaterValue(profile.id, thresholdInvite.planYear) ||
-      !!readNotices((await loadJourney(profile.id, NOTICES_KEY)).record?.data)[thresholdLaterNotice(thresholdInvite.planYear)]
+      !!readNotices(notices.record?.data)[thresholdLaterNotice(thresholdInvite.planYear)]
     if (shouldSendToThreshold(thresholdInvite, todayET, later)) redirect('/threshold')
   }
 
@@ -175,6 +180,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const memoryDefaultsCaptureEnabled =
     isMemoryDefaultsEnabled() && isJournalConsentV2Enabled()
   const iaOverlaysEnabled = isIaOverlaysEnabled()
+  const guideAccess = { planner: isAppAdmin || access.hasPlannerAccess, oracle: isAppAdmin || access.hasOracleAccess, forecasts: isForecastsEnabled() }
 
   return (
     <StelloquyProvider
@@ -184,6 +190,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     >
       <MobileNavOpenProvider>
       <PeriodReviewGate>
+      <GuideProvider key={profile.id} owner={profile.id} snapshot={notices} access={guideAccess} steps={firstSteps(guideAccess, taken)}
+        newMember={newMember && guideAccess.planner} dock={<><ReflectionNotification /><GuideDock helpInDock={!iaOverlaysEnabled} /></>}>
       <div className="min-h-screen overflow-x-hidden bg-stone-950 bg-shell-glow text-bone">
         <div className="flex min-h-screen flex-col md:flex-row">
           <div data-print-hide style={{ display: 'contents' }}>
@@ -262,7 +270,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                     </Link>
                   </div>
                 )}
-                {!iaOverlaysEnabled ? <div data-print-hide><ReflectionNotification /></div> : null}
                 <FirstVisitProvider key={profile.id} initial={access.hasPlannerAccess ? firstVisit : null}>
                   {children}
                 </FirstVisitProvider>
@@ -280,13 +287,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             })}
           />
         </div>
-        {/* Floating helpers never reach paper (see the print styles in globals.css). */}
-        <div data-print-hide style={{ display: 'contents' }}>
-          <TourOverlay />
-          {!iaOverlaysEnabled ? <FeedbackButton /> : null}
-          <FloatingNoticeStack />
-        </div>
       </div>
+      </GuideProvider>
       </PeriodReviewGate>
       </MobileNavOpenProvider>
     </StelloquyProvider>

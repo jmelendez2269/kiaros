@@ -16,7 +16,7 @@ export function nextDiscovery(
     { id: 'insights', ready: included >= 3, label: 'Open Insights', text: 'See your memories alongside the skies you wrote under.', href: '/insights' },
     { id: 'patterns', ready: oracle && recurring, label: 'Explore Patterns', text: 'A sky pattern appears in several entries. Read them side by side.', href: patternsPageHref(ia) },
     { id: 'map', ready: oracle && map, label: 'See your Mind Map', text: 'Explore themes in moments you saved from conversations.', href: '/insights/mind-map' },
-    { id: 'research', ready: oracle && recurring && seen.includes('patterns'), label: 'Try Research', text: 'Choose a question and see what you notice over time.', href: '/insights/research' },
+    { id: 'research', ready: oracle && recurring && seen.includes('patterns'), label: 'Try Self-discovery', text: 'Choose a question and see what you notice over time.', href: '/insights/research' },
     { id: 'forecasts', ready: oracle && following, label: 'Explore Forecasts', text: 'Save a prediction from someone you follow and revisit it later.', href: '/forecasts' },
   ]
   return ideas.find(idea => idea.ready && !seen.includes(idea.id))

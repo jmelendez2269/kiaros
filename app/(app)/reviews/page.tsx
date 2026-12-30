@@ -12,7 +12,6 @@ import { loadYearTimeline, timelineYears } from '@/lib/reviews/load-year-timelin
 import { isPeriodReviewEnabled } from '@/lib/feature-flags'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import { BRAND } from '@/lib/brand'
-import { PageHints } from '@/components/tour/PageHints'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
 /** This section's accent (see feature-tones.ts). */
@@ -93,8 +92,6 @@ export default async function ReviewsPage({
           </>
         ) : <AsideLines top={String(year)} bottom="A year to look back on" />}
       />
-
-      <PageHints page="reviews" />
 
       {timeline ? (
         <ReviewsTimeline key={`${year}:${initialMonth ?? ''}`} timeline={timeline} initialMonth={initialMonth}

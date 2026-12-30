@@ -12,7 +12,7 @@ When you arrive from the guided Blueprint, the card below the sky banner carries
 
 Check the action to tell Kairos how it felt. You can also write a line and choose **Save to journal**. Your action becomes the title and your normal journal privacy settings apply. **Revisit my Blueprint** takes you back to your plan.
 
-**Hide welcome** clears the card without deleting the action. The welcome card also clears after the first week. For the first month, a short suggestion may appear when you have something to explore, such as a recurring pattern or a week to review. **Dismiss** hides that suggestion permanently and keeps the space quiet for the rest of the day.
+**Hide welcome** clears the card without deleting the action. The welcome card also clears after the first week. For the first month, a short suggestion may appear in the [notice corner](guide-and-notices.md#notices) when you have something to explore, such as a recurring pattern or a week to review. Closing it hides that suggestion permanently and keeps suggestions quiet for the rest of the day.
 
 ## Forecasts
 

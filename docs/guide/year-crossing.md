@@ -1,6 +1,6 @@
 # Crossing into a new year
 
-From December 1, members who had a Blueprint for the closing year are invited to cross into the next one. Open the invitation on Today or in the sidebar.
+From December 1, members who had a Blueprint for the closing year are invited to cross into the next one. Open the [invitation](guide-and-notices.md#notices) in the corner of Today, or use the sidebar. **Remind me in a day** quiets the invitation until tomorrow.
 
 ## The steps
 

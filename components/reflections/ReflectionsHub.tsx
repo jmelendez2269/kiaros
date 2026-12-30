@@ -6,7 +6,6 @@ import type { Feedback, Intention, Preferences, SavedReport } from '@/lib/reflec
 import { addDays, latestClosed, localDate, periodFor, periodLabel, weekOf, type PeriodKind } from '@/lib/reflections/periods'
 import { reflectionShareCard } from '@/lib/reflections/share-card'
 import { ConsentEmptyState } from '@/components/insights/ConsentEmptyState'
-import { PageHints } from '@/components/tour/PageHints'
 import { REFLECTIONS_SEEN_EVENT } from '@/lib/reflections/notification'
 import { journalPromptHref, SkyReadingView } from '@/components/reflections/SkyReading'
 import { UnwrappedStory } from '@/components/reflections/UnwrappedStory'
@@ -236,7 +235,6 @@ export function ReflectionsHub({
         {explainer}
       </header>
     )}
-    <PageHints page="reflections" />
     {showEmptyState && <ConsentEmptyState variant="reflections" />}
     {loading && <p role="status">Gathering your reflections…</p>}
     {error && <div role="alert" className="rounded-xl border border-rose-200/30 p-4"><p>{error}</p><button type="button" className={buttonClass + ' mt-3'} onClick={() => { setError(''); load(true).catch(e => setError(e.message)) }}>Try again</button></div>}

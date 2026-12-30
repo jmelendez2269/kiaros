@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { K, Seal, StarField } from '@/components/almanac'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+import { Invitation, guideButton, useGuide } from '@/components/guide/GuideProvider'
+import { NOTICE_ORDER, snoozed, snoozeUntil } from '@/lib/guide/guide'
 
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.year
@@ -21,14 +23,16 @@ function snoozedUntil(year: number): number {
 }
 
 /** From November 1, on Insights and Today: leads into the look-ahead for next year. */
-export function SeasonBand({ year, mockToday }: { year: number; mockToday?: string | null }) {
+export function SeasonBand({ year, mockToday, asNotice = false }: { year: number; mockToday?: string | null; asNotice?: boolean }) {
+  const guide = useGuide()
+  const id = `ahead:${year}`
   // Hidden until mounted, so a snoozed band never flashes in.
   const [visible, setVisible] = useState(false)
   useEffect(() => {
     setVisible(snoozedUntil(year) <= Date.now())
   }, [year])
 
-  if (!visible) return null
+  if (!visible || (guide && snoozed(guide.notices, id, Date.now()))) return null
 
   function notYet() {
     try {
@@ -36,11 +40,21 @@ export function SeasonBand({ year, mockToday }: { year: number; mockToday?: stri
     } catch {
       /* private mode: it simply hides for this visit */
     }
+    guide?.remember(id, snoozeUntil(Date.now(), SNOOZE_DAYS))
     setVisible(false)
   }
 
   const href = mockToday ? `/look-ahead?mockToday=${mockToday}` : '/look-ahead'
   const short = String(year).slice(-2)
+  if (asNotice) {
+    if (!guide?.ready) return null
+    return (
+      <Invitation id={id} order={NOTICE_ORDER.ahead} tone="year" kicker="Looking ahead · until December 1" title={`${year} is open to look into`} dismissLabel="Not yet" onDismiss={notYet}>
+        <p>The sky of next year, already over your chart. Your {year - 1} stays exactly where it is.</p>
+        <Link href={href} className={`${guideButton.primary} justify-self-start`}>Look ahead →</Link>
+      </Invitation>
+    )
+  }
   return (
     <section aria-label={`${year} is open`} className="relative flex flex-wrap items-center gap-6 overflow-hidden rounded-2xl p-5 sm:px-7 sm:py-6"
       style={{ border: `1px solid ${K.ember}66`, background: `linear-gradient(to right, ${ACCENT.deeper}33, ${K.ember}14 60%, transparent), ${K.bg2}`, color: K.ink }}>

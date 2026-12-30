@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { UserButton, SignOutButton } from '@clerk/nextjs'
 import { ChevronDown, ChevronLeft, ChevronRight, LogOut, Menu, Settings, Sunrise, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useState, type CSSProperties } from 'react'
 import { BRAND } from '@/lib/brand'
 import { BrandMark } from '@/components/shared/BrandMark'
 import { cn } from '@/lib/utils'
@@ -17,9 +17,8 @@ import {
 import { K } from './tokens'
 import { FEATURE_TONE, isInsightsPath } from './feature-tones'
 import { StarField } from './StarField'
-import { AppHelpMenu } from '@/components/feedback/AppHelpMenu'
+import { HelpMenu } from '@/components/guide/GuideDock'
 import { CaptureMoment } from '@/components/connections/CaptureMoment'
-import { IaOverlaysNoticeStack } from '@/components/overlays/IaOverlaysNoticeStack'
 import { useMobileNavOpen } from '@/components/app/MobileNavOpenContext'
 
 type NavKey = 'today' | 'journal' | 'stelloquy' | 'insights' | 'year' | 'blueprint' | 'self' | 'goalsStudy'
@@ -355,7 +354,6 @@ function NavRow({
             onClick={onNavigate}
             title={collapsed ? n.label : undefined}
             aria-current={pathname === n.href ? 'page' : undefined}
-            data-tour={`nav-${n.key}`}
             data-active={isActive ? 'true' : undefined}
             className="kiaros-nav-top"
             style={
@@ -499,7 +497,6 @@ function NavRow({
                     aria-current={
                       subActive ? (subParts.hash ? 'location' : 'page') : undefined
                     }
-                    data-tour={sub.href === '/curriculum' ? 'nav-curriculum' : undefined}
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
@@ -633,7 +630,6 @@ function SidebarBody({
   iaOverlaysEnabled: boolean
   crossing: Crossing | null
 }) {
-  const footerMenuAnchorRef = useRef<HTMLDivElement>(null)
 
   return (
     <div
@@ -690,10 +686,6 @@ function SidebarBody({
 
         <div style={{ height: 1, background: K.line }} />
 
-        {iaOverlaysEnabled && !collapsed ? (
-          <IaOverlaysNoticeStack />
-        ) : null}
-
         {crossing ? (
           <CrossingLink crossing={crossing} collapsed={collapsed} pathname={pathname} onNavigate={onNavigate} />
         ) : null}
@@ -724,7 +716,6 @@ function SidebarBody({
         <div style={{ height: 1, background: K.line }} />
 
         <div
-          ref={footerMenuAnchorRef}
           style={{
             position: 'relative',
             width: '100%',
@@ -786,7 +777,7 @@ function SidebarBody({
               >
                 <Settings size={14} />
               </Link>
-              <AppHelpMenu menuAnchorRef={footerMenuAnchorRef} />
+              <HelpMenu inSidebar onPick={onNavigate} />
               <SignOutButton>
                 <button
                   type="button"
@@ -948,6 +939,7 @@ export function AlmanacSidebar({
   return (
     <>
       <aside
+        data-sidebar={collapsed ? 'collapsed' : 'open'}
         className={cn(
           'hidden shrink-0 border-r border-almanac-line transition-[width] duration-300 md:flex md:min-h-screen md:flex-col',
           collapsed ? 'w-[5.25rem]' : 'w-[19rem]'
@@ -1001,11 +993,6 @@ export function AlmanacSidebar({
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
-        {iaOverlaysEnabled ? (
-          <div style={{ marginTop: 10 }}>
-            <IaOverlaysNoticeStack />
-          </div>
-        ) : null}
       </div>
 
       {mobileOpen ? (

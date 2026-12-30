@@ -74,11 +74,13 @@ export function mergeNotices(a: Notices, b: Notices): Notices {
   return out
 }
 
-/** Keeps the newest entries so the record stays small. */
+/** Keeps the newest entries so the record stays small. Lasting choices (`keep:`) are never dropped. */
 export function trimNotices(notices: Notices, max = 150): Notices {
   const entries = Object.entries(notices)
   if (entries.length <= max) return notices
-  return Object.fromEntries(entries.sort((x, y) => y[1].localeCompare(x[1])).slice(0, max))
+  const lasting = entries.filter(([id]) => id.startsWith('keep:'))
+  const rest = entries.filter(([id]) => !id.startsWith('keep:')).sort((x, y) => y[1].localeCompare(x[1]))
+  return Object.fromEntries([...lasting, ...rest.slice(0, Math.max(0, max - lasting.length))])
 }
 
 /** Small readers for untrusted saved drafts. */

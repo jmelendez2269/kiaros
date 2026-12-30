@@ -24,7 +24,7 @@ import { LifeArcRead } from '@/components/today/LifeArcRead'
 import { JupiterSeason } from '@/components/today/JupiterSeason'
 import { TodayIntention } from '@/components/today/TodayIntention'
 import { TodayCheckIn } from '@/components/today/TodayCheckIn'
-import { FirstToday, TodayHints } from '@/components/onboarding/FirstToday'
+import { FirstToday } from '@/components/onboarding/FirstToday'
 import { loadCheckIn, loadRhythmLine } from '@/lib/today/check-in'
 import { overheadMoonAndRetrogrades, writtenUnderTransitLinks } from '@/lib/insights/home'
 import { humanizeLunarPhase } from '@/lib/journal/intelligence'
@@ -57,14 +57,12 @@ import { loadSkyTurns } from '@/lib/sky-cycles/load'
 import { SeasonBand } from '@/components/look-ahead/SeasonBand'
 import { loadLookAheadBand } from '@/lib/look-ahead/load'
 import { turnsHeadline } from '@/lib/sky-cycles/turns'
-import { PeriodReviewAutoOpenManager } from '@/components/period-review/PeriodReviewAutoOpenManager'
 import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
 import { invitationPhase, thresholdStorageKeys, todayInNewYork } from '@/lib/threshold/state'
 import { isAlmanacTodayEnabled, isCalendarDayEnabled, isJournalConsentV2Enabled, isReadingImportEnabled } from '@/lib/feature-flags'
 import { getAlmanacToday, type AlmanacToday } from '@/lib/today/get-almanac-today'
 import { getTodayCorrespondences } from '@/lib/today/get-today-correspondences'
-import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 import type { NatalChart, YearEphemeris } from '@/types/blueprint'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import {
@@ -276,9 +274,6 @@ export default async function TodayPage({
   const thresholdPhase = thresholdInvite
     ? invitationPhase(thresholdInvite.planYear, todayInNewYork())
     : 'closing'
-  const periodReviewAutoOpen = periodReviewPublicFlagEnabled() ? (
-    <PeriodReviewAutoOpenManager todayDate={todayDate} allowTestParams={mockAllowed} />
-  ) : null
 
   const moonDayPhase = getMoonDayPhaseForLocalDate(todayDate, timeZone)
   const moonDayNudge = moonDayPhase
@@ -310,7 +305,7 @@ export default async function TodayPage({
 
       <FirstToday consentEnabled={isJournalConsentV2Enabled()} today={todayDate} recurring={patternRows.some(row => row.sample_size >= 3)} />
 
-      {/* Look backs show only for a few days after a period closes, so they lead while they are here. */}
+      {/* Invitations wait in the notice corner (components/guide), one at a time. */}
       <PeriodReviewTodayCards todayDate={todayDate} />
       {thresholdInvite ? (
         <YearThresholdInvitation
@@ -320,16 +315,10 @@ export default async function TodayPage({
           phase={thresholdPhase}
           access={thresholdInvite.access}
           storageKeys={thresholdStorageKeys(supabaseUserId, thresholdInvite.planYear, thresholdPhase)}
-        >
-          {periodReviewAutoOpen}
-        </YearThresholdInvitation>
-      ) : (
-        periodReviewAutoOpen
-      )}
+        />
+      ) : null}
 
-      <TodayHints />
-
-      {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
+      {lookAhead ? <SeasonBand asNotice year={lookAhead.year} mockToday={mockToday} /> : null}
 
       <TodayJournalMemoryNotice profileId={supabaseUserId} />
 
