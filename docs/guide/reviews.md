@@ -14,4 +14,8 @@ A changed response or a check-in on another planner date adds a history entry. I
 
 Use **Clear review history** to permanently remove all review responses for that bookmark. The source, original notes and connections remain. The forecast can become due again. Deleting the whole bookmark removes its reviews and links too.
 
+## Single topics
+
+On a topic from the [forecast timeline](forecast-timeline.md), **Record what happened** saves a response for that topic alone. Your written words stay private. While forecast sharing is on, Stelloquy and look backs can see the outcome you chose.
+
 [Back to the guide](README.md)

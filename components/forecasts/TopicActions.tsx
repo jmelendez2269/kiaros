@@ -70,7 +70,7 @@ export function TopicActions({ id, title, astrologer, take, start, when, history
         <button type="button" className={QUIET_BUTTON} aria-expanded={panel === 'connect'} onClick={() => toggle('connect')}>Connect a memory</button>
         <Link className={QUIET_BUTTON} href={'/insights/research?forecast=' + id}>Start a Self-discovery question</Link>
         {context.oracle && (
-          <AskStelloquyButton question={`${astrologer}'s forecast for ${when} ${start.slice(0, 4)} covers "${title}".${take ? ` Their take: ${take}` : ''} How does this sit with my chart, my plans and my own experience?`}>
+          <AskStelloquyButton focus={{ kind: 'take', id }} question={`${astrologer}'s forecast for ${when} ${start.slice(0, 4)} covers "${title}".${take ? ` Their take: ${take}` : ''} How does this sit with my chart, my plans and my own experience?`}>
             Ask Stelloquy
           </AskStelloquyButton>
         )}

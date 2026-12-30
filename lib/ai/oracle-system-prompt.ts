@@ -1,3 +1,4 @@
+import { answerBlock, type AnswerContext } from '@/lib/context/select'
 import type { AspectType, NatalChart, PlanetPosition, QuarterBlueprint, WeekBlueprint, YearEphemeris } from '@/types/blueprint'
 import type { Json, Tables } from '@/types/database'
 import { parseStoredHumanDesign } from '@/lib/human-design'
@@ -98,7 +99,7 @@ export interface OraclePromptContext {
     'curriculum_title' | 'week_number' | 'title' | 'session_type' | 'scheduled_for' | 'status'
   >[]
   dailyLogs: Pick<Tables<'daily_logs'>, 'log_date' | 'energy_level' | 'mood_tag' | 'notes'>[]
-  journalEntries: Pick<Tables<'journal_entries'>, 'entry_date' | 'title' | 'body' | 'mood_tag' | 'is_ritual'>[]
+  journalEntries: (Pick<Tables<'journal_entries'>, 'entry_date' | 'title' | 'body' | 'mood_tag' | 'is_ritual'> & { why?: string })[]
   /** Facts the member brought over from ChatGPT and chose to include. Optional so other callers are unaffected. */
   importedMemories?: Pick<RecalledImportedMemory, 'body' | 'imported_on'>[]
   oracleCaptures: Pick<
@@ -109,16 +110,20 @@ export interface OraclePromptContext {
     Tables<'user_pattern_insights'>,
     'pattern_type' | 'pattern_key' | 'sample_size' | 'confidence' | 'first_seen' | 'last_seen' | 'summary' | 'evidence'
   >[]
-  quarterlyReviews: Pick<
+  quarterlyReviews: (Pick<
     Tables<'quarterly_reviews'>,
     'quarter' | 'completed_at' | 'wins' | 'challenges' | 'pivots' | 'next_quarter_intentions' | 'ai_summary' | 'created_at'
-  >[]
+  > & { plan_year?: number })[]
   planItems: (Pick<
     Tables<'plan_items'>,
     'item_date' | 'title' | 'start_minute' | 'duration_minutes' | 'completed_at' | 'source'
   > & { goal_title: string | null })[]
   today: string
   tradition?: string | null
+  /** Forecasts, shared Self-discovery, connections and look backs chosen for this question. */
+  answerContext?: AnswerContext | null
+  /** True when journal entries were chosen for this question, so more of each is shown. */
+  recalledJournal?: boolean
   /** The year by house (lib/blueprint/house-grid.ts), calculated from the ephemeris. Optional so other callers are unaffected. */
   houseGrid?: HouseGrid | null
 }
@@ -685,11 +690,12 @@ function buildLayer5(ctx: OraclePromptContext): string {
   }
 
   if (ctx.journalEntries.length > 0) {
-    lines.push('\nRecent journal themes:')
+    lines.push(ctx.recalledJournal ? '\nJournal entries recalled for this question (say when they were written):' : '\nRecent journal themes:')
     ctx.journalEntries.forEach((entry) => {
       const title = entry.title || 'Untitled entry'
-      const summary = summarizeText(entry.body, 110)
+      const summary = summarizeText(entry.body, ctx.recalledJournal ? 440 : 110)
       const parts = [`${entry.entry_date}: ${title}`]
+      if (entry.why) parts.push(`recalled because: ${entry.why}`)
       if (entry.mood_tag) parts.push(`mood ${entry.mood_tag}`)
       if (entry.is_ritual) parts.push('ritual')
       if (summary) parts.push(summary)
@@ -738,7 +744,7 @@ function buildLayer5(ctx: OraclePromptContext): string {
     ctx.quarterlyReviews.forEach((review) => {
       const wins = compactJsonList(review.wins)
       const challenges = compactJsonList(review.challenges)
-      const parts = [`Q${review.quarter}`]
+      const parts = [review.plan_year && String(review.plan_year) !== ctx.today.slice(0, 4) ? `Q${review.quarter} ${review.plan_year}` : `Q${review.quarter}`]
       if (review.completed_at) parts.push(`completed ${review.completed_at.slice(0, 10)}`)
       if (wins.length > 0) parts.push(`wins: ${wins.join(', ')}`)
       if (challenges.length > 0) parts.push(`challenges: ${challenges.join(', ')}`)
@@ -751,6 +757,9 @@ function buildLayer5(ctx: OraclePromptContext): string {
       lines.push(`- ${parts.join(' | ')}`)
     })
   }
+
+  const related = answerBlock(ctx.answerContext)
+  if (related) lines.push(related)
 
   lines.push(
     '\nUse this produced context as memory. When helpful, tie your guidance back to the user\'s declared life areas, active curriculum, recognized journal patterns, and reflected wins or challenges. Treat patterns as observed tendencies, not fate.'

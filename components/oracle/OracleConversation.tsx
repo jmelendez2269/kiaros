@@ -3,13 +3,14 @@
 import { useChat } from '@ai-sdk/react'
 import { DefaultChatTransport, type UIMessage } from 'ai'
 import { Check, MessagesSquare, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { OracleMessage } from './OracleMessage'
 import { OracleInput } from './OracleInput'
 import { StelloquyOrb, type OrbState } from './StelloquyOrb'
 import { useStelloquy } from './StelloquyProvider'
 import { useStelloquySharedChat } from './StelloquySharedChat'
 import { consumeOraclePreseed } from '@/lib/oracle/preseed'
+import { consumeFocus, sourcesIn } from '@/lib/oracle/focus'
 import { buildCaptureOptions, capturePanelCopy, captureSavedLabel, type CaptureMode as ThreadCaptureMode } from '@/lib/oracle/capture-options'
 import { summarizeCaptureTopics, type CaptureTopic } from '@/lib/oracle/capture-topic-summary'
 
@@ -125,9 +126,9 @@ export function OracleConversation({
   const orbState: OrbState =
     status === 'submitted' ? 'thinking' : status === 'streaming' ? 'speaking' : 'listening'
 
-  function handleSend(text: string) {
+  function handleSend(text: string, focus?: ReturnType<typeof consumeFocus>) {
     setCaptureError(null)
-    sendMessage({ text })
+    sendMessage({ text }, focus ? { body: { focus } } : undefined)
   }
 
   useEffect(() => {
@@ -135,7 +136,7 @@ export function OracleConversation({
     const preseed = consumeOraclePreseed()
     if (preseed) {
       lastConsumedNonce.current = preseedNonce
-      handleSend(preseed)
+      handleSend(preseed, consumeFocus())
     } else {
       // No preseed waiting — still mark this nonce as handled so we don't
       // re-enter on every render. Future openWith calls bump the nonce and
@@ -190,7 +191,7 @@ export function OracleConversation({
           source_excerpt: summary,
           include_in_insights: option.insights,
           include_in_planner: option.planner,
-          thread_messages: messages,
+          thread_messages: messages.map(({ id, role, parts }) => ({ id, role, parts })),
           tradition: tradition ?? null,
         }),
       })
@@ -241,7 +242,7 @@ export function OracleConversation({
 
   return (
     <div className={className}>
-      {memorySources.length > 0 && <details className="mb-3 rounded-lg border border-white/15 px-3 py-2 text-xs text-bone-muted">
+      {memorySources.length > 0 && !messages.some((m) => sourcesIn(m.metadata).length) && <details className="mb-3 rounded-lg border border-white/15 px-3 py-2 text-xs text-bone-muted">
         <summary className="cursor-pointer">Recalled {memorySources.length} relevant journal {memorySources.length === 1 ? 'memory' : 'memories'}</summary>
         <ul className="mt-2 space-y-2">{memorySources.map(source => <li key={source.id}><a className="underline" href={`/journal?entry=${encodeURIComponent(source.id)}`}>{source.title || 'Journal entry'} - {source.date}</a></li>)}</ul>
       </details>}
@@ -292,13 +293,23 @@ export function OracleConversation({
                 }
               }
             }
+            const sources = message.role === 'assistant' && !(isLoading && index === messages.length - 1) ? sourcesIn(message.metadata) : []
             return (
-              <OracleMessage
-                key={message.id}
-                message={message}
-                precedingUserText={precedingUserText}
-                onCapture={handleCapture}
-              />
+              <Fragment key={message.id}>
+                <OracleMessage
+                  message={message}
+                  precedingUserText={precedingUserText}
+                  onCapture={handleCapture}
+                />
+                {sources.length > 0 && (
+                  <details className="rounded-lg border border-white/15 px-3 py-2 text-xs text-bone-muted">
+                    <summary className="cursor-pointer py-1">What Stelloquy had to draw on ({sources.length})</summary>
+                    <ul className="mt-2 space-y-2">
+                      {sources.map((s) => <li key={s.kind + s.href}><span className="text-bone-muted/70">{s.kind} · </span><a className="underline" href={s.href}>{s.label}</a></li>)}
+                    </ul>
+                  </details>
+                )}
+              </Fragment>
             )
           })
         )}

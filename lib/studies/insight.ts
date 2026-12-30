@@ -115,7 +115,8 @@ export function personalStarters(chart: NatalChart | null, goals: { title: strin
     if (out.length === 2) break
   }
   const moon = (sign?: string): Condition => ({ condition_type: 'lunar_sign', condition_key: sign ?? '' })
-  if (chart?.moon?.sign) add('Emotions', 'Did I feel at home in myself today?', moon(chart.moon.sign), `Your Moon was in ${chart.moon.sign} when you were born`)
+  // Without a birth time the Moon's sign can be uncertain.
+  if (chart?.moon?.sign && !chart.birthTimeUnknown) add('Emotions', 'Did I feel at home in myself today?', moon(chart.moon.sign), `Your Moon was in ${chart.moon.sign} when you were born`)
   if (chart?.venus?.sign) add('Creativity', 'Did I enjoy making or noticing something beautiful today?', moon(chart.venus.sign), `Your Venus was in ${chart.venus.sign} when you were born`)
   if (chart?.mars?.sign) add('Energy', 'Did I feel ready to get going today?', moon(chart.mars.sign), `Your Mars was in ${chart.mars.sign} when you were born`)
   if (chart?.sun?.sign) add('Work', questions.Work, moon(chart.sun.sign), `Your Sun was in ${chart.sun.sign} when you were born`)

@@ -15,6 +15,6 @@ With Stelloquy access, select a pattern from Insights or open Patterns. Choose a
 
 Search looks at words and related themes in included journal titles, the first 320 characters of included journal and conversation text, recorded moods, check-ins and sky labels. Try “When did I set boundaries?”, “High energy” or “When did I feel this way?” The last one uses your latest recorded mood. Inspect the matches to check context. Keywords can miss nuance, including a negative statement.
 
-Suggested themes require related words on at least two journal dates. A shared theme can surface examples from two different skies. This is a reflection prompt. Counts describe what you recorded and cannot establish causation.
+Themes come from the [saved themes](insights.md#journal-themes) of each entry, or keywords when there are none. Suggested themes require the same theme on at least two journal dates. **What astrologers said about this sky** shows forecast topics about the same sky event, kept apart from your own evidence. A shared theme can surface examples from two different skies. This is a reflection prompt. Counts describe what you recorded and cannot establish causation.
 
 Use **Edit themes** to choose which labels fit. **Feels true** and **Curious** move a pattern up. **Doesn’t resonate** moves it down. Select a reaction again to undo it. These preferences stay in this browser for each pattern and do not change the original records. The sliders by search link to reading voice settings.

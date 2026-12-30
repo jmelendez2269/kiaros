@@ -1,6 +1,6 @@
 # Forecast library
 
-[Feature index](guide/README.md) · [Today and Insights](guide/today.md) · [Review history](guide/reviews.md)
+[Feature index](guide/README.md) · [Today and Insights](guide/today.md) · [Review history](guide/reviews.md) · [Forecast timeline](guide/forecast-timeline.md)
 
 Use the search box to find a title, creator, channel handle or private note hashtag. Combine an astrologer and review status with the date and Week, Month or Year filters. The library date includes coverage, explicit revisits and the next automatic review. **Ready to review** combines due and overdue items. Clear filters restores all bookmarks.
 

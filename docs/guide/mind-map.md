@@ -23,7 +23,7 @@ Use the trail above the map to revisit a topic. Home clears your current filters
 
 Larger stars have more distinct included conversation saves. A glow marks activity in the last 30 days of the displayed period. A pulsing ring means all the displayed saves for that star fall in those days. Thicker lines indicate more shared saves. Zoom in to see up to eight recent memory stars. Open **Read memories** to page through the rest.
 
-Use **Add a star** to narrow the results to conversations containing all selected tags, up to four. **Layers** adds context with its own plus count. Check the reason on each item. Same-day events and keyword suggestions can be coincidental. Journal links open the entry. Forecast links keep their attribution. Chart interpretations and estimated returns are separate from your records.
+Use **Add a star** to narrow the results to conversations containing all selected tags, up to four. **Layers** adds context with its own plus count. Check the reason on each item. The Forecasts and Research layers also suggest items with a related theme or the same sky event, marked **Possible match**. Same-day events and suggested matches can be coincidental. Journal links open the entry. Forecast links keep their attribution. Chart interpretations and estimated returns are separate from your records.
 
 **Time** lets you compare two dates, two equal periods or up to 30 days on either side of a life event. The event day is excluded. **Discover** finds a shortest route and shows separate evidence for each step. Hidden suggestions are local to this browser and account.
 
