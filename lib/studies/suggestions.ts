@@ -24,11 +24,14 @@ export type Suggestion = Condition & {
   lift?: number
   /** Days until this sky is next overhead; 0 when it is now. */
   wait?: number | null
+  worded?: boolean
 }
 export type Entry = Pick<Sky, 'id' | 'entry_date' | 'lunar_phase' | 'lunar_sign'> & {
   title: string | null
   body: string | null
   mood_tag: string | null
+  saved?: string
+  savedThemes?: Theme[]
 }
 type Pattern = { id: string; pattern_type: string; pattern_key: string }
 
@@ -39,7 +42,7 @@ export function journalSuggestions(
 ) {
   const aspects = new Map(skies.map((s) => [s.id, s.aspects]))
   const rows = entries.filter((e) => e.entry_date <= today).map((e) => ({
-    ...e, themes: classify([e.title, e.body?.slice(0, 320), e.mood_tag].join(' ')),
+    ...e, themes: e.savedThemes ?? classify([e.title, e.body?.slice(0, 320), e.mood_tag].join(' ')),
   })).sort((a, b) => b.entry_date.localeCompare(a.entry_date) || a.id.localeCompare(b.id))
   const ideas: Suggestion[] = []
   const titles = memoryTitles(rows)

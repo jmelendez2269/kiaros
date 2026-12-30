@@ -1,5 +1,6 @@
 'use server'
 import { logStudyError } from '@/lib/studies/load-studies'
+import { clearSharedLookBacks } from '@/lib/context/load'
 import { measure } from '@/lib/studies/measure'
 import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
@@ -40,6 +41,7 @@ const schema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('quick'), id, day, outcome: z.enum(['yes', 'no', 'unsure']) }),
   z.object({ op: z.literal('save'), id, text: z.string().trim().max(180) }),
   z.object({ op: z.literal('share'), id }),
+  z.object({ op: z.literal('include'), id, on: z.boolean() }),
   z.object({ op: z.literal('erase'), id, day }),
   z.object({ op: z.literal('finish'), id, finished: z.boolean() }),
   z.object({ op: z.literal('delete'), id }),
@@ -51,7 +53,7 @@ export async function studyAction(
   const { userId } = await auth()
   if (!userId || !parsed.success) return { error: 'Check the question and date.' }
   const c = parsed.data
-  if (!['delete', 'erase'].includes(c.op) && (await requireActivePlannerAccess(userId)))
+  if (!['delete', 'erase'].includes(c.op) && !(c.op === 'include' && !c.on) && (await requireActivePlannerAccess(userId)))
     return { error: 'An active planner is required.' }
   const db = await createServerSupabase()
   const { data: profile, error: profileError } = await db
@@ -119,7 +121,12 @@ export async function studyAction(
     if (!study) return { error: 'This study is unavailable.' }
     saved = c.id
     let result
-    if (c.op === 'save')
+    if ((c.op === 'include' && !c.on) || (c.op === 'delete' && study.shared)) {
+      try { await clearSharedLookBacks(user_id) } catch { return { error: 'Could not save your changes. Please retry.' } }
+    }
+    if (c.op === 'include')
+      result = await db.from('personal_studies').update({ shared: c.on }).match({ user_id, id: c.id }).select('id').single()
+    else if (c.op === 'save')
       result = await db
         .from('personal_studies')
         .update({ conclusion: c.text })

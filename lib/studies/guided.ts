@@ -79,6 +79,7 @@ export function guidedProgress(study: Study, logs: Observation[], dates: string[
 /** Extra, server-prepared context for the guided tabs. */
 export type GuidedExtras = {
   fromForecast?: GuidedIdea
+  canShare?: boolean
   starters?: Starter[]
   /** Keyed by idea key or study id. */
   past?: Record<string, Past>

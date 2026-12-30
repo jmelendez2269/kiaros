@@ -16,6 +16,9 @@ import { guidedIdeas, ideaKey, researchTab } from '@/lib/studies/guided'
 import { dateSeries, validCondition, type Observation, type Study } from '@/lib/studies/model'
 import { addDays } from '@/lib/reflections/periods'
 import { z } from 'zod'
+import { CatchUpThemes } from '@/components/insights/CatchUpThemes'
+import { readable } from '@/lib/ai/journal-theme-extractor'
+import { isSlow } from '@/lib/studies/insight'
 import { loadTopic } from '@/lib/forecasts/load-topics'
 import { studyConditionFor } from '@/lib/forecasts/topics'
 import { questions } from '@/lib/studies/suggestions'
@@ -193,7 +196,7 @@ export default async function ResearchPage({
     <Research
       tab={tab}
       explore={params.forecast && !topic ? 'forecast' : params.explore}
-      extras={{ fromForecast, starters, ...context }}
+      extras={{ canShare: !denied, fromForecast, starters, ...context }}
       {...{
         dashboard,
         logs,
@@ -214,13 +217,16 @@ export default async function ResearchPage({
       initial={initial}
     />
   )
-  if (!skipped.size) return research
+  const catchUp = tab === 'For you' && !denied && !params.explore && !topic &&
+    (entries.some((e) => !e.saved && readable(e)) || suggestions.some((s) => !s.worded && !isSlow(s)))
   return (
     <>
+      {catchUp && <CatchUpThemes wording />}
+      {skipped.size > 0 &&
       <p role="status" className="mx-auto max-w-5xl px-3 pt-5 text-sm text-bone-muted sm:px-6">
         {skipped.size === 1 ? 'One question is hidden for now' : `${skipped.size} questions are hidden for now`} because
         Kairos couldn’t calculate the sky for {skipped.size === 1 ? 'it' : 'them'}. Your answers are still saved.
-      </p>
+      </p>}
       {research}
     </>
   )

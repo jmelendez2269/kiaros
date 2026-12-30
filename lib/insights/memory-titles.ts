@@ -3,6 +3,8 @@ type Entry = {
   title: string | null
   body?: string | null
   mood_tag?: string | null
+  /** Short title read once from the entry. */
+  saved?: string
 }
 
 const generic = /^(?:journal(?: entry)?|untitled(?: entry)?|new entry|daily reflection|check[- ]?in|reflection|entry|today['’]s journal)[.!…]*$/i
@@ -72,7 +74,7 @@ export function needsExcerpt(entries: Entry[]) {
   })
 }
 
-// Display only. Never persist a derived label or pass the source body to the sky.
+// Display only. Never pass the source body to the sky.
 export function memoryTitles(entries: Entry[]) {
   const repeated = duplicates(entries)
   const labels = new Map<string, string>()
@@ -91,6 +93,7 @@ export function memoryTitles(entries: Entry[]) {
     const excerpt = (e.body ?? '').slice(0, 640)
     const parts = title.split(/\s[—–-]\s|: |\s*[·|]\s*/).map(clean)
     const candidates = [
+      e.saved ?? '',
       ...(!repeated.has(key(title)) && !title.endsWith('?')
         ? parts.filter((part) => part.length >= 5 && !shorten(part).endsWith('…'))
         : []),

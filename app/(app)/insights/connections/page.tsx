@@ -8,6 +8,7 @@ import { createServerSupabase } from '@/lib/supabase/server'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { todayISO } from '@/lib/today/get-today-context'
 import { Connections } from '@/components/connections/Connections'
+import { loadHints } from '@/lib/connections/load-hints'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 
 export const metadata = { title: 'Connections — Kairos' }
@@ -77,8 +78,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       text: j.body.length > 240 ? j.body.slice(0, 237) + '…' : j.body,
       mood: j.mood_tag,
     }
+  const hints = selected && items.some((i) => i.key.startsWith('take:')) ? await loadHints(db, items, !denied).catch(() => ({})) : undefined
   return (
     <Connections
+      hints={hints}
       items={items}
       edges={edges}
       energy={Object.fromEntries((moments.data ?? []).map((m) => ['moment:' + m.id, m.energy]))}

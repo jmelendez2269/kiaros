@@ -4,7 +4,8 @@ import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { localDate } from '@/lib/reflections/periods'
 import { loadEdges, loadItems, loadSkies } from '@/lib/connections/load'
 import { adjacent } from '@/lib/connections/model'
-import { contextFor, type Context } from './map-explorer'
+import { contextFor, suggestRelated, type Context } from './map-explorer'
+import { loadHints } from '../connections/load-hints'
 import { profileChart } from '../forecasts/day-sky'
 import { nextWindow } from './pattern-explorer'
 import { conditionFor } from '../studies/sky'
@@ -61,7 +62,7 @@ export async function loadMapHistory() {
     if (data.length < 500) break
   }
   const today = localDate(new Date(), timeZone)
-  const context = contextFor(items, edges, history)
+  const context = suggestRelated(contextFor(items, edges, history), history, await loadHints(db, items, false).catch(() => ({})))
   let partial = !skies || !!studies.error
   const byKey = new Map(items.map((i) => [i.key, i]))
   for (const row of context) {

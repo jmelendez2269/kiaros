@@ -3,6 +3,7 @@
  * pure helpers that build it. No server imports, so it is unit-testable.
  */
 
+import type { ContextTopic, StudyProgress } from '../context/shared'
 import { addDays, unwrappedOpensOn, weekOf } from '../reflections/periods'
 
 export type ReviewState = 'read' | 'ready' | 'open' | 'future'
@@ -19,6 +20,9 @@ export interface TimelineMonth {
   line: string
   /** Source chips from a saved look back. */
   chips: string[]
+  /** Forecast topics and Self-discovery progress from this month, shown only to the member. */
+  topics?: ContextTopic[]
+  studies?: StudyProgress[]
 }
 
 export interface TimelineQuarter {

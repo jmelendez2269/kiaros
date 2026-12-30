@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { CaptureMoment } from './CaptureMoment'
+import type { Hints } from '@/lib/connections/hints'
 import { ThreadMap } from './ThreadMap'
 import { matchingSkies, yearItems } from '@/lib/connections/model'
 import { Link2, Search, ArrowUpRight } from 'lucide-react'
@@ -59,7 +60,9 @@ export function Connections({
   previews,
   aspects,
   matches,
+  hints,
 }: {
+  hints?: Hints
   items: Item[]
   edges: Edge[]
   today: string
@@ -150,7 +153,7 @@ export function Connections({
   }
 
   const [mode, setMode] = useState<'home' | 'library' | 'year' | 'discover'>('home')
-  const [section, select] = useState('Linked')
+  const [section, select] = useState(focus?.startsWith('take:') && !edges.some((e) => e.a === focus || e.b === focus) ? 'Discover' : 'Linked')
   const [trail, travel] = useState<string[]>([])
   const [manage, edit] = useState(false)
   const [loading, navigate] = useTransition()
@@ -160,6 +163,7 @@ export function Connections({
     ? suggestions(
         current,
         items.filter((i) => i !== current && !linked.has(i.key)),
+        hints,
       )
     : []
   const picks = discoveries(items, edges, today)

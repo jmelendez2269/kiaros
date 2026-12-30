@@ -35,6 +35,8 @@ export type PeriodReviewSourceChips = {
   patterns?: string[]
   /** Themes in the period's saved conversations that have come up before (see Mind map). Absent before 2026-11. */
   themes?: string[]
+  /** Forecast topics and shared Self-discovery questions. These look backs are cleared if sharing is withdrawn. */
+  shared?: string[]
 }
 
 export function buildSourceChips(sources: PeriodReviewSourceBundle): PeriodReviewSourceChips {
@@ -65,7 +67,9 @@ export function buildSourceChips(sources: PeriodReviewSourceBundle): PeriodRevie
   const patterns = (sources.returning?.patterns ?? []).map(chipReturningPattern)
   const themes = (sources.returning?.themes ?? []).map(chipReturningTheme)
 
-  return { sky, plans, journal, personal, patterns, themes }
+  const t = sources.context?.topics.length ?? 0, q = sources.context?.studies.length ?? 0
+  const shared = [t && `${t} forecast ${t === 1 ? 'topic' : 'topics'}`, q && `${q} Self-discovery ${q === 1 ? 'question' : 'questions'}`].filter((c): c is string => Boolean(c))
+  return { sky, plans, journal, personal, patterns, themes, ...(shared.length ? { shared } : {}) }
 }
 
 export function flattenPeriodReviewSections(sections: PeriodReviewSections): string {

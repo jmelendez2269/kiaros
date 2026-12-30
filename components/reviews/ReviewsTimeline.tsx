@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { MonthContext } from './MonthContext'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { K, Kicker } from '@/components/almanac'
@@ -367,6 +368,7 @@ function YearView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
               )}
             </div>
             <WeekPills weeks={weeksForMonth(weeks, sel)} label={`Week by week in ${monthName(sel.index)}`} className="mt-5" />
+            <MonthContext month={sel} />
           </div>
           <div>
             <div style={mono(9.5)}>In the sky</div>
@@ -494,6 +496,7 @@ function ListView({ timeline, openMonth, openQuarter, initialMonth }: ViewProps)
                         : m.state === 'read' ? <span style={mono(9.5)}>Read</span> : null}
                     </button>
                     <WeekPills weeks={weeksForMonth(weeks, m)} label={`Weeks in ${monthName(m.index)}`} className="px-1" />
+                    <MonthContext month={m} folded />
                     </div>
                     <div aria-hidden className="relative hidden justify-center sm:flex">
                       <span className={m.state === 'ready' ? 'rv-pulse-dot' : undefined} style={{ position: 'relative', zIndex: 1,

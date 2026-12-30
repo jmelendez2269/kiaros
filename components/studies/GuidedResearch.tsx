@@ -7,6 +7,8 @@ import type { studyAction } from '@/app/(app)/insights/research/actions'
 import { meaning } from '@/lib/insights/pattern-explorer'
 import { pretty } from '@/lib/insights/memories'
 import { label, type Observation, type Study } from '@/lib/studies/model'
+import { studyAction as act } from '@/app/(app)/insights/research/actions'
+import { ShareSwitch } from '@/components/shared/ShareSwitch'
 import { TopicList } from '@/components/forecasts/TopicList'
 import { conditionOfCycle } from '@/lib/forecasts/topics'
 import { themeOfQuestion, NOTES_FOR_DISCOVERY, ownChoices, ownSigns, progressSteps, type Past } from '@/lib/studies/insight'
@@ -153,7 +155,7 @@ function Idea({ idea, expanded, today, run, pending, extras }: Pick<Props, 'toda
             {!expanded && (
               <details className={hint}>
                 <summary className="cursor-pointer py-1 hover:text-bone">Why am I seeing this?</summary>
-                <p>Kairos found related words in journal titles, excerpts or mood tags. Explore this question to revisit the entries. These mentions don’t tell us how often it happened.</p>
+                <p>Kairos found this theme in your journal entries. Explore this question to revisit the entries. These mentions don’t tell us how often it happened.</p>
               </details>
             )}
           </div>
@@ -317,6 +319,7 @@ export function GuidedResearch({ tab, explore, extras, studies, suggestions, tod
                   </>}
                 </>
               )}
+              {extras?.canShare && !hidden && <ShareSwitch initial={!!s.shared} label="Share with Stelloquy and look backs" hint="Shares this question and how often you answered yes. Your notes and private discovery stay private." save={async (on) => { const r = await act({ op: 'include', id: s.id, on }); return 'error' in r ? r : {} }} />}
               <Link className="w-fit text-sm text-moss-200" href={base + '?study=' + s.id + (following ? '' : '&view=results')}>
                 {following ? due && s.metric !== 'binary' ? 'Record a measurement' : 'Manage in Advanced' : 'See answers and dates'} →
               </Link>
