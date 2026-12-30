@@ -1,3 +1,4 @@
+import { loadThemes } from '@/lib/insights/load-themes'
 import Link from 'next/link'
 import { MoonStar, Sparkles, Star } from 'lucide-react'
 import { DiscoveryFeed } from '@/components/connections/DiscoveryFeed'
@@ -35,7 +36,8 @@ async function labelJournalItems(items: Item[], today: string) {
       }
     }
   }
-  const titles = memoryTitles(entries)
+  const saved = pending.length ? await loadThemes(await createServerSupabase()) : null
+  const titles = memoryTitles(entries.map((e) => ({ ...e, saved: saved?.get(e.id)?.title })))
   return items.map((item) => kind(item.key) === 'entry'
     ? { ...item, label: titles.get(item.key.slice(6)) ?? item.label }
     : item)

@@ -4,6 +4,9 @@ import { createAdminSupabase } from "@/lib/supabase/admin"
 export const ORACLE_MONTHLY_MESSAGE_LIMIT = 200
 export const FORECAST_MONTHLY_READING_LIMIT = 20
 export const FORECAST_MONTHLY_COMPARISON_LIMIT = 60
+/** Batches of up to 12 entries. */
+export const JOURNAL_THEMES_MONTHLY_LIMIT = 60
+export const STUDY_WORDING_MONTHLY_LIMIT = 15
 
 export type AIFeature =
   | "oracle"
@@ -22,6 +25,8 @@ export type AIFeature =
   | "memory_import"
   | "forecast_reading"
   | "forecast_comparison"
+  | "journal_themes"
+  | "study_wording"
 
 export interface UsageTotals {
   messageCount: number

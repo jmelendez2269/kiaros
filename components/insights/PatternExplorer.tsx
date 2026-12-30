@@ -61,6 +61,7 @@ type Props = {
   partial: boolean
   references: Reference[]
   questions: Record<string, ReactNode[]>
+  forecasts?: Record<string, ReactNode>
 }
 function Memory({ r }: { r: RecordCard }) {
   const Icon =
@@ -197,6 +198,7 @@ export function PatternExplorer({
   partial,
   references,
   questions,
+  forecasts = {},
 }: Props) {
   const [prefs, write] = useState<Record<string, Pref>>({})
   const [warning, warn] = useState(false)
@@ -543,6 +545,7 @@ export function PatternExplorer({
               </details>
             )}
             {current.pending && <p>Preparing your reading…</p>}
+            {forecasts[current.id]}
             {!!questions[current.id]?.length && (
               <div className="grid gap-2">
                 <h3 className="font-display text-xl">What you’re investigating</h3>

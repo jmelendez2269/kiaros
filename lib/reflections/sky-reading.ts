@@ -12,7 +12,8 @@ import { skyReadingAddendum } from '@/lib/ai/reflection-sky-prompt'
  * period with nothing recorded still has something true to show.
  */
 export async function generateSkyReading(userId: string, period: ReflectionPeriod, hasLivedReflection: boolean): Promise<SkyReading> {
-  const loaded = await loadPeriodReviewSources(userId, lookBackWindow(period))
+  // Reflections keep their own consent rules, so shared forecasts and questions stay with look backs.
+  const loaded = { ...(await loadPeriodReviewSources(userId, lookBackWindow(period))), context: undefined }
   const sources = usesCalendarThemes(period.kind) ? loaded : { ...loaded, monthBlueprintTheme: null, quarterBlueprintTheme: null }
   const generated = await generateLookBackFromSources(
     userId,

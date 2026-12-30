@@ -1,6 +1,9 @@
 import { addDays } from '../reflections/periods'
 import { hub, kind, type Item, type Edge } from '../connections/model'
 import { classify } from './pattern-explorer'
+import { relatedTags, tagThemes } from './shared-themes'
+import type { Hints } from '../connections/hints'
+import type { Condition } from '../studies/model'
 import { patternTitle } from './pattern-sky'
 import type { Capture, Interval, Snapshot } from './map-history'
 import type { ChartNode, ChartEdge } from './star-chart'
@@ -93,6 +96,22 @@ export type Context = {
   suggested: string[]
   sky?: string
   skyDays?: string[]
+  /** Matches suggested by theme or sky event, kept even outside the period shown. */
+  related?: string[]
+}
+
+/** Suggests Mind map matches for the Forecasts and Research layers. */
+export function suggestRelated(context: Context[], history: Capture[], hints: Hints) {
+  const tags = [...new Set(history.flatMap((c) => c.topics.map((t) => t.kind + ':' + t.label)))]
+  for (const c of context) {
+    if (c.layer !== 'Forecasts' && c.layer !== 'Research') continue
+    const h = hints[c.key]
+    const [type, key] = h?.sky?.split('|') ?? []
+    const sky = type ? ({ condition_type: type, condition_key: key } as Condition) : null
+    const related = relatedTags(tags, h?.themes ?? tagThemes(c.title), sky)
+    if (related.length) c.related = related
+  }
+  return context
 }
 export function contextFor(items: Item[], edges: Edge[], history: Capture[]) {
   const connections = new Map<string, string[]>()
@@ -181,7 +200,8 @@ export function matchesFor(
   return context
     .flatMap((c) => {
       const skyDay = c.skyDays?.find((d) => days.has(d))
-      if (!skyDay && c.day && (c.day < period.start || c.day > period.end)) return []
+      const related = selected.length > 0 && selected.every((t) => c.related?.includes(t))
+      if (!skyDay && !related && c.day && (c.day < period.start || c.day > period.end)) return []
       const reason = skyDay
         ? 'Same sky recorded in a journal that day'
         : c.captures.some((id) => hits.has(id))
@@ -192,7 +212,9 @@ export function matchesFor(
               ? 'Through a shared link'
               : c.day && days.has(c.day) && c.layer !== 'Forecasts'
                 ? 'Same day'
-                : selected.length && selected.every((t) => c.suggested.includes(t))
+                : related
+                ? selected[0].startsWith('transit_aspect:') ? 'Possible match · same sky event' : 'Possible match · related theme'
+              : selected.length && selected.every((t) => c.suggested.includes(t))
                   ? 'Possible title match'
                   : ''
       return reason ? [{ ...c, day: skyDay ?? c.day, reason }] : []

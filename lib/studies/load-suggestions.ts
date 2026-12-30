@@ -11,18 +11,20 @@ import { journalSuggestions, type Entry } from './suggestions'
 import { conditionFor } from './sky'
 import { daysBetween, natalDegrees, pastEvidence, personalStarters, upcoming, type Past, type PastCheckIn, type PastEntry, type Starter } from './insight'
 import type { Theme } from '@/lib/insights/pattern-explorer'
+import { loadThemes } from '@/lib/insights/load-themes'
+import { applyWordings, type Wording } from '@/lib/insights/shared-themes'
 import { logStudyError } from './load-studies'
 
 // Call only after the same access check as Patterns. Keep journal text on the server.
 export async function loadPastEntries(today: string): Promise<Entry[]> {
   const db = await createServerSupabase()
-  const { data, error } = await db.from('journal_entries')
+  const [{ data, error }, saved] = await Promise.all([db.from('journal_entries')
     .select('id,entry_date,lunar_phase,lunar_sign,title,body,mood_tag')
     .eq('include_in_insights', true)
     .gte('entry_date', addDays(today, -364)).lte('entry_date', today)
-    .order('entry_date', { ascending: false }).order('id').limit(365)
+    .order('entry_date', { ascending: false }).order('id').limit(365), loadThemes(db)])
   if (error) logStudyError('journal lookup', error)
-  return data ?? []
+  return (data ?? []).map((e) => ({ ...e, saved: saved.get(e.id)?.title, savedThemes: saved.get(e.id)?.themes }))
 }
 
 export function matcher(c: Condition, chart: NatalChart | null, natal?: number | null) {
@@ -36,14 +38,15 @@ export async function loadSuggestions(today: string, studies: Study[], pattern?:
   const db = await createServerSupabase()
   let query = db.from('user_pattern_insights').select('id,pattern_type,pattern_key')
   if (pattern) query = query.eq('id', pattern)
-  const [patterns, entries, skies] = await Promise.all([query, known?.entries ?? loadPastEntries(today), loadSkies()])
+  const [patterns, entries, skies, wordings] = await Promise.all([query, known?.entries ?? loadPastEntries(today), loadSkies(),
+    db.from('study_wordings').select('condition_type,condition_key,theme,question,entry_ids').limit(200)])
   if (!patterns.data) return []
-  return journalSuggestions(entries, patterns.data, skies, today, studies, (c) => {
+  return applyWordings(journalSuggestions(entries, patterns.data, skies, today, studies, (c) => {
     const m = matcher(c, known?.chart ?? null)
     if (!m) return 60
     const first = upcoming(m, today, 180, 1)[0]
     return first ? daysBetween(today, first[0]) : null
-  })
+  }), (wordings.data ?? []) as Wording[], studies.map((s) => s.title))
 }
 
 export async function loadChart(clerkId: string) {
@@ -79,7 +82,7 @@ export async function loadContext(today: string, asks: Ask[], entries: Entry[], 
       if (error) logStudyError('check-in lookup', error)
       checkIns = (data ?? []).map((d) => ({ day: d.log_date, energy: d.energy_level, mood: d.mood_tag }))
       const titles = memoryTitles(entries)
-      rows = entries.map((e) => ({ id: e.id, day: e.entry_date, title: titles.get(e.id) ?? 'Journal entry', themes: classify([e.title, e.body?.slice(0, 320), e.mood_tag].join(' ')) }))
+      rows = entries.map((e) => ({ id: e.id, day: e.entry_date, title: titles.get(e.id) ?? 'Journal entry', themes: e.savedThemes ?? classify([e.title, e.body?.slice(0, 320), e.mood_tag].join(' ')) }))
     }
     for (const a of asks) {
       const m = matcher(a, chart, a.natal)

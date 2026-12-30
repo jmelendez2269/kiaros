@@ -12,6 +12,10 @@ import { classify, nextWindow, type PatternCard, type RecordCard } from './patte
 import { patternTitle, type PatternKind } from './pattern-sky'
 import { loadPatternSkyDays } from './load-pattern-sky'
 import { memoryTitles } from './memory-titles'
+import { loadThemes } from './load-themes'
+import { themesFor, topicsForSky } from './shared-themes'
+import { loadTopics } from '../forecasts/load-topics'
+import { readable } from '../ai/journal-theme-extractor'
 
 async function pages<T>(fetchPage: (offset: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
   const rows: T[] = []
@@ -69,6 +73,7 @@ export async function loadExplorer(patterns: PatternRow[]) {
     loadSkies().catch(() => null),
     loadPatternSkyDays(db, profile.id, year, patterns).catch(() => ({}) as Record<string, string[]>),
   ])
+  const [saved, skyTopics] = await Promise.all([loadThemes(db), loadTopics(profile.id, `${year - 1}-01-01`, `${year + 1}-12-31`, 500)])
   const chart = profileChart(profile)
   const skyById = new Map(skies?.map((s) => [s.id, s]))
   const checks = new Map(logs?.map((l) => [l.log_date, l]))
@@ -113,7 +118,7 @@ export async function loadExplorer(patterns: PatternRow[]) {
       .filter((p) => p.type === 'retrograde' && validCondition(p.type, p.key))
       .map((p) => [p.id, conditionFor({ condition_type: 'retrograde', condition_key: p.key })]),
   )
-  const titles = memoryTitles(entries ?? [])
+  const titles = memoryTitles((entries ?? []).map((e) => ({ ...e, saved: saved.get(e.id)?.title })))
   for (const e of entries ?? []) {
     const sky = skyById.get(e.id)
     const matches = cards.filter((p) =>
@@ -149,7 +154,7 @@ export async function loadExplorer(patterns: PatternRow[]) {
       ]
         .filter(Boolean)
         .join(' '),
-      themes: classify([title, excerpt, mood].join(' ')),
+      themes: themesFor(saved.get(e.id), [title, excerpt, mood].join(' ')),
       patterns: matches.map((m) => m.id),
     })
   }
@@ -200,6 +205,8 @@ export async function loadExplorer(patterns: PatternRow[]) {
   return {
     records: records.sort((a, b) => b.day.localeCompare(a.day)),
     cards,
+    topics: Object.fromEntries(cards.map((p) => [p.id, topicsForSky(skyTopics, p.type, p.key, today)])),
+    unread: (entries ?? []).some((e) => !saved.has(e.id) && readable(e)),
     days,
     today,
     year,

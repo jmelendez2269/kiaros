@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { ShareSwitch } from '@/components/shared/ShareSwitch'
+import { setForecastSharing } from '@/app/(app)/forecasts/sharing-actions'
+import { includesForecasts } from '@/lib/context/load'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { listForecasts } from '@/lib/forecasts/service'
 import { forecastHref } from '@/lib/forecasts/topics'
@@ -13,7 +16,7 @@ export async function ForecastHome({ profileId, today, params, imports }: {
   params: { year?: string; read?: string; long?: string }
 }) {
   const plannerYear = getPlannerYearWithOverride()
-  const forecasts = await listForecasts(profileId)
+  const [forecasts, sharing] = await Promise.all([listForecasts(profileId), includesForecasts(profileId)])
   if (!forecasts.success)
     return (
       <div className="mx-auto grid max-w-6xl gap-3 p-4">
@@ -77,6 +80,12 @@ export async function ForecastHome({ profileId, today, params, imports }: {
             </div>
           ))}
         </section>
+      )}
+      {forecasts.data.length > 0 && (
+        <div className="shell-panel p-5 md:px-7">
+          <ShareSwitch initial={sharing} save={setForecastSharing} label="Let Stelloquy and look backs use these forecasts"
+            hint="They see the astrologer’s topics and takes, always credited, and how you marked a topic. What you wrote about what happened stays private." />
+        </div>
       )}
     </div>
   )

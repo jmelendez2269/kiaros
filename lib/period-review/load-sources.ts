@@ -7,6 +7,8 @@ import { majorTransitsForWindow, type MajorTransits } from '@/lib/sky-cycles/loa
 import { quarterForMonth, type PeriodReviewPeriod } from './periods'
 import type { PeriodSkySummary } from './sky-for-period'
 import { loadReturningThreads } from './load-returning-threads'
+import { loadSharedContext } from '@/lib/context/load'
+import type { SharedContext } from '@/lib/context/shared'
 import type { ReturningThreads } from './returning-threads'
 
 function sampleEntriesEvenly<T extends { entry_date: string; body: string }>(
@@ -103,6 +105,8 @@ export interface PeriodReviewSourceBundle {
   majorTransits?: MajorTransits
   /** Skies and themes in this period that the member has met before. Absent when they could not be loaded. */
   returning?: ReturningThreads
+  /** Credited forecast topics and shared Self-discovery progress from this period only. */
+  context?: SharedContext
   quarterBlueprintTheme: string | null
   monthBlueprintTheme: string | null
 }
@@ -220,6 +224,11 @@ export async function loadPeriodReviewSources(
     return undefined
   })
 
+  const context = await loadSharedContext(userId, period.periodStart, period.periodEnd).catch((error) => {
+    console.error('[period-review] shared context unavailable:', error instanceof Error ? error.message : 'unknown error')
+    return undefined
+  })
+
   const planRows = planItemsRes.data ?? []
   const planTasksCompletedCount = planRows.filter((r) => r.completed_at).length
   const planTasksOpenCount = planRows.filter((r) => !r.completed_at).length
@@ -294,6 +303,7 @@ export async function loadPeriodReviewSources(
     captureExcerpts,
     majorTransits,
     returning,
+    context,
     quarterBlueprintTheme: quarterBlueprint?.theme ?? null,
     monthBlueprintTheme: monthBlueprint?.theme ?? null,
   }

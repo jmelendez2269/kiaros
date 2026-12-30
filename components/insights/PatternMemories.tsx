@@ -1,3 +1,5 @@
+import { TopicList } from '@/components/forecasts/TopicList'
+import { CatchUpThemes } from './CatchUpThemes'
 import { PatternExplorer } from './PatternExplorer'
 import { researchCards } from './ResearchPreview'
 import { loadExplorer } from '@/lib/insights/load-explorer'
@@ -54,8 +56,9 @@ export async function PatternInsights({
         <PatternBackdrop backdrop={backdrop} />
       </section>
     )
-  const data = await loadExplorer(patterns)
-  if (!data) return <p>We couldn’t load your patterns. Please try again.</p>
+  const loaded = await loadExplorer(patterns)
+  if (!loaded) return <p>We couldn’t load your patterns. Please try again.</p>
+  const { topics, unread, ...data } = loaded
   const { cards: studies, error } = await researchCards(data.today, 100)
   const questions = Object.fromEntries(
     data.cards.map((p) => [
@@ -65,7 +68,9 @@ export async function PatternInsights({
   )
   return (
     <div className="space-y-5">
+      {unread && <CatchUpThemes />}
       <PatternExplorer
+        forecasts={Object.fromEntries(Object.entries(topics).filter(([, t]) => t.length).map(([id, t]) => [id, <TopicList key={id} heading="What astrologers said about this sky" topics={t} />]))}
         {...data}
         partial={data.partial || !!error}
         references={references}

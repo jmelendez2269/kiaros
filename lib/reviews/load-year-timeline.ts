@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { loadContextMaterial } from '@/lib/context/load'
+import { studyProgress, topicsIn } from '@/lib/context/shared'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { loadCachedPeriodReview, loadPeriodReviewCacheStatus } from '@/lib/period-review/cache'
 import { cacheKey, periodFor } from '@/lib/period-review/periods'
@@ -44,6 +46,7 @@ export async function loadYearTimeline(profileId: string, year: number, today: s
     admin.from('reflection_preferences').select('evidence_revision').eq('user_id', profileId).maybeSingle(),
     memberSince(profileId).catch(() => null),
   ])
+  const material = await loadContextMaterial(profileId, from, to).catch(() => null)
   const revision = Number(prefs.data?.evidence_revision ?? 0)
   // Only a reflection that is current counts as prepared; one made stale by a later change reads as ready again.
   const weekLines = new Map<string, string | null>()
@@ -75,9 +78,11 @@ export async function loadYearTimeline(profileId: string, year: number, today: s
       const quotesJournal = (entry?.sourceChips?.journal?.length ?? 0) > 0
       const text = (quotesJournal && written[i] === 0 ? null : sections?.thread) ?? sections?.sky ?? entry?.summary
       if (text) line = firstSentence(text)
-      chips = entry?.sourceChips ? [...entry.sourceChips.journal, ...entry.sourceChips.plans].slice(0, 4) : []
+      chips = entry?.sourceChips ? [...entry.sourceChips.journal, ...(entry.sourceChips.shared ?? []), ...entry.sourceChips.plans].slice(0, 4) : []
     }
-    return { index: i + 1, start: period.periodStart, end: period.periodEnd, state, daysWritten: written[i], line, chips }
+    const topics = material ? topicsIn(material.topics, period.periodStart, period.periodEnd, 3) : []
+    const studies = material ? material.studies.map(s => studyProgress(s, material.answers, period.periodStart, period.periodEnd)).filter(s => s.answers > 0).slice(0, 3) : []
+    return { index: i + 1, start: period.periodStart, end: period.periodEnd, state, daysWritten: written[i], line, chips, topics, studies }
   }))
 
   const quarters: TimelineQuarter[] = Array.from({ length: 4 }, (_, i) => {
