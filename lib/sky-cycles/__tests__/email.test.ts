@@ -10,13 +10,13 @@ import { skyCycleUnsubscribeToken, verifySkyCycleUnsubscribeToken } from '@/lib/
 import { skyCycleEmail } from '@/lib/email/sky-cycle-templates'
 
 const cycles = (collective as { cycles: SkyCycle[] }).cycles
-const mercury = cycles.find((c) => c.title === 'Mercury retrograde' && c.startDate === '2026-10-25')!
+const mercury = cycles.find((c) => c.title === 'Mercury retrograde' && c.startDate === '2026-10-24')!
 
 describe('sky cycle email selection', () => {
   it('sends a heads-up inside the window, once', () => {
-    const first = selectSkyCycleEmailItems([mercury], '2026-10-19', new Set())
+    const first = selectSkyCycleEmailItems([mercury], '2026-10-18', new Set())
     assert.equal(first.headsUps.length, 1)
-    const again = selectSkyCycleEmailItems([mercury], '2026-10-20', new Set([sentKey(mercury.id, 'heads_up')]))
+    const again = selectSkyCycleEmailItems([mercury], '2026-10-19', new Set([sentKey(mercury.id, 'heads_up')]))
     assert.equal(again.headsUps.length, 0)
   })
   it('sends nothing while the cycle is under way', () => {
@@ -24,9 +24,9 @@ describe('sky cycle email selection', () => {
     assert.equal(during.headsUps.length + during.lookBacks.length, 0)
   })
   it('sends the look-back note on days 1 to 3 after it ends', () => {
-    assert.equal(selectSkyCycleEmailItems([mercury], '2026-11-14', new Set()).lookBacks.length, 0)
-    assert.equal(selectSkyCycleEmailItems([mercury], '2026-11-15', new Set()).lookBacks.length, 1)
-    assert.equal(selectSkyCycleEmailItems([mercury], '2026-11-18', new Set()).lookBacks.length, 0)
+    assert.equal(selectSkyCycleEmailItems([mercury], '2026-11-13', new Set()).lookBacks.length, 0)
+    assert.equal(selectSkyCycleEmailItems([mercury], '2026-11-14', new Set()).lookBacks.length, 1)
+    assert.equal(selectSkyCycleEmailItems([mercury], '2026-11-17', new Set()).lookBacks.length, 0)
   })
   it('caps one email at four items across a busy day', () => {
     const picked = selectSkyCycleEmailItems(cycles, '2026-02-12', new Set())
@@ -45,7 +45,7 @@ describe('signed unsubscribe link', () => {
 
 describe('sky cycle email content', () => {
   it('names the cycle, links Today and the journal, and escapes HTML', () => {
-    const { headsUps } = selectSkyCycleEmailItems([mercury], '2026-10-19', new Set())
+    const { headsUps } = selectSkyCycleEmailItems([mercury], '2026-10-18', new Set())
     const email = skyCycleEmail({
       displayName: '<Jo>',
       headsUps,

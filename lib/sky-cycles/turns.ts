@@ -27,29 +27,31 @@ export interface SkyTurn {
 }
 
 /**
- * The calendar day a station falls on for the member. A retrograde's stored
- * start and end are the first noon the planet is seen moving the new way, so
- * the station itself is up to two days earlier: callers resolve it to the hour.
+ * The calendar day a station falls on for the member. `keyDate` is the first
+ * noon the planet is seen moving the new way, so the station itself is up to
+ * two days earlier: callers resolve it to the hour.
  */
 export type StationDay = (planet: Planet, keyDate: string) => string
 
-/** Used when no finer resolver is given: the station is taken as the day before it is first seen. */
+/** Fallback for cycles without stored station days: the station is taken as the day before it is first seen. */
 export const dayBeforeSeen: StationDay = (_planet, keyDate) => addDays(keyDate, -1)
 
 const STATION_SEARCH_DAYS = 2
 
-function stationTurn(cycle: SkyCycle, which: 'start' | 'end', today: string, stationDay: StationDay): SkyTurn | null {
+function stationTurn(cycle: SkyCycle, which: 'start' | 'end', today: string, stationDay?: StationDay): SkyTurn | null {
   if (!cycle.planet) return null
-  const keyDate = which === 'start' ? cycle.startDate : cycle.endDate
+  const stored = which === 'start' ? cycle.startDate : cycle.endDate
+  const keyDate = cycle.stationsSeen?.[which === 'start' ? 0 : 1] ?? stored
   if (Math.abs(daysBetween(keyDate, today)) > STATION_SEARCH_DAYS) return null
-  if (stationDay(cycle.planet, keyDate) !== today) return null
+  const day = stationDay ? stationDay(cycle.planet, keyDate) : cycle.stationsSeen ? stored : dayBeforeSeen(cycle.planet, keyDate)
+  if (day !== today) return null
   const moment = which === 'start' ? 'turns_retrograde' : 'turns_direct'
   return {
     id: `${cycle.id}:${moment}`,
     cycleId: cycle.id,
     moment,
     title: `${cycle.planet} turns ${which === 'start' ? 'retrograde' : 'direct'}`,
-    detail: which === 'start' ? (cycle.sign ? `in ${cycle.sign}` : '') : `retrograde since ${shortDate(cycle.startDate)}`,
+    detail: which === 'start' ? (cycle.sign ? `in ${cycle.sign}` : '') : `retrograde since ${shortDate(cycle.stationsSeen && stationDay ? stationDay(cycle.planet, cycle.stationsSeen[0]) : cycle.startDate)}`,
     personal: false,
     planet: cycle.planet,
   }
@@ -72,7 +74,7 @@ function eclipseTurn(cycle: SkyCycle, today: string): SkyTurn | null {
 }
 
 /** Every turn that falls on `today`, personal ones first. Seasons are left out: they are not a turn of the sky's direction. */
-export function turnsOn(cycles: SkyCycle[], today: string, stationDay: StationDay = dayBeforeSeen): SkyTurn[] {
+export function turnsOn(cycles: SkyCycle[], today: string, stationDay?: StationDay): SkyTurn[] {
   const turns: SkyTurn[] = []
   for (const cycle of cycles) {
     if (cycle.kind === 'retrograde') {

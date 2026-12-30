@@ -106,11 +106,15 @@ function dailyDelta(prev: number, cur: number): number {
 
 // ─── Retrogrades ──────────────────────────────────────────────────────────
 
-export function detectRetrogrades(series: LongitudeSeries): SkyCycle[] {
+/** The UTC day a planet stations, given the first noon it is seen moving the new way. */
+export type StationDate = (planet: Planet, seen: string) => string
+
+export function detectRetrogrades(series: LongitudeSeries, stationDate: StationDate): SkyCycle[] {
   const cycles: SkyCycle[] = []
   for (const planet of RETROGRADE_PLANETS) {
     const key = lonKey(planet)
-    let start: { date: string; sign: ZodiacSign } | null = null
+    let start: { date: string; seen: string; sign: ZodiacSign } | null = null
+    const station = (i: number) => stationDate(planet, series[i].date)
     // A retrograde already under way at the series start has no known station; skip it.
     let skipOpen = series.length > 1 && dailyDelta(series[0].lons[key], series[1].lons[key]) < 0
 
@@ -121,13 +125,14 @@ export function detectRetrogrades(series: LongitudeSeries): SkyCycle[] {
         continue
       }
       if (isRetro && !start) {
-        start = { date: series[i].date, sign: signOf(series[i].lons[key]) }
+        start = { date: station(i), seen: series[i].date, sign: signOf(series[i].lons[key]) }
       } else if (!isRetro && start) {
-        const endDate = series[i].date
+        const endDate = station(i)
         const endSign = signOf(series[i].lons[key])
         const where = start.sign === endSign ? `in ${start.sign}` : `from ${start.sign} back into ${endSign}`
         cycles.push({
-          id: `retrograde:${planet}:${start.date}`,
+          // Reviews, emails and forecasts are stored against this id, so it keeps its original date.
+          id: `retrograde:${planet}:${start.seen}`,
           kind: 'retrograde',
           scope: 'collective',
           title: `${planet} retrograde`,
@@ -136,6 +141,7 @@ export function detectRetrogrades(series: LongitudeSeries): SkyCycle[] {
           endDate,
           headsUpDays: 7,
           keyDates: [start.date, endDate],
+          stationsSeen: [start.seen, series[i].date],
           planet,
           sign: start.sign,
           familyKey: `retrograde:${planet}`,
