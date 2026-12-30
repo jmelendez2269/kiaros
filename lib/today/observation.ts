@@ -16,6 +16,14 @@ export interface TodayObservation {
   link: { href: string; label: string } | null
 }
 
+const VERB: Record<string, string> = {
+  conjunction: 'meets',
+  opposition: 'opposes',
+  square: 'squares',
+  trine: 'trines',
+  sextile: 'sextiles',
+}
+
 const longDate = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
@@ -31,7 +39,7 @@ export function pickObservation(input: {
 }): TodayObservation {
   const { transits, previousMoonEntry: entry, moonSign } = input
   const written = (t: ActiveTransitRow) => input.writtenUnderTransits[`${t.planet}:${t.aspect}:${t.natalPlanet}`]
-  const name = (t: ActiveTransitRow) => `${t.planet} ${t.aspect} your ${t.natalPlanet}`
+  const name = (t: ActiveTransitRow) => `${t.planet} ${VERB[t.aspect] ?? t.aspect} your ${t.natalPlanet}`
 
   const known = transits.filter(written).sort((a, b) => written(b).count - written(a).count)[0]
   if (known) {

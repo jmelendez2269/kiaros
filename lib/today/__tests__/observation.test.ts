@@ -25,7 +25,7 @@ const entry = { id: 'e1', title: 'A long walk', entry_date: '2026-11-05' }
 describe('pickObservation', () => {
   it('leads with a transit the member has written under', () => {
     const o = pickObservation({ ...base, transits: [transit('Venus'), transit('Mars')], previousMoonEntry: entry, writtenUnderTransits: { 'Mars:trine:Sun': { count: 3, href: '/x' } } })
-    assert.equal(o.title, 'Mars trine your Sun')
+    assert.equal(o.title, 'Mars trines your Sun')
     assert.equal(o.remembered, true)
     assert.equal(o.link?.href, '/x')
   })
@@ -39,8 +39,8 @@ describe('pickObservation', () => {
     assert.equal(o.note, 'Written under 4 times')
   })
   it('prefers a slower transit over the Moon', () => {
-    assert.equal(pickObservation({ ...base, transits: [transit('Moon'), transit('Venus')] }).title, 'Venus trine your Sun')
-    assert.equal(pickObservation({ ...base, transits: [transit('Moon')] }).title, 'Moon trine your Sun')
+    assert.equal(pickObservation({ ...base, transits: [transit('Moon'), transit('Venus')] }).title, 'Venus trines your Sun')
+    assert.equal(pickObservation({ ...base, transits: [transit('Moon')] }).title, 'Moon trines your Sun')
   })
   it('falls back to the Moon, with or without houses', () => {
     assert.equal(pickObservation(base).title, 'Last Quarter Moon in Libra')
