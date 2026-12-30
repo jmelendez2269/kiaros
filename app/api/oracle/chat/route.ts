@@ -2,6 +2,7 @@ import { streamText, convertToModelMessages, type UIMessage, type ModelMessage }
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
+import { ifShared, loadOwnConsent } from '@/lib/context/load-consent'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { buildOracleSystemPromptSegments } from '@/lib/ai/oracle-system-prompt'
@@ -131,6 +132,7 @@ export async function POST(req: Request) {
     }
     const journalRecallColumn = 'include_in_stelloquy'
 
+    const consent = await loadOwnConsent(supabase)
     const [
       profileRes,
       ephemerisRes,
@@ -171,11 +173,11 @@ export async function POST(req: Request) {
         .gte('scheduled_for', today)
         .order('scheduled_for', { ascending: true })
         .limit(5),
-      supabase
+      ifShared(consent.checkIns, () => supabase
         .from('daily_logs')
         .select('log_date, energy_level, mood_tag, notes')
         .order('log_date', { ascending: false })
-        .limit(3),
+        .limit(3)),
       supabase
         .from('journal_entries')
         .select('id, entry_date, title, body, mood_tag, is_ritual')
@@ -205,13 +207,13 @@ export async function POST(req: Request) {
         .order('plan_year', { ascending: false })
         .order('quarter', { ascending: false })
         .limit(8),
-      supabase
+      ifShared(consent.plans, () => supabase
         .from('plan_items')
         .select('item_date, title, start_minute, duration_minutes, completed_at, source, area_goals(title)')
         .gte('item_date', today)
         .order('item_date', { ascending: true })
         .order('start_minute', { ascending: true })
-        .limit(20),
+        .limit(20)),
       supabase
         .from('product_entitlements')
         .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')

@@ -297,7 +297,7 @@ export function ReflectionsHub({
           <p className="text-sm text-bone-muted">Your months and quarters close at midnight in this timezone.</p>
           <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={automatic} onChange={e => setAutomatic(e.target.checked)} /><span>Prepare reflections automatically after each week, month, quarter and year ends, including any you missed since you joined.</span></label>
           <label className="flex items-start gap-3"><input type="checkbox" className="mt-1" checked={includeGoals} onChange={e => setIncludeGoals(e.target.checked)} /><span>Include a little goal context when it connects to my experience.</span></label>
-          <p className="text-sm text-bone-muted">Only journal entries and saved conversations you allow in Insights are included. Plans and learning sessions you finished and your check-ins are read too. Your reports stay private.</p>
+          <p className="text-sm text-bone-muted">Only journal entries and saved conversations you allow in Insights are included. Learning sessions you finished are read too, along with any check-ins and finished plans you include in Settings. Your reports stay private.</p>
           <div className="flex flex-wrap gap-3"><button disabled={busy} className={buttonClass}>Save preferences</button><button type="button" className={buttonClass} onClick={() => setPrefsOpen(false)}>Cancel</button></div>
         </form>}
       </section>

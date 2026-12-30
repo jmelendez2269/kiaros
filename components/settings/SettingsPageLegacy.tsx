@@ -8,6 +8,7 @@ import { ThemePicker } from "@/components/shared/ThemePicker";
 import { VoicePanel } from "@/components/journal/VoicePanel";
 import { JournalMemorySettingsPanel } from "@/components/settings/JournalMemorySettingsPanel";
 import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
+import { SharingSettingsPanel } from '@/components/settings/SharingSettingsPanel'
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
 import { SkySeasonsSettingsPanel } from "@/components/settings/SkySeasonsSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
@@ -458,6 +459,7 @@ export default function SettingsPageLegacy() {
 
       <JournalMemorySettingsPanel />
 
+      <SharingSettingsPanel />
       <MemoryImportPanel />
 
       <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">

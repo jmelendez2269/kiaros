@@ -184,7 +184,7 @@ export function SkyCycleReviewModal({
               <LookBackPreview chips={preview} periodNoun="cycle" />
             ) : (
               <p style={{ fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
-                We&apos;ll gather the sky, your plans and goals, and what you wrote during this cycle into one look back.
+                We&apos;ll gather the sky, your goals, and what you shared during this cycle into one look back.
               </p>
             )}
             <button

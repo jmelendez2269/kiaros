@@ -1,3 +1,4 @@
+import { ifShared, loadOwnConsent } from '@/lib/context/load-consent'
 import 'server-only'
 import { loadSkies } from '@/lib/connections/load'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -77,8 +78,9 @@ export async function loadContext(today: string, asks: Ask[], entries: Entry[], 
     let checkIns: PastCheckIn[] = [], rows: PastEntry[] = []
     if (withPast && asks.length) {
       const db = await createServerSupabase()
-      const { data, error } = await db.from('daily_logs').select('log_date,energy_level,mood_tag')
-        .gte('log_date', addDays(today, -364)).lte('log_date', today).limit(400)
+      const consent = await loadOwnConsent(db)
+      const { data, error } = await ifShared(consent.checkIns, () => db.from('daily_logs').select('log_date,energy_level,mood_tag')
+        .gte('log_date', addDays(today, -364)).lte('log_date', today).limit(400))
       if (error) logStudyError('check-in lookup', error)
       checkIns = (data ?? []).map((d) => ({ day: d.log_date, energy: d.energy_level, mood: d.mood_tag }))
       const titles = memoryTitles(entries)

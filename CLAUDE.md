@@ -57,7 +57,7 @@ Kiaros went live ~2026-05-01. Migration files run to 0056. See [`PRODUCT_BIBLE.m
 **Gaps (priority order):**
 - **Quarterly Reviews Q2 polish** — Q2 ends 2026-06-30; see latest QR handoff
 - **Year Unwrapped charts** — Yearly Unwrapped ships as the yearly reflection (story, full report, share card). The Recharts visualizations in `docs/architecture-v2.md` Phase 7 are not built.
-- **Consent for check-ins and plans** — no per-item "include" switch, unlike journal entries and saved conversations; reflections read them all
+- **Consent for check-ins and plans** — two account-level switches in Settings (`context_preferences`, migration 0085; gate new readers with `lib/context/load-consent.ts`). There is no per-item switch
 - **Gene Keys deepening** — HD math validated; IQ/EQ/SQ/Core/Culture/Vocation paths not implemented
 - **Cycle onboarding step** — page exists but cycle data unused downstream
 
