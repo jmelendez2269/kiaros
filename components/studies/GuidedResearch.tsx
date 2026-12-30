@@ -163,7 +163,7 @@ function Idea({ idea, expanded, today, run, pending, extras }: Pick<Props, 'toda
             {!conditionOfCycle(idea.forecast.cycle_id) && <p className={hint}>This topic’s sky can’t be followed day by day, so Kairos suggests {sky}, which comes back every month.</p>}
           </>
         ) : <p className={hint}>{idea.reason ?? 'Starter question'} · {sky}</p>}
-        {!expanded && !idea.pattern && past && <p className="text-xs text-moss-200">Your past records have something to show</p>}}
+        {!expanded && !idea.pattern && past && <p className="text-xs text-moss-200">Your past records have something to show</p>}
         {expanded && (
           <>
             <p className={hint}>{text}</p>
