@@ -60,7 +60,8 @@ import { turnsHeadline } from '@/lib/sky-cycles/turns'
 import { YearThresholdInvitation } from '@/components/threshold/YearThresholdInvitation'
 import { loadThresholdInvitation } from '@/lib/threshold/load'
 import { invitationPhase, thresholdStorageKeys, todayInNewYork } from '@/lib/threshold/state'
-import { isAlmanacTodayEnabled, isCalendarDayEnabled, isJournalConsentV2Enabled, isReadingImportEnabled } from '@/lib/feature-flags'
+import { isAlmanacTodayEnabled, isCalendarDayEnabled, isJournalConsentV2Enabled, isReadingImportEnabled, isSealedLettersEnabled } from '@/lib/feature-flags'
+import { ReadyLettersCard } from '@/components/today/ReadyLettersCard'
 import { getAlmanacToday, type AlmanacToday } from '@/lib/today/get-almanac-today'
 import { getTodayCorrespondences } from '@/lib/today/get-today-correspondences'
 import type { NatalChart, YearEphemeris } from '@/types/blueprint'
@@ -321,6 +322,8 @@ export default async function TodayPage({
       {lookAhead ? <SeasonBand asNotice year={lookAhead.year} mockToday={mockToday} /> : null}
 
       <TodayJournalMemoryNotice profileId={supabaseUserId} />
+
+      {isSealedLettersEnabled() ? <ReadyLettersCard today={todayDate} /> : null}
 
       <TodayReadingFollowUps items={dueFollowUps} todayISO={todayDate} />
 

@@ -139,3 +139,8 @@ export function isForecastsEnabled(): boolean {
   if (value === undefined || value.trim() === "") return true;
   return enabled(value);
 }
+
+/** Letters sealed until a sky returns. Off until migration 0086 is applied: set KIAROS_SEALED_LETTERS=true. */
+export function isSealedLettersEnabled(): boolean {
+  return enabled(process.env.KIAROS_SEALED_LETTERS);
+}
