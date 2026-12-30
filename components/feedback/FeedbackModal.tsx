@@ -1,7 +1,6 @@
 'use client'
 
 import { Stars } from '@/components/insights/HomeParts'
-import { MessageSquareText } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { BRAND } from '@/lib/brand'
@@ -191,25 +190,5 @@ export function FeedbackModal({
         </div>
       </div>
     </>
-  )
-}
-
-export function FeedbackFloatingTrigger({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="kiaros-feedback fixed left-4 z-40 flex min-h-11 items-center gap-2 rounded-full bg-stone-900/90 px-4 py-2 text-xs font-medium text-bone-muted shadow-lg backdrop-blur-sm transition-[color,box-shadow] hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-400 sm:left-5"
-      data-kiaros-floating-feedback=""
-      style={{
-        bottom:
-          'calc(env(safe-area-inset-bottom, 0px) + 1rem + var(--kiaros-settings-sticky-save-offset, 0px))',
-        border: '1px solid var(--almanac-border-strong)',
-      }}
-      aria-label="Give feedback"
-    >
-      <MessageSquareText aria-hidden="true" className="h-4 w-4" />
-      Feedback
-    </button>
   )
 }

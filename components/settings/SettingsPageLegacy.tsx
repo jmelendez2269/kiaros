@@ -11,7 +11,7 @@ import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
 import { SkySeasonsSettingsPanel } from "@/components/settings/SkySeasonsSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
-import { startTour } from "@/lib/tour/config";
+import { openWelcomeGuide } from "@/lib/guide/events";
 import { TRADITION_HOUSE_DEFAULTS, type HouseSystem, type Tradition } from "@/types/blueprint";
 import { BRAND } from "@/lib/brand";
 
@@ -741,10 +741,10 @@ export default function SettingsPageLegacy() {
             </Link>
             <button
               type="button"
-              onClick={startTour}
+              onClick={openWelcomeGuide}
               className="rounded-xl border border-border/80 bg-stone-950/75 px-4 py-2.5 text-sm font-medium text-bone-muted transition-colors hover:text-bone"
             >
-              Restart tour
+              Replay the welcome guide
             </button>
             <button
               type="button"

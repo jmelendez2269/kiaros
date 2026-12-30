@@ -12,7 +12,6 @@ import { isIaJournalEnabled } from '@/lib/feature-flags'
 import { loadMapHistory } from '@/lib/insights/load-map-history'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { BRAND } from '@/lib/brand'
-import { PageHints } from '@/components/tour/PageHints'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
 /** This section's accent (see feature-tones.ts). */
@@ -60,7 +59,6 @@ export default async function MindMapPage({
         references={references}
         patternsHref={isIaJournalEnabled() ? '/journal/patterns' : '/insights/map'}
       />}
-      <PageHints page="mind-map" />
     </div>
   )
 }

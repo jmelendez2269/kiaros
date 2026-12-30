@@ -25,6 +25,8 @@ Without a planner, you see your chart and a glimpse of your year, then continue 
 
 In [Today](today.md), check the step, choose how it felt and optionally save a journal line. **Revisit my Blueprint** shows your progress. When your reading is ready, the starter week remains available above the year view.
 
+A [short guide](guide-and-notices.md) is offered in the corner when you arrive.
+
 ## Exploring a generated year
 
 Use the arrows beside the week to move through the dates your plan covers. An upcoming year opens at its first available week. Open **Astrology behind this week** for the original theme and context. In Layered view, expand a quarter and choose **Explore weeks** below its months. A short final week can cover the last day or two of December.

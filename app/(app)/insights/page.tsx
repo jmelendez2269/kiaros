@@ -40,7 +40,6 @@ import {
   resolveTodayDateISO,
 } from '@/lib/today/mock-today-date'
 import { BRAND } from '@/lib/brand'
-import { PageHints } from '@/components/tour/PageHints'
 
 export const metadata = {
   title: `Insights — ${BRAND.product}`,
@@ -119,8 +118,6 @@ export default async function InsightsHomePage({
         moonLabel={moonPhase}
         dateLabel={dateLabel}
       />
-
-      <PageHints page="insights" />
 
       {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
 

@@ -5,7 +5,6 @@ import { Stars } from "@/components/insights/HomeParts";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
-import { TOUR_PENDING_KEY } from "@/lib/tour/config";
 import { WeekPreviewGeneratingPanel } from "@/components/onboarding/WeekPreviewGeneratingPanel";
 import { iaOnboarding5FlagEnabled } from "@/lib/onboarding/ia-onboarding-flag";
 import {
@@ -234,7 +233,6 @@ export default function OnboardingGeneratingPage() {
 
   function finishAndRedirect() {
     localStorage.removeItem(STUDY_FOCUS_KEY);
-    localStorage.setItem(TOUR_PENDING_KEY, "1");
     router.replace("/today");
   }
 

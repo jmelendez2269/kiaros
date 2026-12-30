@@ -30,7 +30,7 @@ import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
 import { SkySeasonsSettingsPanel } from "@/components/settings/SkySeasonsSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
-import { startTour } from "@/lib/tour/config";
+import { openWelcomeGuide } from "@/lib/guide/events";
 import { TRADITION_HOUSE_DEFAULTS, type HouseSystem, type Tradition } from "@/types/blueprint";
 import { BRAND } from "@/lib/brand";
 
@@ -781,7 +781,7 @@ export default function SettingsPageIa() {
               <Link href={shortcutBlueprintHref} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Open blueprint</Link>
               <Link href={shortcutJournalHref} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Open journal</Link>
               <Link href={shortcutCurriculumHref} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Set up curriculum</Link>
-              <button type="button" onClick={startTour} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Restart tour</button>
+              <button type="button" onClick={openWelcomeGuide} className="flex h-11 items-center justify-center rounded-xl border border-bone/12 bg-stone-950 text-sm font-medium text-bone-muted transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A98AEF] focus-visible:outline-offset-2">Replay the welcome guide</button>
             </div>
           </section>
         </div>

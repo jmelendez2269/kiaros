@@ -1,11 +1,13 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { firstVisitMilestones, saveLineForToday } from '@/app/(app)/today/actions'
-import { PageHints } from '@/components/tour/PageHints'
 import { JoinedPatternsNote } from '@/components/insights/JoinedPatternsNote'
 import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
 import { nextDiscovery } from '@/lib/today/first-discovery'
+import { Invitation, guideButton, useGuide } from '@/components/guide/GuideProvider'
+import { FIRST_STEPS_OFF, GUIDE_OFFERED, NOTICE_ORDER, firstStepNotice, stepsResting } from '@/lib/guide/guide'
 import { useFirstVisit } from './FirstVisitProvider'
 
 const pill = 'rounded-full border border-white/25 px-4 py-2 text-sm hover:bg-white/10 disabled:opacity-50'
@@ -16,13 +18,9 @@ const quiet = 'text-sm leading-relaxed text-[#c0c4d2]'
 const heading = { fontFamily: 'var(--font-display, Georgia), serif' }
 const feelings = ['Energizing', 'Difficult', 'Surprisingly good', 'Not for me']
 
-export function TodayHints() {
-  const { visit } = useFirstVisit()
-  return visit ? null : <PageHints page="today" />
-}
-
 export function FirstToday({ today, recurring = false, consentEnabled = false }: { today?: string; recurring?: boolean; consentEnabled?: boolean }) {
   const { visit, update, preview, openBlueprint } = useFirstVisit()
+  const guide = useGuide()
   const [include, setInclude] = useState(false)
   const [draft, setDraft] = useState('')
   const [saving, setSaving] = useState(false)
@@ -50,8 +48,26 @@ export function FirstToday({ today, recurring = false, consentEnabled = false }:
   const milestones = preview
     ? { hasEntry: !!visit.previewLine, included: 0, oracle: false, map: false, following: false }
     : facts
-  const tip = showDiscovery && milestones && nextDiscovery(milestones, days, recurring, discoveries)
-  if (!showWelcome && !tip) return null
+  // What a member has already followed from the first steps isn't suggested again.
+  const followed = Object.keys(guide?.notices ?? {}).filter(id => id.startsWith(firstStepNotice('')))
+    .map(id => id.slice(firstStepNotice('').length)).map(id => ({ study: 'research', forecast: 'forecasts' })[id] ?? id)
+  const found = showDiscovery && milestones && nextDiscovery(milestones, days, recurring, [...discoveries, ...followed])
+  const tip = preview ? found : null
+  const seen = () => {
+    if (!found || !guide) return
+    guide.remember(firstStepNotice(`seen-${found.id}`))
+    void update({ discoveries: [...discoveries, found.id], discoveryDate: date }).catch(() => {})
+  }
+  const notice = !preview && found && guide?.ready && (!guide.newMember || guide.notices[GUIDE_OFFERED]) && !stepsResting(guide.notices, Date.now()) ? (
+    <Invitation id={`discovery:${found.id}`} order={NOTICE_ORDER.discovery} tone="insights" kicker="An idea for you" title={found.label} onDismiss={seen}>
+      <p>{found.text}</p>
+      <div className="flex flex-wrap gap-2">
+        <Link href={found.href} className={guideButton.primary} onClick={seen}>{found.label} →</Link>
+        <button type="button" className={guideButton.quiet} onClick={() => guide.remember(FIRST_STEPS_OFF)}>Stop suggesting these</button>
+      </div>
+    </Invitation>
+  ) : null
+  if (!showWelcome && !tip) return notice
 
   async function run(work: () => Promise<void>) {
     if (saving) return
@@ -85,7 +101,8 @@ export function FirstToday({ today, recurring = false, consentEnabled = false }:
     })
   }
 
-  return (
+  return (<>
+    {notice}
     <section className={card} aria-label="Your first week" style={{
       backgroundImage: 'radial-gradient(ellipse at top right, #586cc334, transparent 60%), radial-gradient(ellipse at left, #256c681f, transparent 70%)',
     }}>
@@ -150,22 +167,13 @@ export function FirstToday({ today, recurring = false, consentEnabled = false }:
       {tip && (
         <aside className={'flex flex-wrap items-center justify-between gap-2 ' + (showWelcome ? 'border-t border-white/10 pt-3' : '')}>
           <div>
-            {preview ? (
-              <>
-                <p className="mb-1 font-medium text-[#a4e1cb]">Your first journal memory</p>
-                <p className={quiet}>In your planner, each line keeps a snapshot of the sky. You choose what appears in Insights.</p>
-              </>
-            ) : (
-              <>
-                <p className={quiet}>{tip.text}</p>
-                <a href={tip.href} className={link + ' inline-block'}>{tip.label} →</a>
-              </>
-            )}
+            <p className="mb-1 font-medium text-[#a4e1cb]">Your first journal memory</p>
+            <p className={quiet}>In your planner, each line keeps a snapshot of the sky. You choose what appears in Insights.</p>
           </div>
           <button className={pill} disabled={saving} onClick={() => run(() => update({ discoveries: [...discoveries, tip.id], discoveryDate: date }))}>Dismiss</button>
         </aside>
       )}
       {error && <p role="alert" className="text-sm text-rose-200">{error}</p>}
     </section>
-  )
+  </>)
 }

@@ -123,7 +123,7 @@ assert.equal(SETTINGS_IA_STICKY_SAVE_CSS_VAR, '--kiaros-settings-sticky-save-off
 const stickyLiftSource = readFileSync(join(root, 'lib/settings/settings-ia-sticky-save.ts'), 'utf8')
 assert.ok(stickyLiftSource.includes('setSettingsIaStickySaveLift'))
 const stelloquySource = readFileSync(join(root, 'components/oracle/StelloquyShell.tsx'), 'utf8')
-const feedbackSource = readFileSync(join(root, 'components/feedback/FeedbackModal.tsx'), 'utf8')
+const feedbackSource = readFileSync(join(root, 'components/guide/GuideDock.tsx'), 'utf8')
 assert.ok(stelloquySource.includes('var(--kiaros-settings-sticky-save-offset'))
 assert.ok(feedbackSource.includes('var(--kiaros-settings-sticky-save-offset'))
 console.log('✓ Sticky save lift\n')

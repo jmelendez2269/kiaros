@@ -11,11 +11,3 @@ export function isPeriodReviewDismissed(period: Pick<PeriodReviewPeriod, 'kind' 
     return false
   }
 }
-
-export function dismissPeriodReviewPromo(period: Pick<PeriodReviewPeriod, 'kind' | 'periodStart'>): void {
-  try {
-    window.localStorage.setItem(periodReviewDismissStorageKey(period), '1')
-  } catch {
-    /* ignore quota / private mode */
-  }
-}

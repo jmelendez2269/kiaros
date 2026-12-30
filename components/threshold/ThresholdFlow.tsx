@@ -29,7 +29,7 @@ import {
   type LookBackItemKey,
   type LookBackReading,
 } from '@/lib/threshold/look-back'
-import { invitationPhase, THRESHOLD_LATER_COOKIE, thresholdLaterNotice, thresholdLaterValue, thresholdStorageKeys, quietUntil } from '@/lib/threshold/state'
+import { invitationPhase, THRESHOLD_LATER_COOKIE, thresholdLaterNotice, thresholdLaterValue, thresholdStorageKeys } from '@/lib/threshold/state'
 
 /** What the member's access means for this crossing (see ThresholdAccess). */
 export type ThresholdFlowAccess =
@@ -216,7 +216,6 @@ export function ThresholdFlow({ planYear, priorYear, prior, saved, astroWord, wr
     }
     try {
       const keys = thresholdStorageKeys(owner, planYear, phase)
-      window.localStorage.setItem(keys.pop, quietUntil(Date.now()))
       window.localStorage.removeItem(keys.hide)
     } catch {
       // The invitation may simply show again.
