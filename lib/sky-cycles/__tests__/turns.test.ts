@@ -17,8 +17,8 @@ describe('turnsOn', () => {
   it('names both stations on the day Mercury and Venus turn direct', () => {
     const turns = turnsOn(cycles, '2026-11-13', newYork)
     assert.deepEqual(turns.map((t) => [t.title, t.detail]), [
-      ['Mercury turns direct', 'retrograde since Oct 25'],
-      ['Venus turns direct', 'retrograde since Oct 4'],
+      ['Mercury turns direct', 'retrograde since Oct 24'],
+      ['Venus turns direct', 'retrograde since Oct 3'],
     ])
     assert.equal(turnsHeadline(turns), 'Mercury and Venus both turn direct.')
   })
@@ -26,7 +26,7 @@ describe('turnsOn', () => {
     assert.deepEqual(turnsOn(cycles, '2026-11-12', newYork), [])
     assert.deepEqual(turnsOn(cycles, '2026-11-14', newYork), [])
   })
-  it('without a finer resolver, takes the station as the day before it is first seen', () => {
+  it('without a finer resolver, uses the stored station day', () => {
     assert.deepEqual(turnsOn(cycles, '2026-11-13').map((t) => t.title), ['Mercury turns direct'])
     assert.deepEqual(turnsOn(cycles, '2026-11-14').map((t) => t.title), ['Venus turns direct'])
   })

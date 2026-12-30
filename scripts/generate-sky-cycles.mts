@@ -10,7 +10,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { buildLongitudeSeries, buildMoonEvents } from '../lib/sky-cycles/series.ts'
+import { buildLongitudeSeries, buildMoonEvents, stationLocalDate } from '../lib/sky-cycles/series.ts'
 import {
   detectEclipseSeasons,
   detectRetrogrades,
@@ -27,12 +27,16 @@ const series = buildLongitudeSeries(FROM, TO)
 const moon = buildMoonEvents(FROM, TO)
 
 const cycles = [
-  ...detectRetrogrades(series),
+  ...detectRetrogrades(series, (planet, seen) => stationLocalDate(planet, seen, 'UTC')),
   ...detectSlowIngresses(series),
   ...detectSeasons(series),
   ...detectEclipseSeasons(moon),
 ]
-  .filter((c) => c.endDate >= KEEP_FROM && c.startDate <= KEEP_TO)
+  // Retrogrades keep the membership they had before their dates were corrected.
+  .filter((c) => {
+    const [start, end] = c.stationsSeen ?? [c.startDate, c.endDate]
+    return end >= KEEP_FROM && start <= KEEP_TO
+  })
   .sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id))
 
 const round = (n: number) => Math.round(n * 100) / 100

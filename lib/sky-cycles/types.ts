@@ -29,6 +29,12 @@ export interface SkyCycle {
   headsUpDays: number
   /** Key dates inside the cycle (exact hits, eclipse day). */
   keyDates: string[]
+  /**
+   * retrograde only: the first noon (UTC) the planet is seen moving the new
+   * way at each end. startDate and endDate are the days of the stations
+   * themselves; the hour-level finder searches back from these.
+   */
+  stationsSeen?: [string, string]
   planet?: Planet
   sign?: ZodiacSign
   /** personal_transit only */

@@ -20,6 +20,16 @@ describe('collective cycles match the 2026 sky', () => {
       ['2026-02', '2026-06', '2026-10'],
     )
   })
+  it('dates retrogrades by their stations and keeps their ids', () => {
+    const mars = cycles.find((c) => c.id === 'retrograde:Mars:2027-01-11')!
+    assert.deepEqual(mars.keyDates, ['2027-01-10', '2027-04-01'])
+    assert.equal(mars.subtitle, 'from Virgo back into Leo, Jan 10 to Apr 1')
+    assert.equal(find('Saturn retrograde', '2026-07-26')?.endDate, '2026-12-10')
+    for (const c of cycles.filter((c) => c.kind === 'retrograde')) {
+      assert.equal(c.id, `retrograde:${c.planet}:${c.stationsSeen?.[0]}`)
+      assert.deepEqual(c.keyDates, [c.startDate, c.endDate])
+    }
+  })
   it('finds Saturn returning to Aries (first entered May 2025) and Jupiter entering Leo', () => {
     assert.ok(find('Saturn enters Aries', '2025-05-25'))
     assert.ok(find('Saturn steps back into Pisces', '2025-09-01'))
@@ -42,13 +52,13 @@ describe('collective cycles match the 2026 sky', () => {
 })
 
 describe('cycle status', () => {
-  const merc = find('Mercury retrograde', '2026-10-25')!
+  const merc = find('Mercury retrograde', '2026-10-24')!
   it('gives a heads-up inside the window only', () => {
-    assert.equal(cycleStatus(merc, '2026-10-17'), null)
+    assert.equal(cycleStatus(merc, '2026-10-16'), null)
     assert.equal(cycleStatus(merc, '2026-10-20')?.phase, 'upcoming')
   })
   it('counts days while active', () => {
-    const s = cycleStatus(merc, '2026-11-03')!
+    const s = cycleStatus(merc, '2026-11-02')!
     assert.equal(s.phase, 'active')
     assert.equal(s.dayCount, 10)
   })
@@ -57,7 +67,7 @@ describe('cycle status', () => {
     assert.equal(cycleStatus(merc, '2026-11-30'), null)
   })
   it('keeps long cycles off Today except near their edges', () => {
-    const saturnRx = find('Saturn retrograde', '2026-07-27')!
+    const saturnRx = find('Saturn retrograde', '2026-07-26')!
     assert.equal(worthShowingToday(cycleStatus(saturnRx, '2026-09-15')!, '2026-09-15'), false)
     assert.equal(worthShowingToday(cycleStatus(saturnRx, '2026-12-08')!, '2026-12-08'), true)
   })
