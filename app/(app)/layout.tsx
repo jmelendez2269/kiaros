@@ -36,8 +36,11 @@ import {
   isIaOverlaysEnabled,
   isJournalConsentV2Enabled,
   isMemoryDefaultsEnabled,
+  isPeriodReviewEnabled,
 } from '@/lib/feature-flags'
 import { PeriodReviewGate } from '@/components/period-review/PeriodReviewGate'
+import { SectionTabs } from '@/components/app/SectionTabs'
+import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { userId } = await auth()
@@ -269,6 +272,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                       Renew access →
                     </Link>
                   </div>
+                )}
+                {isCalendarDayEnabled() || isIaJournalEnabled() ? null : (
+                  <SectionTabs
+                    hasOracleAccess={isAppAdmin || access.hasOracleAccess}
+                    reviewsTimeline={isPeriodReviewEnabled() && periodReviewPublicFlagEnabled()}
+                  />
                 )}
                 <FirstVisitProvider key={profile.id} initial={access.hasPlannerAccess ? firstVisit : null}>
                   {children}
