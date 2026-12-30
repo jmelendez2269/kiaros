@@ -11,6 +11,8 @@
 
 import type { ForecastSkyEvent } from './sky-events'
 import type { TranscriptLine } from './youtube'
+import type { Theme } from '../insights/pattern-explorer'
+import { themeOf } from './topics'
 
 export const ZODIAC = [
   'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
@@ -32,7 +34,21 @@ export interface RawReading {
     eventId: string | null
     startDate: string | null
     endDate: string | null
+    theme?: string | null
+    /** The sign this one topic is addressed to, in a video covering several. */
+    sign?: string | null
   }>
+}
+
+export interface ReadingOptions {
+  /** The stretch a weekly or monthly forecast covers. */
+  span?: { starts: string; ends: string } | null
+  /** False for plain text: `seconds` is then only a position. */
+  timed?: boolean
+  /** The member's sign, used when a video addresses several signs. */
+  memberSign?: string | null
+  /** Always attach a life theme. */
+  themes?: boolean
 }
 
 export interface ReadingMoment {
@@ -42,6 +58,8 @@ export interface ReadingMoment {
   take: string | null
   periodStart: string
   periodEnd: string
+  theme?: Theme | null
+  forSign?: string | null
 }
 
 export interface ResolvedReading {
@@ -60,8 +78,9 @@ function snapToLine(seconds: number, lines: TranscriptLine[]): number | null {
   return best ?? lines[0]!.seconds
 }
 
-function validDay(value: string | null, year: number): string | null {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.slice(0, 4) !== String(year)) return null
+function validDay(value: string | null, year: number, span?: ReadingOptions['span']): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  if (span ? value < span.starts || value > span.ends : value.slice(0, 4) !== String(year)) return null
   const date = new Date(`${value}T00:00:00Z`)
   return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : value
 }
@@ -84,7 +103,14 @@ export function resolveReading(
   events: ForecastSkyEvent[],
   lines: TranscriptLine[],
   planYear: number,
+  options: ReadingOptions = {},
 ): ResolvedReading {
+  const { span, timed = true, memberSign = null, themes = false } = options
+  const signOf = (v: string | null | undefined) => ZODIAC.find((s) => s.toLowerCase() === v?.trim().toLowerCase()) ?? null
+  const addressed = new Set(raw.moments.map((m) => signOf(m.sign)).filter(Boolean))
+  // Several signs in one video: keep the general parts and the member's own.
+  const several = addressed.size > 0
+  const keepSign = several && memberSign ? signOf(memberSign) : null
   const byId = new Map(events.map((e) => [e.id, e]))
   const sorted = [...lines].sort((a, b) => a.seconds - b.seconds)
   const lastSecond = sorted[sorted.length - 1]?.seconds ?? 0
@@ -93,8 +119,10 @@ export function resolveReading(
   const moments: ReadingMoment[] = []
 
   for (const m of [...raw.moments].sort((a, b) => a.seconds - b.seconds)) {
-    if (m.seconds > lastSecond + 60) continue
-    const startSeconds = snapToLine(m.seconds, sorted)
+    const sign = signOf(m.sign)
+    if (keepSign && sign && sign !== keepSign) continue
+    if (timed && m.seconds > lastSecond + 60) continue
+    const startSeconds = timed ? snapToLine(m.seconds, sorted) : 0
     if (startSeconds === null) continue
 
     // An id we don't know is ignored, not guessed at; the topic still stands.
@@ -106,13 +134,17 @@ export function resolveReading(
     if (seen.has(key)) continue
     seen.add(key)
 
-    const saidStart = validDay(m.startDate, planYear)
-    const saidEnd = validDay(m.endDate, planYear)
+    const saidStart = validDay(m.startDate, planYear, span)
+    const saidEnd = validDay(m.endDate, planYear, span)
     let periodStart: string
     let periodEnd: string
     if (saidStart) {
       periodStart = saidStart
       periodEnd = saidEnd && saidEnd >= saidStart ? saidEnd : saidStart
+    } else if (span) {
+      const inside = event && event.startDate <= span.ends && event.endDate >= span.starts
+      periodStart = inside && event.startDate > span.starts ? event.startDate : span.starts
+      periodEnd = inside && event.endDate < span.ends ? event.endDate : span.ends
     } else if (event) {
       periodStart = event.startDate
       periodEnd = event.endDate
@@ -129,9 +161,11 @@ export function resolveReading(
       take: take || null,
       periodStart,
       periodEnd,
+      ...(themes ? { theme: themeOf({ theme: m.theme, title, take }) } : {}),
+      ...(keepSign && sign ? { forSign: sign } : {}),
     })
   }
 
   const forSign = ZODIAC.find((s) => s.toLowerCase() === raw.forSign?.trim().toLowerCase()) ?? null
-  return { forSign, moments: moments.slice(0, MAX_MOMENTS) }
+  return { forSign: several ? keepSign : forSign, moments: moments.slice(0, MAX_MOMENTS) }
 }

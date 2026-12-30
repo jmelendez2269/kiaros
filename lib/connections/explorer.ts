@@ -1,4 +1,4 @@
-import { kind, labels, adjacent, type Item, type Edge } from './model'
+import { isForecast, kind, labels, adjacent, type Item, type Edge } from './model'
 import { compareSkies, type Sky } from './discoveries'
 import { patternTitle } from '../insights/pattern-sky'
 export const sourceName = (i: Item) => (kind(i.key) === 'moment' ? i.detail || 'Moment' : labels[kind(i.key)])
@@ -23,7 +23,7 @@ export function discoveries(items: Item[], edges: Edge[], today: string) {
     (i: Item) => i.detail === 'Chapter',
   ]) {
     for (const i of candidates.filter(test)) {
-      const linked = links(i).filter((n) => kind(n.key) !== 'forecast')
+      const linked = links(i).filter((n) => !isForecast(n.key))
       if (!linked.length) continue
       const pattern = linked.find((n) => kind(n.key) === 'pattern')
       const reason = pattern
@@ -73,7 +73,7 @@ export function suggestions(current: Item, others: Item[]) {
   const here = words(title(current))
   return others
     .flatMap((i) => {
-      if (kind(i.key) === 'forecast') return []
+      if (isForecast(i.key)) return []
       const overlap = [...words(title(i))].filter((w) => here.has(w))
       const same = !!i.day && i.day === current.day && kind(i.key) !== 'topic'
       if (!same && !overlap.length) return []

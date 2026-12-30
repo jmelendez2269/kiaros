@@ -117,7 +117,7 @@ export function contextFor(items: Item[], edges: Edge[], history: Capture[]) {
         ? 'Journal'
         : type === 'pattern'
           ? 'Patterns'
-          : type === 'forecast'
+          : type === 'forecast' || type === 'take'
             ? 'Forecasts'
             : type === 'moment'
               ? detail === 'Study'
@@ -148,6 +148,8 @@ export function contextFor(items: Item[], edges: Edge[], history: Capture[]) {
           ? '/journal?entry=' + id
           : type === 'forecast'
             ? '/forecasts?open=' + id
+          : type === 'take'
+            ? '/forecasts/topic/' + id
             : layer === 'Research'
               ? '/insights/research?study=' + id
               : hub(key)

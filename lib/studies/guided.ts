@@ -1,6 +1,7 @@
 import { label, summarize, type Study, type Observation } from './model'
 import type { Suggestion } from './suggestions'
 import { finding } from './maturity'
+import type { TopicBrief } from '../forecasts/topics'
 
 export const researchPath = '/insights/research'
 export const guidedTabs = ['For you', 'Following', 'Discoveries', 'Advanced'] as const
@@ -15,7 +16,7 @@ export function researchTab(params: {
   return 'For you'
 }
 
-export type GuidedIdea = Omit<Suggestion, 'pattern'> & { pattern?: string }
+export type GuidedIdea = Omit<Suggestion, 'pattern'> & { pattern?: string; forecast?: TopicBrief }
 const starters: GuidedIdea[] = [
   { theme: 'Creativity', question: 'Did I spend time making something creative today?', condition_type: 'lunar_sign', condition_key: 'Pisces', examples: [], count: 0, total: 0 },
   { theme: 'Energy', question: 'Did I wake up feeling rested today?', condition_type: 'lunar_phase', condition_key: 'Full', examples: [], count: 0, total: 0 },
@@ -50,7 +51,7 @@ export function headline(s: GuidedIdea) {
 export function guidedStart(idea: GuidedIdea, today: string) {
   return {
     op: 'start', title: idea.question, type: idea.condition_type, key: idea.condition_key,
-    direction: 'unknown', metric: 'binary', threshold: null, start: today, pattern: idea.pattern,
+    direction: 'unknown', metric: 'binary', threshold: null, start: today, pattern: idea.pattern, forecast: idea.forecast?.id,
   } as const
 }
 
@@ -62,3 +63,6 @@ export function guidedProgress(study: Study, logs: Observation[], dates: string[
   const result = !hidden && stats.direction !== 'Keep observing' ? finding(study, logs, today, dates) : null
   return { answer, due, hidden, stats, result, discovery: !hidden && !!(result || study.conclusion) }
 }
+
+/** Extra, server-prepared context for the guided tabs. */
+export type GuidedExtras = { fromForecast?: GuidedIdea }

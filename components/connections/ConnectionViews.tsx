@@ -47,7 +47,7 @@ export function YearStory({
   const active = months.includes(selected) ? selected : annual[0]?.day?.slice(0, 7)
   const current = groups[months.indexOf(active ?? '')] ?? []
   const rank = (i: Item) =>
-    i.detail === 'Chapter' ? 0 : i.detail === 'Milestone' ? 1 : i.key.startsWith('forecast:') ? 3 : 2
+    i.detail === 'Chapter' ? 0 : i.detail === 'Milestone' ? 1 : i.key.startsWith('forecast:') || i.key.startsWith('take:') ? 3 : 2
   const ordered = [...current].sort((a, b) => rank(a) - rank(b) || (a.day ?? '').localeCompare(b.day ?? ''))
   const peak = Math.max(1, ...groups.map((g) => g.length))
   return (

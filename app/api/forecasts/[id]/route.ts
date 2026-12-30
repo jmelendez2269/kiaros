@@ -4,7 +4,7 @@ import { getForecast, unfollowForecast, updateForecast } from '@/lib/forecasts/s
 type Params = { params: Promise<{ id: string }> }
 
 export async function GET(_req: Request, { params }: Params) {
-  const member = await forecastMember()
+  const member = await forecastMember({ allowLapsed: true })
   if ('response' in member) return member.response
   const { id } = await params
   return respond(await getForecast(member.profileId, id))
@@ -22,7 +22,7 @@ export async function PATCH(req: Request, { params }: Params) {
 
 /** Stop following: removes the forecast and its moments. */
 export async function DELETE(_req: Request, { params }: Params) {
-  const member = await forecastMember()
+  const member = await forecastMember({ allowLapsed: true })
   if ('response' in member) return member.response
   const { id } = await params
   return respond(await unfollowForecast(member.profileId, id))

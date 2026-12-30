@@ -294,7 +294,7 @@ export function ForecastBoard({
       </div>
       <div hidden={mode !== 'sources'}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <Link className="py-2 text-sm text-moss-200" href="/forecasts">
+          <Link className="py-2 text-sm text-moss-200" href="/forecasts?tab=library">
             Library &amp; following →
           </Link>
           <ForecastSearch />

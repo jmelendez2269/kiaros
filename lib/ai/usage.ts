@@ -2,6 +2,8 @@ import "server-only"
 import { createAdminSupabase } from "@/lib/supabase/admin"
 
 export const ORACLE_MONTHLY_MESSAGE_LIMIT = 200
+export const FORECAST_MONTHLY_READING_LIMIT = 20
+export const FORECAST_MONTHLY_COMPARISON_LIMIT = 60
 
 export type AIFeature =
   | "oracle"
@@ -18,6 +20,8 @@ export type AIFeature =
   | "capture_topic_extract"
   | "reading_import"
   | "memory_import"
+  | "forecast_reading"
+  | "forecast_comparison"
 
 export interface UsageTotals {
   messageCount: number

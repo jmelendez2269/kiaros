@@ -1,3 +1,5 @@
+import { ForecastTabs } from '@/components/forecasts/ForecastTabs'
+import { isForecastsEnabled } from '@/lib/feature-flags'
 import { buildDeck } from '@/lib/forecasts/deck'
 import { PanelButton } from '@/components/forecasts/ForecastDrawer'
 import { FileUp } from 'lucide-react'
@@ -156,6 +158,7 @@ export default async function Compare({
       id="forecast-intelligence"
       className="mx-auto grid max-w-6xl gap-4 px-0 py-3 text-bone [overflow-wrap:anywhere] sm:px-6"
     >
+      {isForecastsEnabled() && <ForecastTabs tab="compare" />}
       <header className="grid min-w-0 gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="font-display text-2xl sm:text-4xl">Forecast Intelligence</h1>

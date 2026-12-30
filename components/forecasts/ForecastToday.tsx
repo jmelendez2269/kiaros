@@ -1,11 +1,18 @@
 import Link from 'next/link'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { agenda, nextReview } from '@/lib/forecasts/reviews'
-export async function ForecastToday({ today, todayFirst = false }: { today: string; todayFirst?: boolean }) {
+import { loadTopics } from '@/lib/forecasts/load-topics'
+import { momentsForToday } from '@/lib/forecasts/today'
+import { addDays } from '@/lib/sky-cycles/detect'
+import { TopicList } from './TopicList'
+export async function ForecastToday({ today, todayFirst = false, profileId = null }: { today: string; todayFirst?: boolean; profileId?: string | null }) {
   const db = await createServerSupabase()
-  const { data, error } = await db
-    .from('forecasts')
-    .select('id,title,astrologer,starts,ends,revisit,reviewed_on,outcome')
+  const weekEnd = addDays(today, 6)
+  const [{ data, error }, topics] = await Promise.all([
+    db.from('forecasts').select('id,title,astrologer,starts,ends,revisit,reviewed_on,outcome'),
+    loadTopics(profileId, today, weekEnd, 60),
+  ])
+  const week = momentsForToday(topics, today, weekEnd)
   if (error) return <Link href="/forecasts">Forecasts couldn’t load. Open the library →</Link>
   const { due, active, upcoming } = agenda(data, today)
   if (todayFirst) due.sort((a, b) => Number(nextReview(b) === today) - Number(nextReview(a) === today))
@@ -14,16 +21,17 @@ export async function ForecastToday({ today, todayFirst = false }: { today: stri
     { name: 'Covering today', items: active },
     { name: 'Coming up', items: upcoming },
   ]
-  if (todayFirst && !data.length) return null
+  if (todayFirst && !data.length && !week.length) return null
   const library = (
     <section className="grid min-w-0 gap-3 rounded-2xl border border-border bg-stone-900 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-2xl">Your forecasts</h2>
         <Link className="py-2 text-sm text-leather-200" href="/forecasts">
-          Open library →
+          Open forecasts →
         </Link>
       </div>
-      {groups.every((g) => !g.items.length) && (
+      <TopicList heading="Forecast topics this week" topics={week} />
+      {!week.length && groups.every((g) => !g.items.length) && (
         <p className="text-sm text-bone-muted">
           {data.length
             ? 'You’re caught up. Save another forecast when you’re ready.'
@@ -73,7 +81,8 @@ export async function ForecastToday({ today, todayFirst = false }: { today: stri
   return (
     <details className="rounded-2xl border border-border bg-stone-900">
       <summary className="cursor-pointer px-4 py-3 text-sm">
-        Saved forecasts
+        Forecasts
+        {week.length > 0 && <span className="ml-2 text-leather-200">{week.length} this week</span>}
         {due.length > 0 && <span className="ml-2 text-moss-200">{due.length} ready to review</span>}
       </summary>
       {library}

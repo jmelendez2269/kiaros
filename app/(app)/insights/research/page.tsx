@@ -15,6 +15,9 @@ import { guidedIdeas, researchTab } from '@/lib/studies/guided'
 import { dateSeries, validCondition, type Observation, type Study } from '@/lib/studies/model'
 import { addDays } from '@/lib/reflections/periods'
 import { z } from 'zod'
+import { loadTopic } from '@/lib/forecasts/load-topics'
+import { studyConditionFor } from '@/lib/forecasts/topics'
+import { questions } from '@/lib/studies/suggestions'
 
 export const metadata = { title: 'Personal research — Kairos' }
 export default async function ResearchPage({
@@ -31,6 +34,7 @@ export default async function ResearchPage({
     section?: string
     advanced?: string
     explore?: string
+    forecast?: string
   }>
 }) {
   const [db, { userId }] = await Promise.all([createServerSupabase(), auth()])
@@ -163,12 +167,19 @@ export default async function ResearchPage({
     for (const { item, via } of bridges(visible, links, key))
       related.push({ ...item, reason: 'Through ' + index.get(via[0])!.label })
   }
+  const topicId = tab === 'For you' ? z.string().uuid().safeParse(params.forecast).data : undefined
+  const topic = topicId ? await loadTopic(profile.data.id, topicId) : null
+  const theme = topic?.theme ?? 'Emotions'
+  const fromForecast = topic
+    ? { ...studyConditionFor(topic.cycle_id, topic.theme), theme, question: questions[theme], examples: [], count: 0, total: 0, forecast: topic }
+    : undefined
   const observations = selected ? (logs[selected.id] ?? []) : []
   const dates = selected ? (windows[selected.id] ?? []) : []
   const research = (
     <Research
       tab={tab}
-      explore={params.explore}
+      explore={params.forecast && !topic ? 'forecast' : params.explore}
+      extras={{ fromForecast }}
       {...{
         dashboard,
         logs,

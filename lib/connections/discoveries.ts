@@ -1,7 +1,7 @@
 import { addDays } from '../reflections/periods'
 import { checkInRhythms, type CheckInRow } from '../insights/check-in-rhythms'
 import { patternTitle } from '../insights/pattern-sky'
-import { hub, kind, type Item, type Edge } from './model'
+import { isForecast, forecastSource, hub, kind, type Item, type Edge } from './model'
 
 export type Sky = {
   id: string
@@ -115,10 +115,10 @@ export function threads(items: Item[], edges: Edge[], today: string) {
   const findings: Finding[] = []
   for (const [key, neighbors] of groups) {
     const anchor = index.get(key)!
-    const forecasts = neighbors.filter((i) => kind(i.key) === 'forecast')
+    const forecasts = neighbors.filter((i) => isForecast(i.key))
     const repeated = neighbors.filter((i) => ['entry', 'capture', 'moment'].includes(kind(i.key)))
     const dates = new Set(repeated.map((i) => i.day))
-    if (kind(key) === 'forecast') continue
+    if (isForecast(key)) continue
     for (const shared of [false, true]) {
       if (shared ? forecasts.length < 2 : dates.size < 3) continue
       const relevant = shared ? forecasts : repeated
@@ -140,7 +140,7 @@ export function threads(items: Item[], edges: Edge[], today: string) {
             day: i.day!,
             label: display(i),
             href: shared
-              ? '/forecasts?open=' + i.key.slice('forecast:'.length)
+              ? forecastSource(i.key)
               : kind(i.key) === 'entry'
                 ? '/journal?entry=' + i.key.slice(6)
                 : hub(i.key),

@@ -9,13 +9,17 @@ import { auth } from '@clerk/nextjs/server'
 import { requireOracleAccess } from '@/lib/commerce/access'
 import { spans } from '@/lib/forecasts/compare'
 import { z } from 'zod'
+import { ForecastHome } from '@/components/forecasts/ForecastHome'
+import { ForecastTabs } from '@/components/forecasts/ForecastTabs'
+import { appProfileId, getAppProfile } from '@/lib/app/get-app-profile'
+import { isForecastsEnabled } from '@/lib/feature-flags'
 
 export const metadata = { title: 'Forecasts — Kairos' }
 
 export default async function ForecastsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ open?: string; add?: string; span?: string; due?: string; creator?: string }>
+  searchParams: Promise<{ open?: string; add?: string; span?: string; due?: string; creator?: string; tab?: string; year?: string; read?: string; long?: string }>
 }) {
   const { userId } = await auth()
   const db = await createServerSupabase()
@@ -43,7 +47,20 @@ export default async function ForecastsPage({
   const selected = z.string().uuid().safeParse(params.open).data
   const creator =
     !selected && bookmarks.data.some((b) => b.astrologer === params.creator) ? params.creator : undefined
+  const today = todayISO(resolvePlannerLocation(location.data).timeZone)
+  const profileId = isForecastsEnabled() && userId ? appProfileId(await getAppProfile(userId)) : null
+  // Links into one library entry, the due list or the library's own form keep opening the library.
+  const wantsLibrary = params.tab === 'library' || !!(params.open || params.add || params.span || params.due || params.creator)
+  if (profileId && !wantsLibrary)
+    return (
+      <div className="pt-3">
+        <ForecastTabs tab="timeline" />
+        <ForecastHome profileId={profileId} today={today} params={params} imports={bookmarks.data.filter((b) => b.origin === 'import')} />
+      </div>
+    )
   return (
+    <div className={profileId ? 'pt-3' : undefined}>
+    {profileId && <ForecastTabs tab="library" />}
     <ForecastLibrary
       key={[selected, day, span, params.due, creator].join(':')}
       initialCreator={creator}
@@ -55,8 +72,9 @@ export default async function ForecastsPage({
       oracle={!denied}
       fromComparison={fromComparison}
       dueOnly={params.due === '1'}
-      today={todayISO(resolvePlannerLocation(location.data).timeZone)}
+      today={today}
       selected={selected}
     />
+    </div>
   )
 }

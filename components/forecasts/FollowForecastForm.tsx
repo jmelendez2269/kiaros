@@ -1,68 +1,145 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { periods, type Period } from '@/lib/forecasts/model'
+import { forecastHref, guessSpan, type Span } from '@/lib/forecasts/topics'
+import { parseYouTubeVideoId } from '@/lib/forecasts/youtube'
+import { ERROR_CLASS, INPUT_CLASS, PRIMARY_BUTTON, QUIET_BUTTON, landedHref, send } from './client'
+import { TranscriptInput } from './TranscriptInput'
 
-/** Paste a YouTube link to follow a forecast. */
-export function FollowForecastForm() {
+/** Add a forecast: the link fills in title and astrologer, then the transcript is read. */
+export function FollowForecastForm({ today, plannerYear, startOpen }: { today: string; plannerYear: number; startOpen: boolean }) {
   const router = useRouter()
+  const [open, setOpen] = useState(startOpen)
   const [url, setUrl] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [title, setTitle] = useState('')
+  const [channelName, setChannel] = useState('')
+  const [cadence, setCadence] = useState<Period>('Year')
+  const [day, setDay] = useState(`${plannerYear}-01-01`)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState<'' | 'lookup' | 'save' | 'read'>('')
   const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState<string | null>(null)
+  const asked = useRef<string | null>(null)
+
+  const applySpan = (s: Span) => { setCadence(s.cadence); setDay(s.starts) }
+
+  async function lookup(link: string) {
+    const id = parseYouTubeVideoId(link)
+    if (!id) { setError("That doesn't look like a YouTube video link."); return }
+    asked.current = id
+    setBusy('lookup'); setError(null); setSaved(null)
+    const r = await send<{ title: string; channelName: string; span: Span }>('/api/forecasts/lookup', 'POST', { url: link })
+    if (asked.current !== id) return
+    setBusy('')
+    setReady(true)
+    if (r.ok) { setTitle(r.data.title); setChannel(r.data.channelName); applySpan(r.data.span) }
+    else { setTitle(''); setChannel(''); applySpan(guessSpan('', today, plannerYear)); setError(r.error + ' You can fill in the title and astrologer yourself.') }
+  }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (!url.trim() || busy) return
-    setBusy(true)
-    setError(null)
-    try {
-      const res = await fetch('/api/forecasts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-      })
-      const body = (await res.json().catch(() => null)) as { success?: boolean; data?: { id: string }; error?: string } | null
-      if (!res.ok || !body?.success || !body.data) {
-        setError(body?.error ?? 'Something went wrong. Please try again.')
-        return
-      }
-      router.push(`/year/forecasts/${body.data.id}`)
-    } catch {
-      setError("We couldn't reach Kiaros. Check your connection and try again.")
-    } finally {
-      setBusy(false)
+    if (busy) return
+    if (!ready) return lookup(url)
+    setBusy('save'); setError(null)
+    const r = await send<{ id: string; plan_year: number }>('/api/forecasts', 'POST', { url, title, channelName, cadence, day })
+    if (!r.ok) { setBusy(''); setError(r.error); return }
+    if (!text.trim()) { router.push(forecastHref(r.data.id)); return }
+    setBusy('read')
+    const read = await send<{ moments: unknown[]; unreadTail: boolean }>(`/api/forecasts/${r.data.id}/reading`, 'POST', { transcript: text })
+    setBusy('')
+    if (!read.ok || !read.data.moments.length) {
+      setSaved(r.data.id)
+      setError(read.ok ? 'No topics were found for those dates. Check the period this forecast covers.' : read.error)
+      return
     }
+    setOpen(false); setReady(false); setUrl(''); setText(''); setSaved(null); asked.current = null
+    router.push(landedHref(r.data.plan_year, r.data.id, read.data.unreadTail))
+    router.refresh()
   }
 
+  if (!open) return <button type="button" className={PRIMARY_BUTTON} onClick={() => setOpen(true)}>+ Add a forecast</button>
+  const label = 'grid min-w-0 gap-1 text-sm text-bone'
   return (
-    <form onSubmit={submit} className="grid gap-3">
-      <label htmlFor="forecast-url" className="block text-sm font-medium text-bone">
-        YouTube link
-      </label>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          id="forecast-url"
-          type="url"
-          inputMode="url"
-          autoComplete="off"
-          placeholder="https://www.youtube.com/watch?v=…"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          className="w-full rounded-xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone placeholder:text-bone-muted/45 focus:outline-none focus:ring-2 focus:ring-leather-400"
-        />
-        <button
-          type="submit"
-          disabled={busy || !url.trim()}
-          className="shrink-0 rounded-2xl border border-leather-400/50 bg-leather-500/35 px-5 py-3 text-sm font-semibold text-bone disabled:opacity-50"
-        >
-          {busy ? 'Adding…' : 'Follow this forecast'}
-        </button>
+    <form onSubmit={submit} aria-label="Add a forecast" className="grid max-w-2xl gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-bone">Add a forecast</h2>
+        {!startOpen && <button type="button" className="min-h-11 text-sm text-bone-muted" onClick={() => setOpen(false)}>Close</button>}
       </div>
-      {error ? (
-        <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-950/25 p-4 text-sm text-red-100">
-          {error}
+      <label className={label}>
+        YouTube link
+        <input type="text" inputMode="url" autoComplete="off" placeholder="https://www.youtube.com/watch?v=…" value={url} className={INPUT_CLASS}
+          onChange={(e) => {
+            const v = e.target.value
+            setUrl(v)
+            const id = parseYouTubeVideoId(v)
+            if (id && id !== asked.current && /youtu/.test(v)) void lookup(v)
+            else if (!id) { setReady(false); asked.current = null; setBusy('') }
+          }} />
+      </label>
+      {busy === 'lookup' && <p role="status" className="text-sm text-bone-muted">Finding the title and astrologer…</p>}
+      {error && (
+        <p role="alert" className={ERROR_CLASS}>
+          {error} {saved && <a className="underline" href={forecastHref(saved)}>The forecast is saved. Open it →</a>}
         </p>
-      ) : null}
+      )}
+      {ready && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={label}>Title<input required maxLength={180} value={title} onChange={(e) => setTitle(e.target.value)} className={INPUT_CLASS} /></label>
+            <label className={label}>Astrologer<input required maxLength={100} value={channelName} onChange={(e) => setChannel(e.target.value)} className={INPUT_CLASS} /></label>
+          </div>
+          <div className="flex flex-wrap items-end gap-3">
+            <div role="group" aria-label="This forecast covers" className="flex gap-2">
+              {periods.map((p) => (
+                <button key={p} type="button" aria-pressed={cadence === p}
+                  className={QUIET_BUTTON + ' aria-pressed:border-leather-300 aria-pressed:bg-leather-500/30 aria-pressed:text-bone'}
+                  onClick={() => { if (cadence === 'Year' && p !== 'Year') setDay(today); setCadence(p) }}>{p}</button>
+              ))}
+            </div>
+            {cadence === 'Year' ? (
+              <div role="group" aria-label="Year" className="flex gap-2">
+                {Array.from(new Set([plannerYear - 1, plannerYear, Number(day.slice(0, 4))])).sort().map((y) => (
+                  <button key={y} type="button" aria-pressed={day.startsWith(String(y))} onClick={() => setDay(`${y}-01-01`)}
+                    className={QUIET_BUTTON + ' aria-pressed:border-leather-300 aria-pressed:text-bone'}>{y}</button>
+                ))}
+              </div>
+            ) : (
+              <label className={label}>{cadence === 'Week' ? 'Week starting' : 'Any day in that month'}
+                <input type="date" required value={day} onChange={(e) => setDay(e.target.value)} className={INPUT_CLASS} />
+              </label>
+            )}
+          </div>
+          <TranscriptInput value={text} onChange={setText} />
+        </>
+      )}
+      <button type="submit" disabled={!!busy || !url.trim()} className={PRIMARY_BUTTON + ' justify-self-start'}>
+        {busy === 'read' ? 'Reading… this can take a minute or two' : busy === 'save' ? 'Saving…' : !ready ? 'Continue' : text.trim() ? 'Place topics across my year' : 'Save and add the transcript later'}
+      </button>
     </form>
+  )
+}
+
+/** One click places a forecast already imported into the library. */
+export function PlaceImportButton({ libraryId }: { libraryId: string }) {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function place() {
+    setBusy(true); setError('')
+    const r = await send<{ forecastId: string; planYear: number; moments: unknown[]; unreadTail: boolean }>('/api/forecasts/place', 'POST', { libraryId })
+    setBusy(false)
+    if (!r.ok) return setError(r.error)
+    if (!r.data.moments.length) return setError('No topics were found for this forecast’s dates.')
+    router.push(landedHref(r.data.planYear, r.data.forecastId, r.data.unreadTail))
+    router.refresh()
+  }
+  return (
+    <div className="grid justify-items-start gap-2">
+      <button type="button" className={QUIET_BUTTON} disabled={busy} onClick={place}>{busy ? 'Reading… up to a minute or two' : 'Place across my year'}</button>
+      {error && <p role="alert" className="text-sm text-amber-200">{error}</p>}
+    </div>
   )
 }

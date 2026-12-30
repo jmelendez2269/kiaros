@@ -102,7 +102,7 @@ const NAV: ReadonlyArray<{
       { label: 'Week', href: '/year?view=week', hint: 'this week, day by day' },
       { label: 'Month', href: '/year?view=month', hint: 'calendar grid · this month' },
       { label: 'Year', href: '/year', hint: 'seasons · arcs' },
-      { label: 'Forecasts', href: '/forecasts', hint: 'follow astrologers · saved videos' },
+      { label: 'Forecasts', href: '/forecasts', hint: 'astrologers’ topics across your year' },
     ],
   },
   {
@@ -148,7 +148,6 @@ function navForAccess(
   _journalIaEnabled: boolean,
   goalsIaEnabled: boolean,
   calendarDayEnabled = false,
-  forecastsEnabled = false,
 ) {
   let items = NAV.map((item) => {
     if (goalsIaEnabled && item.key === 'self' && item.subItems) {
@@ -167,15 +166,13 @@ function navForAccess(
         subItems: item.subItems.filter((sub) => sub.href !== '/insights/mind-map'),
       }
     }
-    if (item.key === 'year' && item.subItems && (calendarDayEnabled || forecastsEnabled)) {
+    if (item.key === 'year' && item.subItems && calendarDayEnabled) {
       const subItems = calendarDayEnabled
         ? item.subItems.map((sub) => (sub.label === 'Month' ? { ...sub, href: '/calendar/month' } : sub))
         : item.subItems
       return {
         ...item,
-        subItems: forecastsEnabled
-          ? [...subItems, { label: 'Forecast calendar', href: '/year/forecasts', hint: 'timed moments and readings' }]
-          : subItems,
+        subItems,
       }
     }
     return item
@@ -899,7 +896,6 @@ export function AlmanacSidebar({
   goalsIaEnabled = false,
   iaOverlaysEnabled = false,
   crossing = null,
-  forecastsEnabled = false,
 }: {
   hasOracleAccess: boolean
   calendarDayEnabled?: boolean
@@ -908,12 +904,10 @@ export function AlmanacSidebar({
   iaOverlaysEnabled?: boolean
   /** Set while the member is invited to cross into the new planner year. */
   crossing?: Crossing | null
-  /** Followed forecasts (KIAROS_FORECASTS): adds Forecasts under the Calendar. */
-  forecastsEnabled?: boolean
 }) {
   const goalsIaOn =
     goalsIaEnabled || iaGoalsFlagEnabled(process.env.NEXT_PUBLIC_IA_GOALS)
-  const navItems = navForAccess(hasOracleAccess, journalIaEnabled, goalsIaOn, calendarDayEnabled, forecastsEnabled)
+  const navItems = navForAccess(hasOracleAccess, journalIaEnabled, goalsIaOn, calendarDayEnabled)
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)

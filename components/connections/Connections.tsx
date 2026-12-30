@@ -7,7 +7,7 @@ import { ThreadMap } from './ThreadMap'
 import { matchingSkies, yearItems } from '@/lib/connections/model'
 import { Link2, Search, ArrowUpRight } from 'lucide-react'
 import { updateConnections } from '@/app/(app)/insights/connections/actions'
-import { adjacent, bridges, hub, kind, type Edge, type Item } from '@/lib/connections/model'
+import { isForecast, adjacent, bridges, hub, kind, type Edge, type Item } from '@/lib/connections/model'
 import { AskStelloquyButton } from '@/components/insights/AskStelloquyButton'
 import { MemoryCard } from '@/components/shared/MemoryCard'
 import { pretty } from '@/lib/insights/memories'
@@ -37,6 +37,8 @@ function source(i: Item) {
         : undefined
     case 'forecast':
       return '/forecasts?open=' + id
+    case 'take':
+      return '/forecasts/topic/' + id
     case 'entry':
       return '/journal?entry=' + id
     case 'pattern':
@@ -95,7 +97,7 @@ export function Connections({
     .sort(
       (a, b) =>
         Number((a.day ?? '') > today) - Number((b.day ?? '') > today) ||
-        Number(kind(a.key) === 'forecast') - Number(kind(b.key) === 'forecast'),
+        Number(isForecast(a.key)) - Number(isForecast(b.key)),
     )
   const years = Array.from(
     new Set([today.slice(0, 4), ...(items.map((i) => i.day?.slice(0, 4)).filter(Boolean) as string[])]),
@@ -162,7 +164,7 @@ export function Connections({
     : []
   const picks = discoveries(items, edges, today)
   const pathsSorted = [...paths].sort(
-    (a, b) => Number(kind(a.item.key) === 'forecast') - Number(kind(b.item.key) === 'forecast'),
+    (a, b) => Number(isForecast(a.item.key)) - Number(isForecast(b.item.key)),
   )
   const groups = [
     ['Linked', links.length],
@@ -286,7 +288,7 @@ export function Connections({
     ? related(current).sort((a, b) =>
         current.detail === 'Chapter'
           ? (a.day ?? '').localeCompare(b.day ?? '')
-          : Number(kind(a.key) === 'forecast') - Number(kind(b.key) === 'forecast') ||
+          : Number(isForecast(a.key)) - Number(isForecast(b.key)) ||
             (b.day ?? '').localeCompare(a.day ?? ''),
       )
     : []
@@ -294,7 +296,7 @@ export function Connections({
     .map(({ item }) => ({
       item,
       pair: related(item)
-        .filter((i) => i.day && i.day <= today && kind(i.key) !== 'forecast')
+        .filter((i) => i.day && i.day <= today && !isForecast(i.key))
         .slice(0, 2),
     }))
     .filter(({ pair }) => pair.length === 2)

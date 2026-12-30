@@ -11,13 +11,13 @@ export interface ComparableMoment {
   title: string
   take: string | null
   start_seconds: number
-  forecast: { id: string; channel_name: string; video_id: string }
+  forecast: { id: string; channel_name: string; video_id: string | null }
 }
 
 export interface AstrologerTake {
   forecastId: string
   channelName: string
-  videoId: string
+  videoId: string | null
   startSeconds: number
   title: string
   take: string

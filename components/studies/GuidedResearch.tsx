@@ -6,8 +6,10 @@ import type { studyAction } from '@/app/(app)/insights/research/actions'
 import { meaning } from '@/lib/insights/pattern-explorer'
 import { pretty } from '@/lib/insights/memories'
 import { label, type Observation, type Study } from '@/lib/studies/model'
+import { TopicList } from '@/components/forecasts/TopicList'
+import { conditionOfCycle } from '@/lib/forecasts/topics'
 import type { Suggestion } from '@/lib/studies/suggestions'
-import { guidedIdeas, guidedProgress, guidedStart, guidedTabs, headline, researchPath as base, type GuidedIdea, type GuidedTab } from '@/lib/studies/guided'
+import { guidedIdeas, guidedProgress, guidedStart, guidedTabs, headline, researchPath as base, type GuidedExtras, type GuidedIdea, type GuidedTab } from '@/lib/studies/guided'
 
 const icons = { Creativity: Palette, Work: Briefcase, Relationships: Heart, Energy: Leaf, Emotions: Moon, Boundaries: Shield }
 const colors = { Creativity: 'text-amber-200', Work: 'text-sky-200', Relationships: 'text-rose-200', Energy: 'text-moss-200', Emotions: 'text-violet-200', Boundaries: 'text-teal-200' }
@@ -38,6 +40,7 @@ export function DiscoveryNav({ tab }: { tab: GuidedTab }) {
 type Props = {
   tab: GuidedTab
   explore?: string
+  extras?: GuidedExtras
   studies: Study[]
   suggestions: Suggestion[]
   logs: Record<string, Observation[]>
@@ -80,6 +83,11 @@ function Idea({ idea, expanded, today, run, pending }: Pick<Props, 'today' | 'ru
               </details>
             )}
           </div>
+        ) : idea.forecast ? (
+          <>
+            <TopicList heading="Inspired by a forecast" topics={[idea.forecast]} />
+            {!conditionOfCycle(idea.forecast.cycle_id) && <p className={hint}>This topic’s sky can’t be followed day by day, so Kairos suggests {sky}, which comes back every month.</p>}
+          </>
         ) : <p className={hint}>Starter question · {sky}</p>}
         {expanded && (
           <>
@@ -112,7 +120,7 @@ function Idea({ idea, expanded, today, run, pending }: Pick<Props, 'today' | 'ru
           <button type="button" disabled={pending} className={primary} onClick={() => run(guidedStart(idea, today))}>
             {pending ? 'Starting…' : 'Start noticing'} <ArrowRight size={16} />
           </button>
-          <Link className="text-center text-sm text-moss-200" href={base + '?new=1&idea=' + keyOf(idea)}>Customize in Advanced</Link>
+          <Link className="text-center text-sm text-moss-200" href={base + (idea.forecast ? `?type=${idea.condition_type}&key=${encodeURIComponent(idea.condition_key)}` : '?new=1&idea=' + keyOf(idea))}>Customize in Advanced</Link>
         </div>
       ) : (
         <Link className={button + ' mt-auto'} aria-label={'Explore this · ' + idea.theme} href={base + '?explore=' + keyOf(idea)}>
@@ -123,9 +131,9 @@ function Idea({ idea, expanded, today, run, pending }: Pick<Props, 'today' | 'ru
   )
 }
 
-export function GuidedResearch({ tab, explore, studies, suggestions, today, logs, windows, pending, blind, ready, run, error, message }: Props) {
+export function GuidedResearch({ tab, explore, extras, studies, suggestions, today, logs, windows, pending, blind, ready, run, error, message }: Props) {
   const ideas = guidedIdeas(suggestions, studies)
-  const selected = ideas.find((i) => keyOf(i) === explore)
+  const selected = extras?.fromForecast ?? ideas.find((i) => keyOf(i) === explore)
   const following = tab === 'Following'
   const rows = (tab === 'For you' ? [] : studies).map((s) => ({
     s, ...guidedProgress(s, logs[s.id] ?? [], windows[s.id] ?? [], today, blind),
