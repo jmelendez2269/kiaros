@@ -345,7 +345,7 @@ function NavRow({
             href={n.href}
             onClick={onNavigate}
             title={collapsed ? n.label : undefined}
-            aria-current={pathname === n.href ? 'page' : undefined}
+            aria-current={pathname === n.href && isActive ? 'page' : undefined}
             data-active={isActive ? 'true' : undefined}
             className="kiaros-nav-top"
             style={
@@ -480,7 +480,7 @@ function NavRow({
                   subParts.pathname !== '/year'
                     ? true
                     : pathname === '/year' &&
-                      (subView ? view === subView : view !== 'week' && view !== 'month')
+                      (subView ? view === subView : view !== 'week' && view !== 'month' && (calendarDayEnabled || view !== 'review'))
                 const subActive =
                   pathMatches && viewMatches && (!subParts.hash || currentHash === subParts.hash)
                 return (
