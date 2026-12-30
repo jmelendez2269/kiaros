@@ -169,7 +169,7 @@ export function buildJourneyYear(input: {
 
   const count = eclipses.filter((e) => !e.faint).length
   const reading = [
-    ...focus.slice(0, 2).map((f) => f.lead),
+    ...focus.slice(0, 2).map((f) => f.lead.replace('Your profection year points here, so', 'In your profection year,')),
     ...(focus.length ? [] : events.filter((e) => e.kind !== 'retrograde').slice(0, 1).map((e) => `${e.title}, ${e.when}. ${e.meaning}`)),
     count ? `${count} ${count === 1 ? 'eclipse' : 'eclipses'} marked ${year}'s turning points in the sky.` : '',
   ].filter(Boolean).join(' ')

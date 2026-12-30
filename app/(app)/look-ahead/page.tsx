@@ -5,6 +5,9 @@ import { Frame, K, Kicker } from '@/components/almanac'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { GoalReview } from '@/components/look-ahead/GoalReview'
 import { YearSkyView } from '@/components/look-ahead/YearSkyView'
+import { YearRing } from '@/components/journey/YearRing'
+import { Stars } from '@/components/insights/HomeParts'
+import { loadJourneyYear } from '@/lib/journey/load'
 import { getAppProfile } from '@/lib/app/get-app-profile'
 import { isLookAheadMember, loadGoalReview, loadYearSky } from '@/lib/look-ahead/load'
 import { lookAheadDateISO, lookAheadWindowAt } from '@/lib/look-ahead/window'
@@ -86,6 +89,8 @@ export default async function LookAheadPage({
   } catch {
     return <DataUnavailable />
   }
+  const ring = await loadJourneyYear(profileId, year, review.goals.filter((g) => g.status === 'active').map((g) => ({ title: g.title, areaName: g.areaName })))
+
   // The cards are an addition to the page: if membership can't be read, the
   // sky and the goal review still show.
   const season: Season | null = await loadSeason(profileId, { today: mockToday }).catch(() => null)
@@ -100,15 +105,16 @@ export default async function LookAheadPage({
 
   return (
     <div className="mx-auto grid max-w-[1080px] gap-[22px] p-4 sm:p-6 md:p-9" style={{ color: K.ink }}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid max-w-[640px] gap-2">
+      <header className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-3xl p-6 sm:p-10" style={{ border: `1px solid ${ACCENT.base}33`, background: `radial-gradient(ellipse at top, ${ACCENT.base}30, transparent 65%), ${K.bg}` }}>
+        <Stars seed={412} count={30} />
+        <div className="relative grid max-w-[640px] gap-2">
           <Kicker color={K.ember}>Blueprint · looking ahead</Kicker>
           <h1 style={{ ...serif, margin: 0, fontSize: 42, lineHeight: 1.08 }}>Begin {year} when you’re ready</h1>
           <p style={{ ...dim, margin: 0 }}>
             Your {current} stays exactly where it is, and stays your current year until December 1. This is a place to look, and to start shaping what comes with you.
           </p>
         </div>
-        <nav aria-label="Year" className="flex gap-1 rounded-full p-1" style={{ background: K.bg3, border: `1px solid ${K.line}` }}>
+        <nav aria-label="Year" className="relative flex gap-1 rounded-full p-1" style={{ background: K.bg3, border: `1px solid ${K.line}` }}>
           <Link href="/blueprint" className="inline-flex items-center rounded-full px-[18px] text-sm"
             style={{ minHeight: 44, color: K.inkDim, textDecoration: 'none' }}>
             {current}
@@ -119,7 +125,15 @@ export default async function LookAheadPage({
         </nav>
       </header>
 
-      <YearSkyView sky={sky} />
+      {ring ? (
+        <>
+          <YearRing year={ring} />
+          <details className="rounded-3xl border border-white/10 px-4 py-2 sm:px-6">
+            <summary className="flex min-h-12 cursor-pointer items-center text-[15px] text-bone-muted hover:text-bone">See {year} as a timeline</summary>
+            <div className="pb-4 pt-2"><YearSkyView sky={sky} /></div>
+          </details>
+        </>
+      ) : <YearSkyView sky={sky} />}
 
       <div className="flex flex-wrap items-start gap-5">
         <div className="min-w-0" style={{ flex: '1.2 1 440px' }}>

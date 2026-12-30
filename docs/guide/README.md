@@ -5,6 +5,7 @@ These pages cover the connected forecast workflow. Start with [Today](today.md) 
 | Page | What you can do |
 | --- | --- |
 | [First visit and Blueprint](first-visit.md) | Explore your chart and bring a first step into Today |
+| [Crossing into a new year](year-crossing.md) | Look back, see the year ahead and set intentions |
 | [Today](today.md) | Find active forecasts, upcoming coverage and reviews due |
 | [Insights](insights.md) | Explore memories, discoveries, monthly chapters and research |
 | [Forecast timeline](forecast-timeline.md) | Place a video’s topics across your year |

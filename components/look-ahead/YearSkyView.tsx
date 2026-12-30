@@ -1,4 +1,4 @@
-import { K, Kicker, StarField } from '@/components/almanac'
+import { K, Kicker } from '@/components/almanac'
 import type { SkyTone, YearSky } from '@/lib/look-ahead/sky'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
@@ -21,27 +21,6 @@ const serif = { fontFamily: K.fSerif, fontWeight: 500 } as const
 export function YearSkyView({ sky }: { sky: YearSky }) {
   return (
     <div className="grid gap-[18px]" style={{ color: K.ink }}>
-      <section
-        aria-label={String(sky.year)}
-        className="relative flex min-h-[220px] flex-col justify-between gap-5 overflow-hidden rounded-[14px] p-6 sm:p-7"
-        style={{ background: `radial-gradient(ellipse at top right, ${ACCENT.deeper}55, transparent 60%), linear-gradient(160deg, ${K.bg3}, ${K.midnight})` }}
-      >
-        <StarField count={28} seed={9} opacity={0.55} />
-        <div className="relative flex flex-wrap justify-between gap-3" style={{ ...mono, fontSize: 12, letterSpacing: '0.01em', color: K.starlight }}>
-          <span>Looking ahead</span>
-          <span>Open since Nov 1</span>
-        </div>
-        <div className="relative grid max-w-[680px] gap-2.5">
-          <span style={{ ...serif, fontSize: 64, lineHeight: 1, color: '#ffffff', textShadow: `0 1px 18px ${K.midnight}` }}>{sky.year}</span>
-          <span style={{ ...serif, fontWeight: 400, fontSize: 26, lineHeight: 1.2, color: '#ffffff', textShadow: `0 1px 14px ${K.midnight}` }}>
-            the sky of next year, already over your chart.
-          </span>
-          <span className="self-start rounded-full px-3 py-1.5" style={{ ...mono, fontSize: 10.5, background: `hsl(var(--stone-950) / 0.7)`, color: K.ink }}>
-            Where the planets will be · nothing here is due yet
-          </span>
-        </div>
-      </section>
-
       <section aria-label={`${sky.year} at a glance`} className="grid gap-3.5 rounded-2xl p-5 sm:p-6" style={{ border: `1px solid ${K.line}`, background: K.bg2 }}>
         <Kicker color={K.plum}>The year at a glance</Kicker>
         <div style={{ overflowX: 'auto' }}>

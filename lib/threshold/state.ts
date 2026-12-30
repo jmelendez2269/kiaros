@@ -77,10 +77,17 @@ export function thresholdInvitation(input: ThresholdStateInput): ThresholdInvita
  * the threshold rather than an empty Today. In December the closing year is
  * still in progress, so they stay where they are and are only invited.
  */
-export function shouldSendToThreshold(invitation: ThresholdInvitation | null, todayET: string): boolean {
+export function shouldSendToThreshold(invitation: ThresholdInvitation | null, todayET: string, deferred = false): boolean {
   if (!invitation?.pending || invitation.access === 'lapsed') return false
+  // "Not now" opens the app; the invitation stays on Today and in the sidebar.
+  if (deferred) return false
   return Number(todayET.slice(0, 4)) >= invitation.planYear
 }
+
+/** Remembers "Not now" for one member and year. The cookie lets the server see it even before 0084. */
+export const THRESHOLD_LATER_COOKIE = 'kairos_threshold_later'
+export const thresholdLaterValue = (profileId: string, planYear: number) => `${profileId}.${planYear}`
+export const thresholdLaterNotice = (planYear: number) => `crossing-later:${planYear}`
 
 /** How often the pop-up returns on its own, when the member closes it without choosing. */
 export const SNOOZE_DAYS = 7

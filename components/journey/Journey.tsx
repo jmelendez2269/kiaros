@@ -46,7 +46,7 @@ export function JourneyShell({ name, steps, current, feature, aside, wide = fals
   return (
     <div className={`${styles.shell} text-bone`} style={tone(feature)}>
       <div aria-hidden className={styles.wash}><Stars seed={412} count={40} /></div>
-      <div className={`mx-auto flex min-h-screen w-full flex-col gap-7 px-4 pb-16 pt-5 sm:px-6 sm:pt-8 ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+      <div className={`mx-auto flex min-h-screen w-full flex-col gap-7 px-4 pb-28 pt-5 sm:px-6 sm:pt-8 ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
         <header className="grid gap-3">
           <div className="flex min-h-11 items-center justify-between gap-3">
             <p className="shell-kicker">{name}</p>

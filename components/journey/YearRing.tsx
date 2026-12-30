@@ -14,7 +14,7 @@ const COLOR: Record<JourneyEventKind, string> = {
   slow: FEATURE_ACCENT.blueprint.base,
   personal: FEATURE_ACCENT.insights.base,
 }
-const RADIUS: Record<JourneyEventKind, number> = { eclipse: 160, retrograde: 140, personal: 122, slow: 104 }
+const RADIUS: Record<JourneyEventKind, number> = { eclipse: 160, retrograde: 142, personal: 124, slow: 100 }
 
 function point(pct: number, r: number): [number, number] {
   const a = (pct / 100) * Math.PI * 2 - Math.PI / 2
@@ -37,7 +37,7 @@ function lanes(events: JourneyEvent[]): Map<string, number> {
       let lane = ends.findIndex((end) => end <= e.from)
       if (lane < 0) lane = ends.length
       ends[lane] = e.to
-      out.set(e.id, RADIUS[kind] - (lane % 3) * 9)
+      out.set(e.id, RADIUS[kind] - (lane % 3) * 10)
     }
   }
   return out
@@ -52,7 +52,10 @@ export function YearRing({ year }: { year: JourneyYear }) {
   const shown = year.events.filter((e) => kind === 'all' || e.kind === kind)
   const event = shown.find((e) => e.id === picked) ?? null
   const radius = lanes(year.events)
-  const list = all || kind !== 'all' ? shown : shown.slice(0, 6)
+  // Before "show all", a mix of every kind.
+  const mix = new Set(kinds.flatMap((k) => shown.filter((e) => e.kind === k).slice(0, 2).map((e) => e.id)))
+  if (event) mix.add(event.id)
+  const list = all || kind !== 'all' ? shown : shown.filter((e) => mix.has(e.id))
 
   return (
     <div className="grid gap-6">
@@ -65,7 +68,7 @@ export function YearRing({ year }: { year: JourneyYear }) {
                 {kinds.map((k) => <circle key={k} cx={C} cy={C} r={RADIUS[k]} fill="none" stroke="hsl(var(--bone) / 0.07)" />)}
                 {MONTHS.map((m, i) => {
                   const [x1, y1] = point((i / 12) * 100, 172)
-                  const [x2, y2] = point((i / 12) * 100, 78)
+                  const [x2, y2] = point((i / 12) * 100, 70)
                   const [tx, ty] = point(((i + 0.5) / 12) * 100, 187)
                   return (
                     <g key={m}>
@@ -91,7 +94,7 @@ export function YearRing({ year }: { year: JourneyYear }) {
                   return (
                     <g key={e.id} {...common}>
                       <path d={arc(e.from, e.to, r)} fill="none" stroke="transparent" strokeWidth="14" />
-                      <path d={arc(e.from, e.to, r)} pathLength={1} className={motion.draw} style={delay(0.3 + i * 0.06)} fill="none" stroke={COLOR[e.kind]} strokeWidth={on ? 9 : 6} strokeLinecap="round" />
+                      <path d={arc(e.from, e.to, r)} pathLength={1} className={motion.draw} style={delay(0.3 + i * 0.06)} fill="none" stroke={COLOR[e.kind]} strokeWidth={on ? 8 : 5} strokeLinecap="round" />
                     </g>
                   )
                 })}

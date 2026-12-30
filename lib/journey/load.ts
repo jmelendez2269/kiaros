@@ -4,6 +4,7 @@ import type { HouseGridGoal } from '@/lib/blueprint/house-grid'
 import { isForecastsEnabled } from '@/lib/feature-flags'
 import { listForecasts } from '@/lib/forecasts/service'
 import { collectiveCycles, personalCyclesBetween } from '@/lib/sky-cycles/load'
+import { createAdminSupabase } from '@/lib/supabase/admin'
 import { buildJourneyYear, isChart } from './build-year'
 import type { JourneyForecast, JourneyYear } from './year'
 
@@ -33,4 +34,11 @@ export async function journeyForecasts(profileId: string, year: number): Promise
   return result.data
     .filter((f) => f.plan_year === year)
     .map((f) => ({ id: f.id, title: f.title, astrologer: f.channel_name, read: !!f.read_at }))
+}
+
+/** The year ring for a member, from their saved chart. */
+export async function loadJourneyYear(profileId: string, year: number, goals: HouseGridGoal[] = []): Promise<JourneyYear | null> {
+  // Read the way the look-ahead page reads the chart (loadNatalChart), for the signed-in member only.
+  const { data } = await createAdminSupabase().from('user_profiles').select('natal_chart, birth_date').eq('id', profileId).maybeSingle()
+  return journeyYearFor({ year, chart: data?.natal_chart ?? null, birthDate: data?.birth_date ?? null, goals })
 }

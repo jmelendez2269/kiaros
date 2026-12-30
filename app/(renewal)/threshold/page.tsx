@@ -22,6 +22,11 @@ import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { ThresholdFlow } from '@/components/threshold/ThresholdFlow'
 import { loadThresholdWrapped } from '@/lib/threshold/load-wrapped'
 import type { NatalChart } from '@/types/blueprint'
+import { requireActivePlannerAccess } from '@/lib/commerce/access'
+import { journeyForecasts, journeyYearFor } from '@/lib/journey/load'
+import { crossingKey } from '@/lib/journey/progress'
+import { loadJourney } from '@/lib/journey/progress-store'
+import { loadCrossingRecord } from '@/lib/threshold/load-crossing'
 
 export const metadata = { title: 'Cross into the new year · Kairos' }
 
@@ -94,11 +99,19 @@ export default async function ThresholdPage() {
   for (const key of INTENTION_KEYS) if (prior[key]?.trim()) texts[key] = prior[key]!.trim()
   for (const goal of goalReview.goals) texts[goalItemKey(goal.id)] = goal.title.trim()
 
-  const [wrapped, lookBack, hasOracleAccess] = await Promise.all([
+  const [wrapped, lookBack, hasOracleAccess, progress, record, forecasts] = await Promise.all([
     loadThresholdWrapped(profile, priorYear, prior.word, todayET),
     loadLookBackState(admin, profile.id, planYear, texts),
     hasOracleAccessNow(profile.id, now),
+    access.covered ? loadJourney(profile.id, crossingKey(planYear)) : { stored: false, record: null },
+    loadCrossingRecord(profile.id, priorYear),
+    access.covered ? requireActivePlannerAccess(userId).then((denied) => (denied ? null : journeyForecasts(profile.id, planYear))) : null,
   ])
+  const chart = { chart: profile.natal_chart, birthDate: profile.birth_date }
+  const sky = access.covered
+    ? journeyYearFor({ ...chart, year: planYear, goals: goalReview.goals.filter((g) => g.status === 'active').map((g) => ({ title: g.title, areaName: g.areaName })) })
+    : null
+  const pastReading = wrapped.wrapped.mode === 'sky' ? journeyYearFor({ ...chart, year: priorYear })?.reading || null : null
   const astroWord = deriveAstrologicalYearWord({
     birthDate: profile.birth_date,
     natalChart: (profile.natal_chart as NatalChart | null) ?? null,
@@ -113,6 +126,14 @@ export default async function ThresholdPage() {
     >
     <MobileNavOpenProvider>
     <ThresholdFlow
+      owner={profile.id}
+      name={profile.display_name}
+      today={todayET}
+      progress={progress}
+      record={record}
+      pastReading={pastReading}
+      sky={sky}
+      forecasts={forecasts}
       planYear={planYear}
       priorYear={priorYear}
       prior={prior}
