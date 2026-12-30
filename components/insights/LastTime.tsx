@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { ReactElement } from 'react'
 import { K } from '@/components/almanac'
 import { loadBlueprintForYear } from '@/lib/blueprint/load'
 import { requireOracleAccess } from '@/lib/commerce/access'
@@ -9,7 +9,7 @@ import { returningSky } from '@/lib/insights/returning-sky'
 import { buildAspectKey } from '@/lib/journal/intelligence'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-type Props = { profileId: string; today: string; fallback?: ReactNode } & (
+type Props = { profileId: string; today: string; fallback?: ReactElement } & (
   { accessGranted: true } | { clerkId: string }
 )
 
