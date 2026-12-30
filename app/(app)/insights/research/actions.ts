@@ -1,4 +1,5 @@
 'use server'
+import { logStudyError } from '@/lib/studies/load-studies'
 import { measure } from '@/lib/studies/measure'
 import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
@@ -51,13 +52,14 @@ export async function studyAction(
   if (!['delete', 'erase'].includes(c.op) && (await requireActivePlannerAccess(userId)))
     return { error: 'An active planner is required.' }
   const db = await createServerSupabase()
-  const { data: profile } = await db
+  const { data: profile, error: profileError } = await db
     .from('user_profiles')
     .select(
       'id,natal_chart,birth_date,birth_time,birth_time_unknown,house_system,birth_lat,birth_lng,birth_tz,planner_lat,planner_lng,planner_tz',
     )
     .eq('clerk_user_id', userId)
     .single()
+  if (profileError) logStudyError('profile lookup', profileError)
   if (!profile) return { error: 'Could not open your profile.' }
   const user_id = profile.id,
     today = todayISO(resolvePlannerLocation(profile).timeZone)
@@ -94,6 +96,7 @@ export async function studyAction(
       p_pattern: c.pattern ?? null,
       p_natal: natal,
     })
+    if (error) logStudyError('start', error)
     if (error || !data) return { error: 'Could not create the study. Try again.' }
     saved = data
   } else {
@@ -171,6 +174,7 @@ export async function studyAction(
           )
       }
     }
+    if (result.error) logStudyError(c.op, result.error)
     if (result.error) return { error: 'Could not save your changes. Please retry.' }
   }
   for (const path of ['/journal', '/today', '/insights', '/insights/research', '/insights/connections'])

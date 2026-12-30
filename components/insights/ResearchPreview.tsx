@@ -2,22 +2,15 @@ import { finding } from '@/lib/studies/maturity'
 import Link from 'next/link'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { conditionFor } from '@/lib/studies/sky'
+import { loadStudies, logStudyError } from '@/lib/studies/load-studies'
 import { dateSeries, summarize, label, type Study, type Observation } from '@/lib/studies/model'
 
 export async function researchCards(today: string, limit = 3) {
   const db = await createServerSupabase()
-  const { data, error } = await db
-    .from('personal_studies')
-    .select(
-      'id,condition_type,condition_key,started,finished,direction,metric,threshold,natal_degrees,personal_moments!inner(title)',
-    )
-    .is('finished', null)
-    .lte('started', today)
-    .order('created_at', { ascending: false })
-    .limit(limit)
+  const { studies, error } = await loadStudies(db, { activeOn: today, limit })
   const cards = await Promise.all(
-    (data ?? []).map(async (row) => {
-      const study = { ...row, title: (row.personal_moments as unknown as { title: string }).title } as Study
+    studies.map(async (row) => {
+      const study: Study = row
       async function progress() {
         try {
           const observations: Observation[] = []
@@ -29,7 +22,10 @@ export async function researchCards(today: string, limit = 3) {
               .lte('day', today)
               .order('day')
               .range(observations.length, observations.length + 499)
-            if (r.error) return null
+            if (r.error) {
+              logStudyError('observations lookup', r.error)
+              return null
+            }
             observations.push(...r.data.map((o) => ({ ...o, note: '' })))
             if (r.data.length < 500) break
           }

@@ -10,6 +10,7 @@ import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { Research } from '@/components/studies/Research'
 import { conditionFor } from '@/lib/studies/sky'
 import { loadSuggestions } from '@/lib/studies/load-suggestions'
+import { loadStudies, logStudyError } from '@/lib/studies/load-studies'
 import { guidedIdeas, researchTab } from '@/lib/studies/guided'
 import { dateSeries, validCondition, type Observation, type Study } from '@/lib/studies/model'
 import { addDays } from '@/lib/reflections/periods'
@@ -32,25 +33,23 @@ export default async function ResearchPage({
     explore?: string
   }>
 }) {
-  const db = await createServerSupabase()
+  const [db, { userId }] = await Promise.all([createServerSupabase(), auth()])
   const [params, profile, result] = await Promise.all([
     searchParams,
     db
       .from('user_profiles')
-      .select('birth_lat,birth_lng,birth_tz,planner_lat,planner_lng,planner_tz')
-      .single(),
-    db
-      .from('personal_studies')
-      .select(
-        'id,condition_type,condition_key,started,finished,metric,threshold,conclusion,direction,natal_degrees,personal_moments!inner(title)',
-      )
-      .order('created_at', { ascending: false }),
+      .select('id,birth_lat,birth_lng,birth_tz,planner_lat,planner_lng,planner_tz')
+      .eq('clerk_user_id', userId ?? '')
+      .maybeSingle(),
+    loadStudies(db),
   ])
-  if (profile.error || result.error) return <DataUnavailable title="Your studies couldn’t load." />
+  if (!profile.data)
+    logStudyError('profile lookup', profile.error ?? { code: 'no_profile', message: 'No profile visible to this session' })
+  if (!profile.data || result.error) return <DataUnavailable title="Your studies couldn’t load." />
   const today = todayISO(resolvePlannerLocation(profile.data).timeZone)
-  const studies: Study[] = result.data.map((r) => ({
+  let studies: Study[] = result.studies.map((r) => ({
     id: r.id,
-    title: (r.personal_moments as unknown as { title: string }).title,
+    title: r.title,
     started: r.started,
     finished: r.finished,
     direction: r.direction,
@@ -80,7 +79,7 @@ export default async function ResearchPage({
   const energy: Record<string, number> = {}
   const related: (Item & { reason: string })[] = []
   const scope = creating ? [] : selected ? [selected] : dashboard && tab !== 'For you' ? studies : []
-  const { userId } = await auth()
+  const skipped = new Set<string>()
   const [items, edges, denied, levels, loaded] = await Promise.all([
     selected ? loadItems().catch(() => []) : [],
     selected ? loadEdges().catch(() => []) : [],
@@ -94,20 +93,27 @@ export default async function ResearchPage({
       : null,
     Promise.all(
       scope.map(async (study) => {
-        if (
-          !validCondition(study.condition_type, study.condition_key) ||
-          !z.string().date().safeParse(study.started).success ||
-          study.started < '1900-01-01' ||
-          study.started > today ||
-          (study.finished && study.finished > today)
-        )
-          return false
-        const raw = result.data.find((r) => r.id === study.id)!
-        const matches = conditionFor({ ...study, natal_degrees: raw.natal_degrees })
-        windows[study.id] = dateSeries(
-          study.started,
-          study.finished ?? (dashboard ? today : addDays(today, 90)),
-        ).filter(matches)
+        try {
+          if (
+            !validCondition(study.condition_type, study.condition_key) ||
+            !z.string().date().safeParse(study.started).success ||
+            study.started < '1900-01-01' ||
+            study.started > today ||
+            (study.finished && study.finished > today)
+          )
+            throw Error('Invalid study condition or dates')
+          const raw = result.studies.find((r) => r.id === study.id)!
+          const matches = conditionFor({ ...study, natal_degrees: raw.natal_degrees })
+          windows[study.id] = dateSeries(
+            study.started,
+            study.finished ?? (dashboard ? today : addDays(today, 90)),
+          ).filter(matches)
+        } catch (e) {
+          // One unreadable question is set aside; the others still load.
+          logStudyError('sky calculation for ' + study.id, { message: e instanceof Error ? e.message : 'unknown' })
+          skipped.add(study.id)
+          return !selected
+        }
         const entries: Observation[] = []
         for (;;) {
           const { data, error } = await db
@@ -116,7 +122,10 @@ export default async function ResearchPage({
             .eq('study_id', study.id)
             .order('day', { ascending: false })
             .range(entries.length, entries.length + 499)
-          if (error) return false
+          if (error) {
+            logStudyError('observations lookup', error)
+            return false
+          }
           entries.push(...(data as unknown as Observation[]).map((o) => ({ ...o, note: o.note ?? '' })))
           if (data.length < 500) break
         }
@@ -126,6 +135,7 @@ export default async function ResearchPage({
     ),
   ])
   if (loaded.includes(false)) return <DataUnavailable title="Your research couldn’t load." />
+  if (skipped.size) studies = studies.filter((s) => !skipped.has(s.id))
   const suggestions = !denied && !selected && (tab === 'For you' || tab === 'Advanced') && (!initial || initial.pattern)
     ? await loadSuggestions(today, studies, initial?.pattern).catch(() => [])
     : []
@@ -155,7 +165,7 @@ export default async function ResearchPage({
   }
   const observations = selected ? (logs[selected.id] ?? []) : []
   const dates = selected ? (windows[selected.id] ?? []) : []
-  return (
+  const research = (
     <Research
       tab={tab}
       explore={params.explore}
@@ -178,5 +188,15 @@ export default async function ResearchPage({
       creating={creating}
       initial={initial}
     />
+  )
+  if (!skipped.size) return research
+  return (
+    <>
+      <p role="status" className="mx-auto max-w-5xl px-3 pt-5 text-sm text-bone-muted sm:px-6">
+        {skipped.size === 1 ? 'One question is hidden for now' : `${skipped.size} questions are hidden for now`} because
+        Kairos couldn’t calculate the sky for {skipped.size === 1 ? 'it' : 'them'}. Your answers are still saved.
+      </p>
+      {research}
+    </>
   )
 }
