@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { buildRecallQuery } from './recall-query'
 
-export interface RecalledMemory { id: string; entry_date: string; title: string | null; body: string; mood_tag: null; is_ritual: false }
+export interface RecalledMemory { id: string; entry_date: string; title: string | null; body: string; mood_tag: null; is_ritual: false; why?: string }
 
 // Minimum ts_rank_cd score threshold for OR matches.
 // With OR semantics, loose matches will score lower. This threshold filters out

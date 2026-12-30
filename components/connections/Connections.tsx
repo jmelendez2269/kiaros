@@ -670,19 +670,17 @@ export function Connections({
                 </p>
               )}
               {oracle && !!links.length && (
-                <details>
-                  <summary className="cursor-pointer py-2 text-sm text-leather-200">
-                    Reflect with Stelloquy
-                  </summary>
-                  <p className="mb-3 text-sm text-bone-muted">
-                    Only the item type and connection count are in this question.
-                  </p>
-                  <AskStelloquyButton
-                    question={`I linked a ${type(current)} to ${links.length} other items. What questions could help me explore that connection without assuming cause and effect?`}
-                  >
-                    Ask about this thread
-                  </AskStelloquyButton>
-                </details>
+                <div className="grid gap-2">
+                  <div>
+                    <AskStelloquyButton
+                      focus={{ kind: 'thread', id: current.key }}
+                      question={`I linked a ${type(current)} to ${links.length} other ${links.length === 1 ? 'item' : 'items'}. What might this connection be showing me, and what could I explore without assuming cause and effect?`}
+                    >
+                      Ask Stelloquy
+                    </AskStelloquyButton>
+                  </div>
+                  <p className="text-xs text-bone-muted">Stelloquy sees only the names of items you already share with it. The rest stay private.</p>
+                </div>
               )}
               {kind(current.key) === 'moment' && current.detail !== 'Study' && (
                 <details>

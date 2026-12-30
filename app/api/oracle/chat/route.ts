@@ -14,6 +14,8 @@ import {
 import type { YearEphemeris } from '@/types/blueprint'
 import type { Tables } from '@/types/database'
 import { recallJournalMemories } from '@/lib/journal/memory-retrieval'
+import { contextForQuestion } from '@/lib/context/for-question'
+import { parseFocus, reviewYears, sourcesOf, type Source } from '@/lib/context/select'
 import { isMemoryImportEnabled, isRelevanceMemoryEnabled } from '@/lib/feature-flags'
 import { recallImportedMemories } from '@/lib/memory-import/recall'
 import type { RecalledImportedMemory } from '@/lib/memory-import/recall-selection'
@@ -65,7 +67,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const body = (await req.json()) as { messages?: UIMessage[]; tradition?: string }
+    const body = (await req.json()) as { messages?: UIMessage[]; tradition?: string; focus?: unknown }
     const messages = body.messages ?? []
     if (messages.length === 0) {
       return NextResponse.json({ error: 'No messages provided' }, { status: 400 })
@@ -176,7 +178,7 @@ export async function POST(req: Request) {
         .limit(3),
       supabase
         .from('journal_entries')
-        .select('entry_date, title, body, mood_tag, is_ritual')
+        .select('id, entry_date, title, body, mood_tag, is_ritual')
         .eq(journalRecallColumn, true)
         .order('entry_date', { ascending: false })
         .limit(5),
@@ -195,13 +197,14 @@ export async function POST(req: Request) {
       supabase
         .from('quarterly_reviews')
         .select(
-          'quarter, completed_at, wins, challenges, pivots, next_quarter_intentions, ai_summary, created_at, stats_snapshot',
+          'plan_year, quarter, completed_at, wins, challenges, pivots, next_quarter_intentions, ai_summary, created_at, stats_snapshot',
         )
-        .eq('plan_year', currentYear)
+        .in('plan_year', reviewYears(today))
         .gte('quarter', 1)
         .lte('quarter', 4)
+        .order('plan_year', { ascending: false })
         .order('quarter', { ascending: false })
-        .limit(4),
+        .limit(8),
       supabase
         .from('plan_items')
         .select('item_date, title, start_minute, duration_minutes, completed_at, source, area_goals(title)')
@@ -237,9 +240,28 @@ export async function POST(req: Request) {
       )
     }
 
+    const related = await contextForQuestion({
+      db: supabase,
+      userId: profileId,
+      question: latestQuestion,
+      today,
+      focus: parseFocus(body.focus),
+      blueprint: blueprintRes,
+      areas: (goalCategoriesRes.data ?? []).map((c: { name: string }) => ({
+        name: c.name,
+        goals: ((areaGoalsRes.data ?? []) as unknown as Array<{ title: string; goal_categories: { name: string } | { name: string }[] | null }>)
+          .filter((g) => (Array.isArray(g.goal_categories) ? g.goal_categories[0] : g.goal_categories)?.name === c.name)
+          .map((g) => g.title),
+      })),
+      matched: relevanceMemoryEnabled && journalRecallOutcome !== 'error_fallback' ? recalledMemories ?? [] : null,
+    }).catch((error) => {
+      console.error('[oracle-chat] Shared context unavailable; answering without it:', error)
+      return null
+    })
+
     const { entries: oracleJournalEntries, relevanceSources } = resolveOracleJournalEntriesForPrompt(
       relevanceMemoryEnabled,
-      recalledMemories,
+      related?.memories ?? recalledMemories,
       journalEntriesRes.data,
     )
 
@@ -320,6 +342,8 @@ export async function POST(req: Request) {
         'log_date' | 'energy_level' | 'mood_tag' | 'notes'
       >[],
       journalEntries: oracleJournalEntries,
+      recalledJournal: !!relevanceSources,
+      answerContext: related?.context ?? null,
       importedMemories,
       oracleCaptures: (oracleCapturesRes.data ?? []) as Pick<
         Tables<'oracle_captures'>,
@@ -401,8 +425,16 @@ export async function POST(req: Request) {
       },
     })
 
-    return result.toUIMessageStreamResponse({
-      originalMessages: messages,
+    const sources: Source[] = [
+      ...((relevanceSources ?? journalEntriesRes.data ?? []) as Array<{ id: string; entry_date: string; title: string | null }>).map((e) => ({
+        kind: 'Journal', label: `${(e.title || 'Journal entry').slice(0, 80)} · ${e.entry_date}`, href: `/journal?entry=${encodeURIComponent(e.id)}`,
+      })),
+      ...(related ? sourcesOf(related.context) : []),
+    ]
+
+    return result.toUIMessageStreamResponse<UIMessage<{ sources: Source[] }>>({
+      originalMessages: messages as UIMessage<{ sources: Source[] }>[],
+      messageMetadata: ({ part }) => (part.type === 'start' && sources.length ? { sources } : undefined),
       headers: {
         'X-Kiaros-Model': modelId,
         ...(relevanceSources

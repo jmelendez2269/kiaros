@@ -7,8 +7,8 @@ import type { studyAction } from '@/app/(app)/insights/research/actions'
 import { meaning } from '@/lib/insights/pattern-explorer'
 import { pretty } from '@/lib/insights/memories'
 import { label, type Observation, type Study } from '@/lib/studies/model'
-import { studyAction as act } from '@/app/(app)/insights/research/actions'
-import { ShareSwitch } from '@/components/shared/ShareSwitch'
+import { StudySharing } from './StudySharing'
+import { AskStelloquyButton } from '@/components/insights/AskStelloquyButton'
 import { TopicList } from '@/components/forecasts/TopicList'
 import { conditionOfCycle } from '@/lib/forecasts/topics'
 import { themeOfQuestion, NOTES_FOR_DISCOVERY, ownChoices, ownSigns, progressSteps, type Past } from '@/lib/studies/insight'
@@ -204,6 +204,7 @@ function Idea({ idea, expanded, today, run, pending, extras }: Pick<Props, 'toda
           <button type="button" disabled={pending} className={primary} onClick={() => run(guidedStart(idea, today))}>
             {pending ? 'Starting…' : 'Start noticing'} <ArrowRight size={16} />
           </button>
+          {extras?.canShare && <div className="text-center"><AskStelloquyButton focus={idea.forecast ? { kind: 'take', id: idea.forecast.id } : undefined} question={`I'm thinking about following this question during ${sky}: "${askedQuestion(idea)}" What might be worth noticing, and has anything like this come up for me the last time?`}>Ask Stelloquy</AskStelloquyButton></div>}
           <Link className="text-center text-sm text-moss-200" href={base + (idea.forecast ? `?type=${idea.condition_type}&key=${encodeURIComponent(idea.condition_key)}` : '?new=1&idea=' + keyOf(idea))}>Customize in Advanced</Link>
         </div>
       ) : (
@@ -319,7 +320,7 @@ export function GuidedResearch({ tab, explore, extras, studies, suggestions, tod
                   </>}
                 </>
               )}
-              {extras?.canShare && !hidden && <ShareSwitch initial={!!s.shared} label="Share with Stelloquy and look backs" hint="Shares this question and how often you answered yes. Your notes and private discovery stay private." save={async (on) => { const r = await act({ op: 'include', id: s.id, on }); return 'error' in r ? r : {} }} />}
+              {extras?.canShare && !hidden && <StudySharing id={s.id} title={s.title} sky={label(s)} shared={!!s.shared} />}
               <Link className="w-fit text-sm text-moss-200" href={base + '?study=' + s.id + (following ? '' : '&view=results')}>
                 {following ? due && s.metric !== 'binary' ? 'Record a measurement' : 'Manage in Advanced' : 'See answers and dates'} →
               </Link>

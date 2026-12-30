@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { writeOraclePreseed } from '@/lib/oracle/preseed'
+import { writeFocus } from '@/lib/oracle/focus'
+import type { Focus } from '@/lib/context/select'
 import { StelloquySharedChatProvider } from './StelloquySharedChat'
 
 interface StelloquyContextValue {
@@ -16,7 +18,7 @@ interface StelloquyContextValue {
   /** Write a pre-seed prompt to sessionStorage and open the drawer.
    *  OracleConversation consumes the pre-seed on mount and fires it as the
    *  first user message. */
-  openWith: (prompt: string) => void
+  openWith: (prompt: string, focus?: Focus) => void
   /** Monotonic counter incremented every `openWith`. OracleConversation
    *  watches it to re-consume the sessionStorage preseed when the drawer is
    *  already mounted (no remount → useEffect with empty deps won't fire). */
@@ -50,8 +52,9 @@ export function StelloquyProvider({
   const openDrawer = useCallback(() => setOpen(true), [])
   const closeDrawer = useCallback(() => setOpen(false), [])
   const toggleDrawer = useCallback(() => setOpen((v) => !v), [])
-  const openWith = useCallback((prompt: string) => {
+  const openWith = useCallback((prompt: string, focus?: Focus) => {
     writeOraclePreseed(prompt)
+    writeFocus(focus ?? null)
     setPreseedNonce((n) => n + 1)
     setOpen(true)
   }, [])
