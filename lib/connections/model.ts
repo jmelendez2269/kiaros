@@ -7,9 +7,14 @@ export const labels: Record<string, string> = {
   topic: 'Mind map',
   pattern: 'Pattern',
   forecast: 'Forecast',
+  take: 'Forecast topic',
   moment: 'Moment',
 }
 export const kind = (key: string) => key.split(':', 1)[0]
+/** An astrologer's words: a whole forecast or one topic from it. */
+export const isForecast = (key: string) => ['forecast', 'take'].includes(kind(key))
+export const forecastSource = (key: string) =>
+  kind(key) === 'take' ? '/forecasts/topic/' + key.slice(5) : '/forecasts?open=' + key.slice(9)
 export const oracleOnly = (key: string) => ['pattern', 'capture', 'topic'].includes(kind(key))
 export const hub = (key: string) => '/insights/connections?focus=' + encodeURIComponent(key)
 

@@ -3,7 +3,7 @@ import { navigateResearch, slug, useResearchView, studyViews, sections } from '.
 import { Telescope } from 'lucide-react'
 import { metrics, type Metric } from '@/lib/studies/measure'
 import type { Suggestion } from '@/lib/studies/suggestions'
-import type { GuidedIdea, GuidedTab } from '@/lib/studies/guided'
+import type { GuidedExtras, GuidedIdea, GuidedTab } from '@/lib/studies/guided'
 import { GuidedResearch, DiscoveryNav } from './GuidedResearch'
 import { Overview } from './Overview'
 import { History } from './History'
@@ -1068,6 +1068,7 @@ function StudyDetail({
 export function Research({
   tab,
   explore,
+  extras,
   suggestions,
   idea,
   dashboard,
@@ -1086,6 +1087,7 @@ export function Research({
 }: Extras & {
   tab: GuidedTab
   explore?: string
+  extras?: GuidedExtras
   suggestions: Suggestion[]
   idea?: GuidedIdea
   dashboard: boolean
@@ -1145,7 +1147,7 @@ export function Research({
       className="mx-auto grid grid-cols-1 min-w-0 max-w-5xl gap-4 px-3 pt-5 pb-32 text-bone sm:px-6"
     >
       {tab !== 'Advanced' ? (
-        <GuidedResearch {...{ tab, explore, studies, suggestions, today, logs, windows, pending, run, blind, ready, error, message }} />
+        <GuidedResearch {...{ tab, explore, extras, studies, suggestions, today, logs, windows, pending, run, blind, ready, error, message }} />
       ) : (
       <>
       <DiscoveryNav tab={tab} />

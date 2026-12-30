@@ -2,6 +2,10 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import type { TopicHistory } from '@/lib/forecasts/load-topic-history'
+import { ERROR_CLASS, INPUT_CLASS, PRIMARY_BUTTON, QUIET_BUTTON, landedHref, send } from './client'
+import { TopicActions, type TopicContext } from './TopicActions'
+import { TranscriptInput } from './TranscriptInput'
 import { embedUrl, formatTimestamp, parseTimestamp, watchUrl } from '@/lib/forecasts/youtube'
 
 export interface ForecastViewMoment {
@@ -18,12 +22,18 @@ export interface ForecastViewMoment {
   wholeYear: boolean
   chartNote: string | null
   source: 'reading' | 'member'
+  timed: boolean
+  theme: string | null
+  start: string
+  history?: TopicHistory
 }
 
 export interface ForecastViewProps {
   forecast: {
     id: string
-    videoId: string
+    videoId: string | null
+    libraryId: string | null
+    covers: string
     title: string
     channelName: string
     channelUrl: string | null
@@ -37,39 +47,17 @@ export interface ForecastViewProps {
   signLine: string | null
   yearOptions: number[]
   initialStart: number
+  context: TopicContext
+  historyFailed: boolean
 }
 
-const ERROR_CLASS = 'rounded-2xl border border-red-500/30 bg-red-950/25 p-4 text-sm text-red-100'
-const INPUT_CLASS =
-  'w-full rounded-xl border border-border/80 bg-stone-950/70 px-4 py-3 text-bone placeholder:text-bone-muted/45 focus:outline-none focus:ring-2 focus:ring-leather-400'
-const PRIMARY_BUTTON =
-  'rounded-2xl border border-leather-400/50 bg-leather-500/35 px-5 py-3 text-sm font-semibold text-bone disabled:opacity-50'
-const QUIET_BUTTON =
-  'inline-flex min-h-11 items-center rounded-full border border-border/70 px-4 text-sm text-bone-muted transition-colors hover:border-leather-400/45 hover:text-bone disabled:opacity-50'
-
-async function send(url: string, method: string, body?: unknown): Promise<{ ok: true; data: unknown } | { ok: false; error: string }> {
-  try {
-    const res = await fetch(url, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-    const json = (await res.json().catch(() => null)) as { success?: boolean; data?: unknown; error?: string } | null
-    if (!res.ok || !json?.success) return { ok: false, error: json?.error ?? 'Something went wrong. Please try again.' }
-    return { ok: true, data: json.data }
-  } catch {
-    return { ok: false, error: "We couldn't reach Kiaros. Check your connection and try again." }
-  }
-}
-
-export function ForecastView({ forecast, moments, signLine, yearOptions, initialStart }: ForecastViewProps) {
+export function ForecastView({ forecast, moments, signLine, yearOptions, initialStart, context, historyFailed }: ForecastViewProps) {
   const router = useRouter()
   const playerRef = useRef<HTMLDivElement>(null)
   const [player, setPlayer] = useState({ start: initialStart, autoplay: false, key: 0 })
   const [onCalendar, setOnCalendar] = useState(forecast.showOnCalendar)
   const hasTopics = moments.length > 0
-  // Once read, the topics rest as a summary card; open it to edit or read again.
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(true)
   const [readerOpen, setReaderOpen] = useState(!hasTopics)
   const datedCount = moments.filter((m) => !m.wholeYear).length
   const memberCount = moments.filter((m) => m.source === 'member').length
@@ -79,13 +67,13 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
     playerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const youtubeLink = watchUrl(forecast.videoId)
+  const youtubeLink = forecast.videoId ? watchUrl(forecast.videoId) : null
 
   return (
     <div className="grid gap-6">
       {/* The video, and who made it */}
       <section className="shell-panel grid gap-5 px-5 py-5 md:px-7 md:py-6" ref={playerRef}>
-        <div className="aspect-video w-full overflow-hidden rounded-2xl bg-stone-950">
+        {forecast.videoId && <div className="aspect-video w-full overflow-hidden rounded-2xl bg-stone-950">
           <iframe
             key={player.key}
             src={embedUrl(forecast.videoId, player.start, player.autoplay)}
@@ -95,7 +83,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
-        </div>
+        </div>}
         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
             <h1 className="font-serif text-2xl text-bone md:text-3xl">{forecast.title}</h1>
@@ -108,13 +96,14 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
               ) : (
                 <span className="font-medium text-bone">{forecast.channelName}</span>
               )}
-              . Kiaros keeps the gist of their take on each topic; their full reading is in the video.
+              . Kairos keeps the gist of their take on each topic; their full reading is {forecast.videoId ? 'in the video' : 'in the original'}.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <a href={youtubeLink} target="_blank" rel="noopener noreferrer" className={QUIET_BUTTON}>
+            {youtubeLink && <a href={youtubeLink} target="_blank" rel="noopener noreferrer" className={QUIET_BUTTON}>
               Watch on YouTube ↗
-            </a>
+            </a>}
+            {forecast.libraryId && <a href={`/forecasts?open=${forecast.libraryId}`} className={QUIET_BUTTON}>Open in library</a>}
             {forecast.channelUrl ? (
               <a href={`${forecast.channelUrl}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer" className={QUIET_BUTTON}>
                 Subscribe to {forecast.channelName} ↗
@@ -129,7 +118,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
       <section className="shell-panel px-5 py-5 md:px-7 md:py-6" aria-labelledby="topics-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 id="topics-title" className="text-lg font-semibold text-bone">
-            {forecast.channelName}&apos;s {forecast.planYear}, through your chart
+            {forecast.channelName}&apos;s forecast for {forecast.covers}, through your chart
           </h2>
           {hasTopics ? (
             <CalendarToggle
@@ -148,6 +137,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
           </p>
         ) : null}
 
+        {historyFailed && <p role="alert" className={`mt-3 ${ERROR_CLASS}`}>Some of your notes and links couldn&apos;t load. Refresh to try again.</p>}
         {hasTopics ? (
           <>
             <p className="mt-2 text-sm leading-6 text-bone-muted">
@@ -161,14 +151,14 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
               <ul className={`mt-4 grid gap-2 transition-opacity duration-500 ${onCalendar ? 'opacity-100' : 'opacity-50'}`}>
                 {moments.slice(0, 3).map((moment) => (
                   <li key={moment.id} className="flex items-center gap-3 rounded-2xl border border-border/60 bg-stone-950/40 px-4 py-3">
-                    <button
+                    {moment.timed && <button
                       type="button"
                       onClick={() => playFrom(moment.startSeconds)}
                       className="shrink-0 rounded-full border border-leather-400/50 bg-leather-500/20 px-3 py-1 text-xs font-semibold text-bone hover:bg-leather-500/35"
                       aria-label={`Play from ${formatTimestamp(moment.startSeconds)}: ${moment.title}`}
                     >
                       ▶ {formatTimestamp(moment.startSeconds)}
-                    </button>
+                    </button>}
                     <span className="min-w-0 truncate text-sm text-bone">{moment.title}</span>
                     <span className="ml-auto hidden shrink-0 text-xs text-bone-muted/70 sm:inline">{moment.when}</span>
                   </li>
@@ -185,6 +175,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
                     forecastId={forecast.id}
                     channelName={forecast.channelName}
                     moment={moment}
+                    context={context}
                     onPlay={playFrom}
                     onChanged={() => router.refresh()}
                   />
@@ -199,7 +190,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
               <button type="button" onClick={() => setReaderOpen((o) => !o)} className={QUIET_BUTTON} aria-expanded={readerOpen}>
                 {readerOpen ? 'Close' : 'Read the transcript again'}
               </button>
-              <a href={`/year/forecasts?year=${forecast.planYear}#timeline`} className={QUIET_BUTTON}>
+              <a href={`/forecasts?year=${forecast.planYear}#timeline`} className={QUIET_BUTTON}>
                 See them across your {forecast.planYear} →
               </a>
             </div>
@@ -207,8 +198,8 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
         ) : (
           <p className="mt-2 text-sm leading-6 text-bone-muted">
             {forecast.readAt
-              ? `We didn't find topics about ${forecast.planYear} in the transcript. Try it again, or mark moments yourself below.`
-              : `Paste the transcript and Kiaros will note each topic ${forecast.channelName} covers, with the gist of their take, through your chart.`}
+              ? `We didn't find topics about ${forecast.covers} in the transcript. Try it again, or mark moments yourself below.`
+              : `Paste the transcript and Kairos will note each topic ${forecast.channelName} covers, with the gist of their take, through your chart.`}
           </p>
         )}
 
@@ -218,15 +209,15 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
             channelName={forecast.channelName}
             planYear={forecast.planYear}
             hasRead={Boolean(forecast.readAt)}
+            video={!!forecast.videoId}
             onRead={() => {
               setReaderOpen(false)
-              setExpanded(false)
               router.refresh()
             }}
           />
         ) : null}
 
-        {expanded || !hasTopics ? (
+        {forecast.videoId && (expanded || !hasTopics) ? (
           <OwnMomentForm forecastId={forecast.id} planYear={forecast.planYear} onAdded={() => router.refresh()} />
         ) : null}
       </section>
@@ -240,12 +231,14 @@ function MomentRow({
   forecastId,
   channelName,
   moment,
+  context,
   onPlay,
   onChanged,
 }: {
   forecastId: string
   channelName: string
   moment: ForecastViewMoment
+  context: TopicContext
   onPlay: (seconds: number) => void
   onChanged: () => void
 }) {
@@ -253,6 +246,7 @@ function MomentRow({
   const [error, setError] = useState<string | null>(null)
 
   async function remove() {
+    if ((moment.history?.reviews.length || moment.history?.links.length) && !window.confirm('Remove this topic and its links? What you recorded stays in the library.')) return
     setBusy(true)
     setError(null)
     const result = await send(`/api/forecasts/${forecastId}/moments/${moment.id}`, 'DELETE')
@@ -262,19 +256,20 @@ function MomentRow({
   }
 
   return (
-    <li className="grid gap-2 rounded-2xl border border-border/60 bg-stone-950/40 p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
-      <button
+    <li id={`topic-${moment.id}`} className={`grid scroll-mt-24 gap-2 target:border-leather-300 rounded-2xl border border-border/60 bg-stone-950/40 p-4 ${moment.timed ? 'sm:grid-cols-[auto_minmax(0,1fr)_auto]' : 'sm:grid-cols-[minmax(0,1fr)_auto]'} sm:items-start sm:gap-4`}>
+      {moment.timed && <button
         type="button"
         onClick={() => onPlay(moment.startSeconds)}
         className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-leather-400/50 bg-leather-500/20 px-4 text-sm font-semibold text-bone hover:bg-leather-500/35"
         aria-label={`Play from ${formatTimestamp(moment.startSeconds)}: ${moment.title}`}
       >
         ▶ {formatTimestamp(moment.startSeconds)}
-      </button>
+      </button>}
       <div className="min-w-0">
         <p className="font-medium text-bone">{moment.title}</p>
         <p className="text-xs text-bone-muted/70">
           {moment.when}
+          {moment.theme ? ` · ${moment.theme}` : ''}
           {moment.eventTitle ? ` · ${moment.eventTitle}` : ''}
           {moment.source === 'member' ? ' · marked by you' : ''}
         </p>
@@ -290,6 +285,7 @@ function MomentRow({
             {moment.chartNote}
           </p>
         ) : null}
+        <TopicActions id={moment.id} title={moment.title} astrologer={channelName} take={moment.take} start={moment.start} when={moment.when} history={moment.history} context={context} />
         {error ? <p role="alert" className={`mt-2 ${ERROR_CLASS}`}>{error}</p> : null}
       </div>
       <button type="button" onClick={remove} disabled={busy} className="self-start text-xs text-bone-muted/70 hover:text-bone" aria-label={`Remove ${moment.title}`}>
@@ -354,17 +350,18 @@ function TranscriptReader({
   channelName,
   planYear,
   hasRead,
+  video,
   onRead,
 }: {
   forecastId: string
   channelName: string
   planYear: number
   hasRead: boolean
+  video: boolean
   /** After a reading: the card closes the reader, then the member is taken to their year. */
   onRead: () => void
 }) {
   const router = useRouter()
-  const timelineHref = `/year/forecasts?year=${planYear}&read=${forecastId}#timeline`
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -383,33 +380,18 @@ function TranscriptReader({
     setText('')
     onRead()
     // Take the member to watch the topics land in their year.
-    if (data.moments.length > 0) router.push(data.unreadTail ? timelineHref.replace('#timeline', '&long=1#timeline') : timelineHref)
+    if (data.moments.length > 0) router.push(landedHref(planYear, forecastId, data.unreadTail))
   }
 
   return (
     <div className="mt-5 grid gap-3 rounded-2xl border border-border/60 bg-stone-950/40 p-4">
-      <p className="text-sm leading-6 text-bone-muted">
-        On YouTube, open the video&apos;s description and choose <span className="text-bone">Show transcript</span>. Select all of it,
-        times included, and paste it here. Kiaros reads it once to note each topic {channelName} covers and the gist of their take,
-        then lets it go: the transcript itself isn&apos;t kept. Their full reading stays in their video, one press of play away, and
-        only you see this forecast.
-      </p>
-      <label htmlFor="forecast-transcript" className="sr-only">
-        Transcript
-      </label>
-      <textarea
-        id="forecast-transcript"
-        rows={8}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={'0:00\nWelcome back…\n0:12\n…'}
-        className={`${INPUT_CLASS} font-mono text-sm`}
-      />
+      <p className="text-sm text-bone">Find the topics {channelName} covers</p>
+      <TranscriptInput value={text} onChange={setText} video={video} />
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={read} disabled={busy || !text.trim()} className={PRIMARY_BUTTON}>
           {busy ? 'Reading… this takes up to a minute' : hasRead ? 'Read again' : 'Find the topics'}
         </button>
-        {hasRead ? <span className="text-xs text-bone-muted/70">Reading again replaces the topics Kiaros found. Yours stay.</span> : null}
+        {hasRead ? <span className="text-xs text-bone-muted/70">Topics you marked, reviewed or linked stay. The others are replaced.</span> : null}
       </div>
       {error ? <p role="alert" className={ERROR_CLASS}>{error}</p> : null}
     </div>
@@ -509,7 +491,7 @@ function NotesAndYear({
   }
 
   async function unfollow() {
-    if (!window.confirm(`Stop following "${forecast.title}"? Its moments leave your calendar too.`)) return
+    if (!window.confirm(`Stop following "${forecast.title}"? Its topics leave your calendar too. The entry in your library stays.`)) return
     setBusy(true)
     setError(null)
     const result = await send(`/api/forecasts/${forecast.id}`, 'DELETE')
@@ -518,7 +500,7 @@ function NotesAndYear({
       setError(result.error)
       return
     }
-    router.push('/year/forecasts')
+    router.push('/forecasts')
     router.refresh()
   }
 

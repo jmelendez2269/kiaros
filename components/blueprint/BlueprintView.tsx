@@ -19,6 +19,10 @@ import { dayOfYear, daysInYear } from '@/lib/reviews/year-timeline'
 import { currentWeekNumber } from '@/lib/blueprint/year-strip'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 
+import { TopicList } from '@/components/forecasts/TopicList'
+import { momentsForToday } from '@/lib/forecasts/today'
+import type { TopicBrief } from '@/lib/forecasts/topics'
+
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.blueprint
 
@@ -40,6 +44,8 @@ interface BlueprintViewProps {
   houseGrid?: React.ReactNode
   /** Where the printable version of this year lives. */
   printHref?: string
+  /** Astrologers' forecast topics for this year. */
+  forecastTopics?: TopicBrief[]
 }
 
 type Mode = 'layered' | 'list'
@@ -73,6 +79,7 @@ export function BlueprintView({
   turningPoints = null,
   houseGrid = null,
   printHref,
+  forecastTopics = [],
 }: BlueprintViewProps) {
   const currentQuarter = Number(today.slice(0,4)) === planYear ? weekQuarter(today, planYear) : 0
   const start = openingWeek(blueprint.weeks, today)
@@ -168,6 +175,7 @@ export function BlueprintView({
           </div>
         </div>
         <div aria-live="polite"><WeekRow key={week.weekNumber} week={week} tone="leather"/></div>
+        {forecastTopics.length > 0 && <div className="mt-3 empty:hidden"><TopicList heading="What astrologers said about this week" topics={momentsForToday(forecastTopics, week.startDate, week.endDate)} /></div>}
       </section>}
 
       {turningPoints}

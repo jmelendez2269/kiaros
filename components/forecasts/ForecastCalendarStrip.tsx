@@ -3,6 +3,7 @@ import { isForecastsEnabled } from '@/lib/feature-flags'
 import { momentsInRange, type MomentInRange } from '@/lib/forecasts/service'
 import { momentWhen } from '@/lib/forecasts/present'
 import { isWholeYear } from '@/lib/forecasts/reading'
+import { topicHref } from '@/lib/forecasts/topics'
 import { formatTimestamp } from '@/lib/forecasts/youtube'
 
 const MONTHS = [
@@ -61,7 +62,7 @@ export async function ForecastCalendarStrip({
         <h2 id={`forecast-strip-${from}`} className="text-lg font-semibold text-bone">
           {heading}
         </h2>
-        <Link href="/year/forecasts" className="text-sm text-leather-300 hover:text-leather-200">
+        <Link href="/forecasts" className="text-sm text-leather-300 hover:text-leather-200">
           Your forecasts →
         </Link>
       </div>
@@ -73,7 +74,7 @@ export async function ForecastCalendarStrip({
               {(groups.get(key) ?? []).map((moment) => (
                 <li key={moment.id}>
                   <Link
-                    href={`/year/forecasts/${moment.forecast.id}?t=${moment.start_seconds}`}
+                    href={topicHref(moment.forecast.id, moment.id, moment.start_seconds)}
                     className="grid gap-1 rounded-2xl border border-leather-400/25 bg-leather-500/10 px-4 py-3 transition-colors hover:border-leather-400/50"
                   >
                     <span className="font-medium text-bone">{moment.title}</span>
@@ -81,7 +82,7 @@ export async function ForecastCalendarStrip({
                       {moment.forecast.channel_name} · {momentWhen(moment.period_start, moment.period_end)}
                     </span>
                     {moment.take ? <span className="line-clamp-2 text-sm leading-6 text-bone-muted">{moment.take}</span> : null}
-                    <span className="text-xs font-semibold text-leather-300">▶ Hear it from {formatTimestamp(moment.start_seconds)}</span>
+                    <span className="text-xs font-semibold text-leather-300">{moment.timed ? `▶ Hear it from ${formatTimestamp(moment.start_seconds)}` : 'Open topic →'}</span>
                   </Link>
                 </li>
               ))}

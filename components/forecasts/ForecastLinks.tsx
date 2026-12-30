@@ -94,7 +94,7 @@ export function ForecastLinks({
               ))}
           </select>
         )}
-        <Link href="/forecasts" className="inline-block py-3 underline">
+        <Link href="/forecasts?tab=library" className="inline-block py-3 underline">
           Open forecast library →
         </Link>
       </details>

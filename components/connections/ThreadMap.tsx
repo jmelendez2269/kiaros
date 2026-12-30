@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { hub, kind, type Item } from '@/lib/connections/model'
 const palette: Record<string, string> = {
   forecast: '#f1b363',
+  take: '#f1b363',
   entry: '#8dd3cf',
   topic: '#b792e4',
   moment: '#cbd987',

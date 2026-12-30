@@ -47,7 +47,6 @@ import { YearChartShell } from '@/components/year/YearChartShell'
 import { DeeperToday } from '@/components/today/DeeperToday'
 import { PeriodReviewTodayCards } from '@/components/period-review/PeriodReviewTodayCards'
 import { LastWeekTodayCard } from '@/components/reflections/LastWeekTodayCard'
-import { ForecastMomentsTodayCard } from '@/components/forecasts/ForecastMomentsTodayCard'
 import { TodayJournalMemoryNotice } from '@/components/today/TodayJournalMemoryNotice'
 import { TodayReadingFollowUps } from '@/components/today/TodayReadingFollowUps'
 import { loadDueFollowUps } from '@/lib/journal/reading-follow-up'
@@ -436,8 +435,7 @@ export default async function TodayPage({
       {/* Looking back, looking ahead, study. Any card that has nothing to show drops out and the rest widen. */}
       <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
         <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
-        <ForecastToday today={todayDate} todayFirst />
-        <ForecastMomentsTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+        <ForecastToday today={todayDate} todayFirst profileId={supabaseUserId} />
         <TodayCurriculum result={curriculum} />
       </div>
 

@@ -4,7 +4,7 @@ import { memoryTitles } from '../insights/memory-titles'
 import { validCondition, type Condition } from './model'
 import { conditionFor } from './sky'
 
-const questions: Record<Theme, string> = {
+export const questions: Record<Theme, string> = {
   Creativity: 'Did I spend time making something creative today?',
   Work: 'Did I make progress on a project today?',
   Relationships: 'Did I spend time with someone important to me today?',

@@ -4,7 +4,8 @@ import { skyEventMeetings } from '@/lib/forecasts/meetings'
 import { momentChartNote, momentWhen } from '@/lib/forecasts/present'
 import { isWholeYear } from '@/lib/forecasts/reading'
 import { chartNoteFor } from '@/lib/forecasts/sky-events'
-import { formatTimestamp } from '@/lib/forecasts/youtube'
+import { formatTimestamp, watchUrl } from '@/lib/forecasts/youtube'
+import { themeOf, topicHref } from '@/lib/forecasts/topics'
 import type { CSSProperties } from 'react'
 import { CompareTakes } from './CompareTakes'
 import { LandedNotice } from './LandedNotice'
@@ -25,22 +26,30 @@ function MomentLink({
   landIndex?: number
 }) {
   const landing = landIndex !== undefined
+  const theme = themeOf(moment)
   return (
-    <Link
-      href={`/year/forecasts/${moment.forecast.id}?t=${moment.start_seconds}`}
+    <div
       className={`grid gap-1 rounded-2xl border bg-stone-950/40 px-4 py-3 transition-colors hover:border-leather-400/45 ${
         landing ? 'forecast-land border-leather-400/40' : 'border-border/60'
       }`}
       style={landing ? ({ '--land-i': landIndex } as CSSProperties) : undefined}
     >
+      <Link href={topicHref(moment.forecast.id, moment.id, moment.start_seconds)} className="grid gap-1">
       <span className="font-medium text-bone">{moment.title}</span>
       <span className="text-xs text-bone-muted/80">
         {showChannel ? `${moment.forecast.channel_name} · ` : ''}
         {isWholeYear(moment.period_start, moment.period_end) ? 'Through the year' : momentWhen(moment.period_start, moment.period_end)}
+        {theme ? ` · ${theme}` : ''}
       </span>
       {moment.take ? <span className="text-sm leading-6 text-bone-muted">{moment.take}</span> : null}
-      <span className="text-xs font-semibold text-leather-300">▶ Hear it from {formatTimestamp(moment.start_seconds)}</span>
-    </Link>
+      <span className="text-xs font-semibold text-leather-300">Open topic →</span>
+      </Link>
+      {moment.timed && moment.forecast.video_id ? (
+        <a href={watchUrl(moment.forecast.video_id, moment.start_seconds)} target="_blank" rel="noopener noreferrer" className="w-fit py-1 text-xs text-bone-muted hover:text-bone">
+          ▶ Watch from {formatTimestamp(moment.start_seconds)} ↗
+        </a>
+      ) : null}
+    </div>
   )
 }
 
@@ -125,7 +134,7 @@ export async function ForecastYearTimeline({
             Where your astrologers meet
           </h3>
           <p className="mt-1 text-sm leading-6 text-bone-muted">
-            The same moment of the sky, read by more than one of them. Each take is theirs; Kiaros only sets them side by side.
+            The same moment of the sky, read by more than one of them. Each take is theirs; Kairos only sets them side by side.
           </p>
           <div className="mt-5 grid gap-6">
             {meetings.map((meeting) => {
@@ -156,7 +165,7 @@ export async function ForecastYearTimeline({
         </section>
       ) : channels.length === 1 ? (
         <p className="shell-panel px-6 py-5 text-sm leading-7 text-bone-muted md:px-8">
-          Follow a second astrologer&apos;s {planYear} forecast to see where their readings meet and part ways.
+          Add a second astrologer&apos;s {planYear} forecast to see where their readings meet and part ways.
         </p>
       ) : null}
 
@@ -184,9 +193,9 @@ export async function ForecastYearTimeline({
             {(byMonth.get(month) ?? []).map((m) => (
               <li key={m.id}>
                 <MomentLink moment={m} landIndex={landOrder.get(m.id)} />
-                {momentChartNote(m.cycle_id, sky.events, sky.chart) ? (
+                {momentChartNote(m.cycle_id, sky.events, sky.chart, m.for_sign ?? m.forecast.for_sign) ? (
                   <p className="mt-1 px-1 text-xs leading-5 text-bone-muted/80">
-                    In your chart: {momentChartNote(m.cycle_id, sky.events, sky.chart)}
+                    In your chart: {momentChartNote(m.cycle_id, sky.events, sky.chart, m.for_sign ?? m.forecast.for_sign)}
                   </p>
                 ) : null}
               </li>

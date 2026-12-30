@@ -1,4 +1,4 @@
-import { adjacent, kind, oracleOnly, type Item, type Edge } from '../connections/model'
+import { isForecast, adjacent, kind, oracleOnly, type Item, type Edge } from '../connections/model'
 import { coverage, periods, type Bookmark } from './model'
 import { addDays } from '../reflections/periods'
 
@@ -182,7 +182,7 @@ export function compareDay(
     .sort((a, b) => periods.indexOf(a.cadence) - periods.indexOf(b.cadence))
   const picks = new Set(Array.isArray(selected) ? selected : selected ? [selected] : [])
   const active = picks.size ? available.filter((s) => picks.has(s.id)) : available
-  const visible = items.filter((i) => kind(i.key) !== 'forecast' && (oracle || !oracleOnly(i.key)))
+  const visible = items.filter((i) => !isForecast(i.key) && (oracle || !oracleOnly(i.key)))
   const records = visible
     .filter(
       (i) =>

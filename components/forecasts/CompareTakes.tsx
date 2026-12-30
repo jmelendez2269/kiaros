@@ -36,7 +36,7 @@ export function CompareTakes({
       if (!res.ok || !body?.success || !body.data) setError(body?.error ?? 'Something went wrong. Please try again.')
       else setSummary(body.data.summary)
     } catch {
-      setError("We couldn't reach Kiaros. Check your connection and try again.")
+      setError("We couldn't reach Kairos. Check your connection and try again.")
     } finally {
       setBusy(false)
     }

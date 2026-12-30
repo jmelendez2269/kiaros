@@ -2,11 +2,15 @@ import 'server-only'
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { getAppProfile } from '@/lib/app/get-app-profile'
+import { requireActivePlannerAccess } from '@/lib/commerce/access'
 import { isForecastsEnabled } from '@/lib/feature-flags'
 import type { ServiceResult } from './service'
 
 /** The signed-in member's profile id, or the response to send instead. */
-export async function forecastMember(): Promise<{ profileId: string } | { response: NextResponse }> {
+export async function forecastMember(
+  /** Reading and removing what is already saved stays open after a planner lapses. */
+  { allowLapsed = false }: { allowLapsed?: boolean } = {},
+): Promise<{ profileId: string } | { response: NextResponse }> {
   if (!isForecastsEnabled()) return { response: NextResponse.json({ error: 'Not found' }, { status: 404 }) }
   const { userId } = await auth()
   if (!userId) return { response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
@@ -15,6 +19,8 @@ export async function forecastMember(): Promise<{ profileId: string } | { respon
     return { response: NextResponse.json({ error: 'We could not load your account. Please try again.' }, { status: 503 }) }
   }
   if (profile.status === 'missing') return { response: NextResponse.json({ error: 'Profile not found' }, { status: 404 }) }
+  if (!allowLapsed && (await requireActivePlannerAccess(userId)))
+    return { response: NextResponse.json({ success: false, error: 'An active planner is required.' }, { status: 403 }) }
   return { profileId: profile.profile.id }
 }
 

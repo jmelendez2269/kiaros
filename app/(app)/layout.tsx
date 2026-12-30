@@ -26,7 +26,6 @@ import { getAppProfile } from '@/lib/app/get-app-profile'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import {
   isCalendarDayEnabled,
-  isForecastsEnabled,
   isIaGoalsEnabled,
   isIaJournalEnabled,
   isIaOverlaysEnabled,
@@ -185,7 +184,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <AlmanacSidebar
             hasOracleAccess={isAppAdmin || access.hasOracleAccess}
             calendarDayEnabled={isCalendarDayEnabled()}
-            forecastsEnabled={isForecastsEnabled()}
             journalIaEnabled={isIaJournalEnabled()}
             goalsIaEnabled={isIaGoalsEnabled()}
             iaOverlaysEnabled={iaOverlaysEnabled}

@@ -16,6 +16,7 @@ import {
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import type { Tradition } from '@/types/blueprint'
 import { isCalendarDayEnabled } from '@/lib/feature-flags'
+import { loadTopics } from '@/lib/forecasts/load-topics'
 import { lookAheadWindowAt } from '@/lib/look-ahead/window'
 import { TurnOfYearCards } from '@/components/season/TurnOfYearCards'
 import { loadSeason } from '@/lib/season/load'
@@ -179,6 +180,8 @@ export default async function BlueprintPage({
     }/>
   }
 
+  const forecastTopics = await loadTopics(appProfileUserId, `${loaded.planYear}-01-01`, `${loaded.planYear}-12-31`)
+
   return (
     <>
       <StarterBlueprint ready year={loaded.planYear}/>
@@ -240,6 +243,7 @@ export default async function BlueprintPage({
         </div>
       ) : null}
       <BlueprintView
+        forecastTopics={forecastTopics}
         turningPoints={turningPoints}
         houseGrid={houseGrid}
         printHref={viewingUpcoming ? `/print/blueprint?year=${loaded.planYear}` : '/print/blueprint'}

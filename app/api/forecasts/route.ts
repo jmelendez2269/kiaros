@@ -3,7 +3,7 @@ import { followForecast, listForecasts } from '@/lib/forecasts/service'
 
 /** The member's followed forecasts. */
 export async function GET() {
-  const member = await forecastMember()
+  const member = await forecastMember({ allowLapsed: true })
   if ('response' in member) return member.response
   return respond(await listForecasts(member.profileId))
 }
@@ -14,5 +14,6 @@ export async function POST(req: Request) {
   if ('response' in member) return member.response
   const body = await jsonBody(req)
   if (!body || typeof body.url !== 'string') return badBody()
-  return respond(await followForecast(member.profileId, body.url), 201)
+  const { title, channelName, cadence, day } = body
+  return respond(await followForecast(member.profileId, body.url, { title, channelName, cadence, day }), 201)
 }

@@ -133,7 +133,9 @@ export function isBlueprintSplitEnabled(): boolean {
   return enabled(process.env.KIAROS_BLUEPRINT_SPLIT);
 }
 
-/** Followed forecasts: YouTube forecast videos saved privately, pinned to the year's sky. */
+/** Forecast readings pinned to the year's sky. On unless KIAROS_FORECASTS=false. */
 export function isForecastsEnabled(): boolean {
-  return enabled(process.env.KIAROS_FORECASTS);
+  const value = process.env.KIAROS_FORECASTS;
+  if (value === undefined || value.trim() === "") return true;
+  return enabled(value);
 }
