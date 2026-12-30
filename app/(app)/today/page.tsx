@@ -45,6 +45,8 @@ import { getNowEnergyWindows } from '@/lib/today/get-now-energy'
 import { getHumanDesignWeather } from '@/lib/today/get-human-design-weather'
 import { YearChartShell } from '@/components/year/YearChartShell'
 import { DeeperToday } from '@/components/today/DeeperToday'
+import { TodayObservation } from '@/components/today/TodayObservation'
+import { pickObservation } from '@/lib/today/observation'
 import { PeriodReviewTodayCards } from '@/components/period-review/PeriodReviewTodayCards'
 import { LastWeekTodayCard } from '@/components/reflections/LastWeekTodayCard'
 import { TodayJournalMemoryNotice } from '@/components/today/TodayJournalMemoryNotice'
@@ -95,11 +97,6 @@ export default async function TodayPage({
   if (profileResult.status === 'missing') redirect('/onboarding')
   const profile = profileResult.profile
   const supabaseUserId = profile.id
-
-  const accountAgeDays = profile.onboarding_completed_at
-    ? (Date.now() - new Date(profile.onboarding_completed_at).getTime()) / 86_400_000
-    : 0
-  const deeperOpenByDefault = accountAgeDays >= 7
 
   const params = (await searchParams) ?? {}
   const rawMock =
@@ -284,6 +281,30 @@ export default async function TodayPage({
       }
     : null
 
+  const writtenUnderSky = overheadMoonAndRetrogrades(patternRows, todaySky)
+  const writtenUnderTransits = writtenUnderTransitLinks(patternRows)
+  const observation = (
+    <TodayObservation
+      observation={pickObservation({
+        transits: activeTransits.status === 'ok' ? activeTransits.current : [],
+        writtenUnderTransits,
+        writtenUnderSky,
+        previousMoonEntry: previousMoonEntry.data,
+        moonSign: context.today.moon.sign,
+        moonPhase: humanizeLunarPhase(context.today.moonPhase),
+        houses: skyNow.status === 'ok' ? skyNow.data.houses : null,
+        shape,
+      })}
+    />
+  )
+  const lineForToday = (
+    <LineForToday
+      streak={journalStreak}
+      intention={intention.status === 'ok' ? intention.data.line : null}
+    />
+  )
+  const openPlans = todayPlanItems.filter((item) => !item.completed_at).length
+
   return (
     <div
       className="td-page grid gap-5 p-4 sm:p-6 md:p-7"
@@ -324,23 +345,29 @@ export default async function TodayPage({
 
       <TodayReadingFollowUps items={dueFollowUps} todayISO={todayDate} />
 
-      <SkyCyclesTodayCard profileId={supabaseUserId} todayDate={todayDate} />
       <SkyTurnMoment turns={skyTurns} headline={turnsHeadline(skyTurns)} today={todayDate} dateLabel={skyTurnDateLabel} onToday />
 
+      {/* One observation, one step and one check-in. The rest waits below. */}
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="td-col flex flex-col gap-4 min-w-0">
+          <Suspense fallback={observation}>
+            <LastTime profileId={supabaseUserId} today={todayDate} clerkId={userId} fallback={observation} />
+          </Suspense>
+          {intention.status === 'ok' ? <TodayIntention result={intention} /> : lineForToday}
+        </div>
+        <div className="td-col td-col-right flex flex-col gap-4 min-w-0">
+          <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
+          <StudyPrompt today={todayDate} />
+        </div>
+      </div>
+
+      <DeeperToday openPlans={openPlans}>
+      <SkyCyclesTodayCard profileId={supabaseUserId} todayDate={todayDate} />
+
       <div className="grid gap-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        {/* Left column — you, today: what you set and say. Stacks naturally, no row-height coupling to SkyNow */}
         <div className="td-col flex flex-col gap-4 min-w-0">
           <ColumnHead title="You, today" sub="what you set and say" />
-          {/* The intention and the line are one pair: the line answers the intention. */}
-          <div className="flex flex-col gap-1.5">
-            <TodayIntention result={intention} />
-            <LineForToday
-              streak={journalStreak}
-              intention={intention.status === 'ok' ? intention.data.line : null}
-            />
-          </div>
-          <StudyPrompt today={todayDate} />
-          <TodayCheckIn initial={checkIn} rhythm={rhythmLine} />
+          {intention.status === 'ok' ? lineForToday : <TodayIntention result={intention} />}
           <Frame tone="umber" padding={20}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <Kicker color={FEATURE_TONE.today}>Today&rsquo;s plan</Kicker>
@@ -355,6 +382,9 @@ export default async function TodayPage({
               />
             </div>
           </Frame>
+          <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
+          <ForecastToday today={todayDate} todayFirst profileId={supabaseUserId} />
+          <TodayCurriculum result={curriculum} />
         </div>
 
         {/* Right column — the sky, today: what is happening */}
@@ -404,15 +434,12 @@ export default async function TodayPage({
               shape={shape}
               isoWeek={context.meta.isoWeek}
               dayOfYear={context.meta.dayOfYear}
-              writtenUnder={overheadMoonAndRetrogrades(patternRows, todaySky)}
+              writtenUnder={writtenUnderSky}
               goodFor={almanac?.goodFor.tags}
               ofTheDay={ofTheDay}
             />
           </Frame>
-          <Suspense fallback={null}>
-            <LastTime profileId={supabaseUserId} today={todayDate} clerkId={userId} />
-          </Suspense>
-          <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransitLinks(patternRows)} lunarReturn={almanac?.lunarReturn} />
+          <ActiveTransits data={activeTransits} writtenUnder={writtenUnderTransits} lunarReturn={almanac?.lunarReturn} />
         </div>
       </div>
 
@@ -421,14 +448,6 @@ export default async function TodayPage({
         <WeekRibbon week={context.week} voids={almanac?.weekVoids} nextSabbat={almanac?.nextSabbat} />
       </Frame>
 
-      {/* Looking back, looking ahead, study. Any card that has nothing to show drops out and the rest widen. */}
-      <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
-        <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
-        <ForecastToday today={todayDate} todayFirst profileId={supabaseUserId} />
-        <TodayCurriculum result={curriculum} />
-      </div>
-
-      <DeeperToday defaultOpen={deeperOpenByDefault}>
         <div className="grid gap-5">
           {blueprintLoaded ? (
             <Frame tone="umber" padding={20} feature="year">

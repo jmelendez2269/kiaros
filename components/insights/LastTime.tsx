@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { ReactElement } from 'react'
 import { K } from '@/components/almanac'
 import { loadBlueprintForYear } from '@/lib/blueprint/load'
 import { requireOracleAccess } from '@/lib/commerce/access'
@@ -8,7 +9,7 @@ import { returningSky } from '@/lib/insights/returning-sky'
 import { buildAspectKey } from '@/lib/journal/intelligence'
 import { createServerSupabase } from '@/lib/supabase/server'
 
-type Props = { profileId: string; today: string } & (
+type Props = { profileId: string; today: string; fallback?: ReactElement } & (
   { accessGranted: true } | { clerkId: string }
 )
 
@@ -64,7 +65,7 @@ function excerpt(text: string) {
 
 export async function LastTime(props: Props) {
   const data = await loadComparison(props).catch(() => null)
-  if (!data) return null
+  if (!data) return props.fallback ?? null
   const { past, hit, then, now, before, current, forecasts } = data
   const question = transitPrompt(hit.natalPlanet, hit.aspect)
   const prompt = `Looking back at ${dateLabel(past)}, what feels different today? ${question}`
