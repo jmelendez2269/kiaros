@@ -131,6 +131,8 @@ const layoutMarkers = [
   '<ActiveTransits',
   '<TodayCurriculum',
   '<DeeperToday',
+  '<TodayObservation',
+  '<TodayCheckIn',
   '<WeekArc',
   '<JupiterSeason',
   '<YearChartShell',
@@ -143,6 +145,10 @@ const weekArcIdx = todaySource.indexOf('<WeekArc')
 const intentionIdx = todaySource.indexOf('<TodayIntention')
 const skyBannerIdx = todaySource.indexOf('<SkyBanner')
 assert.ok(skyBannerIdx < intentionIdx, 'SkyBanner should precede TodayIntention')
+const deeperIdx = todaySource.indexOf('<DeeperToday')
+for (const marker of ['<TodayObservation', '<TodayIntention', '<TodayCheckIn']) {
+  assert.ok(todaySource.indexOf(marker) < deeperIdx, `${marker} should stay in view on Today`)
+}
 assert.ok(intentionIdx < weekArcIdx, 'TodayIntention should precede WeekArc (DeeperToday)')
 assert.ok(!todaySource.includes('calendarDayEnabled={true}'), 'Today should pass flag via variable, not hard-coded on')
 console.log('✓ Today layout markers and order\n')
