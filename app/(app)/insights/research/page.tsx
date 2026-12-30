@@ -9,9 +9,10 @@ import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { Research } from '@/components/studies/Research'
 import { conditionFor } from '@/lib/studies/sky'
-import { loadSuggestions } from '@/lib/studies/load-suggestions'
+import { loadChart, loadContext, loadPastEntries, loadStarters, loadSuggestions } from '@/lib/studies/load-suggestions'
+import { themeOfQuestion } from '@/lib/studies/insight'
 import { loadStudies, logStudyError } from '@/lib/studies/load-studies'
-import { guidedIdeas, researchTab } from '@/lib/studies/guided'
+import { guidedIdeas, ideaKey, researchTab } from '@/lib/studies/guided'
 import { dateSeries, validCondition, type Observation, type Study } from '@/lib/studies/model'
 import { addDays } from '@/lib/reflections/periods'
 import { z } from 'zod'
@@ -62,6 +63,8 @@ export default async function ResearchPage({
     conclusion: r.conclusion,
     condition_key: r.condition_key,
     condition_type: r.condition_type,
+    mode: r.mode,
+    shared: r.shared,
   }))
   const selected = params.study ? studies.find((s) => s.id === params.study) : undefined
   const initial =
@@ -82,7 +85,7 @@ export default async function ResearchPage({
   const journals: Record<string, { id: string; title: string }> = {}
   const energy: Record<string, number> = {}
   const related: (Item & { reason: string })[] = []
-  const scope = creating ? [] : selected ? [selected] : dashboard && tab !== 'For you' ? studies : []
+  const scope = creating ? [] : selected ? [selected] : !dashboard ? [] : tab === 'For you' ? studies.filter((s) => !s.finished) : studies
   const skipped = new Set<string>()
   const [items, edges, denied, levels, loaded] = await Promise.all([
     selected ? loadItems().catch(() => []) : [],
@@ -122,7 +125,7 @@ export default async function ResearchPage({
         for (;;) {
           const { data, error } = await db
             .from('study_observations')
-            .select(selected ? 'day,outcome,matched,note,value' : 'day,outcome,matched,value')
+            .select(selected || study.mode === 'reflect' ? 'day,outcome,matched,note,value' : 'day,outcome,matched,value')
             .eq('study_id', study.id)
             .order('day', { ascending: false })
             .range(entries.length, entries.length + 499)
@@ -140,12 +143,18 @@ export default async function ResearchPage({
   ])
   if (loaded.includes(false)) return <DataUnavailable title="Your research couldn’t load." />
   if (skipped.size) studies = studies.filter((s) => !skipped.has(s.id))
-  const suggestions = !denied && !selected && (tab === 'For you' || tab === 'Advanced') && (!initial || initial.pattern)
-    ? await loadSuggestions(today, studies, initial?.pattern).catch(() => [])
-    : []
-  const idea = creating ? guidedIdeas(suggestions, studies).find(
-    (s) => (s.pattern ?? 'starter') + '.' + s.theme === params.idea,
-  ) : undefined
+  const suggesting = !selected && (tab === 'For you' || tab === 'Advanced') && (!initial || !!initial.pattern)
+  const following = dashboard && tab === 'Following'
+  const [chart, entries] = await Promise.all([
+    suggesting || following ? loadChart(userId ?? '').catch(() => null) : null,
+    !denied && (suggesting || following) ? loadPastEntries(today).catch(() => []) : [],
+  ])
+  const [suggestions, starters] = await Promise.all([
+    !denied && suggesting ? loadSuggestions(today, studies, initial?.pattern, { entries, chart }).catch(() => []) : [],
+    suggesting ? loadStarters(chart).catch(() => []) : [],
+  ])
+  const ideas = guidedIdeas(suggestions, studies, starters)
+  const idea = creating ? ideas.find((s) => ideaKey(s) === params.idea) : undefined
   if (selected) {
     for (const r of levels?.data ?? []) if (r.energy_level != null) energy[r.log_date] = r.energy_level
     const visible = items
@@ -173,13 +182,18 @@ export default async function ResearchPage({
   const fromForecast = topic
     ? { ...studyConditionFor(topic.cycle_id, topic.theme), theme, question: questions[theme], examples: [], count: 0, total: 0, forecast: topic }
     : undefined
+  const context = await loadContext(today, following
+    ? studies.filter((s) => !s.finished).map((s) => ({ ...s, theme: themeOfQuestion(s.title), before: s.started, ahead: true, natal: result.studies.find((r) => r.id === s.id)?.natal_degrees }))
+    : tab === 'For you'
+      ? (fromForecast ? [fromForecast] : ideas).map((i) => ({ ...i, id: ideaKey(i), before: addDays(today, 1), ahead: true }))
+      : [], entries, chart, !denied)
   const observations = selected ? (logs[selected.id] ?? []) : []
   const dates = selected ? (windows[selected.id] ?? []) : []
   const research = (
     <Research
       tab={tab}
       explore={params.forecast && !topic ? 'forecast' : params.explore}
-      extras={{ fromForecast }}
+      extras={{ fromForecast, starters, ...context }}
       {...{
         dashboard,
         logs,
