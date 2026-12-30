@@ -7,7 +7,7 @@ import { getDailyLongitudes, lonToSign, msToJDE } from '@/lib/ephemeris/astronom
 import { fieldNotesInitialUtm, isFieldNotesSignupSource } from './field-notes-source'
 import { PUBLIC_ROUTE_PATTERNS } from './public-routes'
 import {
-  MARS_2027, NOTE_MAX, buildSlowStartCard, isSlowStartSeason, parseAge,
+  MARS_2027, NOTE_MAX, fitNote, buildSlowStartCard, isSlowStartSeason, parseAge,
   profectionHouseForAge, slowStartCalendar, slowStartShareSvg,
 } from './slow-start'
 
@@ -90,6 +90,14 @@ test('the share image keeps the age off and escapes the note', () => {
     const full = slowStartShareSvg(buildSlowStartCard({ sign, basis: 'sun', age: 40 }, words), 'WORD '.repeat(NOTE_MAX))
     const baselines = [...full.matchAll(/<text [^>]*y="(\d+)"/g)].map((m) => Number(m[1])).slice(0, -2)
     assert.ok(Math.max(...baselines) < 1705)
+  }
+})
+
+test('long notes in any script fit their box', () => {
+  for (const unit of ['🌙✨', 'W', 'word ', '日本語']) {
+    const { lines, size, leading } = fitNote(unit.repeat(NOTE_MAX).slice(0, NOTE_MAX).trim(), 860, 250)
+    assert.ok(lines.length * leading <= 250, unit)
+    if (unit === '🌙✨') assert.ok(lines.every((line) => Array.from(line).length * size * 1.25 <= 860))
   }
 })
 

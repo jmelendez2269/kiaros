@@ -178,6 +178,46 @@ function shareStars(): string {
   }).join('')
 }
 
+/** Rough width of a character in ems, leaning wide so a note never runs off the card. */
+function emWidth(ch: string): number {
+  if (/[\u0300-\u036f\u200d\ufe0f]/.test(ch)) return 0
+  if (/[ il.,:;'|!]/.test(ch)) return 0.35
+  if (/[MW@%mw]/.test(ch)) return 1.1
+  if (/[A-Z]/.test(ch)) return 0.85
+  if (/[\u0000-\u024f\u2010-\u2027]/.test(ch)) return 0.62
+  return 1.4
+}
+
+const textEms = (value: string) => Array.from(value).reduce((sum, ch) => sum + emWidth(ch), 0)
+
+/** Lays a visitor's note out inside a box, shrinking the type until it fits. */
+export function fitNote(note: string, width: number, height: number): { lines: string[]; size: number; leading: number } {
+  for (let size = 36; ; size -= 2) {
+    const limit = width / size
+    const lines: string[] = []
+    let line = ''
+    for (const word of note.split(' ')) {
+      const joined = line ? `${line} ${word}` : word
+      if (textEms(joined) <= limit) {
+        line = joined
+        continue
+      }
+      if (line) lines.push(line)
+      line = ''
+      for (const ch of word) {
+        if (line && textEms(line + ch) > limit) {
+          lines.push(line)
+          line = ''
+        }
+        line += ch
+      }
+    }
+    if (line) lines.push(line)
+    const leading = Math.round(size * 1.28)
+    if (lines.length * leading <= height || size <= 16) return { lines, size, leading }
+  }
+}
+
 /** Story-sized SVG. It never carries the age, and carries the note only when one is passed. */
 export function slowStartShareSvg(card: SlowStartCard, note = ''): string {
   const left = 110
@@ -217,11 +257,8 @@ export function slowStartShareSvg(card: SlowStartCard, note = ''): string {
   if (cleaned) {
     y += 50
     parts.push(text(left, y, 'WHAT I AM RETURNING TO', { size: 26, fill: '#c9b6f6', bold: true, spacing: 4 }))
-    // Wide capitals need a narrower measure than ordinary prose.
-    const wide = (cleaned.match(/[A-ZWM@mw]/g) ?? []).length > cleaned.length / 3 || /[^\u0000-ɏ‐-‧]/.test(cleaned)
-    wrapCardText(cleaned, wide ? 26 : 42).forEach((line, n) =>
-      parts.push(text(left, y + 58 + n * (wide ? 40 : 46), line, { size: wide ? 32 : 36, fill: '#dcd8ea', serif: true })),
-    )
+    const { lines, size, leading } = fitNote(cleaned, 860, 250)
+    lines.forEach((line, n) => parts.push(text(left, y + 58 + n * leading, line, { size, fill: '#dcd8ea', serif: true })))
   } else {
     wrapCardText(`A season for ${card.year.theme}.`, 44).forEach((line, n) =>
       parts.push(text(left, y + n * 48, line, { size: 36, fill: '#dcd8ea', serif: true, italic: true })),
