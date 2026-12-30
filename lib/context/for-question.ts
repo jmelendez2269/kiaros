@@ -71,7 +71,7 @@ async function plans(userId: string, today: string, w: Window | null, current: L
   const next = nextPlanYear(today)
   const asked = w ? +w.from.slice(0, 4) : null
   const years = [...new Set([next, asked].filter((y): y is number => y !== null))]
-  const loaded = await Promise.all(years.map((y) => (current?.planYear === y ? current : loadBlueprintForYear(userId, y))))
+  const loaded = await Promise.all(years.map((y) => (current?.planYear === y ? current : loadBlueprintForYear(userId, y, false))))
   return loaded.flatMap((b) => {
     if (!b) return []
     const slice = planSlice(b.blueprint, b.planYear, w, b.planYear === next && b.planYear !== current?.planYear)
@@ -121,14 +121,14 @@ async function memories(db: SupabaseClient, a: Asked, today: string, matched: Re
     } })
   }
   const now = a.window ?? { from: today, to: today }
-  for (const c of collectiveCycles().filter((c) => (c.kind === 'retrograde' || c.kind === 'eclipse') && overlaps(c, now)).slice(0, 3)) {
+  for (const c of (skies.length ? [] : collectiveCycles()).filter((c) => (c.kind === 'retrograde' || c.kind === 'eclipse') && overlaps(c, now)).slice(0, 3)) {
     const before = collectiveCycles().filter((o) => o.familyKey === c.familyKey && o.endDate < c.startDate)
     skies.push({ label: c.title, strong: a.returning, matches: (d) => before.some((o) => o.startDate <= d && o.endDate >= d) })
   }
   const themes = [...ctx.topics.flatMap((t) => t.theme ?? []), ...ctx.studies.flatMap((s) => themeOfQuestion(s.question) ?? [])]
   return rankMemories({
     candidates: rows.map((r) => ({ id: r.id, entry_date: r.entry_date, title: r.title?.trim() || saved.get(r.id)?.title || null, body: r.body, themes: themesFor(saved.get(r.id), `${r.title ?? ''} ${r.body}`), pinned: r.memory_pinned })),
-    asked: a, today, matched: matched.map((m) => m.id), areas, skies, themes: themes.slice(0, 3),
+    asked: a, today, matched: matched.map((m) => m.id), areas, skies, themes: a.sky.length ? [] : themes.slice(0, 3),
   }).map((r) => ({ id: r.id, entry_date: r.entry_date, title: r.title?.slice(0, 160) ?? null, body: excerpt(r.body, a.words), mood_tag: null, is_ritual: false, why: r.why.join(', ') || undefined }))
 }
 

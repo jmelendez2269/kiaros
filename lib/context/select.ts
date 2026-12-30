@@ -51,7 +51,7 @@ export function pickTopics(topics: ContextTopic[], a: Asked, today: string, focu
     if (sameSky(a, conditionOfCycle(t.cycle_id))) s += 5
     if (a.text.toLowerCase().includes(t.astrologer.toLowerCase())) s += 3
     const long = wholeYear(t)
-    if (a.window) s += long ? 1 : 4
+    if (a.window) s += long ? 1 : t.period_start >= a.window.from ? 5 : 4
     else if (!long && inside(near, t.period_start, t.period_end)) s += 2
     else if (a.wants.forecasts && t.period_end >= today) s += 1.5
     else if (s < 3) s = 0
