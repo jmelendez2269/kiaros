@@ -35,7 +35,9 @@ export function SkyTurnMoment({ turns, headline, today, dateLabel, onToday = fal
     <Invitation id={id} order={NOTICE_ORDER.sky} tone="insights" kicker={`${dateLabel} · the sky turned`} title={headline} onDismiss={done}>
       <ul className="grid gap-2">
         {turns.map((turn) => (
-          <li key={turn.id}><span className="block text-bone">{turn.title}</span>{turn.detail}</li>
+          <li key={turn.id}>{turns.length === 1 && headline.startsWith(turn.title)
+            ? <span className="block text-bone first-letter:uppercase">{turn.detail}</span>
+            : <><span className="block text-bone">{turn.title}</span>{turn.detail}</>}</li>
         ))}
       </ul>
       <p>Nothing is asked of you. Today holds the fuller read, and what you have written under this sky before.</p>

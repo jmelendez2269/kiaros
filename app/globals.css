@@ -1400,6 +1400,12 @@ div.st-set-glyph { width: 2.5rem; height: 2.5rem; border-radius: 1rem; }
   max-height: calc(100vh - 7.5rem);
   overflow-y: auto;
 }
+/* On wide screens the corner sits beside the sidebar, clear of the menu. */
+@media (min-width: 1024px) {
+  body:has(aside[data-sidebar='open']) .kiaros-dock-side { left: 20.25rem; }
+  body:has(aside[data-sidebar='collapsed']) .kiaros-dock-side { left: 6.5rem; }
+}
+body:has(#almanac-mobile-nav) .kiaros-dock { display: none; }
 .kiaros-floating-notices:empty {
   display: none;
 }

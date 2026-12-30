@@ -1,11 +1,12 @@
 'use client'
 
 import { BookOpen, CircleHelp, Compass, Footprints, MessageSquareText } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { FeedbackModal } from '@/components/feedback/FeedbackModal'
 import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import { OPEN_FEEDBACK_EVENT } from '@/lib/guide/events'
-import { FIRST_STEPS_OFF, GUIDE_OFFERED, NOTICE_ORDER, firstStepNotice, openSteps, stepToOffer, welcomeGuide, type GuideTone } from '@/lib/guide/guide'
+import { FIRST_STEPS_OFF, GUIDE_OFFERED, NOTICE_ORDER, firstStepNotice, openSteps, stepToOffer, stepsResting, welcomeGuide, type GuideTone } from '@/lib/guide/guide'
 import { GuideLink, Invitation, guideButton, guideTone, useGuide } from './GuideProvider'
 
 const pill = 'kiaros-feedback flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-stone-900/90 px-3.5 text-xs font-medium text-bone-muted shadow-lg backdrop-blur-sm transition-colors hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leather-400'
@@ -16,20 +17,31 @@ export function HelpMenu({ inSidebar = false, onPick }: { inSidebar?: boolean; o
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
-  const items = () => Array.from(root.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+  const menu = useRef<HTMLDivElement>(null)
+  // The sidebar clips its contents, so there the menu floats above the page.
+  const [place, setPlace] = useState<CSSProperties>()
+  const items = () => Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+
+  function toggle() {
+    const r = trigger.current?.getBoundingClientRect()
+    if (inSidebar && r) setPlace({ position: 'fixed', left: Math.max(8, Math.min(r.left, window.innerWidth - 248)), bottom: window.innerHeight - r.top + 8 })
+    setOpen((o) => !o)
+  }
 
   useEffect(() => {
     if (!open) return
-    root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
-    const away = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }
+    menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true })
+    const away = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node)) setOpen(false) }
+    const shut = () => setOpen(false)
     window.addEventListener('pointerdown', away)
-    return () => window.removeEventListener('pointerdown', away)
+    window.addEventListener('resize', shut)
+    return () => { window.removeEventListener('pointerdown', away); window.removeEventListener('resize', shut) }
   }, [open])
 
   function onKey(e: KeyboardEvent) {
     if (!open) return
     if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); trigger.current?.focus(); return }
-    if (e.key === 'Tab') { setOpen(false); return }
+    if (e.key === 'Tab') { setOpen(false); trigger.current?.focus(); return }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
     const list = items()
@@ -44,20 +56,22 @@ export function HelpMenu({ inSidebar = false, onPick }: { inSidebar?: boolean; o
     </button>
   )
 
+  const list = open && (
+    <div ref={menu} role="menu" aria-label="Help" style={place} className={`z-[70] w-60 rounded-2xl border border-white/15 bg-stone-950 p-1.5 shadow-2xl ${inSidebar ? '' : 'absolute bottom-full left-0 mb-2'}`}>
+      {guide && item(Compass, 'Welcome guide', () => guide.show('welcome'))}
+      {guide?.page && item(BookOpen, `How ${guide.page.name} works`, () => guide.show('page'))}
+      {guide && guide.steps.length > 0 && item(Footprints, 'First steps', () => guide.show('steps'))}
+      {item(MessageSquareText, 'Give feedback', () => window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT)))}
+    </div>
+  )
+
   return (
     <div ref={root} className={inSidebar ? undefined : 'relative'} onKeyDown={onKey}>
-      <button ref={trigger} type="button" data-help-trigger aria-label="Help" title="Help" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+      <button ref={trigger} type="button" data-help-trigger aria-label="Help" title="Help" aria-haspopup="menu" aria-expanded={open} onClick={toggle}
         className={inSidebar ? 'grid h-11 w-11 place-items-center rounded-full text-bone-muted hover:text-bone' : pill}>
         <CircleHelp size={16} aria-hidden />{!inSidebar && <span className="hidden sm:inline">Help</span>}
       </button>
-      {open && (
-        <div role="menu" aria-label="Help" className={`absolute bottom-full z-50 mb-2 rounded-2xl border border-white/15 bg-stone-950 p-1.5 shadow-2xl ${inSidebar ? 'inset-x-0 min-w-52' : 'left-0 w-60'}`}>
-          {guide && item(Compass, 'Welcome guide', () => guide.show('welcome'))}
-          {guide?.page && item(BookOpen, `How ${guide.page.name} works`, () => guide.show('page'))}
-          {guide && guide.steps.length > 0 && item(Footprints, 'First steps', () => guide.show('steps'))}
-          {item(MessageSquareText, 'Give feedback', () => window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT)))}
-        </div>
-      )}
+      {inSidebar && list ? createPortal(list, document.body) : list}
     </div>
   )
 }
@@ -70,7 +84,7 @@ function Panel({ tone, kicker, title, onClose, onKey, footer, children }: {
   return (
     <div role="dialog" aria-label={`${kicker}: ${title}`} data-guide-panel
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } else onKey?.(e) }}
-      className="kiaros-floating-notice fixed inset-x-0 bottom-0 z-[60] flex max-h-[78dvh] flex-col rounded-t-3xl border bg-stone-950 text-bone sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[420px] sm:rounded-3xl"
+      className="kiaros-floating-notice fixed inset-x-0 bottom-0 z-[60] flex max-h-[78dvh] flex-col rounded-t-3xl border bg-stone-950 text-bone kiaros-dock-side sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-[420px] sm:rounded-3xl"
       style={{ ...guideTone(tone), borderColor: 'rgb(var(--feature-rgb) / 0.35)', backgroundImage: 'radial-gradient(110% 60% at 50% 0%, rgb(var(--feature-rgb) / 0.16), transparent 70%)', boxShadow: '0 20px 70px rgba(0,0,0,0.7)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
       <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-5">
         <div aria-live="polite">
@@ -160,7 +174,8 @@ function GuideInvitations() {
   useEffect(() => {
     if (!guide.ready || chosen.current) return
     chosen.current = true
-    setStepId(stepToOffer(guide.steps, guide.notices, Date.now())?.id ?? null)
+    // The visit that offers the guide offers nothing else.
+    if (guide.notices[GUIDE_OFFERED]) setStepId(stepToOffer(guide.steps, guide.notices, Date.now())?.id ?? null)
   }, [guide])
   const { view, remember, notices, newMember } = guide
   useEffect(() => { if (view === 'welcome' && newMember && !notices[GUIDE_OFFERED]) remember(GUIDE_OFFERED) }, [view, remember, notices, newMember])
@@ -171,7 +186,7 @@ function GuideInvitations() {
         onDismiss={() => guide.remember(GUIDE_OFFERED)} onOpen={() => { guide.remember(GUIDE_OFFERED); guide.show('welcome') }} />
     )
   const step = openSteps(guide.steps, guide.notices).find((s) => s.id === stepId)
-  if (!step || guide.notices[FIRST_STEPS_OFF]) return null
+  if (!step || stepsResting(guide.notices, Date.now())) return null
   const done = () => guide.remember(firstStepNotice(step.id))
   return (
     <Invitation id={`step:${step.id}`} order={NOTICE_ORDER.step} tone={step.tone} kicker="An idea for you" title={step.title} onDismiss={done}>
@@ -198,9 +213,9 @@ export function GuideDock({ helpInDock }: { helpInDock: boolean }) {
   return (
     <>
       <GuideInvitations />
-      <div hidden={!!panel || chatting}>
-        <div ref={guide.setSlot} aria-label="Notices" role="region" className="kiaros-floating-notices fixed left-4 z-[45] flex flex-col gap-2 sm:left-5" />
-        <div data-kiaros-floating-feedback="" className="fixed left-4 z-40 flex items-center gap-2 sm:left-5"
+      <div className="kiaros-dock" hidden={!!panel || chatting}>
+        <div ref={guide.setSlot} aria-label="Notices" role="region" className="kiaros-dock-side kiaros-floating-notices fixed left-4 z-[45] flex flex-col gap-2 sm:left-5" />
+        <div data-kiaros-floating-feedback="" className="kiaros-dock-side fixed left-4 z-[46] flex items-center gap-2 sm:left-5"
           style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem + var(--kiaros-settings-sticky-save-offset, 0px))' }}>
           {helpInDock && <HelpMenu />}
           {guide.page && <button type="button" className={pill} onClick={() => guide.show('page')}>How this works</button>}

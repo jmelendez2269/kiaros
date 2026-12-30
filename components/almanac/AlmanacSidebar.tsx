@@ -939,6 +939,7 @@ export function AlmanacSidebar({
   return (
     <>
       <aside
+        data-sidebar={collapsed ? 'collapsed' : 'open'}
         className={cn(
           'hidden shrink-0 border-r border-almanac-line transition-[width] duration-300 md:flex md:min-h-screen md:flex-col',
           collapsed ? 'w-[5.25rem]' : 'w-[19rem]'
