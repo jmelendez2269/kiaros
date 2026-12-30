@@ -257,7 +257,7 @@ export function GuidedResearch({ tab, explore, extras, studies, suggestions, tod
           </div>
           <OwnQuestion {...{ today, run, pending }} />
           {!ideas.length && <Link className={button} href={base + '?section=following'}>See the questions you’re following</Link>}
-          <p className={hint}>{suggestions.length ? 'Journal matches come from related words on separate days. ' : ''}Only your daily answers count toward a discovery.</p>
+          <p className={hint}>{suggestions.length ? 'Journal matches come from the same theme on separate days. ' : ''}Only your daily answers count toward a discovery.</p>
         </>
       ) : !ready ? <p role="status">Loading your questions…</p> : !rows.length ? (
         <div className={card}>

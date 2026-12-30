@@ -702,7 +702,7 @@ export function Connections({
         </>
       )}
       <p className="text-xs leading-relaxed text-bone-muted">
-        Private to you. Entries and conversations excluded from Insights stay out of Connections.
+        {oracle ? "Stelloquy can refer to these links, naming only items you already share with it." : "Private to you."} Entries and conversations excluded from Insights stay out of Connections.
       </p>
     </main>
   )

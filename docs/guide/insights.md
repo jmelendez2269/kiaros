@@ -2,7 +2,11 @@
 
 Choose a constellation to see dated journal titles and open the original entries. The selector also works with a keyboard. The 30, 90 and 365 day filters include today and affect only the sky. The artwork samples larger groups. The count shows matching entries. Date previews require access to pattern details.
 
-Short, distinct journal titles stay as written. For missing, repeated, long or aspect-only titles, Insights shows a shorter phrase from the title or entry. Open the date to read the original. These labels are created locally by the app without sending your writing to an AI service or editing your journal.
+Short, distinct journal titles stay as written. For missing, repeated, long or aspect-only titles, Insights shows a shorter phrase from the title or entry. Open the date to read the original. Insights prefers the saved title described below and otherwise picks a phrase itself. Your journal is never edited.
+
+## Journal themes
+
+With Stelloquy access, an AI model reads each journal entry you include in Insights once. It saves a short title and up to three life themes, which Patterns, Self-discovery and Connections share. Removing an entry from Insights deletes them, and editing an entry has it read again. Until then Kairos falls back to keywords.
 
 ## Last time this happened
 
@@ -27,3 +31,7 @@ Browse last week’s journal entries or open a review. Under **Your life in seas
 **Self-discovery** shows up to three active questions. Choose **Explore questions** to start, or **Following** to check in. Select a question for its detailed Research tools in **Advanced**. **Forecasts you connected** appears for records linked to multiple saved forecasts. Compare sources covering the record’s day or open individual forecasts for creator credit and the original video when available.
 
 Use **Check in**, **Journal** or **Record a moment** to add something. Forecasts are optional.
+
+## Reviews
+
+Each month on **Reviews** lists forecast topics from that period and your progress on Self-discovery questions. A look back you create can also draw on shared forecasts and shared questions from that same period. See [Stelloquy](stelloquy.md) for what is shared.

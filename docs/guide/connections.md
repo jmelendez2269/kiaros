@@ -15,3 +15,7 @@ Open **Insights → Connections**. For you starts with your own past and present
 **Record a moment** saves a dated observation, question, milestone, transit or chapter. Energy is optional. After saving, look in Discover or use **Add connection**. Select the title to explore an item and **Connect** to link it. **Manage links** lets you unlink records while retaining both originals. **More options** can delete a moment and its links after confirmation.
 
 Only records eligible for Insights and your account access appear. A passage is retrieved when opening its conversation. Personal study notes remain in Research. Read the [data boundaries](../connections.md) for details.
+
+## Forecast topics and Stelloquy
+
+Single topics from your [forecast timeline](forecast-timeline.md) can be linked. **Discover** suggests matches from the same sky event, the same dates or a shared theme, and nothing is linked until you choose **Connect**. **Ask Stelloquy** talks through a linked item. Stelloquy sees names only for items you already share with it, and the rest are described by type.

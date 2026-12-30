@@ -8,7 +8,9 @@ In the library, choose **Import or save a forecast** → **Upload or paste**. Up
 
 Credit the astrologer, name the forecast and choose the week, month or year it covers. Include an original HTTPS link or a YouTube timestamp when available so you can revisit the source. Choose **YouTube bookmark** to save a video without an upload. Kairos does not fetch the video's transcript.
 
-**Your reflection comes later.** You can compare the imported material without summarizing it yourself. Only the text is saved from the file. PDF extraction runs on the server. Files are not sent to an AI service.
+To have AI place an imported forecast’s topics on your [timeline](forecast-timeline.md), choose **Place across my year** there.
+
+**Your reflection comes later.** You can compare the imported material without summarizing it yourself. Only the text is saved from the file. PDF extraction runs on the server. Importing into the library does not send files to an AI service.
 
 ## Choose a period
 
