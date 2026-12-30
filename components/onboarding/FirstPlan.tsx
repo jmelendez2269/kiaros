@@ -1,21 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  ArrowLeft, ArrowRight, Check, Compass, Feather, Heart, MoonStar, Pencil,
-  RefreshCw, Sparkles, Sprout,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Pencil, RefreshCw } from "lucide-react";
 import type { NatalChart } from "@/types/blueprint";
 import {
-  buildFirstPlan, firstThemes, focusLabel, type FirstFocus, type FirstPlanData,
+  buildFirstPlan, firstThemes, focusLabel, type FirstPlanData,
 } from "@/lib/onboarding/first-plan";
 import { SkyArt } from "./FirstSky";
 import styles from "./FirstPlan.module.css";
-
-const icons = {
-  create: Feather, rest: MoonStar, connect: Heart,
-  change: Sprout, self: Sparkles, explore: Compass, custom: Pencil,
-};
 
 type Shared = { onBack: () => void; chart?: NatalChart; busy?: boolean };
 
@@ -32,65 +24,6 @@ function Panel({ chart, caption, children, compact, busy, onBack }: Shared & {
         {children}
       </fieldset>
     </div>
-  );
-}
-
-export function FirstFocusPicker({ initial, onNext, ...props }: Shared & {
-  initial?: FirstFocus;
-  onNext: (focus: FirstFocus) => void;
-}) {
-  const [key, setKey] = useState(initial?.key);
-  const [details, setDetails] = useState<Record<string, string>>(
-    initial?.detail ? { [initial.key]: initial.detail } : {},
-  );
-  const detail = key && details[key];
-  const theme = key && firstThemes[key];
-  function setDetail(value: string) {
-    if (key) setDetails({ ...details, [key]: value });
-  }
-  return (
-    <Panel {...props} caption={theme ? theme.title + " · your focus" : "Your focus"}>
-      <div className={styles.kicker}>Your focus</div>
-      <h1>What would you like more room for?</h1>
-      <p>Choose one for now. You can change it later.</p>
-      <div className={styles.grid} role="group" aria-label="Your focus">
-        {(Object.keys(icons) as FirstFocus["key"][]).map((id) => {
-          const Icon = icons[id];
-          return (
-            <button type="button" key={id} aria-pressed={key === id}
-              onClick={() => setKey(id)}>
-              <Icon size={21} strokeWidth={1.5} aria-hidden />
-              {firstThemes[id].label}
-              {key === id && <Check size={15} aria-hidden />}
-            </button>
-          );
-        })}
-      </div>
-      <div aria-live="polite">
-        {theme && <div className={styles.question} key={key}>
-          {key === "custom" ? (
-            <label>{theme.question}
-              <input value={detail || ""} maxLength={120} placeholder="I’d like to…"
-                onChange={(event) => setDetail(event.target.value)} />
-            </label>
-          ) : (
-            <div role="group" aria-label={theme.question}>
-              {theme.question} <small>Optional</small>
-              <div className={styles.tags}>
-                {Object.keys(theme.ideas).map((choice) => (
-                  <button key={choice} type="button" aria-pressed={detail === choice}
-                    onClick={() => setDetail(detail === choice ? "" : choice)}>{choice}</button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>}
-      </div>
-      <button className={styles.go} type="button" disabled={!key || (key === "custom" && !detail?.trim())}
-        onClick={() => key && onNext({ key, detail: detail?.trim() || undefined })}>
-        See my first week <ArrowRight size={18} />
-      </button>
-    </Panel>
   );
 }
 
