@@ -226,7 +226,7 @@ export function ReadingView({
               Bring in another
             </Link>
             <Link href="/journal/readings" className="channel-pill transition-colors hover:text-bone">
-              All readings
+              All brought in
             </Link>
           </div>
         }

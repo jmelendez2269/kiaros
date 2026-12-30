@@ -9,6 +9,7 @@ import { useStelloquy } from '@/components/oracle/StelloquyProvider'
 import { JoinedPatternsNote } from '@/components/insights/JoinedPatternsNote'
 import type { JoinedPattern } from '@/lib/journal/pattern-discoveries'
 import { JournalConsentControls } from '@/components/journal/JournalConsentControls'
+import { JournalModeSwitch } from '@/components/journal/JournalModeSwitch'
 import { JournalMemoryModePrompt } from '@/components/journal/JournalMemoryModePrompt'
 import { journalConsentSaveMessage, type JournalConsentState } from '@/lib/journal/consent'
 import type { RecentEntryRow } from '@/lib/journal/recent-entries'
@@ -70,8 +71,10 @@ interface JournalComposerProps {
   recentEntries?: RecentEntryRow[]
   /** Set when opened on one day (e.g. from the calendar): its entries are listed, and a new entry is dated that day. */
   recentDay?: { date: string; label: string } | null
-  /** Offer "Bring in a reading" beside a new entry. */
+  /** Offer "Bring in" beside "Write" for a new entry. */
   readingImportEnabled?: boolean
+  /** How many conversations or readings the member has brought in. The invitation shows only at 0. */
+  importedCount?: number
 }
 
 const PRIVATE_CONSENT: JournalConsentState = {
@@ -79,6 +82,44 @@ const PRIVATE_CONSENT: JournalConsentState = {
   include_in_stelloquy: false,
   memory_pinned: false,
   memory_importance: null,
+}
+
+const BRING_IN_INVITE_KEY = 'kiaros:journal:bring-in-invite-dismissed'
+
+/** Shown until the member brings in their first conversation, or says it isn't for them. */
+function BringInInvite({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <section className="channel-panel relative overflow-hidden border-dashed px-6 py-5" aria-labelledby="bring-in-invite">
+      <div className="relative flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-xl">
+          <p className="channel-kicker">New in your Journal</p>
+          <h2 id="bring-in-invite" className="mt-1.5 font-display text-[1.25rem] text-bone">
+            Talked something through in ChatGPT?
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-bone-muted">
+            Bring the conversation here, or a tarot reading from anywhere. It&rsquo;s kept word for word and stamped
+            with the sky of the day it happened, then {BRAND.product} reads it against your chart. Cards optional.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/journal/bring-in"
+            className="inline-flex items-center rounded-xl border border-leather-300/50 bg-leather-300/15 px-4 py-2 text-sm text-leather-200 transition-colors hover:bg-leather-300/25"
+          >
+            Bring in a conversation
+          </Link>
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="text-xs text-bone-muted underline decoration-border underline-offset-4 hover:text-bone"
+          >
+            Not for me
+          </button>
+        </div>
+      </div>
+      <Stars seed={57} count={10} />
+    </section>
+  )
 }
 
 function todayISO() {
@@ -116,7 +157,17 @@ export function JournalComposer({
   recentEntries = [],
   recentDay = null,
   readingImportEnabled = false,
+  importedCount = 0,
 }: JournalComposerProps) {
+  // The bring-in invitation stays away once dismissed on this device.
+  const [inviteDismissed, setInviteDismissed] = useState(true)
+  useEffect(() => {
+    setInviteDismissed(window.localStorage.getItem(BRING_IN_INVITE_KEY) === '1')
+  }, [])
+  function dismissInvite() {
+    window.localStorage.setItem(BRING_IN_INVITE_KEY, '1')
+    setInviteDismissed(true)
+  }
   const iaJournal = iaJournalShell || iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
   const isEditing = Boolean(initialEntry)
   const [entryCount, setEntryCount] = useState(journalEntriesCount)
@@ -333,7 +384,7 @@ export function JournalComposer({
             <span className="channel-memory channel-pill">{memoryCount} in memory</span>
             {readingImportEnabled ? (
               <Link href="/journal/readings" className="channel-mine channel-pill transition-colors hover:text-bone">
-                Your readings
+                Brought in
               </Link>
             ) : null}
             {blueprintYear ? (
@@ -345,7 +396,16 @@ export function JournalComposer({
         }
       />
 
+      {readingImportEnabled && !isEditing && importedCount === 0 && !inviteDismissed ? (
+        <BringInInvite onDismiss={dismissInvite} />
+      ) : null}
+
       <section className="jr-desk channel-mine channel-panel relative overflow-hidden px-6 py-6">
+        {readingImportEnabled && !isEditing ? (
+          <div className="mb-5">
+            <JournalModeSwitch active="write" />
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="channel-kicker">{isEditing ? 'Journal entry' : 'Compose'}</p>
@@ -360,13 +420,6 @@ export function JournalComposer({
                 className="inline-flex items-center rounded-xl border border-border/70 px-4 py-2 text-sm text-bone-muted transition-colors hover:text-bone"
               >
                 New entry
-              </Link>
-            ) : readingImportEnabled ? (
-              <Link
-                href="/journal/bring-in"
-                className="inline-flex items-center rounded-xl border border-border/70 px-4 py-2 text-sm text-bone-muted transition-colors hover:text-bone"
-              >
-                Bring in a reading
               </Link>
             ) : null}
             <button

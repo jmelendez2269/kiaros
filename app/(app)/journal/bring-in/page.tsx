@@ -16,7 +16,7 @@ import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { resolveTodayDateISO } from '@/lib/today/mock-today-date'
 
-export const metadata = { title: 'Bring in a reading' }
+export const metadata = { title: 'Bring in a conversation' }
 
 export default async function BringInReadingPage() {
   if (!isReadingImportEnabled()) notFound()
