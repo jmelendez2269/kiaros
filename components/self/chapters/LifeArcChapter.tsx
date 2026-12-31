@@ -1,6 +1,8 @@
+import Link from 'next/link'
 import type { LifeArcResult } from '@/lib/today/get-life-arc'
 import { PlainTerm, PlainWords } from '@/components/shared/PlainWords'
 import { RARITY_PLAIN, TIME_LEFT_PLAIN, TRANSIT_NAME_PLAIN, transitPlain } from '@/lib/plain-words/transits'
+import { isLifeTimelineEnabled } from '@/lib/life-timeline/flag'
 
 interface Props {
   lifeArc: LifeArcResult
@@ -16,6 +18,13 @@ export function LifeArcChapter({ lifeArc }: Props) {
           The multi-year currents moving through your chart right now — the slowest planets, the
           ones that shape an era rather than a week.
         </p>
+        {isLifeTimelineEnabled() ? (
+          <p className="mt-3">
+            <Link href="/insights/timeline" className="text-sm underline underline-offset-4 text-bone">
+              See the whole life on one timeline
+            </Link>
+          </p>
+        ) : null}
       </div>
 
       {lifeArc.status === 'no-chart' ? (

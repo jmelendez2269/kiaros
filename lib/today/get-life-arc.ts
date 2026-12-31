@@ -8,7 +8,28 @@ import {
   type HumanDesignBirthInput,
 } from '@/lib/human-design'
 import { withRealWindowEnd } from '@/lib/ephemeris/transit-window-end'
-import type { AspectType, Planet, YearEphemeris } from '@/types/blueprint'
+import type { AspectType, NatalChart, Planet, YearEphemeris } from '@/types/blueprint'
+import {
+  computeLongCycles,
+  type CycleBirth,
+  type LongCycles,
+} from '@/lib/life-timeline/cycles'
+
+export { computeLongCycles, type LongCycles }
+
+/**
+ * Long cycles that sit beside the life arc: zodiacal releasing from Spirit
+ * (Valens), secondary progressions, and solar returns. Hidden when a
+ * technique needs a birth time the member has not given.
+ */
+export function getLifeArcLongCycles(opts: {
+  chart: NatalChart
+  birth: CycleBirth
+  from: string
+  to: string
+}): LongCycles {
+  return computeLongCycles(opts)
+}
 
 /**
  * lib/today/get-life-arc.ts

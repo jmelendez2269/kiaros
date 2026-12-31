@@ -40,6 +40,7 @@ import {
   resolveTodayDateISO,
 } from '@/lib/today/mock-today-date'
 import { BRAND } from '@/lib/brand'
+import { isLifeTimelineEnabled } from '@/lib/life-timeline/flag'
 
 export const metadata = {
   title: `Insights — ${BRAND.product}`,
@@ -118,6 +119,18 @@ export default async function InsightsHomePage({
         moonLabel={moonPhase}
         dateLabel={dateLabel}
       />
+
+      {isLifeTimelineEnabled() ? (
+        <p>
+          <Link
+            href="/insights/timeline"
+            className="text-sm underline underline-offset-4"
+            style={{ color: FEATURE_TONE.insights }}
+          >
+            Open the life timeline
+          </Link>
+        </p>
+      ) : null}
 
       {lookAhead ? <SeasonBand year={lookAhead.year} mockToday={mockToday} /> : null}
 
