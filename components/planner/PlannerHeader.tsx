@@ -2,6 +2,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Stars } from '@/components/insights/HomeParts'
 import { cn } from '@/lib/utils'
+import { dateFinderEnabled } from '@/lib/timing/flag'
+import { DATE_FINDER_PATH, PAGE } from '@/lib/timing/copy'
 
 /**
  * The top of the planner (and the calendar's day view): a small sky with the
@@ -27,10 +29,15 @@ export function PlannerHeader({ kicker, title, prevHref, todayHref, nextHref, ta
             <p className="shell-kicker mb-2">{kicker}</p>
             <h1 className="font-serif text-[2rem] leading-tight text-bone md:text-[2.3rem]">{title}</h1>
           </div>
-          <nav aria-label="Move through dates" className="flex items-center gap-2">
+          <nav aria-label="Move through dates" className="flex flex-wrap items-center gap-2">
             <Link href={prevHref} className={step}>← Prev</Link>
             <Link href={todayHref} className={cn(step, 'border-leather-400/45 text-bone')}>Today</Link>
             <Link href={nextHref} className={step}>Next →</Link>
+            {dateFinderEnabled() ? (
+              <Link href={DATE_FINDER_PATH} className={cn(step, 'border-leather-400/45 text-bone')}>
+                {PAGE.title}
+              </Link>
+            ) : null}
           </nav>
         </div>
         {tabs?.length ? (
