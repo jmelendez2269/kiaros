@@ -16,14 +16,14 @@ import type { NatalChart, QuarterBlueprint } from '@/types/blueprint'
 import { BRAND } from '@/lib/brand'
 
 export interface QuarterlyReviewStats {
-  daily_logs_count: number
+  daily_logs_count?: number
   journal_entries_count: number
   oracle_captures_count: number
   curriculum_sessions_completed: number
   curriculum_sessions_scheduled: number
   area_goals_active: number
   area_goals_completed_this_quarter: number
-  goal_linked_tasks_completed: number
+  goal_linked_tasks_completed?: number
   /** Consented journal entries this quarter that were written for an area, most first. Older snapshots have none. */
   journal_entries_by_area?: Array<{ area: string; count: number }>
   /** Course sessions done this quarter for courses that serve an area goal, by goal. Older snapshots have none. */
@@ -147,12 +147,12 @@ function priorQuarterToText(prior: PriorQuarterContext | null): string {
 
 function statsToText(stats: QuarterlyReviewStats): string {
   const lines = [
-    `  Daily logs recorded: ${stats.daily_logs_count}`,
+    ...(stats.daily_logs_count === undefined ? [] : [`  Daily logs recorded: ${stats.daily_logs_count}`]),
     `  Journal entries written: ${stats.journal_entries_count}`,
     `  Oracle captures saved: ${stats.oracle_captures_count}`,
     `  Curriculum: ${stats.curriculum_sessions_completed} completed of ${stats.curriculum_sessions_scheduled} scheduled`,
     `  Area goals: ${stats.area_goals_active} active, ${stats.area_goals_completed_this_quarter} completed this quarter`,
-    `  Goal-linked planner tasks completed this quarter: ${stats.goal_linked_tasks_completed}`,
+    ...(stats.goal_linked_tasks_completed === undefined ? [] : [`  Goal-linked planner tasks completed this quarter: ${stats.goal_linked_tasks_completed}`]),
   ]
   if (stats.journal_entries_by_area?.length) {
     lines.push(`  Journal entries written for a life area: ${stats.journal_entries_by_area.map((a) => `${a.area} ${a.count}`).join(', ')}`)

@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { ifShared, requireConsent } from '@/lib/context/load-consent'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { loadBlueprintForYear } from '@/lib/blueprint/load'
 import { summarizeSkyForPeriod } from './sky-for-period'
@@ -107,6 +108,8 @@ export interface PeriodReviewSourceBundle {
   returning?: ReturningThreads
   /** Credited forecast topics and shared Self-discovery progress from this period only. */
   context?: SharedContext
+  /** What the member allowed when this was read. */
+  consent?: { checkIns: boolean; plans: boolean }
   quarterBlueprintTheme: string | null
   monthBlueprintTheme: string | null
 }
@@ -116,6 +119,7 @@ export async function loadPeriodReviewSources(
   period: PeriodReviewPeriod,
 ): Promise<PeriodReviewSourceBundle> {
   const admin = createAdminSupabase()
+  const consent = await requireConsent(userId)
 
   const [
     profileRes,
@@ -134,26 +138,26 @@ export async function loadPeriodReviewSources(
   ] = await Promise.all([
     admin.from('user_profiles').select('display_name').eq('id', userId).maybeSingle(),
     loadBlueprintForYear(userId, period.planYear, false),
-    admin
+    ifShared(consent.checkIns, () => admin
       .from('daily_logs')
       .select('log_date')
       .eq('user_id', userId)
       .gte('log_date', period.periodStart)
-      .lte('log_date', period.periodEnd),
-    admin
+      .lte('log_date', period.periodEnd)),
+    ifShared(consent.checkIns, () => admin
       .from('daily_logs')
       .select('log_date, mood_tag, energy_level')
       .eq('user_id', userId)
       .gte('log_date', period.periodStart)
       .lte('log_date', period.periodEnd)
-      .order('log_date', { ascending: true }),
-    admin
+      .order('log_date', { ascending: true })),
+    ifShared(consent.plans, () => admin
       .from('plan_items')
       .select('title, item_date, completed_at')
       .eq('user_id', userId)
       .gte('item_date', period.periodStart)
       .lte('item_date', period.periodEnd)
-      .order('item_date', { ascending: true }),
+      .order('item_date', { ascending: true })),
     admin
       .from('area_goals')
       .select('id', { count: 'exact', head: true })
@@ -284,6 +288,7 @@ export async function loadPeriodReviewSources(
 
   return {
     period,
+    consent: { checkIns: consent.checkIns, plans: consent.plans },
     displayName: profileRes.data?.display_name ?? 'there',
     sky,
     planTasksCompleted: completedTasks,

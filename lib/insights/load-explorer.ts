@@ -1,4 +1,5 @@
 import 'server-only'
+import { loadOwnConsent } from '@/lib/context/load-consent'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { loadSkies } from '@/lib/connections/load'
 import { profileChart } from '@/lib/forecasts/day-sky'
@@ -44,6 +45,7 @@ export async function loadExplorer(patterns: PatternRow[]) {
     day: '2-digit',
   })
   const year = Number(today.slice(0, 4))
+  const consent = await loadOwnConsent(db)
   const [entries, captures, logs, skies, days] = await Promise.all([
     pages((n) =>
       db
@@ -62,7 +64,7 @@ export async function loadExplorer(patterns: PatternRow[]) {
         .order('id')
         .range(n, n + 499),
     ),
-    pages((n) =>
+    !consent.checkIns ? [] : pages((n) =>
       db
         .from('daily_logs')
         .select('log_date,energy_level,mood_tag,lunar_phase')

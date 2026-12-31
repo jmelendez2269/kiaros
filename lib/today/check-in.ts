@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { loadOwnConsent } from '@/lib/context/load-consent'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { humanizeLunarPhase } from '@/lib/journal/intelligence'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
@@ -60,6 +61,7 @@ export async function saveCheckIn(checkIn: CheckIn): Promise<CheckInResult> {
  */
 export async function loadRhythmLine(phase: string): Promise<string | null> {
   const supabase = await createServerSupabase()
+  if (!(await loadOwnConsent(supabase)).checkIns) return null
   const { data, error } = await supabase
     .from('daily_logs')
     .select('log_date, energy_level, mood_tag, lunar_phase')

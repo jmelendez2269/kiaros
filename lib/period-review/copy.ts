@@ -33,7 +33,7 @@ export function todayCardHeadline(period: PeriodReviewPeriod): string {
 
 export function todayCardSubline(period: PeriodReviewPeriod): string {
   if (period.kind === 'month') {
-    return "Want to look back on it? We'll gather the sky, your plans, goals and check-ins into one view."
+    return "Want to look back on it? We'll gather the sky, your goals and what you share into one view."
   }
   return "Want to look back on the last three months? We'll gather everything into one view."
 }
@@ -47,9 +47,9 @@ export function todayCardButtonLabel(period: PeriodReviewPeriod): string {
 
 export function emptyJournalBanner(period: PeriodReviewPeriod): string {
   if (period.kind === 'month') {
-    return `There are no journal entries for ${periodMonthNameOnly(period)}, so this look back draws on the sky, your plans, goals and check-ins.`
+    return `There are no journal entries for ${periodMonthNameOnly(period)}, so this look back draws on the sky, your goals and what you share.`
   }
-  return `There are no journal entries for Q${period.index}, so this look back draws on the sky, your plans, goals and check-ins.`
+  return `There are no journal entries for Q${period.index}, so this look back draws on the sky, your goals and what you share.`
 }
 
 export function emptyJournalClosingLinkLabel(_period: PeriodReviewPeriod): string {

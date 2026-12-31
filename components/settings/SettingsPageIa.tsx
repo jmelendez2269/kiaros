@@ -28,6 +28,7 @@ import { VoicePanel } from "@/components/journal/VoicePanel";
 import { JournalMemorySettingsPanel } from "@/components/settings/JournalMemorySettingsPanel";
 import { MemoryImportPanel } from "@/components/settings/MemoryImportPanel";
 import { DataExportPanel } from "@/components/settings/DataExportPanel";
+import { SharingSettingsPanel } from '@/components/settings/SharingSettingsPanel'
 import { MoonDayRemindersSettingsPanel } from "@/components/settings/MoonDayRemindersSettingsPanel";
 import { SkySeasonsSettingsPanel } from "@/components/settings/SkySeasonsSettingsPanel";
 import { THEMES, type ThemeId } from "@/lib/constants";
@@ -688,6 +689,7 @@ export default function SettingsPageIa() {
             <div className="mt-5 space-y-5">
               <MoonDayRemindersSettingsPanel embedded anchorId="moon-reminder" />
               <JournalMemorySettingsPanel />
+              <SharingSettingsPanel />
               <MemoryImportPanel />
               <DataExportPanel />
             </div>

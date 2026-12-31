@@ -374,11 +374,11 @@ assert.equal(chips.sky.includes('1 retrograde'), true)
 assert.equal(chips.sky.some((c) => c.includes('moon phase')), true)
 
 assert.equal(todayCardHeadline(oct), 'October is wrapping up')
-assert.equal(todayCardSubline(oct), "Want to look back on it? We'll gather the sky, your plans, goals and check-ins into one view.")
+assert.equal(todayCardSubline(oct), "Want to look back on it? We'll gather the sky, your goals and what you share into one view.")
 assert.equal(todayCardButtonLabel(oct), 'Look back on October')
 assert.equal(
   emptyJournalBanner(oct),
-  'There are no journal entries for October, so this look back draws on the sky, your plans, goals and check-ins.',
+  'There are no journal entries for October, so this look back draws on the sky, your goals and what you share.',
 )
 
 assert.equal(sanitizePeriodReviewOutput('A & B—C'), 'A and B, C')
