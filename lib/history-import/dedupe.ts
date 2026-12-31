@@ -6,11 +6,11 @@ export function normalizeForDedupe(text: string): string {
 
 export function dedupeKey(parts: {
   source: string
-  date: string
+  date: string | null
   title?: string | null
   body: string
 }): string {
-  const raw = [parts.source, parts.date, normalizeForDedupe(parts.title ?? ''), normalizeForDedupe(parts.body)].join('|')
+  const raw = [parts.source, parts.date ?? '', normalizeForDedupe(parts.title ?? ''), normalizeForDedupe(parts.body)].join('|')
   return fnv1a(raw)
 }
 
