@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { BRAND } from "@/lib/brand";
 import { FIELD_NOTES_ONBOARDING_OPT_IN } from "@/lib/marketing/field-notes-copy";
+import { resumeInviteAction } from "@/app/(app)/year/shared/actions";
 import { subscribeFieldNotesKit } from "@/lib/marketing/subscribe-field-notes-kit";
 import { iaOnboarding5FlagEnabled } from "@/lib/onboarding/ia-onboarding-flag";
 import {
@@ -239,6 +240,11 @@ export default function OnboardingBirthPage() {
     }
 
     const { destination } = (await nextRes.json()) as { destination: string };
+    const back = await resumeInviteAction().catch(() => ({} as { next?: string }));
+    if (back.next) {
+      router.push(back.next);
+      return;
+    }
     const ia5 = iaOnboarding5FlagEnabled(process.env.NEXT_PUBLIC_IA_ONBOARDING5);
 
     if (ia5) {

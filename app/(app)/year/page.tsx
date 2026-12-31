@@ -32,6 +32,7 @@ import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 import { CalendarFeedYearLink } from '@/components/year/CalendarFeedYearLink'
+import { isSharedYearEnabled } from '@/lib/shared-year/flag'
 
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.year
@@ -502,6 +503,12 @@ async function YearChartView() {
     <div className="space-y-6">
       <YearPlannerPageHeader calendarDayEnabled={isCalendarDayEnabled()} current="year" />
       <CalendarFeedYearLink />
+      {isSharedYearEnabled() ? (
+        <p className="text-sm text-bone-muted">
+          <Link href="/year/shared" className="text-feature underline underline-offset-4">Open a shared year</Link>
+          {' '}with a partner, friend or cofounder. Only calculated sky is shared.
+        </p>
+      ) : null}
       {loaded ? (
         <div className="space-y-6">
           {loaded.access.access === 'windowed' ? (

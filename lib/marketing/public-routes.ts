@@ -8,6 +8,7 @@ export const PUBLIC_ROUTE_PATTERNS: readonly string[] = [
   "/guides(.*)",
   "/activate(.*)",
   "/gift(.*)",
+  "/shared-year/join(.*)",
   "/contact(.*)",
   "/about-kairos",
   "/privacy(.*)",
