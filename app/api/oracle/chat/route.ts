@@ -1,7 +1,10 @@
 import { streamText, convertToModelMessages, type UIMessage, type ModelMessage } from 'ai'
+import { stelloquyActionChatOptions } from '@/lib/stelloquy-actions/chat-options'
+import type { NatalChart } from '@/types/blueprint'
 import { auth, currentUser } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
+import { ifShared, loadOwnConsent } from '@/lib/context/load-consent'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { buildOracleSystemPromptSegments } from '@/lib/ai/oracle-system-prompt'
@@ -130,7 +133,7 @@ export async function POST(req: Request) {
       }
     }
     const journalRecallColumn = 'include_in_stelloquy'
-
+    const consent = await loadOwnConsent(supabase)
     const [
       profileRes,
       ephemerisRes,
@@ -171,11 +174,11 @@ export async function POST(req: Request) {
         .gte('scheduled_for', today)
         .order('scheduled_for', { ascending: true })
         .limit(5),
-      supabase
+      ifShared(consent.checkIns, () => supabase
         .from('daily_logs')
         .select('log_date, energy_level, mood_tag, notes')
         .order('log_date', { ascending: false })
-        .limit(3),
+        .limit(3)),
       supabase
         .from('journal_entries')
         .select('id, entry_date, title, body, mood_tag, is_ritual')
@@ -205,13 +208,13 @@ export async function POST(req: Request) {
         .order('plan_year', { ascending: false })
         .order('quarter', { ascending: false })
         .limit(8),
-      supabase
+      ifShared(consent.plans, () => supabase
         .from('plan_items')
         .select('item_date, title, start_minute, duration_minutes, completed_at, source, area_goals(title)')
         .gte('item_date', today)
         .order('item_date', { ascending: true })
         .order('start_minute', { ascending: true })
-        .limit(20),
+        .limit(20)),
       supabase
         .from('product_entitlements')
         .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
@@ -337,7 +340,7 @@ export async function POST(req: Request) {
         Tables<'curriculum_sessions'>,
         'curriculum_title' | 'week_number' | 'title' | 'session_type' | 'scheduled_for' | 'status'
       >[],
-      dailyLogs: (dailyLogsRes.data ?? []) as Pick<
+      dailyLogs: (consent.checkIns ? (dailyLogsRes.data ?? []) : []) as Pick<
         Tables<'daily_logs'>,
         'log_date' | 'energy_level' | 'mood_tag' | 'notes'
       >[],
@@ -364,7 +367,7 @@ export async function POST(req: Request) {
           | 'stats_snapshot'
         >[],
       ).slice(0, 2),
-      planItems: ((planItemsRes.data ?? []) as unknown as Array<{
+      planItems: ((consent.plans ? (planItemsRes.data ?? []) : []) as unknown as Array<{
         item_date: string
         title: string
         start_minute: number | null
@@ -388,7 +391,7 @@ export async function POST(req: Request) {
       tradition: requestTradition ?? profileRes.data?.tradition ?? null,
     })
 
-    const userMessages = await convertToModelMessages(messages)
+    const userMessages = await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true })
 
     // Build system messages. The static layer (persona + natal chart + blueprint)
     // is marked for Anthropic prompt caching — ~90% discount on repeated reads.
@@ -404,6 +407,15 @@ export async function POST(req: Request) {
     }
     systemMessages.push({ role: 'system', content: dynamic })
 
+    const actionChat = await stelloquyActionChatOptions({
+      messages,
+      profileId,
+      natalChart: (profileRes.data?.natal_chart ?? null) as NatalChart | null,
+      today,
+      plansShared: consent.plans,
+    })
+    if (actionChat.extraSystem) systemMessages.push({ role: 'system', content: actionChat.extraSystem })
+
     const provider = await pickOracleProvider(req, userId)
     const { model, modelId } = resolveModel('oracle', provider)
     const providerOptions = providerOptionsFor(provider)
@@ -411,16 +423,17 @@ export async function POST(req: Request) {
     const result = streamText({
       model,
       messages: [...systemMessages, ...userMessages],
+      ...(actionChat.tools ? { tools: actionChat.tools, stopWhen: actionChat.stopWhen } : {}),
       ...(providerOptions ? { providerOptions } : {}),
-      onFinish: async ({ usage: finalUsage, providerMetadata }) => {
+      onFinish: async ({ totalUsage, providerMetadata }) => {
         await recordUsage({
           userId: profileId,
           feature: 'oracle',
           model: modelId,
           messages: 1,
-          inputTokens: finalUsage.inputTokens ?? 0,
-          ...cacheTokenUsage(provider, finalUsage, providerMetadata),
-          outputTokens: finalUsage.outputTokens ?? 0,
+          inputTokens: totalUsage.inputTokens ?? 0,
+          ...cacheTokenUsage(provider, totalUsage, providerMetadata),
+          outputTokens: totalUsage.outputTokens ?? 0,
         })
       },
     })

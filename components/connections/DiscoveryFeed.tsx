@@ -1,3 +1,4 @@
+import { ifShared, loadOwnConsent } from '@/lib/context/load-consent'
 import { createHash } from 'node:crypto'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { loadItems, loadEdges, loadSkies, loadPreferences } from '@/lib/connections/load'
@@ -22,17 +23,18 @@ export async function DiscoveryFeed({
   aspects: string[]
 }) {
   const db = await createServerSupabase()
+  const consent = await loadOwnConsent(db)
   const [items, edges, skies, prefs, logs, library] = await Promise.all([
     loadItems().catch(() => null),
     loadEdges().catch(() => null),
     loadSkies().catch(() => null),
     loadPreferences().catch(() => null),
-    db
+    ifShared(consent.checkIns, () => db
       .from('daily_logs')
       .select('log_date,lunar_phase,energy_level,mood_tag')
       .lte('log_date', today)
       .order('log_date', { ascending: false })
-      .limit(400),
+      .limit(400)),
     db.from('forecasts').select('id,starts,ends'),
   ])
   if (!prefs)

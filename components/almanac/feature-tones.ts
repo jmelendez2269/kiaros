@@ -55,12 +55,9 @@ export function featureForPath(
 ): FeatureKey | null {
   if (isInsightsPath(pathname)) return 'insights'
   if (opts.calendarDayEnabled && pathname.startsWith('/calendar/month')) return 'year'
-  if (
-    pathname.startsWith('/today') ||
-    pathname.startsWith('/planner') ||
-    pathname.startsWith('/calendar')
-  ) {
-    return 'today'
+  if (pathname.startsWith('/today')) return 'today'
+  if (pathname.startsWith('/planner') || pathname.startsWith('/calendar')) {
+    return opts.calendarDayEnabled ? 'today' : 'year'
   }
   if (pathname.startsWith('/journal')) return 'journal'
   if (pathname.startsWith('/oracle')) return 'stelloquy'

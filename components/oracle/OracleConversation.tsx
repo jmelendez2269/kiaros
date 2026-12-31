@@ -13,6 +13,8 @@ import { consumeOraclePreseed } from '@/lib/oracle/preseed'
 import { consumeFocus, sourcesIn } from '@/lib/oracle/focus'
 import { buildCaptureOptions, capturePanelCopy, captureSavedLabel, type CaptureMode as ThreadCaptureMode } from '@/lib/oracle/capture-options'
 import { summarizeCaptureTopics, type CaptureTopic } from '@/lib/oracle/capture-topic-summary'
+import { useUser } from '@clerk/nextjs'
+import { clearStelloquyThreads, readPersistedThread, shouldPersistThread, threadStorageKey, writePersistedThread } from '@/lib/stelloquy-actions/persist'
 
 const ROLE_LABEL: Record<string, string> = {
   user: 'YOU',
@@ -25,10 +27,13 @@ const THREAD_MAX_CHARS = 20000
 function extractMessageText(message: UIMessage): string {
   const parts = (message as unknown as { parts?: Array<{ type: string; text?: string }> }).parts
   if (Array.isArray(parts)) {
-    return parts
+    const text = parts
       .filter((p) => p.type === 'text' && typeof p.text === 'string')
       .map((p) => p.text as string)
       .join('')
+    if (text) return text
+    const tools = parts.filter((p) => typeof p.type === 'string' && p.type.startsWith('tool-')).length
+    return tools > 0 ? `[${tools} calculated card${tools === 1 ? '' : 's'}]` : ''
   }
   const content = (message as unknown as { content?: unknown }).content
   return typeof content === 'string' ? content : ''
@@ -97,11 +102,37 @@ export function OracleConversation({
     }),
     [tradition]
   )
+  const { user, isLoaded, isSignedIn } = useUser()
+  const userId = user?.id ?? ''
+  const persistKey = userId ? threadStorageKey(userId, tradition, false) : ''
   const localChat = useChat({ transport })
   const useShared = useSharedChat && sharedChat !== null
-  const { messages, sendMessage, status, error } = useShared
-    ? sharedChat
+  const { messages, sendMessage, status, error, setMessages } = useShared
+    ? { ...sharedChat, setMessages: undefined }
     : localChat
+  const restored = useRef(false)
+
+  useEffect(() => {
+    if (useShared || !setMessages || !isLoaded) return
+    if (!isSignedIn || !userId) {
+      clearStelloquyThreads()
+      setMessages([])
+      restored.current = true
+      return
+    }
+    clearStelloquyThreads(userId)
+    const stored = persistKey ? readPersistedThread(persistKey) : []
+    if (stored.length > 0) setMessages(stored)
+    restored.current = true
+    // Restore once per tradition thread.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [persistKey, useShared, isLoaded, isSignedIn, userId])
+
+  useEffect(() => {
+    if (useShared || !restored.current || !persistKey || messages.length === 0) return
+    if (!shouldPersistThread(persistKey, messages)) return
+    writePersistedThread(persistKey, messages)
+  }, [messages, persistKey, useShared])
   const [captureError, setCaptureError] = useState<string | null>(null)
   const [showThreadPanel, setShowThreadPanel] = useState(false)
   const [savingThread, setSavingThread] = useState(false)

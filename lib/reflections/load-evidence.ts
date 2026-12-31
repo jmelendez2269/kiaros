@@ -1,5 +1,6 @@
 import 'server-only'
 import { z } from 'zod'
+import { requireConsent } from '@/lib/context/load-consent'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { localBoundary, localDate, type ReflectionPeriod } from './periods'
 import { evidenceSchema, type Evidence } from './report-schema'
@@ -25,11 +26,12 @@ async function readRows(userId: string, table: string, columns: string, dateColu
 }
 export async function loadEvidence(userId: string, period: ReflectionPeriod): Promise<Evidence[]> {
   const start = localBoundary(period.start, period.timezone), end = localBoundary(period.end, period.timezone)
+  const consent = await requireConsent(userId)
   const [journal, logs, captures, tasks, sessions, reviews, events, intentions] = await Promise.all([
     readRows(userId, 'journal_entries', 'id,title,body,entry_date,created_at', 'entry_date', period.start, period.end, 'include_in_insights'),
-    readRows(userId, 'daily_logs', 'id,notes,mood_tag,energy_level,values,log_date,created_at', 'log_date', period.start, period.end),
+    !consent.checkIns ? [] : readRows(userId, 'daily_logs', 'id,notes,mood_tag,energy_level,values,log_date,created_at', 'log_date', period.start, period.end),
     readRows(userId, 'oracle_captures', 'id,captured_text,source_role,created_at', 'created_at', start, end, 'include_in_insights'),
-    readRows(userId, 'plan_items', 'id,title,area_goal_id,completed_at,created_at', 'completed_at', start, end),
+    !consent.plans ? [] : readRows(userId, 'plan_items', 'id,title,area_goal_id,completed_at,created_at', 'completed_at', start, end),
     readRows(userId, 'curriculum_sessions', 'id,title,status,scheduled_for,created_at', 'scheduled_for', period.start, period.end),
     readRows(userId, 'quarterly_reviews', 'id,plan_year,quarter,wins,challenges,pivots,next_quarter_intentions,created_at', 'plan_year', period.start.slice(0,4), String(Number(period.end.slice(0,4)) + 1)),
     readRows(userId, 'reflection_goal_events', 'id,goal_id,title,old_status,new_status,occurred_at', 'occurred_at', start, end),

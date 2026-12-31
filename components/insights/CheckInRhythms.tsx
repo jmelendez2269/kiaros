@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { K } from '@/components/almanac'
+import { loadOwnConsent } from '@/lib/context/load-consent'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { checkInRhythms, phaseOverview, type CheckInRow } from '@/lib/insights/check-in-rhythms'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
@@ -19,9 +20,13 @@ const mono = { fontFamily: K.fMono, fontWeight: 600, fontSize: 12.5, letterSpaci
  */
 export async function CheckInRhythms({ emptyNote = false }: { emptyNote?: boolean } = {}) {
   let rows: CheckInRow[] = []
+  let hidden = false
   try {
     const supabase = await createServerSupabase()
-    const { data, error } = await supabase
+    const consent = await loadOwnConsent(supabase)
+    if (consent.failed) return null
+    hidden = !consent.checkIns
+    const { data, error } = hidden ? { data: [], error: null } : await supabase
       .from('daily_logs')
       .select('log_date, energy_level, mood_tag, lunar_phase')
       .order('log_date', { ascending: false })
@@ -39,9 +44,11 @@ export async function CheckInRhythms({ emptyNote = false }: { emptyNote?: boolea
       <section aria-labelledby="check-in-rhythms" className="relative grid gap-3 rounded-2xl p-6" style={{ background: K.bg2, border: `1px dashed ${ACCENT.base}44` }}>
         <h2 id="check-in-rhythms" style={{ margin: 0, fontFamily: K.fSerif, fontWeight: 500, fontSize: 24 }}>Under each moon</h2>
         <p style={{ margin: 0, maxWidth: 620, fontSize: 14, lineHeight: 1.65, color: K.inkDim }}>
-          Once you check in on Today, this shows how your energy and mood have sat under each moon phase. It waits for a few check-ins before saying anything.
+          {hidden
+            ? 'Your check-ins are kept out of Insights. You can include them again in Settings.'
+            : 'Once you check in on Today, this shows how your energy and mood have sat under each moon phase. It waits for a few check-ins before saying anything.'}
         </p>
-        <Link href="/today" className="ih-link w-fit" style={{ ...mono, color: ACCENT.hi, textDecoration: 'none' }}>Check in on today <span className="ih-arrow inline-block">→</span></Link>
+        <Link href={hidden ? '/settings#sharing' : '/today'} className="ih-link w-fit" style={{ ...mono, color: ACCENT.hi, textDecoration: 'none' }}>{hidden ? 'Open Settings' : 'Check in on today'} <span className="ih-arrow inline-block">→</span></Link>
       </section>
     )
   }

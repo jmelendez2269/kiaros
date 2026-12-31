@@ -13,6 +13,7 @@
 import { generateText } from 'ai'
 import { anthropic } from '@ai-sdk/anthropic'
 
+import { assertStillShared, ifShared, requireConsent } from '@/lib/context/load-consent'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { countByArea } from '@/lib/journal/entry-context'
 import { loadCoursesByGoal } from '@/lib/curriculum/course-goal'
@@ -103,6 +104,7 @@ export async function loadQuarterlyReviewPromptBundle(
   const admin = createAdminSupabase()
   const { start, end } = quarterDateRange(planYear, quarter)
   const prior = priorQuarterCoords(planYear, quarter)
+  const consent = await requireConsent(userProfileId)
 
   const [
     profileRes,
@@ -130,12 +132,12 @@ export async function loadQuarterlyReviewPromptBundle(
       .eq('user_id', userProfileId)
       .order('confidence', { ascending: false })
       .limit(8),
-    admin
+    ifShared(consent.checkIns, () => admin
       .from('daily_logs')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userProfileId)
       .gte('log_date', start)
-      .lte('log_date', end),
+      .lte('log_date', end)),
     admin
       .from('journal_entries')
       .select('id', { count: 'exact', head: true })
@@ -179,14 +181,14 @@ export async function loadQuarterlyReviewPromptBundle(
       .eq('status', 'completed')
       .gte('updated_at', `${start}T00:00:00Z`)
       .lte('updated_at', `${end}T23:59:59Z`),
-    admin
+    ifShared(consent.plans, () => admin
       .from('plan_items')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', userProfileId)
       .not('area_goal_id', 'is', null)
       .not('completed_at', 'is', null)
       .gte('item_date', start)
-      .lte('item_date', end),
+      .lte('item_date', end)),
     // Which life areas the member wrote for: the composer keeps the area's name in transit_context.
     admin
       .from('journal_entries')
@@ -216,14 +218,14 @@ export async function loadQuarterlyReviewPromptBundle(
   const sessionsByGoal = await courseSessionsByGoal(userProfileId, sessionRows)
 
   const statsSnapshot: QuarterlyReviewStats = {
-    daily_logs_count: dailyLogsRes.count ?? 0,
+    ...(consent.checkIns ? { daily_logs_count: dailyLogsRes.count ?? 0 } : {}),
     journal_entries_count: journalEntriesRes.count ?? 0,
     oracle_captures_count: captureRes.count ?? 0,
     curriculum_sessions_completed: sessionsCompleted,
     curriculum_sessions_scheduled: sessionRows.length,
     area_goals_active: areaGoalsActiveRes.count ?? 0,
     area_goals_completed_this_quarter: areaGoalsCompletedRes.count ?? 0,
-    goal_linked_tasks_completed: goalLinkedTasksRes.count ?? 0,
+    ...(consent.plans ? { goal_linked_tasks_completed: goalLinkedTasksRes.count ?? 0 } : {}),
     journal_entries_by_area: countByArea((areaJournalRes.data ?? []).map((row) => row.transit_context)),
     curriculum_sessions_by_goal: sessionsByGoal,
   }
@@ -317,6 +319,11 @@ export async function generateQuarterlyReviewSummary(
     inputTokensCached: anthropicMeta?.cacheReadInputTokens ?? 0,
     cacheCreationTokens: anthropicMeta?.cacheCreationInputTokens ?? 0,
     outputTokens: usage.outputTokens ?? 0,
+  })
+
+  await assertStillShared(opts.userProfileId, {
+    checkIns: bundle.statsSnapshot.daily_logs_count !== undefined,
+    plans: bundle.statsSnapshot.goal_linked_tasks_completed !== undefined,
   })
 
   return {

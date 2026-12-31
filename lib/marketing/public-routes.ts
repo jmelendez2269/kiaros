@@ -8,6 +8,7 @@ export const PUBLIC_ROUTE_PATTERNS: readonly string[] = [
   "/guides(.*)",
   "/activate(.*)",
   "/gift(.*)",
+  "/shared-year/join(.*)",
   "/contact(.*)",
   "/about-kairos",
   "/privacy(.*)",
@@ -24,4 +25,9 @@ export const PUBLIC_ROUTE_PATTERNS: readonly string[] = [
   "/api/cron/(.*)",
   "/api/email/(.*)",
   "/api/analytics/events",
+  "/api/calendar-feed/(.*)",
+  "/api/mcp",
+  "/.well-known/oauth-protected-resource",
+  "/.well-known/oauth-protected-resource/(.*)",
+  "/.well-known/oauth-authorization-server",
 ];
