@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { guardHistoryImport } from '@/lib/history-import/guard'
 import { historyImportCopy } from '@/lib/history-import/copy'
-import { enqueuePieces, photoCapReached } from '@/lib/history-import/service'
+import { claimPhotoAttempt, enqueuePieces } from '@/lib/history-import/service'
 import { readPhotoBytes, transcribeNotebookPhoto } from '@/lib/history-import/transcribe'
 import { isIsoDate } from '@/lib/history-import/dates'
 
@@ -11,9 +11,6 @@ export const maxDuration = 60
 export async function POST(req: Request) {
   const guard = await guardHistoryImport({ write: true })
   if (!guard.ok) return guard.response
-  if (await photoCapReached(guard.profileId)) {
-    return NextResponse.json({ error: historyImportCopy.photoCap }, { status: 429 })
-  }
   const form = await req.formData().catch(() => null)
   const file = form?.get('photo')
   if (!(file instanceof File)) {
@@ -24,15 +21,17 @@ export async function POST(req: Request) {
   if ('error' in photo) {
     return NextResponse.json({ error: historyImportCopy.errors.photo }, { status: 400 })
   }
+  const claimed = await claimPhotoAttempt()
+  if (!claimed) {
+    return NextResponse.json({ error: historyImportCopy.photoCap }, { status: 429 })
+  }
   const read = await transcribeNotebookPhoto(photo)
   if (!read.success) {
     return NextResponse.json({ error: historyImportCopy.errors.transcribe }, { status: 502 })
   }
   const dateField = form?.get('date')
-  const date =
-    (typeof dateField === 'string' && isIsoDate(dateField) ? dateField : null) ??
-    read.date ??
-    new Date().toISOString().slice(0, 10)
+  const chosen = typeof dateField === 'string' && isIsoDate(dateField) ? dateField : null
+  const date = read.date && isIsoDate(read.date) ? read.date : chosen
   if (!read.text) {
     return NextResponse.json({ date, text: '', queued: false })
   }

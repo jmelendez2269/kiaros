@@ -86,7 +86,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       {historyImportEnabled() ? (
         <p className="mx-auto max-w-6xl px-4 pt-5 text-sm sm:px-6">
           <Link href="/insights/connections/import" className="text-leather-200 underline">
-            Arrive with ten years of history
+            Bring in your history
           </Link>
         </p>
       ) : null}

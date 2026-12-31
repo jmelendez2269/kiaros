@@ -5,7 +5,9 @@ import { PGlite } from '@electric-sql/pglite'
 import { historyImportEnabled } from './flag'
 import { parseCsv, parseDayOne, parseIcs, parseKairosMarkdown, parseMarkdown, listAiConversations, conversationsToPieces } from './parse'
 import { pieceToMarkdown, exportBundleMarkdown } from './export-markdown'
-import { writeStoreZip, readZip } from './zip'
+import { writeStoreZip, readZip, readZipEntry, isConversationsJson } from './zip'
+import { listAiConversationsIncremental } from './parse'
+import { turnsWereSplit, journalBodyForKeep } from './keep-body'
 import { dedupeKey } from './dedupe'
 import { stampSky } from './sky'
 import { historyImportCopy } from './copy'
@@ -114,6 +116,41 @@ test('dedupe keys stay stable and sky stamps a real moon', () => {
   assert.match(sky.moon, /Moon in /)
 })
 
+test('unsplit AI text stays in the kept body and split turns are detected', () => {
+  assert.equal(turnsWereSplit([{ role: 'unknown', text: 'A note from an assistant.' }]), false)
+  assert.equal(
+    turnsWereSplit([
+      { role: 'member', text: 'I left.' },
+      { role: 'other', text: 'That sounds heavy.' },
+    ]),
+    true,
+  )
+  assert.match(journalBodyForKeep('A note from an assistant.', null), /note from an assistant/)
+  assert.match(journalBodyForKeep('Edited note', 'You: hello\n\nAI: there'), /AI: there/)
+})
+
+test('a zip reader inflates only conversations.json', async () => {
+  const zip = writeStoreZip([
+    { name: 'chat.html', data: new TextEncoder().encode('ignore me') },
+    { name: 'conversations.json', data: new TextEncoder().encode('[{"title":"A"}]') },
+  ])
+  const entry = await readZipEntry(zip, isConversationsJson)
+  assert.equal(new TextDecoder().decode(entry?.data), '[{"title":"A"}]')
+})
+
+test('incremental conversation listing stops at the list limit', () => {
+  const rows = Array.from({ length: 3 }, (_, i) => ({
+    title: `Talk ${i}`,
+    create_time: 1451606400,
+    mapping: {
+      a: { message: { author: { role: 'user' }, content: { parts: [`Line ${i}`] }, create_time: 1 } },
+    },
+  }))
+  const listed = listAiConversationsIncremental(JSON.stringify(rows))
+  assert.equal(listed.conversations.length, 3)
+  assert.equal(listed.truncated, false)
+})
+
 test('0087 keeps inbox rows private to their member', async () => {
   const db = new PGlite()
   const A = '00000000-0000-0000-0000-00000000000a'
@@ -141,6 +178,24 @@ test('0087 keeps inbox rows private to their member', async () => {
     assert.equal(await one(`select body from history_inbox_items`), 'hello')
     await db.exec(`update history_inbox_items set original_date='2018-04-13'`)
     assert.equal(await one(`select original_date::text from history_inbox_items`), '2018-04-13')
+    await assert.rejects(db.exec(`delete from history_inbox_items`))
+    await db.exec(`update history_inbox_items set status='keeping' where status='pending'`)
+    assert.equal(await one(`select status from history_inbox_items`), 'keeping')
+    await db.exec(`update history_inbox_items set status='pending' where status='keeping'`)
+    await db.exec(
+      `update history_inbox_items set status='discarded', title=null, body='', transcript=null, dedupe_key='discarded-' || id::text`,
+    )
+    assert.equal(await one(`select body from history_inbox_items`), '')
+    assert.equal(await one(`select title from history_inbox_items`), null)
+    await db.exec(add(A, 'aaaaaaaa'))
+    assert.equal(await one(`select count(*)::int from history_inbox_items where status='pending'`), 1)
+    await assert.rejects(db.exec(`insert into history_photo_attempts(user_id, period_month, attempts) values ('${A}','2026-12-01',1)`))
+    await assert.rejects(db.exec(`update history_photo_attempts set attempts=0`))
+    assert.equal(await one(`select claim_history_photo_attempt(12)`), 1)
+    assert.equal(await one(`select claim_history_photo_attempt(12)`), 2)
+    await as('b')
+    assert.equal(await one(`select count(*)::int from history_photo_attempts`), 0)
+    assert.equal(await one(`select claim_history_photo_attempt(12)`), 1)
   } finally {
     await db.close()
   }

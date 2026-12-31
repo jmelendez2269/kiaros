@@ -9,23 +9,26 @@ import { BRAND } from '@/lib/brand'
 import { historyImportCopy as copy, SOURCE_LABEL } from '@/lib/history-import/copy'
 import {
   conversationsToPieces,
-  listAiConversations,
+  listAiConversationsIncremental,
   parseHistoryFile,
   type ConversationPreview,
   type ParsedPiece,
 } from '@/lib/history-import/parse'
 import {
   BODY_MAX,
+  BULK_REVIEW_MAX,
   CONVERSATION_UPLOAD_MAX,
   CONVERSATIONS_JSON_MAX_BYTES,
+  CONVERSATIONS_ZIP_MAX_BYTES,
   FILE_MAX_BYTES,
   INBOX_BATCH_MAX,
+  INBOX_PENDING_MAX,
   PHOTO_MAX_EDGE,
   TITLE_MAX,
   TURNING_POINTS_MAX,
 } from '@/lib/history-import/limits'
 import type { InboxItem, LifeStoryItem } from '@/lib/history-import/types'
-import { findConversationsJson, readZip } from '@/lib/history-import/zip'
+import { isConversationsJson, readZipEntry } from '@/lib/history-import/zip'
 import { isIsoDate } from '@/lib/history-import/dates'
 
 const ACCENT = FEATURE_ACCENT.insights
@@ -78,7 +81,9 @@ export function HistoryImport({
   const [points, setPoints] = useState<TurningDraft[]>([{ date: today, title: '', body: '' }])
   const [conversations, setConversations] = useState<ConversationPreview[]>([])
   const [picked, setPicked] = useState<Record<string, boolean>>({})
-  const [fallbackDate, setFallbackDate] = useState(today)
+  const [query, setQuery] = useState('')
+  const [progress, setProgress] = useState<string | null>(null)
+  const [selected, setSelected] = useState<Record<string, boolean>>({})
 
   async function refresh() {
     router.refresh()
@@ -87,11 +92,10 @@ export function HistoryImport({
   async function enqueue(pieces: ParsedPiece[]) {
     const ready = pieces
       .filter((p) => p.body.trim())
-      .slice(0, INBOX_BATCH_MAX)
       .map((p) => ({
         title: p.title,
         body: p.body.slice(0, BODY_MAX),
-        date: p.date && isIsoDate(p.date) ? p.date : fallbackDate,
+        date: p.date && isIsoDate(p.date) ? p.date : null,
         source: p.source,
         authorKind: p.authorKind,
         transcript: p.transcript ?? null,
@@ -100,29 +104,50 @@ export function HistoryImport({
       setError(copy.errors.parse)
       return
     }
+    const room = Math.max(0, INBOX_PENDING_MAX - inbox.length)
+    const sending = ready.slice(0, room)
+    const leftOut = ready.slice(room).map((p) => p.title || p.body.slice(0, 40))
+    if (sending.length === 0) {
+      setError(`${copy.errors.leftover} ${leftOut.join(', ')}`)
+      return
+    }
     setBusy(true)
     setError(null)
+    setProgress(null)
     try {
-      const res = await fetch('/api/history-import/inbox', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ pieces: ready }),
-      })
-      if (!res.ok) {
-        setError(await readError(res, copy.errors.save))
-        return
+      let added = 0
+      let skipped = 0
+      const serverLeft: string[] = []
+      for (let i = 0; i < sending.length; i += INBOX_BATCH_MAX) {
+        const batch = sending.slice(i, i + INBOX_BATCH_MAX)
+        setProgress(`Sending ${Math.min(i + batch.length, sending.length)} of ${sending.length}`)
+        const res = await fetch('/api/history-import/inbox', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ pieces: batch }),
+        })
+        if (!res.ok) {
+          setError(await readError(res, copy.errors.save))
+          return
+        }
+        const data = (await res.json()) as { added: number; skipped: number; leftOut?: string[] }
+        added += data.added
+        skipped += data.skipped
+        if (data.leftOut?.length) serverLeft.push(...data.leftOut)
       }
-      const data = (await res.json()) as { added: number; skipped: number }
-      setNotice(
-        data.added
-          ? `${data.added} ${data.added === 1 ? 'piece is' : 'pieces are'} in the review inbox.`
-          : 'Those pieces were already in the inbox.',
-      )
+      const omitted = [...leftOut, ...serverLeft]
+      const base = added
+        ? `${added} ${added === 1 ? 'piece is' : 'pieces are'} in the review inbox.`
+        : skipped
+          ? 'Those pieces were already in the inbox.'
+          : 'Nothing new was added.'
+      setNotice(omitted.length ? `${base} ${copy.errors.leftover} ${omitted.join(', ')}` : base)
       await refresh()
     } catch {
       setError(copy.errors.save)
     } finally {
       setBusy(false)
+      setProgress(null)
     }
   }
 
@@ -135,23 +160,27 @@ export function HistoryImport({
     const name = file.name.toLowerCase()
     try {
       if (name.endsWith('.zip')) {
-        if (file.size > CONVERSATIONS_JSON_MAX_BYTES) {
+        if (file.size > CONVERSATIONS_ZIP_MAX_BYTES) {
           setError(copy.errors.tooLarge)
           return
         }
-        const entries = await readZip(new Uint8Array(await file.arrayBuffer()))
-        const json = findConversationsJson(entries)
+        const json = await readZipEntry(new Uint8Array(await file.arrayBuffer()), isConversationsJson)
         if (!json) {
           setError(copy.errors.zip)
           return
         }
+        if (json.data.byteLength > CONVERSATIONS_JSON_MAX_BYTES) {
+          setError(copy.errors.tooLarge)
+          return
+        }
         const text = new TextDecoder().decode(json.data)
-        const listed = listAiConversations(text)
-        if (!listed.length) {
+        const listed = listAiConversationsIncremental(text)
+        if (!listed.conversations.length) {
           setError(copy.errors.parse)
           return
         }
-        setConversations(listed)
+        setConversations(listed.conversations)
+        if (listed.truncated) setNotice(copy.errors.tooLarge)
         return
       }
       const limit = name.endsWith('.json') ? CONVERSATIONS_JSON_MAX_BYTES : FILE_MAX_BYTES
@@ -160,7 +189,7 @@ export function HistoryImport({
         return
       }
       const text = await file.text()
-      const parsed = parseHistoryFile({ name: file.name, text, fallbackDate })
+      const parsed = parseHistoryFile({ name: file.name, text })
       if (parsed.conversations?.length) {
         setConversations(parsed.conversations)
         return
@@ -184,6 +213,36 @@ export function HistoryImport({
     await enqueue(conversationsToPieces(chosen))
     setConversations([])
     setPicked({})
+  }
+
+  async function bulk(action: 'keep' | 'discard') {
+    const ids = inbox.filter((item) => selected[item.id]).map((item) => item.id).slice(0, BULK_REVIEW_MAX)
+    if (!ids.length) return
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/history-import/inbox/bulk', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action, ids }),
+      })
+      if (!res.ok) {
+        setError(await readError(res, copy.errors.save))
+        return
+      }
+      const data = (await res.json()) as { done: number; failed: number }
+      setNotice(
+        data.failed
+          ? `${data.done} finished. ${data.failed} still need a date or could not be saved.`
+          : `${data.done} ${data.done === 1 ? 'piece' : 'pieces'} ${action === 'keep' ? 'kept' : 'discarded'}.`,
+      )
+      setSelected({})
+      await refresh()
+    } catch {
+      setError(copy.errors.save)
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function saveTurningPoints() {
@@ -212,7 +271,6 @@ export function HistoryImport({
       const blob = await downscalePhoto(file)
       const form = new FormData()
       form.set('photo', blob, 'page.jpg')
-      form.set('date', fallbackDate)
       const res = await fetch('/api/history-import/transcribe', { method: 'POST', body: form })
       if (!res.ok) {
         setError(await readError(res, copy.errors.transcribe))
@@ -248,6 +306,11 @@ export function HistoryImport({
       {notice ? (
         <p role="status" className="rounded-2xl border border-border p-4 text-sm" style={{ color: K.inkDim }}>
           {notice}
+        </p>
+      ) : null}
+      {progress ? (
+        <p role="status" className="text-sm" style={{ color: K.inkDim }}>
+          {progress}
         </p>
       ) : null}
 
@@ -326,10 +389,9 @@ export function HistoryImport({
           conversations.json. Files are read in this browser. For a zip, extract the JSON if this page cannot
           open it.
         </p>
-        <label className="grid gap-1 text-sm">
-          Date to use when a piece has none
-          <input className={field} type="date" value={fallbackDate} onChange={(e) => setFallbackDate(e.target.value)} />
-        </label>
+        <p className="text-sm" style={{ color: K.inkDim }}>
+          A piece with no date waits in the inbox until you add one.
+        </p>
         <input
           className={field}
           type="file"
@@ -342,8 +404,22 @@ export function HistoryImport({
               Choose the conversations to upload. The rest stay on this device. Up to {CONVERSATION_UPLOAD_MAX}{' '}
               at a time.
             </p>
+            {conversations.length > 8 ? (
+              <input
+                className={field}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search conversations"
+              />
+            ) : null}
             <ul className="grid max-h-80 gap-2 overflow-auto">
-              {conversations.map((c) => (
+              {conversations
+                .filter((c) => {
+                  const q = query.trim().toLowerCase()
+                  if (!q) return true
+                  return `${c.title} ${c.preview} ${c.date ?? ''}`.toLowerCase().includes(q)
+                })
+                .map((c) => (
                 <li key={c.id} className="rounded-xl border border-border p-3">
                   <label className="flex items-start gap-3 text-sm">
                     <input
@@ -392,7 +468,39 @@ export function HistoryImport({
             {copy.emptyInbox}
           </p>
         ) : (
-          inbox.map((item) => <InboxCard key={item.id} item={item} onDone={refresh} onError={setError} />)
+          <>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={primary}
+                disabled={busy || Object.values(selected).every((on) => !on)}
+                onClick={() => void bulk('keep')}
+              >
+                Keep selected
+              </button>
+              <button
+                type="button"
+                className={button}
+                disabled={busy || Object.values(selected).every((on) => !on)}
+                onClick={() => void bulk('discard')}
+              >
+                Discard selected
+              </button>
+            </div>
+            <p className="text-sm" style={{ color: K.inkDim }}>
+              Kept pieces stay private unless you open one and choose otherwise. Up to {BULK_REVIEW_MAX} at a time.
+            </p>
+            {inbox.map((item) => (
+              <InboxCard
+                key={item.id}
+                item={item}
+                selected={Boolean(selected[item.id])}
+                onSelect={(on) => setSelected((cur) => ({ ...cur, [item.id]: on }))}
+                onDone={refresh}
+                onError={setError}
+              />
+            ))}
+          </>
         )}
       </section>
 
@@ -454,14 +562,18 @@ export function HistoryImport({
 
 function InboxCard({
   item,
+  selected,
+  onSelect,
   onDone,
   onError,
 }: {
   item: InboxItem
+  selected: boolean
+  onSelect: (on: boolean) => void
   onDone: () => Promise<void>
   onError: (message: string | null) => void
 }) {
-  const [date, setDate] = useState(item.original_date)
+  const [date, setDate] = useState(item.original_date ?? '')
   const [title, setTitle] = useState(item.title ?? '')
   const [body, setBody] = useState(item.body)
   const [destination, setDestination] = useState<'journal' | 'moment'>(
@@ -473,6 +585,10 @@ function InboxCard({
   const ai = item.author_kind === 'ai'
 
   async function keep() {
+    if (!isIsoDate(date)) {
+      onError(copy.errors.needDate)
+      return
+    }
     setBusy(true)
     onError(null)
     try {
@@ -519,6 +635,10 @@ function InboxCard({
 
   return (
     <article className="grid gap-2 rounded-2xl border border-border p-4" style={{ background: K.bg2 }}>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={selected} onChange={(e) => onSelect(e.target.checked)} />
+        Select this piece
+      </label>
       <p className="text-xs font-semibold tracking-wide" style={{ color: ACCENT.hi }}>
         {SOURCE_LABEL[item.source] ?? item.source}
         {ai ? ' · Written with an AI, kept private' : null}
