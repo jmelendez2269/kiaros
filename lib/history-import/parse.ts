@@ -329,6 +329,64 @@ export function listAiConversations(raw: string): ConversationPreview[] {
   return out
 }
 
+/** Walk a JSON array one object at a time so a large export is not parsed as one value. */
+export function listAiConversationsIncremental(raw: string): {
+  conversations: ConversationPreview[]
+  truncated: boolean
+} {
+  const start = raw.indexOf('[')
+  if (start < 0) return { conversations: listAiConversations(raw), truncated: false }
+  const conversations: ConversationPreview[] = []
+  let i = start + 1
+  let truncated = false
+  while (i < raw.length) {
+    while (i < raw.length && /[\s,]/.test(raw[i] ?? '')) i++
+    if (raw[i] === ']' || i >= raw.length) break
+    if (raw[i] !== '{') {
+      i++
+      continue
+    }
+    const end = endOfJsonObject(raw, i)
+    if (end < 0) break
+    const slice = raw.slice(i, end + 1)
+    const listed = listAiConversations(`[${slice}]`)
+    if (listed[0]) {
+      conversations.push({
+        ...listed[0],
+        id: listed[0].id === '0' ? `row-${conversations.length}` : listed[0].id,
+      })
+    }
+    if (conversations.length >= CONVERSATION_LIST_MAX) {
+      truncated = endOfJsonObject(raw, end + 1) > 0 || raw.slice(end + 1).includes('{')
+      break
+    }
+    i = end + 1
+  }
+  return { conversations, truncated }
+}
+
+function endOfJsonObject(raw: string, start: number): number {
+  let depth = 0
+  let inString = false
+  let escape = false
+  for (let i = start; i < raw.length; i++) {
+    const ch = raw[i]
+    if (inString) {
+      if (escape) escape = false
+      else if (ch === '\\') escape = true
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') inString = true
+    else if (ch === '{') depth++
+    else if (ch === '}') {
+      depth--
+      if (depth === 0) return i
+    }
+  }
+  return -1
+}
+
 function chatgptTurns(mapping: Record<string, unknown>): Array<{ role: 'member' | 'ai'; text: string }> {
   const nodes = Object.values(mapping)
     .map((node) => {
@@ -372,8 +430,8 @@ export function parseHistoryFile(params: {
   if (name.endsWith('.ics')) return { pieces: parseIcs(params.text) }
   if (name.endsWith('.csv')) return { pieces: parseCsv(params.text) }
   if (name.endsWith('.json')) {
-    const conversations = listAiConversations(params.text)
-    if (conversations.length) return { pieces: [], conversations }
+    const listed = listAiConversationsIncremental(params.text)
+    if (listed.conversations.length) return { pieces: [], conversations: listed.conversations }
     const dayOne = parseDayOne(params.text)
     if (dayOne.length) return { pieces: dayOne }
     return { pieces: [], error: 'That JSON did not look like Day One or a ChatGPT or Claude export.' }

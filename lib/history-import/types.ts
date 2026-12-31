@@ -5,7 +5,7 @@ export type InboxItem = {
   user_id: string
   title: string | null
   body: string
-  original_date: string
+  original_date: string | null
   source: HistorySource
   author_kind: AuthorKind
   status: InboxStatus
@@ -22,7 +22,7 @@ export type InboxItem = {
 export type IncomingPiece = {
   title?: string | null
   body: string
-  date: string
+  date: string | null
   source: HistorySource
   authorKind: AuthorKind
   transcript?: string | null

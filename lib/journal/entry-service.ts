@@ -51,6 +51,13 @@ export type CreateJournalEntryInput = {
   consent?: JournalConsentCompatibilityInput
   source: JournalEntrySource
   imported?: ImportedReadingInput
+  /**
+   * History import only. Other callers leave this unset so consent V2 off
+   * keeps writing Stelloquy recall and refreshing patterns as before.
+   */
+  persistExplicitConsent?: boolean
+  /** History import only. Skip pattern refresh and Haiku unless Insights is on. */
+  refreshPatternsOnlyWhenIncluded?: boolean
 }
 
 export type CreatedJournalEntry = Pick<
@@ -241,15 +248,24 @@ export async function createJournalEntry(
       : {}),
   }
 
-  const entryInsert: TablesInsert<'journal_entries'> | JournalEntryV2Insert = consent.persistV2Fields
-    ? { ...baseInsert, ...consentState }
-    : consent.persistStelloquyRecall
-      ? {
-          ...baseInsert,
-          include_in_stelloquy: consentState.include_in_stelloquy,
-          oracle_memory: consent.oracleMemory,
-        }
-      : baseInsert
+  const explicitInsights = Boolean(input.consent?.include_in_insights)
+  const explicitStelloquy = Boolean(input.consent?.include_in_stelloquy ?? input.consent?.oracle_memory)
+  const entryInsert: TablesInsert<'journal_entries'> | JournalEntryV2Insert = input.persistExplicitConsent
+    ? {
+        ...baseInsert,
+        include_in_insights: explicitInsights,
+        include_in_stelloquy: explicitStelloquy,
+        oracle_memory: explicitStelloquy,
+      }
+    : consent.persistV2Fields
+      ? { ...baseInsert, ...consentState }
+      : consent.persistStelloquyRecall
+        ? {
+            ...baseInsert,
+            include_in_stelloquy: consentState.include_in_stelloquy,
+            oracle_memory: consent.oracleMemory,
+          }
+        : baseInsert
 
   const { data, error } = await supabase
     .from('journal_entries')
@@ -296,7 +312,9 @@ export async function createJournalEntry(
       }
     }
 
-    const shouldRefreshPatterns = !consentV2Enabled || consentState.include_in_insights
+    const shouldRefreshPatterns = input.refreshPatternsOnlyWhenIncluded
+      ? explicitInsights
+      : !consentV2Enabled || consentState.include_in_insights
     if (!shouldRefreshPatterns) return { success: true, data, joinedPatterns: [] }
 
     const refreshTargets = getPatternRefreshTargets(ephemerisDay)

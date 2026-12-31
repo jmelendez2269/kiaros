@@ -1,7 +1,7 @@
 import { BRAND } from '@/lib/brand'
 
 export const historyImportCopy = {
-  title: 'Arrive with ten years of history',
+  title: 'Bring in your history',
   lede: `Bring dated turning points, old journals, a calendar, or conversations you choose. Each piece waits in a review inbox until you keep it in ${BRAND.product}.`,
   inbox: 'Review inbox',
   emptyInbox: 'Nothing is waiting. Add a turning point or a file when you are ready.',
@@ -24,11 +24,14 @@ export const historyImportCopy = {
     save: 'Unable to save. Check the dates and the text, then try again.',
     load: 'Your history could not load just now.',
     parse: 'That file could not be read. Try a text, Markdown, CSV, calendar, or JSON export.',
-    tooLarge: 'That file is larger than this page can hold. Split it, or choose fewer conversations.',
+    tooLarge: 'That file is larger than this page can hold. The list stops at the limit. Split the export, or choose fewer conversations.',
     zip: 'If this is a zip, extract conversations.json and choose that file.',
     photo: 'That photo could not be read. A JPEG, PNG or screenshot works.',
     transcribe: 'The page could not be read just now. You can type what it says.',
     batch: 'Choose fewer pieces for this batch.',
+    needDate: 'Add a date before keeping this piece.',
+    leftover: 'The inbox is full. These pieces were left out:',
+    keeping: 'That piece is already being kept.',
     duplicate: 'That piece is already in the inbox.',
     aiMoment: 'Words written by an AI stay out of life events. Keep them as a private journal entry, or discard them.',
     aiInsights: 'Words written by an AI stay out of Insights and patterns.',

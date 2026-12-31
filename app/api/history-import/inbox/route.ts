@@ -15,7 +15,7 @@ import { enqueuePieces, listInbox, loadLifeStory } from '@/lib/history-import/se
 const pieceSchema = z.object({
   title: z.string().trim().max(TITLE_MAX).optional().nullable(),
   body: z.string().trim().min(1).max(BODY_MAX),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   source: z.enum(HISTORY_SOURCES),
   authorKind: z.enum(AUTHOR_KINDS),
   transcript: z.string().max(TRANSCRIPT_MAX).optional().nullable(),
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     payload.pieces.map((piece) => ({
       title: piece.title,
       body: piece.body,
-      date: piece.date,
+      date: piece.date ?? null,
       source: piece.source,
       authorKind: piece.authorKind,
       transcript: piece.transcript,

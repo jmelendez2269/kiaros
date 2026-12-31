@@ -105,6 +105,46 @@ function readU32(view: DataView, offset: number): number {
   return view.getUint32(offset, true)
 }
 
+export async function readZipEntry(
+  bytes: Uint8Array,
+  match: (name: string) => boolean,
+): Promise<ZipEntry | null> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  let eocd = -1
+  for (let i = bytes.length - 22; i >= 0; i--) {
+    if (readU32(view, i) === 0x06054b50) {
+      eocd = i
+      break
+    }
+  }
+  if (eocd < 0) throw new Error('not a zip')
+  const count = readU16(view, eocd + 10)
+  let offset = readU32(view, eocd + 16)
+  const decoder = new TextDecoder()
+  for (let n = 0; n < count; n++) {
+    if (readU32(view, offset) !== 0x02014b50) throw new Error('bad zip')
+    const method = readU16(view, offset + 10)
+    const compressed = readU32(view, offset + 20)
+    const nameLen = readU16(view, offset + 28)
+    const extraLen = readU16(view, offset + 30)
+    const commentLen = readU16(view, offset + 32)
+    const localOff = readU32(view, offset + 42)
+    const name = decoder.decode(bytes.slice(offset + 46, offset + 46 + nameLen))
+    if (match(name.replace(/\\/g, '/'))) {
+      const localNameLen = readU16(view, localOff + 26)
+      const localExtra = readU16(view, localOff + 28)
+      const dataStart = localOff + 30 + localNameLen + localExtra
+      const packed = Uint8Array.from(bytes.slice(dataStart, dataStart + compressed))
+      let data: Uint8Array = packed
+      if (method === 8) data = await inflateRaw(packed)
+      else if (method !== 0) throw new Error('unsupported zip method')
+      return { name, data }
+    }
+    offset += 46 + nameLen + extraLen + commentLen
+  }
+  return null
+}
+
 export async function readZip(bytes: Uint8Array): Promise<ZipEntry[]> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let eocd = -1
@@ -149,9 +189,13 @@ async function inflateRaw(packed: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(buf)
 }
 
+export function isConversationsJson(name: string): boolean {
+  return name.replace(/\\/g, '/').endsWith('conversations.json')
+}
+
 export function findConversationsJson(entries: ZipEntry[]): ZipEntry | null {
   return (
-    entries.find((e) => e.name.replace(/\\/g, '/').endsWith('conversations.json')) ??
+    entries.find((e) => isConversationsJson(e.name)) ??
     entries.find((e) => e.name.toLowerCase().endsWith('.json')) ??
     null
   )
