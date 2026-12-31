@@ -5,8 +5,10 @@ import { resolveConnectorIdentity } from './auth'
 import { connectorCopy } from './copy'
 import { aiConnectorEnabled } from './flag'
 import { CONNECTOR_BODY_MAX, CONNECTOR_TITLE_MAX } from './limits'
+import { wwwAuthenticate } from './oauth-metadata'
 import {
   initializeResult,
+  protocolHeaderAllowed,
   rpcError,
   rpcResult,
   toolsListResult,
@@ -33,8 +35,8 @@ export async function handleMcpMessage(req: Request, message: JsonRpcRequest): P
   const id = message.id ?? null
   const notification = message.id === undefined
 
-  if (method === 'notifications/initialized' || method === 'notifications/cancelled') {
-    return { status: 202, body: null }
+  if (!protocolHeaderAllowed(req.headers.get('mcp-protocol-version'))) {
+    return { status: 400, body: rpcError(id, -32600, 'Unsupported protocol version') }
   }
 
   const identity = await resolveConnectorIdentity(req)
@@ -43,12 +45,19 @@ export async function handleMcpMessage(req: Request, message: JsonRpcRequest): P
       status: 401,
       body: rpcError(id, -32001, connectorCopy.errors.auth),
       headers: {
-        'WWW-Authenticate': 'Bearer realm="kairos", resource_metadata="/.well-known/oauth-protected-resource"',
+        'WWW-Authenticate': wwwAuthenticate(new URL(req.url).origin),
       },
     }
   }
 
-  if (method === 'initialize') return { status: 200, body: rpcResult(id, initializeResult()) }
+  if (method === 'notifications/initialized' || method === 'notifications/cancelled') {
+    return { status: 202, body: null }
+  }
+
+  if (method === 'initialize') {
+    const params = (message.params ?? {}) as { protocolVersion?: unknown }
+    return { status: 200, body: rpcResult(id, initializeResult(params.protocolVersion)) }
+  }
   if (method === 'ping') return { status: 200, body: rpcResult(id, {}) }
   if (method === 'tools/list') return { status: 200, body: rpcResult(id, toolsListResult()) }
 

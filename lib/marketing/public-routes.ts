@@ -27,4 +27,5 @@ export const PUBLIC_ROUTE_PATTERNS: readonly string[] = [
   "/api/mcp",
   "/.well-known/oauth-protected-resource",
   "/.well-known/oauth-protected-resource/(.*)",
+  "/.well-known/oauth-authorization-server",
 ];

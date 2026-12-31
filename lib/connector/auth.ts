@@ -1,12 +1,13 @@
 import 'server-only'
 
-import { auth } from '@clerk/nextjs/server'
+import { clerkClient } from '@clerk/nextjs/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { mcpResourceUrl } from './oauth-metadata'
 import { hashToken, looksLikePersonalToken } from './tokens'
 
 export type ConnectorIdentity = {
   clerkUserId: string
-  via: 'oauth' | 'personal' | 'session'
+  via: 'oauth' | 'personal'
 }
 
 function bearer(req: Request): string | null {
@@ -17,7 +18,9 @@ function bearer(req: Request): string | null {
 
 export async function resolveConnectorIdentity(req: Request): Promise<ConnectorIdentity | null> {
   const token = bearer(req)
-  if (token && looksLikePersonalToken(token)) {
+  if (!token) return null
+
+  if (looksLikePersonalToken(token)) {
     const admin = createAdminSupabase()
     const { data } = await admin
       .from('ai_connector_tokens')
@@ -36,13 +39,16 @@ export async function resolveConnectorIdentity(req: Request): Promise<ConnectorI
   }
 
   try {
-    const oauth = await auth({ acceptsToken: 'oauth_token' })
-    if (oauth.userId) return { clerkUserId: oauth.userId, via: 'oauth' }
+    const origin = new URL(req.url).origin
+    const clerk = await clerkClient()
+    const state = await clerk.authenticateRequest(req, {
+      acceptsToken: 'oauth_token',
+      audience: mcpResourceUrl(origin),
+    })
+    const auth = state.toAuth()
+    if (auth.userId) return { clerkUserId: auth.userId, via: 'oauth' }
   } catch {
-    // Fall through to a signed-in session, used by the in-app prompt path.
+    return null
   }
-
-  const session = await auth()
-  if (session.userId) return { clerkUserId: session.userId, via: 'session' }
   return null
 }

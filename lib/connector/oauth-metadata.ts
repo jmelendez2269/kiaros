@@ -11,16 +11,28 @@ export function clerkAuthorizationServer(publishableKey: string | undefined): st
   }
 }
 
+export function mcpResourceUrl(origin: string): string {
+  return `${origin.replace(/\/$/, '')}/api/mcp`
+}
+
+export function protectedResourceMetadataUrl(origin: string): string {
+  return `${origin.replace(/\/$/, '')}/.well-known/oauth-protected-resource/api/mcp`
+}
+
 export function protectedResourceMetadata(params: {
   origin: string
   publishableKey?: string
 }): Record<string, unknown> {
   const issuer = clerkAuthorizationServer(params.publishableKey)
   return {
-    resource: `${params.origin}/api/mcp`,
+    resource: mcpResourceUrl(params.origin),
     authorization_servers: issuer ? [issuer] : [],
     bearer_methods_supported: ['header'],
     scopes_supported: ['profile'],
     resource_documentation: `${params.origin}/insights/connections/import`,
   }
+}
+
+export function wwwAuthenticate(origin: string): string {
+  return `Bearer realm="kairos", resource_metadata="${protectedResourceMetadataUrl(origin)}", scope="profile"`
 }

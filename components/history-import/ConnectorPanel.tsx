@@ -63,6 +63,15 @@ export function ConnectorPanel() {
       <p className="text-sm" style={{ color: K.inkDim }}>
         {copy.lede}
       </p>
+      <p className="text-sm" style={{ color: K.inkDim }}>
+        {copy.chatgpt}
+      </p>
+      <p className="text-sm">
+        {copy.addressLabel}: <code>{origin}/api/mcp</code>
+      </p>
+      <p className="text-sm" style={{ color: K.inkDim }}>
+        {copy.tokenPath}
+      </p>
       {error ? (
         <p role="alert" className="text-sm text-red-100">
           {error}

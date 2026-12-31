@@ -118,29 +118,21 @@ export async function saveFromConnector(params: {
     return { ok: false, status: 400, error: connectorCopy.errors.size }
   }
   const title = params.title ? clip(params.title, CONNECTOR_TITLE_MAX) : 'Passed along by an AI'
-  const date = params.date && isIsoDate(params.date) ? params.date : new Date().toISOString().slice(0, 10)
+  const date = params.date && isIsoDate(params.date) ? params.date : null
 
-  const windowStart = new Date()
-  windowStart.setUTCMinutes(0, 0, 0)
-  const windowIso = windowStart.toISOString()
-  const { data: rate } = await admin
-    .from('ai_connector_rate')
-    .select('id, call_count')
-    .eq('user_id', profileId)
-    .eq('window_start', windowIso)
-    .maybeSingle()
-  const count = (rate as { call_count?: number } | null)?.call_count ?? 0
-  if (count >= CONNECTOR_CALLS_PER_HOUR) {
+  const claimed = await (
+    createAdminSupabase() as unknown as {
+      rpc: (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ data: unknown; error: { message: string } | null }>
+    }
+  ).rpc('claim_ai_connector_call', {
+    p_user_id: profileId,
+    p_limit: CONNECTOR_CALLS_PER_HOUR,
+  })
+  if (claimed.error || typeof claimed.data !== 'number' || claimed.data < 1) {
     return { ok: false, status: 429, error: connectorCopy.errors.rate }
-  }
-  if (rate) {
-    await admin
-      .from('ai_connector_rate')
-      .update({ call_count: count + 1 })
-      .eq('id', (rate as { id: string }).id)
-      .eq('user_id', profileId)
-  } else {
-    await admin.from('ai_connector_rate').insert({ user_id: profileId, window_start: windowIso, call_count: 1 })
   }
 
   const labeled = `${connectorCopy.passedAlong}\n\n${body}`

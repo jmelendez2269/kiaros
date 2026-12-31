@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { PGlite } from '@electric-sql/pglite'
 import { aiConnectorEnabled } from './flag'
 import { hashToken, mintPersonalToken, looksLikePersonalToken } from './tokens'
-import { initializeResult, toolsListResult, SAVE_TOOL } from './protocol'
-import { clerkAuthorizationServer, protectedResourceMetadata } from './oauth-metadata'
+import { initializeResult, negotiateProtocolVersion, protocolHeaderAllowed, toolsListResult, SAVE_TOOL } from './protocol'
+import { clerkAuthorizationServer, protectedResourceMetadata, wwwAuthenticate } from './oauth-metadata'
 import { connectorCopy, connectorFallbackPrompt } from './copy'
 
 test('connector stays off unless the flag is set', () => {
@@ -34,6 +34,16 @@ test('protected resource metadata names the MCP endpoint', () => {
   const meta = protectedResourceMetadata({ origin: 'https://example.test', publishableKey: undefined })
   assert.equal(meta.resource, 'https://example.test/api/mcp')
   assert.equal(clerkAuthorizationServer(undefined), null)
+  assert.match(wwwAuthenticate('https://example.test'), /https:\/\/example\.test\/\.well-known\/oauth-protected-resource\/api\/mcp/)
+})
+
+test('protocol negotiation echoes a supported version', () => {
+  assert.equal(negotiateProtocolVersion('2025-03-26'), '2025-03-26')
+  assert.equal(negotiateProtocolVersion('1999-01-01'), '2025-11-25')
+  assert.equal(protocolHeaderAllowed(null), true)
+  assert.equal(protocolHeaderAllowed('2025-06-18'), true)
+  assert.equal(protocolHeaderAllowed('nope'), false)
+  assert.equal(initializeResult('2025-06-18').protocolVersion, '2025-06-18')
 })
 
 test('copy avoids banned dashes and ampersands', () => {
@@ -67,6 +77,13 @@ test('0088 keeps connector rows private and hides token hashes', async () => {
     await as('b')
     assert.equal(await one('select count(*)::int from ai_connector_settings'), 0)
     assert.equal(await one('select count(*)::int from ai_connector_tokens'), 0)
+    await as('a')
+    await assert.rejects(db.exec(`insert into ai_connector_rate(user_id, window_start, call_count) values ('${A}', now(), 1)`))
+    await assert.rejects(db.query(`select claim_ai_connector_call('${A}'::uuid, 20)`))
+    await db.exec('reset role; set role service_role')
+    assert.equal(await one(`select claim_ai_connector_call('${A}'::uuid, 2)`), 1)
+    assert.equal(await one(`select claim_ai_connector_call('${A}'::uuid, 2)`), 2)
+    assert.equal(await one(`select claim_ai_connector_call('${A}'::uuid, 2)`), -1)
   } finally {
     await db.close()
   }

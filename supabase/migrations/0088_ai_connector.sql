@@ -63,5 +63,38 @@ grant all on public.ai_connector_settings to service_role;
 grant all on public.ai_connector_tokens to service_role;
 grant all on public.ai_connector_rate to service_role;
 
+-- One call, counted before the note is written. Members can read the count
+-- and cannot raise or reset it.
+create or replace function public.claim_ai_connector_call(p_user_id uuid, p_limit integer)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  hour_start timestamptz := date_trunc('hour', timezone('utc', now()));
+  used integer;
+begin
+  if p_user_id is null or p_limit is null or p_limit < 1 then
+    return -1;
+  end if;
+  insert into public.ai_connector_rate (user_id, window_start, call_count)
+    values (p_user_id, hour_start, 0)
+    on conflict (user_id, window_start) do nothing;
+  update public.ai_connector_rate
+    set call_count = call_count + 1
+    where user_id = p_user_id and window_start = hour_start
+      and call_count < p_limit
+    returning call_count into used;
+  if used is null then
+    return -1;
+  end if;
+  return used;
+end
+$$;
+
+revoke all on function public.claim_ai_connector_call(uuid, integer) from public, anon, authenticated;
+grant execute on function public.claim_ai_connector_call(uuid, integer) to service_role;
+
 notify pgrst, 'reload schema';
 commit;
