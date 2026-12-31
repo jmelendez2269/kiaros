@@ -10,6 +10,8 @@ import { todayISO } from '@/lib/today/get-today-context'
 import { Connections } from '@/components/connections/Connections'
 import { loadHints } from '@/lib/connections/load-hints'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
+import { historyImportEnabled } from '@/lib/history-import/flag'
+import Link from 'next/link'
 
 export const metadata = { title: 'Connections — Kairos' }
 export default async function Page({ searchParams }: { searchParams: Promise<{ focus?: string }> }) {
@@ -80,6 +82,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
     }
   const hints = selected && items.some((i) => i.key.startsWith('take:')) ? await loadHints(db, items, !denied).catch(() => ({})) : undefined
   return (
+    <>
+      {historyImportEnabled() ? (
+        <p className="mx-auto max-w-6xl px-4 pt-5 text-sm sm:px-6">
+          <Link href="/insights/connections/import" className="text-leather-200 underline">
+            Arrive with ten years of history
+          </Link>
+        </p>
+      ) : null}
     <Connections
       hints={hints}
       items={items}
@@ -94,5 +104,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
       aspects={(aspects?.data ?? []).filter((a) => previews['entry:' + a.journal_entry_id])}
       matches={matches}
     />
+    </>
   )
 }
