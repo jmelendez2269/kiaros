@@ -49,50 +49,67 @@ export type PracticeContext = NonNullable<Awaited<ReturnType<typeof practiceCont
 export async function loadPracticeProfile(c: PracticeContext): Promise<Result<PracticeProfile | null>> {
   const { data, error } = await c.db
     .from('practice_profiles')
-    .select('id, user_id, display_name, bio, website_url, referral_code')
+    .select('id, user_id, display_name, approved_name, pending_name, bio, website_url, referral_code, status')
     .eq('user_id', c.userId)
     .maybeSingle()
   if (error) return fail('profile', error.code)
   return { success: true, data: (data as PracticeProfile | null) ?? null }
 }
 
+function approvedPractice(profile: PracticeProfile | null): string | null {
+  if (!profile || profile.status !== 'approved' || !profile.approved_name) {
+    return 'An approved practice is needed before this step.'
+  }
+  return null
+}
+
 export async function savePracticeProfile(
   c: PracticeContext,
-  input: { displayName: string; bio: string; websiteUrl: string | null },
+  input: { displayName: string; bio: string; websiteUrl: string },
 ): Promise<Result<PracticeProfile>> {
   const existing = await loadPracticeProfile(c)
   if (!existing.success) return existing
   if (existing.data) {
-    const { data, error } = await c.db
-      .from('practice_profiles')
-      .update({
-        display_name: input.displayName,
-        bio: input.bio,
-        website_url: input.websiteUrl,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('user_id', c.userId)
-      .select('id, user_id, display_name, bio, website_url, referral_code')
-      .maybeSingle()
-    if (error || !data) return fail('profile-update', error?.code)
-    return { success: true, data: data as PracticeProfile }
+    if (existing.data.status === 'approved' || existing.data.status === 'suspended') {
+      return { success: false, error: 'This application is already decided. A public name change goes through a separate request.' }
+    }
+    const { error } = await c.db.rpc('practice_resubmit_application', {
+      p_name: input.displayName,
+      p_url: input.websiteUrl,
+      p_note: input.bio,
+    })
+    if (error) return fail('profile-resubmit', error.code)
+    return loadPracticeProfile(c).then((loaded) =>
+      loaded.success && loaded.data ? { success: true, data: loaded.data } : fail('profile-reload'),
+    )
   }
   for (let i = 0; i < 5; i++) {
-    const { data, error } = await c.db
-      .from('practice_profiles')
-      .insert({
-        user_id: c.userId,
-        display_name: input.displayName,
-        bio: input.bio,
-        website_url: input.websiteUrl,
-        referral_code: newShareCode(),
-      })
-      .select('id, user_id, display_name, bio, website_url, referral_code')
-      .maybeSingle()
-    if (!error && data) return { success: true, data: data as PracticeProfile }
-    if (error?.code !== '23505') return fail('profile-insert', error?.code)
+    const { error } = await c.db.from('practice_profiles').insert({
+      user_id: c.userId,
+      display_name: input.displayName,
+      bio: input.bio,
+      website_url: input.websiteUrl,
+      referral_code: newShareCode(),
+    })
+    if (!error) {
+      const loaded = await loadPracticeProfile(c)
+      if (loaded.success && loaded.data) return { success: true, data: loaded.data }
+      return fail('profile-reload')
+    }
+    if (error.code !== '23505') return fail('profile-insert', error.code)
   }
   return fail('profile-code')
+}
+
+export async function requestPublicName(c: PracticeContext, displayName: string): Promise<Result<null>> {
+  const { error } = await c.db.rpc('practice_request_public_name', { p_name: displayName })
+  if (error) {
+    if ((error.message ?? '').includes('name unchanged')) {
+      return { success: false, error: 'That name is already the public name, or the practice is not approved.' }
+    }
+    return fail('name-request', error.code)
+  }
+  return { success: true, data: null }
 }
 
 export async function listSpaces(c: PracticeContext): Promise<Result<PracticeSpace[]>> {
@@ -112,7 +129,8 @@ export async function createSpace(
 ): Promise<Result<{ id: string }>> {
   const profile = await loadPracticeProfile(c)
   if (!profile.success) return profile
-  if (!profile.data) return { success: false, error: 'Set up your practice before opening a space.' }
+  const blocked = approvedPractice(profile.data)
+  if (blocked) return { success: false, error: blocked }
   const listed = await listSpaces(c)
   if (!listed.success) return listed
   if (listed.data.length >= MAX_SPACES) {
@@ -353,10 +371,21 @@ export async function endSpace(c: PracticeContext, spaceId: string): Promise<Res
   return { success: true, data: null }
 }
 
+export async function listJoinedSpaces(c: PracticeContext): Promise<Result<PracticeSpace[]>> {
+  const { data, error } = await c.db
+    .from('practice_spaces')
+    .select('id, user_id, client_user_id, title, themes, status, ended_at, created_at')
+    .eq('client_user_id', c.userId)
+    .order('created_at', { ascending: false })
+    .limit(MAX_SPACES)
+  if (error) return fail('joined-spaces', error.code)
+  return { success: true, data: ((data ?? []) as PracticeSpace[]).map((s) => ({ ...s, status: s.status === 'ended' ? 'ended' : 'open', themes: s.themes ?? [] })) }
+}
+
 export async function listGuides(c: PracticeContext): Promise<Result<PracticeGuide[]>> {
   const { data, error } = await c.db
     .from('practice_guides')
-    .select('id, title, credit, original_url, plan_year, share_code, published_at')
+    .select('id, title, credit, original_url, plan_year, share_code, published_at, taken_down_at')
     .eq('user_id', c.userId)
     .order('created_at', { ascending: false })
     .limit(MAX_GUIDES)
@@ -366,11 +395,12 @@ export async function listGuides(c: PracticeContext): Promise<Result<PracticeGui
 
 export async function createGuide(
   c: PracticeContext,
-  input: { title: string; credit: string; originalUrl: string; planYear: number },
+  input: { title: string; originalUrl: string; planYear: number },
 ): Promise<Result<{ id: string }>> {
   const profile = await loadPracticeProfile(c)
   if (!profile.success) return profile
-  if (!profile.data) return { success: false, error: 'Set up your practice before publishing a guide.' }
+  const blocked = approvedPractice(profile.data)
+  if (blocked) return { success: false, error: blocked }
   const listed = await listGuides(c)
   if (!listed.success) return listed
   if (listed.data.length >= MAX_GUIDES) return { success: false, error: `A practice can hold ${MAX_GUIDES} guides.` }
@@ -380,7 +410,6 @@ export async function createGuide(
       .insert({
         user_id: c.userId,
         title: input.title,
-        credit: input.credit,
         original_url: input.originalUrl,
         plan_year: input.planYear,
         share_code: newShareCode(),
@@ -396,7 +425,7 @@ export async function createGuide(
 export async function loadOwnedGuide(c: PracticeContext, guideId: string) {
   const { data: guide, error } = await c.db
     .from('practice_guides')
-    .select('id, title, credit, original_url, plan_year, share_code, published_at')
+    .select('id, title, credit, original_url, plan_year, share_code, published_at, taken_down_at')
     .eq('id', guideId)
     .eq('user_id', c.userId)
     .maybeSingle()
@@ -433,13 +462,17 @@ export async function addGuideEntry(
 export async function publishGuide(c: PracticeContext, guideId: string): Promise<Result<null>> {
   const owned = await loadOwnedGuide(c, guideId)
   if (!owned.success) return owned
+  if (owned.data.guide.taken_down_at) return { success: false, error: 'This guide was taken down and cannot be published again.' }
   if (!owned.data.entries.length) return { success: false, error: 'Add at least one dated entry before publishing.' }
-  const { error } = await c.db
-    .from('practice_guides')
-    .update({ published_at: owned.data.guide.published_at ?? new Date().toISOString() })
-    .eq('id', guideId)
-    .eq('user_id', c.userId)
-  return error ? fail('publish', error.code) : { success: true, data: null }
+  const { error } = await c.db.rpc('practice_publish_guide', { p_guide: guideId })
+  if (error) {
+    const message = error.message ?? ''
+    if (message.includes('guide taken down')) return { success: false, error: 'This guide was taken down and cannot be published again.' }
+    if (message.includes('practice not approved')) return { success: false, error: 'An approved practice is needed before this step.' }
+    if (message.includes('no entries')) return { success: false, error: 'Add at least one dated entry before publishing.' }
+    return fail('publish', error.code)
+  }
+  return { success: true, data: null }
 }
 
 export async function loadGuideByCode(c: PracticeContext, code: string) {
@@ -544,7 +577,15 @@ export async function submitOptOut(
     work_url: input.workUrl,
     note: input.note,
   })
-  return error ? fail('opt-out', error.code) : { success: true, data: null }
+  if (error) return fail('opt-out', error.code)
+  const { notifyPracticeAdmin } = await import('./notify-admin')
+  await notifyPracticeAdmin('Practice opt-out request', [
+    'A request to leave a name or work out of Kairos is waiting in admin.',
+    `Name: ${input.astrologerName}`,
+    input.workUrl ? `Work: ${input.workUrl}` : 'Work: none given',
+    input.note ? `Note: ${input.note}` : 'Note: none',
+  ])
+  return { success: true, data: null }
 }
 
 export async function countReferrals(c: PracticeContext): Promise<number> {

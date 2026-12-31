@@ -37,8 +37,12 @@ export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 
 
 export const profileSchema = z.object({
   displayName: z.string().trim().min(1, 'Add the name you practice under.').max(MAX_NAME),
-  bio: z.string().trim().max(MAX_BIO),
-  websiteUrl: optionalHttpUrl,
+  bio: z.string().trim().min(1, 'Add a short note about your work.').max(MAX_BIO),
+  websiteUrl: httpUrl,
+})
+
+export const publicNameSchema = z.object({
+  displayName: z.string().trim().min(1, 'Add the name you practice under.').max(MAX_NAME),
 })
 
 export const spaceSchema = z.object({
@@ -67,7 +71,6 @@ export const recapSchema = z.object({
 
 export const guideSchema = z.object({
   title: z.string().trim().min(1, 'Name this guide.').max(MAX_TITLE),
-  credit: z.string().trim().min(1, 'Add the credit line.').max(MAX_TITLE),
   originalUrl: httpUrl,
   planYear: z.number().int().min(2000).max(2100),
 })

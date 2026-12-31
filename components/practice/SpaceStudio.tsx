@@ -33,7 +33,7 @@ export function SpaceStudio({
   return (
     <div className="grid gap-6">
       <section className="channel-panel space-y-3 px-5 py-6">
-        <p className="text-sm text-bone-muted">{open ? (space.client_user_id ? 'Your client has joined.' : 'Waiting for your client to join.') : 'This space is closed.'}</p>
+        <p className="text-sm text-bone-muted">{open ? (space.client_user_id ? 'Your client has joined.' : 'Waiting for your client to join.') : 'This space is closed. The dates stay visible. No new moments or invites can be added.'}</p>
         {space.themes.length ? (
           <ul className="flex flex-wrap gap-2">
             {space.themes.map((theme) => (

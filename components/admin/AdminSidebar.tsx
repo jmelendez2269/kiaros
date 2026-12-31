@@ -17,25 +17,29 @@ const NAV_LINKS = [
   { href: '/admin/published', label: 'Published', glyph: '☽' },
   { href: '/admin/mapping', label: 'Mapping', glyph: '⌖' },
   { href: '/admin/feedback', label: 'Feedback', glyph: '✉' },
-  { href: '/admin/practice', label: 'Practice', glyph: '☉' },
   { href: '/admin/model-trial', label: 'Model trial', glyph: '⚖' },
 ]
 
 function NavLinks({
   onNavigate,
   showArtifactWorkflow,
+  showPractice,
 }: {
   onNavigate?: () => void
   showArtifactWorkflow: boolean
+  showPractice: boolean
 }) {
   const pathname = usePathname()
+  const base = showPractice
+    ? [...NAV_LINKS.slice(0, 9), { href: '/admin/practice', label: 'Practice', glyph: '☉' }, ...NAV_LINKS.slice(9)]
+    : NAV_LINKS
   const links = showArtifactWorkflow
     ? [
-        ...NAV_LINKS.slice(0, 4),
+        ...base.slice(0, 4),
         { href: '/admin/artifacts', label: 'Artifacts', glyph: '❖' },
-        ...NAV_LINKS.slice(4),
+        ...base.slice(4),
       ]
-    : NAV_LINKS
+    : base
   return (
     <ul className="space-y-0.5" role="list">
       {links.map(({ href, label, glyph }) => (
@@ -59,7 +63,7 @@ function NavLinks({
   )
 }
 
-export function AdminSidebar({ showArtifactWorkflow = false }: { showArtifactWorkflow?: boolean }) {
+export function AdminSidebar({ showArtifactWorkflow = false, showPractice = false }: { showArtifactWorkflow?: boolean; showPractice?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
@@ -83,7 +87,7 @@ export function AdminSidebar({ showArtifactWorkflow = false }: { showArtifactWor
           </Link>
         </div>
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <NavLinks showArtifactWorkflow={showArtifactWorkflow} />
+          <NavLinks showArtifactWorkflow={showArtifactWorkflow} showPractice={showPractice} />
         </nav>
         <div className="flex h-14 shrink-0 items-center border-t border-border px-4">
           <UserButton />
@@ -130,6 +134,7 @@ export function AdminSidebar({ showArtifactWorkflow = false }: { showArtifactWor
               <NavLinks
                 onNavigate={() => setMobileOpen(false)}
                 showArtifactWorkflow={showArtifactWorkflow}
+                showPractice={showPractice}
               />
             </nav>
           </div>

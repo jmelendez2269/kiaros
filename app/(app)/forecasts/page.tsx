@@ -58,6 +58,10 @@ export default async function ForecastsPage({
       <Link href="/forecasts/practice" className="text-leather-200 underline-offset-4 hover:underline">
         Kairos for astrologers
       </Link>
+      {' · '}
+      <Link href="/forecasts/practice/joined" className="text-leather-200 underline-offset-4 hover:underline">
+        Spaces you joined
+      </Link>
     </p>
   ) : null
   if (profileId && !wantsLibrary)

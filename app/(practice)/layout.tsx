@@ -18,8 +18,9 @@ export default async function PracticeGuestLayout({ children }: { children: Reac
     <div className="relative min-h-screen overflow-x-hidden bg-stone-950 bg-shell-glow text-bone">
       <SkyBackdrop seed={419} count={48} />
       <div className="relative mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
-        <p className="mb-6 text-sm text-bone-muted">
+        <p className="mb-6 flex flex-wrap gap-4 text-sm text-bone-muted">
           <Link href="/" className="hover:text-bone">{BRAND.product}</Link>
+          <Link href="/forecasts/practice/joined" className="hover:text-bone">Spaces you joined</Link>
         </p>
         {children}
       </div>

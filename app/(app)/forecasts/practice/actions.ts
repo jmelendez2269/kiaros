@@ -11,6 +11,7 @@ import {
   momentSchema,
   optOutSchema,
   profileSchema,
+  publicNameSchema,
   spaceSchema,
   uuidSchema,
 } from '@/lib/practice/schema'
@@ -23,6 +24,7 @@ import {
   endSpace,
   practiceContext,
   publishGuide,
+  requestPublicName,
   savePracticeProfile,
   submitOptOut,
   type PracticeContext,
@@ -53,7 +55,35 @@ async function run(
 export async function saveProfileAction(input: unknown): Promise<Outcome> {
   const parsed = profileSchema.safeParse(input)
   if (!parsed.success) return { error: firstIssue(parsed.error) }
-  return run((c) => savePracticeProfile(c, parsed.data))
+  const outcome = await run(async (c) => {
+    const saved = await savePracticeProfile(c, parsed.data)
+    if (saved.success) {
+      const { notifyPracticeAdmin } = await import('@/lib/practice/notify-admin')
+      await notifyPracticeAdmin('Practice application', [
+        'A practice application is waiting in admin.',
+        `Name: ${parsed.data.displayName}`,
+        `Work: ${parsed.data.websiteUrl}`,
+      ])
+    }
+    return saved
+  })
+  return outcome
+}
+
+export async function requestPublicNameAction(input: unknown): Promise<Outcome> {
+  const parsed = publicNameSchema.safeParse(input)
+  if (!parsed.success) return { error: firstIssue(parsed.error) }
+  return run(async (c) => {
+    const saved = await requestPublicName(c, parsed.data.displayName)
+    if (saved.success) {
+      const { notifyPracticeAdmin } = await import('@/lib/practice/notify-admin')
+      await notifyPracticeAdmin('Practice name change', [
+        'A public name change is waiting in admin.',
+        `Requested name: ${parsed.data.displayName}`,
+      ])
+    }
+    return saved
+  })
 }
 
 export async function createSpaceAction(input: unknown): Promise<Outcome> {

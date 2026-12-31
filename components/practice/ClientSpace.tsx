@@ -44,6 +44,7 @@ export function ClientSpace({
         <h1 className="font-display text-3xl text-bone">{title}</h1>
         {themes.length ? <p className="text-sm text-bone-muted">{themes.join(' · ')}</p> : null}
         <a className={quiet} href={`/forecasts/practice/with/${spaceId}/calendar`}>Download dates</a>
+        {!open ? <p className="text-sm leading-6 text-bone-muted">This space is closed. The dates stay visible, and your notes stay here for you to read. Nothing new can be added.</p> : null}
       </header>
 
       <section className="space-y-3">

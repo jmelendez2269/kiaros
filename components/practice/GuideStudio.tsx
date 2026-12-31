@@ -29,10 +29,12 @@ export function GuideStudio({
       <section className="channel-panel space-y-3 px-5 py-6">
         <p className="text-sm text-bone-muted">{guide.credit}</p>
         <a className="text-sm text-leather-200 underline" href={guide.original_url} rel="noreferrer" target="_blank">Original forecast</a>
-        {guide.published_at ? (
+        {guide.taken_down_at ? (
+          <p className="text-sm text-bone-muted">This guide was taken down and cannot be published again.</p>
+        ) : guide.published_at ? (
           <p className="break-all text-sm text-bone">{origin}{guidePath(guide.share_code)}</p>
         ) : (
-          <p className="text-sm text-bone-muted">Draft. Publish when the dated entries are ready.</p>
+          <p className="text-sm text-bone-muted">Draft. Publish when the dated entries are ready. Credit uses the approved practice name.</p>
         )}
         <a className={quiet} href={`/forecasts/practice/guides/${guide.id}/calendar`}>Download dates</a>
       </section>
@@ -68,7 +70,7 @@ export function GuideStudio({
           <textarea className={`${field} resize-y`} rows={3} value={body} onChange={(e) => setBody(e.target.value)} disabled={!canWrite} />
           <button type="submit" className={primary} disabled={pending || !canWrite}>Add entry</button>
         </form>
-        {!guide.published_at ? (
+        {!guide.published_at && !guide.taken_down_at ? (
           <button
             type="button"
             className={quiet}

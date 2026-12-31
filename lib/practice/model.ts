@@ -20,13 +20,18 @@ export const INVITE_DAYS = 14
 
 export type SpaceStatus = 'open' | 'ended'
 
+export type PracticeStatus = 'pending' | 'approved' | 'declined' | 'suspended'
+
 export interface PracticeProfile {
   id: string
   user_id: string
   display_name: string
+  approved_name: string | null
+  pending_name: string | null
   bio: string
   website_url: string | null
   referral_code: string
+  status: PracticeStatus
 }
 
 export interface PracticeSpace {
@@ -85,6 +90,7 @@ export interface PracticeGuide {
   plan_year: number
   share_code: string
   published_at: string | null
+  taken_down_at: string | null
 }
 
 export interface PracticeGuideEntry {
