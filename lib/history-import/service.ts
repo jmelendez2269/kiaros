@@ -111,7 +111,7 @@ export async function updateInboxItem(
   patch: { date?: string; title?: string | null; body?: string },
 ): Promise<{ error?: string }> {
   const db = await memberDb()
-  const update: Record<string, string | null> = { updated_at: new Date().toISOString() }
+  const update: Record<string, string | null> = {}
   if (patch.date) {
     if (!isIsoDate(patch.date)) return { error: historyImportCopy.errors.save }
     update.original_date = patch.date
@@ -133,69 +133,45 @@ export async function updateInboxItem(
 }
 
 export async function discardInboxItem(profileId: string, id: string): Promise<{ error?: string }> {
+  void profileId
   const db = await memberDb()
-  const { data, error } = await db
-    .from('history_inbox_items')
-    .update({
-      status: 'discarded',
-      title: null,
-      body: '',
-      transcript: null,
-      dedupe_key: `discarded-${id}`,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', id)
-    .eq('user_id', profileId)
-    .eq('status', 'pending')
-    .select('id')
-    .maybeSingle()
-  if (error || !data) return { error: historyImportCopy.errors.save }
+  const { data, error } = await db.rpc('discard_history_inbox_item', { p_id: id })
+  if (error || data !== true) return { error: historyImportCopy.errors.save }
   return {}
 }
 
-async function releaseClaim(db: LooseClient, profileId: string, id: string) {
-  await db
-    .from('history_inbox_items')
-    .update({ status: 'pending', updated_at: new Date().toISOString() })
-    .eq('id', id)
-    .eq('user_id', profileId)
-    .eq('status', 'keeping')
+async function releaseClaim(db: LooseClient, id: string) {
+  await db.rpc('release_history_inbox_item', { p_id: id })
 }
 
 export async function keepInboxItem(profileId: string, input: KeepInput): Promise<{ error?: string; id?: string }> {
   const db = await memberDb()
-  const { data: claimed, error: claimError } = await db
-    .from('history_inbox_items')
-    .update({ status: 'keeping', updated_at: new Date().toISOString() })
-    .eq('id', input.id)
-    .eq('user_id', profileId)
-    .eq('status', 'pending')
-    .select(INBOX_SELECT)
-    .maybeSingle()
+  const { data: claimed, error: claimError } = await db.rpc('claim_history_inbox_item', { p_id: input.id })
   if (claimError) return { error: historyImportCopy.errors.save }
-  if (!claimed) return { error: historyImportCopy.errors.keeping }
-  const item = claimed as unknown as InboxItem
+  const item = (Array.isArray(claimed) ? claimed[0] : claimed) as InboxItem | null
+  if (!item?.id) return { error: historyImportCopy.errors.keeping }
+  void profileId
   const date = isIsoDate(input.date) ? input.date : item.original_date
   const body = clip(input.body || item.body, BODY_MAX)
   const title = input.title !== undefined ? (input.title ? clip(input.title, TITLE_MAX) : null) : item.title
   if (!date || !isIsoDate(date)) {
-    await releaseClaim(db, profileId, item.id)
+    await releaseClaim(db, item.id)
     return { error: historyImportCopy.errors.needDate }
   }
   if (!body) {
-    await releaseClaim(db, profileId, item.id)
+    await releaseClaim(db, item.id)
     return { error: historyImportCopy.errors.save }
   }
 
   const ai = item.author_kind === 'ai'
   if (ai && input.destination === 'moment') {
-    await releaseClaim(db, profileId, item.id)
+    await releaseClaim(db, item.id)
     return { error: historyImportCopy.errors.aiMoment }
   }
   const includeInsights = ai ? false : Boolean(input.includeInInsights)
   const includeStelloquy = ai ? false : Boolean(input.includeInStelloquy)
   if (ai && (input.includeInInsights || input.includeInStelloquy)) {
-    await releaseClaim(db, profileId, item.id)
+    await releaseClaim(db, item.id)
     return { error: historyImportCopy.errors.aiInsights }
   }
 
@@ -213,7 +189,7 @@ export async function keepInboxItem(profileId: string, input: KeepInput): Promis
         .select('id')
         .single()
       if (error || !moment) {
-        await releaseClaim(db, profileId, item.id)
+        await releaseClaim(db, item.id)
         return { error: historyImportCopy.errors.save }
       }
       destinationId = (moment as { id: string }).id
@@ -227,33 +203,27 @@ export async function keepInboxItem(profileId: string, input: KeepInput): Promis
         includeStelloquy,
       })
       if (!created.success) {
-        await releaseClaim(db, profileId, item.id)
+        await releaseClaim(db, item.id)
         return { error: created.error }
       }
       destinationId = created.id
     }
   } catch {
-    await releaseClaim(db, profileId, item.id)
+    await releaseClaim(db, item.id)
     return { error: historyImportCopy.errors.save }
   }
 
-  const { error: markError } = await db
-    .from('history_inbox_items')
-    .update({
-      status: 'imported',
-      original_date: date,
-      title,
-      body,
-      destination: input.destination,
-      destination_id: destinationId,
-      include_in_insights: includeInsights,
-      include_in_stelloquy: includeStelloquy,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', item.id)
-    .eq('user_id', profileId)
-    .eq('status', 'keeping')
-  if (markError) return { error: historyImportCopy.errors.save, id: destinationId }
+  const marked = await db.rpc('mark_history_inbox_imported', {
+    p_id: item.id,
+    p_date: date,
+    p_title: title,
+    p_body: body,
+    p_destination: input.destination,
+    p_destination_id: destinationId,
+    p_include_in_insights: includeInsights,
+    p_include_in_stelloquy: includeStelloquy,
+  })
+  if (marked.error || marked.data !== true) return { error: historyImportCopy.errors.save, id: destinationId }
   return { id: destinationId }
 }
 
