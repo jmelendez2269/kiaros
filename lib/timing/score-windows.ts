@@ -186,6 +186,10 @@ function isHard(angle: number): boolean {
   return angle === 90 || angle === 180
 }
 
+function article(word: string): string {
+  return /^[aeiou]/i.test(word) ? 'an' : 'a'
+}
+
 function softNatal(a: number, b: number): boolean {
   const s = angularSep(a, b)
   return Math.abs(s - 120) <= 5 || Math.abs(s - 60) <= 4
@@ -287,7 +291,7 @@ function scoreCandidate(
         points: -4,
         caution: true,
         reason: {
-          text: `${primary} is hidden in the Sun's light, about ${sep.toFixed(0)} degrees away.`,
+          text: `${primary} is hidden in the Sun's light, about ${sep.toFixed(0)} ${sep < 1.5 ? 'degree' : 'degrees'} away.`,
           basis: 'traditional',
         },
       })
@@ -352,7 +356,7 @@ function scoreCandidate(
       factors.push({
         points: 2,
         reason: {
-          text: `The Moon's next meeting is a ${aspectName} to ${nextMeet.planet}.`,
+          text: `The Moon's next meeting is ${article(aspectName)} ${aspectName} to ${nextMeet.planet}.`,
           basis: 'traditional',
         },
       })
@@ -364,7 +368,7 @@ function scoreCandidate(
         points: deal ? -5 : -2,
         caution: deal,
         reason: {
-          text: `The Moon's next meeting is a ${aspectName} to ${nextMeet.planet}.`,
+          text: `The Moon's next meeting is ${article(aspectName)} ${aspectName} to ${nextMeet.planet}.`,
           basis: 'traditional',
         },
       })
