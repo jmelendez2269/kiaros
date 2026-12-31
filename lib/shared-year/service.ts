@@ -1,15 +1,14 @@
 import 'server-only'
 
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { createServerSupabase } from '@/lib/supabase/server'
 import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, type ProductEntitlementRecord } from '@/lib/commerce/entitlements'
 import type { NatalChart } from '@/types/blueprint'
 import {
   INVITE_TTL_DAYS,
-  MAX_ACTIVE_SPACES,
   MAX_INTENTION,
   MAX_NOTE_BODY,
   MAX_NOTE_TITLE,
-  MAX_OPEN_INVITES,
   MAX_WINDOW_DAYS,
   type JournalPick,
   type OpenInviteView,
@@ -26,6 +25,39 @@ type Result<T> = { success: true; data: T } | { success: false; error: string }
 const fail = (what: string, code?: string): { success: false; error: string } => {
   console.error(`[shared-year] ${what}`, code)
   return { success: false, error: 'Something went wrong. Please try again.' }
+}
+
+const RPC_MESSAGES = [
+  'Sign in to invite someone.',
+  'Choose partner, friend or cofounder.',
+  'A calculated chart is needed before you can invite someone.',
+  'You can keep 3 open invites at a time. Revoke one to make another.',
+  'You can keep 4 shared years open at a time.',
+  'Sign in to revoke this invite.',
+  'That invite is no longer here.',
+  'That invite has already been used.',
+  'Sign in to join this shared year.',
+  'This invite is no longer open.',
+  'This invite is for someone else.',
+  'A calculated chart is needed to join this shared year.',
+  'You already have as many shared years as this space allows.',
+  'Sign in to leave this shared year.',
+  'This shared year is no longer open.',
+  'Write a short intention for this space.',
+  'A shared year holds two people.',
+]
+
+function rpcError(what: string, message?: string): { success: false; error: string } {
+  const known = RPC_MESSAGES.find((line) => message?.includes(line))
+  if (known) return { success: false, error: known }
+  return fail(what, message)
+}
+
+async function userRpc<T>(name: string, args: Record<string, unknown>): Promise<{ data: T | null; error: string | null }> {
+  const supabase = await createServerSupabase()
+  const { data, error } = await supabase.rpc(name, args)
+  if (error) return { data: null, error: error.message }
+  return { data: (data as T | null) ?? null, error: null }
 }
 
 interface ProfileRow {
@@ -192,52 +224,23 @@ export async function createInvite(profile: ProfileRow, relationship: Relationsh
     return { success: false, error: 'A calculated chart is needed before you can invite someone.' }
   }
 
-  const admin = createAdminSupabase()
-  const home = await listHome(profile)
-  if (!home.success) return home
-  if (home.data.invites.length >= MAX_OPEN_INVITES) {
-    return { success: false, error: `You can keep ${MAX_OPEN_INVITES} open invites at a time. Revoke one to make another.` }
-  }
-  if (home.data.spaces.length >= MAX_ACTIVE_SPACES) {
-    return { success: false, error: `You can keep ${MAX_ACTIVE_SPACES} shared years open at a time.` }
-  }
-
   const planYear = profile.plan_year ?? new Date().getUTCFullYear()
-  const { data: space, error: spaceError } = await admin
-    .from('shared_year_spaces')
-    .insert({ user_id: profile.id, relationship, plan_year: planYear, status: 'open' })
-    .select('id')
-    .single()
-  if (spaceError || !space) return fail('space', spaceError?.code)
-
-  const { error: memberError } = await admin.from('shared_year_members').insert({ user_id: profile.id, space_id: space.id })
-  if (memberError) return fail('member', memberError.code)
-
   const token = newInviteToken()
   const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 86_400_000).toISOString()
-  const { error: inviteError } = await admin.from('shared_year_invites').insert({
-    user_id: profile.id,
-    space_id: space.id,
-    token_hash: hashInviteToken(token),
-    relationship,
-    expires_at: expiresAt,
+  const created = await userRpc<string>('shared_year_create_invite', {
+    p_relationship: relationship,
+    p_plan_year: planYear,
+    p_token_hash: hashInviteToken(token),
+    p_expires_at: expiresAt,
   })
-  if (inviteError) return fail('invite', inviteError.code)
+  if (created.error || !created.data) return rpcError('invite', created.error ?? undefined)
   return { success: true, data: { token, expiresAt } }
 }
 
 export async function revokeInvite(profile: ProfileRow, inviteId: string): Promise<Result<null>> {
-  const admin = createAdminSupabase()
-  const { data: invite } = await admin
-    .from('shared_year_invites')
-    .select('id, user_id, space_id, accepted_at, revoked_at')
-    .eq('id', inviteId)
-    .maybeSingle()
-  if (!invite || invite.user_id !== profile.id) return { success: false, error: 'That invite is no longer here.' }
-  if (invite.accepted_at) return { success: false, error: 'That invite has already been used.' }
-  const { error } = await admin.from('shared_year_invites').update({ revoked_at: new Date().toISOString() }).eq('id', invite.id)
-  if (error) return fail('revoke', error.code)
-  await admin.from('shared_year_spaces').update({ status: 'ended', ended_at: new Date().toISOString() }).eq('id', invite.space_id).eq('status', 'open')
+  if (!profile.id) return { success: false, error: 'That invite is no longer here.' }
+  const revoked = await userRpc<null>('shared_year_revoke_invite', { p_invite: inviteId })
+  if (revoked.error) return rpcError('revoke', revoked.error)
   return { success: true, data: null }
 }
 
@@ -275,36 +278,9 @@ export async function acceptInvite(profile: ProfileRow, token: string): Promise<
   if (!isChart(profile.natal_chart)) {
     return { success: false, error: 'A calculated chart is needed to join. Add your birth details, then return to this invite.' }
   }
-  const preview = await previewInvite(token)
-  if (!preview.success) return preview
-  if (!preview.data.open) return { success: false, error: 'This invite is no longer open.' }
-
-  const admin = createAdminSupabase()
-  const { data: invite } = await admin
-    .from('shared_year_invites')
-    .select('id, user_id, space_id, accepted_at, revoked_at, expires_at')
-    .eq('token_hash', hashInviteToken(token))
-    .maybeSingle()
-  if (!invite || invite.accepted_at || invite.revoked_at) return { success: false, error: 'This invite is no longer open.' }
-  if (invite.user_id === profile.id) return { success: false, error: 'This invite is for someone else.' }
-
-  const home = await listHome(profile)
-  if (!home.success) return home
-  if (home.data.spaces.length >= MAX_ACTIVE_SPACES) {
-    return { success: false, error: `You can keep ${MAX_ACTIVE_SPACES} shared years open at a time.` }
-  }
-
-  const { error: memberError } = await admin.from('shared_year_members').insert({ user_id: profile.id, space_id: invite.space_id })
-  if (memberError) return fail('join', memberError.code)
-  const { error: inviteError } = await admin
-    .from('shared_year_invites')
-    .update({ accepted_at: new Date().toISOString(), accepted_by: profile.id })
-    .eq('id', invite.id)
-    .is('accepted_at', null)
-  if (inviteError) return fail('accept', inviteError.code)
-  const { error: spaceError } = await admin.from('shared_year_spaces').update({ status: 'active' }).eq('id', invite.space_id).eq('status', 'open')
-  if (spaceError) return fail('activate', spaceError.code)
-  return { success: true, data: { spaceId: invite.space_id, onboardingComplete: Boolean(profile.onboarding_completed_at) } }
+  const accepted = await userRpc<string>('shared_year_accept_invite', { p_token_hash: hashInviteToken(token) })
+  if (accepted.error || !accepted.data) return rpcError('accept', accepted.error ?? undefined)
+  return { success: true, data: { spaceId: accepted.data, onboardingComplete: Boolean(profile.onboarding_completed_at) } }
 }
 
 export async function loadSpace(profile: ProfileRow, spaceId: string): Promise<Result<SharedSpaceView>> {
@@ -395,9 +371,9 @@ export async function saveIntention(profile: ProfileRow, spaceId: string, body: 
   const text = body.trim()
   if (text.length < 1 || text.length > MAX_INTENTION) return { success: false, error: 'Write a short intention for this space.' }
   if (!(await spaceIfMember(profile.id, spaceId))) return { success: false, error: 'This shared year is no longer open.' }
-  const admin = createAdminSupabase()
-  const { error } = await admin.from('shared_year_intentions').insert({ user_id: profile.id, space_id: spaceId, body: text })
-  return error ? fail('intention', error.code) : { success: true, data: null }
+  const saved = await userRpc<string>('shared_year_add_intention', { p_space: spaceId, p_body: text })
+  if (saved.error || !saved.data) return rpcError('intention', saved.error ?? undefined)
+  return { success: true, data: null }
 }
 
 export async function listJournalPicks(profile: ProfileRow): Promise<JournalPick[]> {
@@ -445,12 +421,9 @@ export async function withdrawJournalNote(profile: ProfileRow, noteId: string): 
 
 export async function leaveSpace(profile: ProfileRow, spaceId: string): Promise<Result<null>> {
   if (!(await spaceIfMember(profile.id, spaceId))) return { success: false, error: 'This shared year is no longer open.' }
-  const admin = createAdminSupabase()
-  const now = new Date().toISOString()
-  const { error: memberError } = await admin.from('shared_year_members').update({ left_at: now }).eq('space_id', spaceId).eq('user_id', profile.id).is('left_at', null)
-  if (memberError) return fail('leave', memberError.code)
-  const { error: spaceError } = await admin.from('shared_year_spaces').update({ status: 'ended', ended_at: now }).eq('id', spaceId)
-  return spaceError ? fail('end', spaceError.code) : { success: true, data: null }
+  const left = await userRpc<null>('shared_year_leave', { p_space: spaceId })
+  if (left.error) return rpcError('leave', left.error)
+  return { success: true, data: null }
 }
 
 export function profileHasChart(profile: ProfileRow): boolean {

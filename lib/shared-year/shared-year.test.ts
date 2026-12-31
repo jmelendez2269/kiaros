@@ -81,12 +81,23 @@ test('copy avoids banned marks and phrases', () => {
     'components/shared-year/JoinInvite.tsx',
     'app/(app)/year/shared/page.tsx',
     'app/shared-year/join/[token]/page.tsx',
+    'app/shared-year/page.tsx',
+    'components/shared-year/SharedYearSetupLink.tsx',
   ]
   const banned = [/—/, /–/, / & /, /you need/i, /you should/i, /you must/i, /\bactually\b/i, /\bgenuinely\b/i, /rather than/i, /\bOracle\b/]
   for (const file of files) {
     const text = readFileSync(file, 'utf8')
     for (const pattern of banned) assert.equal(pattern.test(text), false, `${file} ${pattern}`)
   }
+})
+
+test('acceptInvite uses the atomic join function', () => {
+  const source = readFileSync('lib/shared-year/service.ts', 'utf8')
+  const accept = source.slice(source.indexOf('export async function acceptInvite'), source.indexOf('export async function loadSpace'))
+  assert.match(accept, /shared_year_accept_invite/)
+  assert.equal(accept.includes(".from('shared_year_members')"), false)
+  assert.equal(accept.includes(".from('shared_year_invites')"), false)
+  assert.equal(accept.includes(".from('shared_year_spaces')"), false)
 })
 
 test('0093 keeps a shared year private to its two members', async () => {
@@ -124,14 +135,35 @@ test('0093 keeps a shared year private to its two members', async () => {
     assert.equal(spaceId, '00000000-0000-0000-0000-0000000000d1')
     await assert.rejects(db.query(`select shared_year_accept_invite('${'a'.repeat(64)}')`))
 
+    await as('c')
+    await assert.rejects(db.query(`select shared_year_accept_invite('${'a'.repeat(64)}')`))
+    await db.exec(`reset role; set role service_role`)
+    await assert.rejects(db.query(`insert into shared_year_members(user_id, space_id) values ('${C}','00000000-0000-0000-0000-0000000000d1')`))
+
     await db.exec(`reset role; set role service_role;
       insert into shared_year_intentions(user_id, space_id, body) values ('${A}','00000000-0000-0000-0000-0000000000d1','Keep Sunday slow');
       insert into shared_year_journal_notes(user_id, space_id, entry_date, title, body)
         values ('${B}','00000000-0000-0000-0000-0000000000d1','2027-01-04','A note','Shared words');`)
 
+    await as('b')
+    await db.query(`update shared_year_journal_notes set withdrawn_at = now() where user_id = '${B}'`)
+    assert.equal(await one(`select count(*)::int from shared_year_journal_notes`), 1)
+    await as('a')
+    assert.equal(await one(`select count(*)::int from shared_year_journal_notes`), 0)
+    await as('c')
+    await db.query(`update shared_year_journal_notes set withdrawn_at = now()`)
+    assert.equal(await one(`select count(*)::int from shared_year_journal_notes`), 0)
+    await as('a')
+    await assert.rejects(db.query(`insert into shared_year_intentions(user_id, space_id, body) values ('${A}','00000000-0000-0000-0000-0000000000d1','Nope')`))
+    await assert.rejects(db.query(`insert into shared_year_members(user_id, space_id) values ('${C}','00000000-0000-0000-0000-0000000000d1')`))
+    await db.query(`select shared_year_add_intention('00000000-0000-0000-0000-0000000000d1', 'A second line')`)
+
+    await db.exec(`reset role; set role service_role;
+      update shared_year_journal_notes set withdrawn_at = null where user_id = '${B}';`)
+
     await as('a')
     assert.equal(await one(`select count(*)::int from shared_year_spaces`), 1)
-    assert.equal(await one(`select body from shared_year_intentions`), 'Keep Sunday slow')
+    assert.equal(await one(`select count(*)::int from shared_year_intentions where body = 'Keep Sunday slow'`), 1)
     assert.equal(await one(`select body from shared_year_journal_notes`), 'Shared words')
     await assert.rejects(db.query('select token_hash from shared_year_invites'))
 
@@ -149,6 +181,9 @@ test('0093 keeps a shared year private to its two members', async () => {
 
     await as('a')
     await db.query(`select shared_year_leave('00000000-0000-0000-0000-0000000000d1')`)
+    await db.exec(`reset role; set role service_role`)
+    assert.equal(await one(`select count(*)::int from shared_year_intentions`), 0)
+    assert.equal(await one(`select count(*)::int from shared_year_journal_notes`), 0)
     await as('b')
     assert.equal(await one(`select count(*)::int from shared_year_intentions`), 0)
     assert.equal(await one(`select count(*)::int from shared_year_journal_notes`), 0)

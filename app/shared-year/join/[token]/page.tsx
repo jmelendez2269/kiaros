@@ -29,6 +29,7 @@ export default async function SharedYearJoinPage({ params }: { params: Promise<{
       inviterName={preview.data.inviterName}
       open={preview.data.open}
       signedIn={Boolean(userId)}
+      profileReady={!userId || Boolean(profile)}
       hasChart={profile ? profileHasChart(profile) : false}
       onboardingComplete={Boolean(profile?.onboarding_completed_at)}
     />

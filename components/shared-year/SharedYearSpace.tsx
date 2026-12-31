@@ -226,7 +226,7 @@ export function SharedYearSpace({
         <a href={homeHref} className={quiet}>Back to shared years</a>
         {confirmLeave ? (
           <>
-            <span className="text-sm text-bone">Leave this shared year? Access ends at once for both of you.</span>
+            <span className="text-sm text-bone">Leave this shared year? Access ends at once for both of you. Shared intentions and journal snapshots are deleted.</span>
             <button type="button" className={quiet} disabled={pending} onClick={() => run(() => leaveSpaceAction(space.id))}>Leave</button>
             <button type="button" className={quiet} onClick={() => setConfirmLeave(false)}>Stay</button>
           </>

@@ -17,9 +17,10 @@ export default async function SharedYearEarlySpacePage({
   if (!userId) redirect('/sign-in')
   const profile = await loadProfileByClerk(userId)
   const params = await searchParams
-  if (!profile || !params.space) {
-    return <p role="alert" className="px-4 py-10 text-sm text-red-200">This shared year is no longer open.</p>
+  if (!profile) {
+    return <p role="alert" className="px-4 py-10 text-sm text-red-200">Your account is still being prepared. Refresh in a moment.</p>
   }
+  if (!params.space) redirect('/shared-year')
   if (profile.onboarding_completed_at) redirect(`/year/shared?space=${params.space}`)
 
   const [space, journal] = await Promise.all([loadSpace(profile, params.space), listJournalPicks(profile)])
@@ -29,7 +30,7 @@ export default async function SharedYearEarlySpacePage({
       {!space.success ? (
         <p role="alert" className="text-sm text-red-200">{space.error}</p>
       ) : (
-        <SharedYearSpace space={space.data} journal={journal} homeHref="/shared-year/space" />
+        <SharedYearSpace space={space.data} journal={journal} homeHref="/shared-year" />
       )}
     </div>
   )

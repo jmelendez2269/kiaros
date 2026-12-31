@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { acceptInviteAction, rememberInviteAction } from '@/app/(app)/year/shared/actions'
+import { acceptInviteAction, declineInviteAction, rememberInviteAction } from '@/app/(app)/year/shared/actions'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 import { BRAND } from '@/lib/brand'
 import { NEVER_SHARED, SHARE_DISCLOSURE, relationshipLabel, type Relationship } from '@/lib/shared-year/model'
@@ -18,6 +18,7 @@ export function JoinInvite({
   inviterName,
   open,
   signedIn,
+  profileReady,
   hasChart,
   onboardingComplete,
 }: {
@@ -26,6 +27,7 @@ export function JoinInvite({
   inviterName: string
   open: boolean
   signedIn: boolean
+  profileReady: boolean
   hasChart: boolean
   onboardingComplete: boolean
 }) {
@@ -63,6 +65,8 @@ export function JoinInvite({
           <Link className={primary} style={{ background: ACCENT.base }} href={`/sign-up?redirect_url=${encodeURIComponent(returnTo)}`}>Create an account</Link>
           <Link className={quiet} href={`/sign-in?redirect_url=${encodeURIComponent(returnTo)}`}>Sign in</Link>
         </div>
+      ) : !profileReady ? (
+        <p role="status" className="text-sm leading-6 text-bone-muted">Your account is still being prepared. Refresh in a moment.</p>
       ) : !hasChart ? (
         <div className="space-y-3">
           <p className="text-sm leading-6 text-bone-muted">
@@ -112,6 +116,23 @@ export function JoinInvite({
           </button>
         </div>
       )}
+      {open && signedIn ? (
+        <button
+          type="button"
+          className={quiet}
+          disabled={pending}
+          onClick={() => {
+            setError(null)
+            start(async () => {
+              const result = await declineInviteAction().catch(() => ({ error: 'Something went wrong. Please try again.' }))
+              if (result.error) setError(result.error)
+              else if ('next' in result && result.next) router.push(result.next)
+            })
+          }}
+        >
+          Decline this invite
+        </button>
+      ) : null}
       {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
     </div>
   )

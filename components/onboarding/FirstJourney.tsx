@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { track } from '@vercel/analytics'
+import { resumeInviteAction } from '@/app/(app)/year/shared/actions'
 import { studyAction } from '@/app/(app)/insights/research/actions'
 import type { FeatureKey } from '@/components/almanac/feature-tones'
 import { J, JourneyError, JourneyHeading, JourneyNav, JourneyPanel, JourneyShell, Orbit, SavedNote } from '@/components/journey/Journey'
@@ -166,6 +167,11 @@ export function FirstJourney({ initial, demo, owner = 'demo', email = null, prog
       setUncertain(moon)
       setBirth(b)
       set({ step: 'chart', approximate: !!b.birth_time_approximate, ...(changed ? { feedback: {}, question: null } : {}) })
+      const back = await resumeInviteAction().catch(() => ({}))
+      if ('next' in back && back.next) {
+        router.push(back.next)
+        return
+      }
     } catch {
       setError('We couldn’t open your chart. Check your details and try again.')
     } finally {
@@ -223,7 +229,9 @@ export function FirstJourney({ initial, demo, owner = 'demo', email = null, prog
       })
       track('Starter plan saved', { added, destination, seconds: Math.round((Date.now() - started.current) / 1000) })
       await store.clear()
-      router.replace(destination === 'today' ? '/today' : '/blueprint?year=' + result.year)
+      const back = await resumeInviteAction().catch(() => ({}))
+      if ('next' in back && back.next) router.replace(back.next)
+      else router.replace(destination === 'today' ? '/today' : '/blueprint?year=' + result.year)
     } catch {
       setError('We couldn’t confirm your plan. Try again or refresh to check your progress.')
       setBusy(false)

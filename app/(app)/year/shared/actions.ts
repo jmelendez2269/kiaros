@@ -5,13 +5,16 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
 import { isSharedYearEnabled } from '@/lib/shared-year/flag'
+import { clearInviteCookie, validatedInviteReturnPath } from '@/lib/shared-year/invite-return'
 import { INVITE_COOKIE, MAX_INTENTION, PURPOSES, RELATIONSHIPS } from '@/lib/shared-year/model'
+import { inviteTokenLooksValid } from '@/lib/shared-year/token'
 import {
   acceptInvite,
   createInvite,
   findWindows,
   leaveSpace,
   loadProfileByClerk,
+  previewInvite,
   revokeInvite,
   saveIntention,
   shareJournalNote,
@@ -25,12 +28,13 @@ async function actor() {
   const { userId } = await auth()
   if (!userId) return { error: 'Please sign in again.' } as const
   const profile = await loadProfileByClerk(userId)
-  if (!profile) return { error: 'Could not open your profile.' } as const
+  if (!profile) return { error: 'Your account is still being prepared. Refresh in a moment.' } as const
   return { profile } as const
 }
 
 function refresh() {
   revalidatePath('/year/shared')
+  revalidatePath('/shared-year')
   revalidatePath('/shared-year/space')
 }
 
@@ -60,8 +64,7 @@ export async function acceptInviteAction(token: string): Promise<Outcome> {
   if ('error' in who) return who
   const result = await acceptInvite(who.profile, token)
   if (!result.success) return { error: result.error }
-  const jar = await cookies()
-  jar.delete(INVITE_COOKIE)
+  await clearInviteCookie()
   refresh()
   return {
     spaceId: result.data.spaceId,
@@ -71,10 +74,23 @@ export async function acceptInviteAction(token: string): Promise<Outcome> {
 
 export async function rememberInviteAction(token: string): Promise<Outcome> {
   if (!isSharedYearEnabled()) return { error: 'A shared year is unavailable right now.' }
-  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return { error: 'This invite link is not valid.' }
+  if (!inviteTokenLooksValid(token)) return { error: 'This invite link is not valid.' }
+  const preview = await previewInvite(token)
+  if (!preview.success || !preview.data.open) return { error: 'This invite is no longer open.' }
   const jar = await cookies()
   jar.set(INVITE_COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 14 })
   return {}
+}
+
+export async function declineInviteAction(): Promise<Outcome> {
+  if (!isSharedYearEnabled()) return { error: 'A shared year is unavailable right now.' }
+  await clearInviteCookie()
+  return { next: '/' }
+}
+
+export async function resumeInviteAction(): Promise<Outcome> {
+  const next = await validatedInviteReturnPath()
+  return next ? { next } : {}
 }
 
 export async function findWindowsAction(input: { spaceId: string; purpose: string; from: string; to: string }): Promise<Outcome & { windows?: unknown }> {
@@ -131,5 +147,5 @@ export async function leaveSpaceAction(spaceId: string): Promise<Outcome> {
   const result = await leaveSpace(who.profile, spaceId)
   if (!result.success) return { error: result.error }
   refresh()
-  return { next: '/year/shared' }
+  return { next: who.profile.onboarding_completed_at ? '/year/shared' : '/shared-year' }
 }
