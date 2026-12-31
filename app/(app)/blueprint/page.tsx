@@ -25,6 +25,8 @@ import { YearTurningPoints } from '@/components/blueprint/YearTurningPoints'
 import { HouseGrid } from '@/components/blueprint/HouseGrid'
 import { buildHouseGrid, slowSeriesForYear } from '@/lib/blueprint/house-grid'
 import type { NatalChart } from '@/types/blueprint'
+import { stelloquyActionsEnabled } from '@/lib/stelloquy-actions/flag'
+import { BlueprintActionHistory } from '@/components/blueprint/BlueprintActionHistory'
 
 const TRADITION_LABELS: Record<Tradition, string> = {
   evolutionary: 'Evolutionary Astrology',
@@ -242,6 +244,7 @@ export default async function BlueprintPage({
           />
         </div>
       ) : null}
+      {stelloquyActionsEnabled() ? <BlueprintActionHistory planYear={loaded.planYear} /> : null}
       <BlueprintView
         forecastTopics={forecastTopics}
         turningPoints={turningPoints}
