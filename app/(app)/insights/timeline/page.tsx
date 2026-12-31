@@ -75,6 +75,7 @@ export default async function LifeTimelinePage({
             from: parsed.data.from,
             to: parsed.data.to,
             date: parsed.data.date ?? today,
+            zoom: parsed.data.zoom ?? 'years',
           })}
           initialZoom={parsed.data.zoom ?? 'years'}
         />

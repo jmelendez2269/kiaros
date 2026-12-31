@@ -51,6 +51,12 @@ export interface TimelineDetail {
   date: string
   sky: DaySky
   transits: TransitWindow[]
+  /** Window that received finer transit sampling. */
+  transitFrom: string
+  transitTo: string
+  /** True when the visible span is wider than the finer transit window. */
+  transitPartial: boolean
+  recordsTruncated: boolean
   checkIns: CheckInRow[]
   journal: JournalMark[]
   plans: PlanRow[]

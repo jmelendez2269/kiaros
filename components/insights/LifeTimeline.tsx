@@ -5,13 +5,14 @@ import { K } from '@/components/almanac'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 import { addUtcDays, clampDate, daysBetween, yearOf } from '@/lib/life-timeline/dates'
 import type { LayerKey, TimelineDetail, TimelineOverview, TimelineZoom } from '@/lib/life-timeline/types'
+import { ZOOM_SPAN_DAYS, windowAround } from '@/lib/life-timeline/view'
 
 const ACCENT = FEATURE_ACCENT.insights
 
-const ZOOMS: { key: TimelineZoom; label: string; spanDays: number }[] = [
-  { key: 'months', label: 'Months', spanDays: 240 },
-  { key: 'years', label: 'Years', spanDays: 365 * 6 },
-  { key: 'decades', label: 'Decades', spanDays: 365 * 40 },
+const ZOOMS: { key: TimelineZoom; label: string }[] = [
+  { key: 'months', label: 'Months' },
+  { key: 'years', label: 'Years' },
+  { key: 'decades', label: 'Decades' },
 ]
 
 const LAYERS: { key: LayerKey; label: string }[] = [
@@ -35,21 +36,6 @@ function formatDay(iso: string): string {
 function pct(date: string, from: string, to: string): number {
   const span = Math.max(1, daysBetween(from, to))
   return (daysBetween(from, date) / span) * 100
-}
-
-function windowAround(center: string, spanDays: number, min: string, max: string): { from: string; to: string } {
-  const half = Math.round(spanDays / 2)
-  let from = addUtcDays(center, -half)
-  let to = addUtcDays(center, half)
-  if (from < min) {
-    to = addUtcDays(to, daysBetween(from, min))
-    from = min
-  }
-  if (to > max) {
-    from = addUtcDays(from, -daysBetween(max, to))
-    to = max
-  }
-  return { from: clampDate(from, min, max), to: clampDate(to, min, max) }
 }
 
 export function LifeTimeline({
@@ -81,7 +67,7 @@ export function LifeTimeline({
     progressions: overview.birthTimeKnown,
     solarReturns: true,
   })
-  const spanDays = ZOOMS.find((z) => z.key === zoom)?.spanDays ?? 365 * 6
+  const spanDays = ZOOM_SPAN_DAYS[zoom]
   const view = useMemo(() => windowAround(date, spanDays, min, max), [date, spanDays, min, max])
   const trackRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; date: string; moved: boolean } | null>(null)
@@ -376,7 +362,7 @@ export function LifeTimeline({
               ))
           : null}
         {layers.transits
-          ? (detail.transits.length ? detail.transits : overview.transits)
+          ? transitBands(detail, overview)
               .filter((p) => p.end >= view.from && p.start <= view.to)
               .slice(0, 18)
               .map((p, i) => (
@@ -442,6 +428,17 @@ export function LifeTimeline({
       <p className="text-xs" style={{ color: K.inkDim }}>
         Drag the band, click a date, use the arrow keys, or jump to a year. Plus and minus change the zoom.
       </p>
+      {detail.transitPartial ? (
+        <p className="text-sm" style={{ color: K.inkDim }}>
+          Finer transit detail is drawn from {formatDay(detail.transitFrom)} to {formatDay(detail.transitTo)}, around the
+          selected date. The rest of this span still shows the coarser lifetime bands.
+        </p>
+      ) : null}
+      {detail.recordsTruncated ? (
+        <p className="text-sm" style={{ color: K.inkDim }}>
+          This stretch holds more records than the timeline can show at once. Marks from the start of the span are shown.
+        </p>
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="rounded-2xl p-4 sm:p-5" style={{ background: K.bg2, border: `1px solid ${K.line}` }}>
@@ -636,6 +633,12 @@ function Tick({
       style={{ left: `${pct(date, from, to)}%`, top, height: 12, background: ACCENT.hi }}
     />
   )
+}
+
+function transitBands(detail: TimelineDetail, overview: TimelineOverview) {
+  if (!detail.transitPartial) return detail.transits.length ? detail.transits : overview.transits
+  const coarse = overview.transits.filter((p) => p.end < detail.transitFrom || p.start > detail.transitTo)
+  return [...coarse, ...detail.transits]
 }
 
 function RecordBlock({ title, empty, lines }: { title: string; empty: string; lines: string[] }) {

@@ -3,9 +3,10 @@ import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NatalChart } from '@/types/blueprint'
 import { cacheGet, cacheSet } from './cache'
-import { computeLongCycles, defaultVisibleRange, lifeHorizon, progressedAt, releasingAt, type CycleBirth } from './cycles'
+import { computeLongCycles, lifeHorizon, progressedAt, releasingAt, type CycleBirth } from './cycles'
 import { CONSENT_COLUMNS, consentFrom, type SourceConsent } from './consent'
-import { clampDate, daysBetween, maxDate, minDate } from './dates'
+import { clampDate, maxDate } from './dates'
+import { loadPaged } from './page'
 import { deriveNotes, type CheckInRow, type PlanRow } from './patterns'
 import { skyOnDate } from './sky'
 import { coarseTransitWindows, detailTransitWindows } from './transits'
@@ -16,7 +17,9 @@ import type {
   MomentMark,
   TimelineDetail,
   TimelineOverview,
+  TimelineZoom,
 } from './types'
+import { resolveDetailRange, transitDetailWindow } from './view'
 
 export type {
   ForecastMark,
@@ -104,12 +107,6 @@ async function loadConsent(db: SupabaseClient): Promise<SourceConsent> {
   })
 }
 
-function excerpt(body: string | null | undefined): string {
-  const text = (body ?? '').replace(/\s+/g, ' ').trim()
-  if (text.length <= 180) return text
-  return `${text.slice(0, 177)}...`
-}
-
 export async function loadDetail(opts: {
   db: SupabaseClient
   profile: TimelineProfile
@@ -118,75 +115,139 @@ export async function loadDetail(opts: {
   from?: string
   to?: string
   date?: string
+  zoom?: TimelineZoom
 }): Promise<TimelineDetail> {
   const overview = buildOverview(opts.profile, opts.chart, opts.today)
-  const fallback = defaultVisibleRange(opts.today, overview.birthDate, overview.horizon.to)
-  let from = clampDate(opts.from ?? fallback.from, overview.horizon.from, overview.horizon.to)
-  let to = clampDate(opts.to ?? fallback.to, overview.horizon.from, overview.horizon.to)
-  if (from > to) [from, to] = [to, from]
-  if (daysBetween(from, to) > 366 * 12) {
-    // Keep detail bounded: at most twelve years of records in one read.
-    const capYear = Number(from.slice(0, 4)) + 12
-    to = minDate(`${capYear}${from.slice(4)}`, overview.horizon.to)
-    if (to < from) to = from
-  }
-  const date = clampDate(opts.date ?? opts.today, overview.horizon.from, overview.horizon.to)
+  const range = resolveDetailRange({
+    from: opts.from,
+    to: opts.to,
+    date: opts.date ?? opts.today,
+    zoom: opts.zoom,
+    horizonFrom: overview.horizon.from,
+    horizonTo: overview.horizon.to,
+  })
+  const { from, to, date } = range
+  const transitWindow = transitDetailWindow(date, from, to)
 
   const errors: LayerError[] = []
   const consent = await loadConsent(opts.db)
 
-  const [checkRes, journalRes, planRes, momentRes, forecastRes, followedRes] = await Promise.all([
-    opts.db.from('daily_logs').select('log_date, energy_level, mood_tag').gte('log_date', from).lte('log_date', to).order('log_date'),
-    opts.db.from('journal_entries').select('id, entry_date, title, body, mood_tag').gte('entry_date', from).lte('entry_date', to).order('entry_date'),
-    opts.db.from('plan_items').select('item_date, title, completed_at').gte('item_date', from).lte('item_date', to).order('item_date'),
-    opts.db.from('personal_moments').select('id, day, kind, title').gte('day', from).lte('day', to).order('day'),
-    opts.db.from('forecasts').select('id, title, astrologer, starts, ends').lte('starts', to).gte('ends', from).order('starts'),
-    opts.db.from('forecast_moments').select('id, forecast_id, title, period_start, period_end').lte('period_start', to).gte('period_end', from).order('period_start'),
+  const [checkPaged, journalPaged, planPaged, momentPaged, forecastPaged, followedPaged] = await Promise.all([
+    loadPaged((a, b) =>
+      opts.db
+        .from('daily_logs')
+        .select('id, log_date, energy_level, mood_tag')
+        .gte('log_date', from)
+        .lte('log_date', to)
+        .order('log_date')
+        .order('id')
+        .range(a, b),
+    ),
+    loadPaged((a, b) =>
+      opts.db
+        .from('journal_entries')
+        .select('id, entry_date, title, mood_tag')
+        .gte('entry_date', from)
+        .lte('entry_date', to)
+        .order('entry_date')
+        .order('id')
+        .range(a, b),
+    ),
+    loadPaged((a, b) =>
+      opts.db
+        .from('plan_items')
+        .select('id, item_date, title, completed_at')
+        .gte('item_date', from)
+        .lte('item_date', to)
+        .order('item_date')
+        .order('id')
+        .range(a, b),
+    ),
+    loadPaged((a, b) =>
+      opts.db
+        .from('personal_moments')
+        .select('id, day, kind, title')
+        .gte('day', from)
+        .lte('day', to)
+        .order('day')
+        .order('id')
+        .range(a, b),
+    ),
+    loadPaged((a, b) =>
+      opts.db
+        .from('forecasts')
+        .select('id, title, astrologer, starts, ends')
+        .lte('starts', to)
+        .gte('ends', from)
+        .order('starts')
+        .order('id')
+        .range(a, b),
+    ),
+    loadPaged((a, b) =>
+      opts.db
+        .from('forecast_moments')
+        .select('id, forecast_id, title, period_start, period_end')
+        .lte('period_start', to)
+        .gte('period_end', from)
+        .order('period_start')
+        .order('id')
+        .range(a, b),
+    ),
   ])
 
-  const checkIns = (checkRes.error ? [] : (checkRes.data ?? [])) as CheckInRow[]
-  if (checkRes.error) errors.push({ layer: 'check-ins', message: 'Check-ins for this stretch could not be loaded.' })
+  const checkIns = (checkPaged.error ? [] : checkPaged.rows) as CheckInRow[]
+  if (checkPaged.error) errors.push({ layer: 'check-ins', message: 'Check-ins for this stretch could not be loaded.' })
 
-  const journal: JournalMark[] = journalRes.error
+  const journal: JournalMark[] = journalPaged.error
     ? []
-    : ((journalRes.data ?? []) as Array<{ id: string; entry_date: string; title: string | null; body: string | null; mood_tag: string | null }>).map((row) => ({
+    : (journalPaged.rows as Array<{ id: string; entry_date: string; title: string | null; mood_tag: string | null }>).map((row) => ({
         id: row.id,
         entry_date: row.entry_date,
         title: row.title,
-        excerpt: excerpt(row.body),
+        excerpt: '',
         mood_tag: row.mood_tag,
       }))
-  if (journalRes.error) errors.push({ layer: 'journal', message: 'Journal entries for this stretch could not be loaded.' })
+  if (journalPaged.error) errors.push({ layer: 'journal', message: 'Journal entries for this stretch could not be loaded.' })
 
-  const plans = (planRes.error ? [] : (planRes.data ?? [])) as PlanRow[]
-  if (planRes.error) errors.push({ layer: 'plans', message: 'Plans for this stretch could not be loaded.' })
+  const plans = (planPaged.error ? [] : planPaged.rows) as PlanRow[]
+  if (planPaged.error) errors.push({ layer: 'plans', message: 'Plans for this stretch could not be loaded.' })
 
-  const moments = (momentRes.error ? [] : (momentRes.data ?? [])) as MomentMark[]
-  if (momentRes.error) errors.push({ layer: 'life-events', message: 'Life events for this stretch could not be loaded.' })
+  const moments = (momentPaged.error ? [] : momentPaged.rows) as MomentMark[]
+  if (momentPaged.error) errors.push({ layer: 'life-events', message: 'Life events for this stretch could not be loaded.' })
 
   const forecasts: ForecastMark[] = []
-  if (forecastRes.error) {
+  if (forecastPaged.error) {
     errors.push({ layer: 'forecasts', message: 'Forecasts for this stretch could not be loaded.' })
   } else {
-    for (const row of (forecastRes.data ?? []) as Array<{ id: string; title: string; astrologer: string; starts: string; ends: string }>) {
+    for (const row of forecastPaged.rows as Array<{ id: string; title: string; astrologer: string; starts: string; ends: string }>) {
       forecasts.push({ id: row.id, title: row.title, astrologer: row.astrologer, start: row.starts, end: row.ends })
     }
   }
 
-  if (followedRes.error) {
-    if (!forecastRes.error) errors.push({ layer: 'forecasts', message: 'Followed forecast moments for this stretch could not be loaded.' })
+  if (followedPaged.error) {
+    if (!forecastPaged.error) errors.push({ layer: 'forecasts', message: 'Followed forecast moments for this stretch could not be loaded.' })
   } else {
-    const ids = Array.from(new Set(((followedRes.data ?? []) as Array<{ forecast_id: string }>).map((r) => r.forecast_id)))
+    const followedRows = followedPaged.rows as Array<{
+      id: string
+      forecast_id: string
+      title: string
+      period_start: string
+      period_end: string
+    }>
+    const ids = Array.from(new Set(followedRows.map((r) => r.forecast_id)))
     const names = new Map<string, string>()
-    if (ids.length) {
-      const followed = await opts.db.from('followed_forecasts').select('id, channel_name, title').in('id', ids)
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = ids.slice(i, i + 100)
+      const followed = await loadPaged((a, b) =>
+        opts.db.from('followed_forecasts').select('id, channel_name, title').in('id', chunk).order('id').range(a, b),
+      )
       if (!followed.error) {
-        for (const row of (followed.data ?? []) as Array<{ id: string; channel_name: string; title: string }>) {
+        for (const row of followed.rows as Array<{ id: string; channel_name: string; title: string }>) {
           names.set(row.id, row.channel_name || row.title)
         }
       }
     }
-    for (const row of (followedRes.data ?? []) as Array<{ id: string; forecast_id: string; title: string; period_start: string; period_end: string }>) {
+    for (const row of followedRows) {
       forecasts.push({
         id: row.id,
         title: row.title,
@@ -196,6 +257,14 @@ export async function loadDetail(opts: {
       })
     }
   }
+
+  const recordsTruncated =
+    checkPaged.truncated ||
+    journalPaged.truncated ||
+    planPaged.truncated ||
+    momentPaged.truncated ||
+    forecastPaged.truncated ||
+    followedPaged.truncated
 
   const birth = cycleBirth(opts.profile)
   const progressed =
@@ -208,7 +277,11 @@ export async function loadDetail(opts: {
     to,
     date,
     sky: skyOnDate(date, opts.chart),
-    transits: detailTransitWindows(opts.chart, from, to),
+    transits: detailTransitWindows(opts.chart, transitWindow.from, transitWindow.to),
+    transitFrom: transitWindow.from,
+    transitTo: transitWindow.to,
+    transitPartial: transitWindow.partial,
+    recordsTruncated,
     checkIns,
     journal,
     plans,

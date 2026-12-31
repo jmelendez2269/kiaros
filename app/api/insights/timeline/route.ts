@@ -44,6 +44,7 @@ export async function GET(req: Request) {
       from: parsed.data.from,
       to: parsed.data.to,
       date: parsed.data.date,
+      zoom: parsed.data.zoom,
     })
     return NextResponse.json({ success: true, data: { overview, detail, zoom: parsed.data.zoom ?? 'years' } })
   } catch (err) {
