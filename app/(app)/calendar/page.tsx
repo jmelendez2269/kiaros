@@ -68,6 +68,7 @@ export default async function CalendarPage({
         date={date}
         today={today}
         dayPlan={dayPlan}
+        profileId={profile.id}
         kicker="Calendar"
         activeView="day"
         dayGridScrollMode="calendar"

@@ -197,7 +197,7 @@ export default async function TodayPage({
     getLifeArc(todayDate, supabaseUserId),
     getJupiterSeason(todayDate, supabaseUserId),
     getNowEnergyWindows(supabaseUserId, todayDate),
-    getHumanDesignWeather(supabaseUserId),
+    getHumanDesignWeather(supabaseUserId, { dateISO: todayDate, timeZone }),
     admin
       .from('plan_items')
       .select('id, item_date, title, sort_order, completed_at, created_at, updated_at, user_id, start_minute, duration_minutes, area_goal_id, source')
@@ -297,11 +297,14 @@ export default async function TodayPage({
     >
       <SkyBanner
         context={context}
-        weekTheme={currentWeek?.theme && !/^Week \d+ theme$/i.test(currentWeek.theme) ? currentWeek.theme : 'Today’s sky'}
+        weekTheme={currentWeek?.theme && !/^Week \d+ theme$/i.test(currentWeek.theme) ? currentWeek.theme : null}
+        intentionLine={intention.status === 'ok' ? intention.data.line : null}
         humanDesignWeather={humanDesignWeather}
         moonDayNudge={moonDayNudge}
         hemisphere={skyHemisphere}
       />
+
+      <ForecastToday today={todayDate} todayFirst profileId={supabaseUserId} />
 
       <FirstToday consentEnabled={isJournalConsentV2Enabled()} today={todayDate} recurring={patternRows.some(row => row.sample_size >= 3)} />
 
@@ -424,7 +427,6 @@ export default async function TodayPage({
       {/* Looking back, looking ahead, study. Any card that has nothing to show drops out and the rest widen. */}
       <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
         <LastWeekTodayCard todayDate={todayDate} profileId={supabaseUserId} />
-        <ForecastToday today={todayDate} todayFirst profileId={supabaseUserId} />
         <TodayCurriculum result={curriculum} />
       </div>
 

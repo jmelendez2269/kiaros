@@ -15,6 +15,11 @@ function wholeYear(m: DatedMoment): boolean {
   return m.period_start === `${year}-01-01` && m.period_end === `${year}-12-31`
 }
 
+/** Topics whose dates cover one day. Whole-year themes stay off a single day. */
+export function momentsForDay<T extends DatedMoment>(moments: T[], day: string): T[] {
+  return moments.filter((m) => !wholeYear(m) && m.period_start <= day && m.period_end >= day)
+}
+
 export function momentsForToday<T extends DatedMoment>(moments: T[], today: string, weekEnd: string, limit = 3): T[] {
   const touching = moments.filter((m) => !wholeYear(m) && m.period_start <= weekEnd && m.period_end >= today)
   const starting = touching

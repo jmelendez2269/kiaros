@@ -45,6 +45,8 @@ interface Props {
   readingsByDay?: Map<number, CalendarReadingMark[]>
   /** Day-of-month to readings the member expects to hear back about that day. */
   hearBackByDay?: Map<number, CalendarReadingMark[]>
+  /** Day-of-month to forecast topic titles covering that day. */
+  forecastTitlesByDay?: Map<number, string[]>
 }
 
 const DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
@@ -72,6 +74,7 @@ export function MonthGrid({
   retrogradeByDay,
   readingsByDay,
   hearBackByDay,
+  forecastTitlesByDay,
 }: Props) {
   const offset = (new Date(year, month, 1).getDay() + 6) % 7
   const days = daysInMonth(year, month)
@@ -111,6 +114,7 @@ export function MonthGrid({
           const retro = valid ? retrogradeByDay?.get(d) : undefined
           const readings = valid ? readingsByDay?.get(d) ?? [] : []
           const hearBacks = valid ? hearBackByDay?.get(d) ?? [] : []
+          const forecastTitles = valid ? forecastTitlesByDay?.get(d) ?? [] : []
           const planItems = valid ? planItemsByDay?.get(d) ?? [] : []
           const curriculumSessions = valid ? curriculumByDay?.get(d) ?? [] : []
           const character = valid ? energyByDay?.get(d) : undefined
@@ -190,6 +194,32 @@ export function MonthGrid({
                   {showMoon ? <span className="cal-moon" style={{ display: 'inline-flex' }}><MoonGlyph phase={phase} size={11} color={ACCENT.hi} /></span> : null}
                 </div>
               </div>
+              {forecastTitles.length > 0 ? (
+                <Link
+                  href={`/planner?date=${iso}`}
+                  prefetch={false}
+                  title={forecastTitles.join(' · ')}
+                  aria-label={`Forecast topics on ${iso}: ${forecastTitles.join(', ')}`}
+                  style={{
+                    marginTop: 6,
+                    fontFamily: K.fMono,
+                    fontSize: 9.5,
+                    color: ACCENT.hi,
+                    letterSpacing: '0.02em',
+                    borderLeft: `2px solid ${ACCENT.base}`,
+                    paddingLeft: 5,
+                    lineHeight: 1.3,
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    textDecoration: 'none',
+                  }}
+                >
+                  {forecastTitles[0]}
+                  {forecastTitles.length > 1 ? ` +${forecastTitles.length - 1}` : ''}
+                </Link>
+              ) : null}
               {event ? (
                 <div
                   style={{

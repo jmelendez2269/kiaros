@@ -36,7 +36,8 @@ describe('recent entry rows', () => {
   })
   it('names an untitled entry and leaves out a sky that was never stored', () => {
     const row = recentEntryRow({ ...entry, title: '  ', lunar_phase: null, lunar_sign: null })
-    assert.equal(row.title, 'Untitled')
+    assert.notEqual(row.title, 'Untitled')
+    assert.ok(entry.body.includes(row.title.replace(/…$/, '')))
     assert.equal(row.sky, null)
     assert.equal(entrySkyLabel({ lunar_phase: null, lunar_sign: 'Leo' }), 'Leo')
   })

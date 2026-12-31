@@ -19,7 +19,7 @@ test('0083 links forecasts, isolates members and forgets derived themes', async 
       insert into user_profiles values ('${A}','a'),('${B}','b');
       create table journal_entries(id uuid primary key,user_id uuid,title text,body text,entry_date date,lunar_phase text,lunar_sign text,include_in_insights boolean);
       create table journal_entry_aspects(user_id uuid,journal_entry_id uuid,entry_date date,aspect_key text);
-      create table oracle_captures(id uuid,user_id uuid,created_at timestamptz,include_in_insights boolean);
+      create table oracle_captures(id uuid,user_id uuid,captured_text text,created_at timestamptz,include_in_insights boolean);
       create table capture_topics(capture_id uuid,user_id uuid,kind text,label text);
       create table user_pattern_insights(id uuid,user_id uuid,pattern_type text,pattern_key text,last_seen date);
       grant select on all tables in schema public to authenticated;

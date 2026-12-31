@@ -218,6 +218,8 @@ interface WeekViewProps {
   areaGoals?: AreaGoalRow[]
   energyByDate?: Map<string, EnergyWindow>
   today: string
+  /** Forecast topic titles covering each date. */
+  forecastTitlesByDate?: Map<string, string[]>
 }
 
 function findWeekBlueprint(weeks: WeekBlueprint[], weekDates: string[]): WeekBlueprint | null {
@@ -235,6 +237,7 @@ export function WeekView({
   areaGoals = [],
   energyByDate,
   today,
+  forecastTitlesByDate,
 }: WeekViewProps) {
   const weekDates = getWeekDates(selectedDate)
   const weekBlueprint = findWeekBlueprint(weeks, weekDates)
@@ -358,6 +361,11 @@ export function WeekView({
                   {showMonth && <div className="text-[11px] text-bone-muted/60">{date.slice(5, 7)}/{date.slice(8)}</div>}
                   <span className="mt-1 block text-xs text-bone-muted/45 font-semibold">Day plan</span>
                 </Link>
+                {(forecastTitlesByDate?.get(date) ?? []).slice(0, 3).map((title) => (
+                  <p key={title} className="line-clamp-2 text-left text-[11px] leading-tight text-leather-200">
+                    {title}
+                  </p>
+                ))}
 
                 {day ? (
                   <div className="flex flex-1 flex-col gap-2">

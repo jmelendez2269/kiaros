@@ -10,6 +10,7 @@ import {
 } from '@/lib/human-design'
 import { calculateHumanDesignTransitWeather } from '@/lib/human-design-transits'
 import type { HumanDesignTransitWeather } from '@/lib/human-design-transit-model'
+import { todayISO } from '@/lib/today/get-today-context'
 
 function resolveChart(profile: HumanDesignBirthInput & { human_design: unknown }): HumanDesignChart | null {
   const stored = parseStoredHumanDesign(profile.human_design)
@@ -17,9 +18,26 @@ function resolveChart(profile: HumanDesignBirthInput & { human_design: unknown }
   return computeHumanDesign(profile)
 }
 
+/** Noon on `dateISO` in `timeZone`, as a UTC instant. */
+export function plannerDayInstant(dateISO: string, timeZone: string): Date {
+  const utcGuess = Date.parse(`${dateISO}T12:00:00Z`)
+  const shown = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(utcGuess))
+  const value = (type: Intl.DateTimeFormatPartTypes) => shown.find((part) => part.type === type)?.value ?? '00'
+  const asUtc = Date.parse(`${value('year')}-${value('month')}-${value('day')}T${value('hour')}:${value('minute')}:00Z`)
+  return new Date(utcGuess - (asUtc - utcGuess))
+}
+
 export async function getHumanDesignWeather(
   supabaseUserId: string,
-  instant = new Date(),
+  instantOrDay: Date | { dateISO: string; timeZone: string } = new Date(),
 ): Promise<HumanDesignTransitWeather> {
   const admin = createAdminSupabase()
   const { data: profile } = await admin
@@ -31,5 +49,11 @@ export async function getHumanDesignWeather(
     .maybeSingle()
 
   const chart = profile ? resolveChart(profile) : null
+  const instant =
+    instantOrDay instanceof Date
+      ? instantOrDay
+      : instantOrDay.dateISO === todayISO(instantOrDay.timeZone)
+        ? new Date()
+        : plannerDayInstant(instantOrDay.dateISO, instantOrDay.timeZone)
   return calculateHumanDesignTransitWeather(instant, chart)
 }

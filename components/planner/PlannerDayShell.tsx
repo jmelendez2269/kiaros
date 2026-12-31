@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { PlannerHeader } from './PlannerHeader'
 import { DayPlanner } from '@/components/planner/DayPlanner'
+import { DayForecastPanel } from '@/components/planner/DayForecastPanel'
 import type { DayPlan } from '@/lib/planner/get-day-plan'
 import {
   plannerDayTabHref,
@@ -32,6 +33,7 @@ interface PlannerDayShellProps {
   date: string
   today: string
   dayPlan: DayPlan
+  profileId: string
   /** Shell kicker above the title (e.g. Planner vs Calendar). */
   kicker: string
   /** When set, show Day / Week / Month toggles (planner only). */
@@ -58,6 +60,7 @@ export function PlannerDayShell({
   date,
   today,
   dayPlan,
+  profileId,
   kicker,
   showViewToggles = false,
   activeView = 'day',
@@ -92,6 +95,8 @@ export function PlannerDayShell({
           ...(basePath === '/planner' ? [{ label: 'Month', href: plannerMonthHref(safeDate), active: activeView === 'month' }] : []),
         ] : undefined}
       />
+
+      <DayForecastPanel profileId={profileId} date={safeDate} />
 
       <DayPlanner
         date={safeDate}

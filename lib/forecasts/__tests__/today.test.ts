@@ -4,7 +4,7 @@
 
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { momentsForToday } from '../today'
+import { momentsForDay, momentsForToday } from '../today'
 
 const m = (id: string, period_start: string, period_end: string) => ({ id, period_start, period_end })
 
@@ -24,5 +24,20 @@ describe('momentsForToday', () => {
       '2027-02-07',
     )
     assert.deepEqual(got.map((x) => x.id), ['ingress-friday', 'eclipse-saturday', 'ends-soon'])
+  })
+})
+
+describe('momentsForDay', () => {
+  it('keeps topics that cover the day and leaves whole-year themes off', () => {
+    const got = momentsForDay(
+      [
+        m('covers', '2027-01-20', '2027-02-03'),
+        m('starts-today', '2027-02-01', '2027-02-01'),
+        m('later', '2027-02-05', '2027-02-05'),
+        m('whole-year-theme', '2027-01-01', '2027-12-31'),
+      ],
+      '2027-02-01',
+    )
+    assert.deepEqual(got.map((x) => x.id), ['covers', 'starts-today'])
   })
 })

@@ -161,6 +161,10 @@ export interface HumanDesignTransitWeather {
   // The fast-moving (Sun/Earth/Moon/Mercury/Venus/Mars) signal — this is
   // what should change day to day.
   today: HumanDesignWeatherCard
+  // A personal fast-planet connection that is still active but did not
+  // change gate or line since yesterday. Shown beside today's read, not as
+  // the headline.
+  stillWithYou: string | null
   // A slow planet (Jupiter..Pluto, the Nodes) currently completing or
   // repeating a natal gate. Null when there's no personal slow-planet
   // connection worth surfacing separately from `today` — collective
@@ -278,20 +282,126 @@ function buildDetail(
   return `${activation.planetLabel} is moving through Gate ${activation.gate} for everyone ${timeWord} — ${activation.shadow.toLowerCase()} to ${activation.theme.toLowerCase()} is today's shared pattern, not a statement about your chart.`
 }
 
-function buildHeadline(focus: HumanDesignWeatherFocus, register: 'today' | 'holding'): string {
-  if (focus.kind === 'channel-completion') {
-    return register === 'today'
-      ? `${focus.activation.theme} may feel more available right now`
-      : `${focus.activation.theme} has been building in the background`
+function gateLabel(activation: LiveHumanDesignGate): string {
+  return `Gate ${activation.gate}.${activation.line}`
+}
+
+function connectionPhrase(focus: HumanDesignWeatherFocus): string {
+  if (focus.kind === 'channel-completion' && focus.natalGate) {
+    return `meets your Gate ${focus.natalGate}`
   }
   if (focus.kind === 'natal-resonance') {
-    return register === 'today'
-      ? `${focus.activation.theme} may feel louder right now`
-      : `${focus.activation.theme} has been echoing for a while`
+    return 'repeats a gate already in your design'
   }
-  return register === 'today'
-    ? `Today’s shared theme: ${focus.activation.theme}`
-    : `The shared backdrop: ${focus.activation.theme}`
+  return 'is today’s shared weather'
+}
+
+function buildHeadline(focus: HumanDesignWeatherFocus, register: 'today' | 'holding'): string {
+  const { activation } = focus
+  if (register === 'holding') {
+    if (focus.kind === 'channel-completion') {
+      return `${activation.planetLabel} in ${gateLabel(activation)} has been building in the background`
+    }
+    if (focus.kind === 'natal-resonance') {
+      return `${activation.planetLabel} in ${gateLabel(activation)} has been echoing for a while`
+    }
+    return `The shared backdrop: ${activation.planetLabel} in ${gateLabel(activation)}`
+  }
+  return `${activation.planetLabel} in ${gateLabel(activation)} ${connectionPhrase(focus)}`
+}
+
+function activationMoved(
+  activation: LiveHumanDesignGate,
+  previous: LiveHumanDesignGate[] | undefined,
+): boolean {
+  if (!previous) return true
+  const before = previous.find((item) => item.planet === activation.planet)
+  if (!before) return true
+  return before.gate !== activation.gate || before.line !== activation.line
+}
+
+function personalFocus(
+  activation: LiveHumanDesignGate,
+  natal: NatalDesignForTransits,
+): HumanDesignWeatherFocus | null {
+  const natalGates = new Set(natal.activatedGates)
+  for (const channel of HUMAN_DESIGN_CHANNELS) {
+    const natalGate = partnerGate(channel, activation.gate)
+    if (natalGate !== null && natalGates.has(natalGate) && !natalGates.has(activation.gate)) {
+      return { kind: 'channel-completion', activation, natalGate, channel }
+    }
+  }
+  if (natalGates.has(activation.gate)) {
+    return { kind: 'natal-resonance', activation }
+  }
+  return null
+}
+
+function moonFocus(
+  activations: LiveHumanDesignGate[],
+  natal: NatalDesignForTransits | null,
+): HumanDesignWeatherFocus {
+  const moon = activations.find((activation) => activation.planet === 'moon')
+  if (!moon) return selectHumanDesignWeatherFocus(activations, natal)
+  if (natal?.hasKnownBirthTime) {
+    return personalFocus(moon, natal) ?? { kind: 'collective-weather', activation: moon }
+  }
+  return { kind: 'collective-weather', activation: moon }
+}
+
+/**
+ * Today's card follows what moved since yesterday.
+ * A personal connection that changed wins, and the Moon wins when it moved.
+ * If nothing personal changed, the Moon's current gate and line is the read.
+ */
+export function selectDailyHumanDesignFocus(
+  activations: LiveHumanDesignGate[],
+  natal: NatalDesignForTransits | null,
+  previousActivations?: LiveHumanDesignGate[],
+): HumanDesignWeatherFocus {
+  const fast = activations.filter((activation) => TRANSIT_PLANET_META[activation.planet].cadence === 'fast')
+  const pool = fast.length ? fast : activations
+  if (!previousActivations) return selectHumanDesignWeatherFocus(pool, natal)
+
+  const moved = pool.filter((activation) => activationMoved(activation, previousActivations))
+  if (natal?.hasKnownBirthTime) {
+    const personalMoved = moved
+      .map((activation) => personalFocus(activation, natal))
+      .filter((focus): focus is HumanDesignWeatherFocus => focus !== null)
+    const moonMoved = personalMoved.find((focus) => focus.activation.planet === 'moon')
+    if (moonMoved) return moonMoved
+    if (personalMoved.length) {
+      return selectHumanDesignWeatherFocus(
+        personalMoved.map((focus) => focus.activation),
+        natal,
+      )
+    }
+  } else if (moved.some((activation) => activation.planet === 'moon')) {
+    return moonFocus(pool, natal)
+  }
+
+  return moonFocus(pool, natal)
+}
+
+function stillWithYouLine(
+  activations: LiveHumanDesignGate[],
+  natal: NatalDesignForTransits | null,
+  previousActivations: LiveHumanDesignGate[] | undefined,
+  todayFocus: HumanDesignWeatherFocus,
+): string | null {
+  if (!previousActivations || !natal?.hasKnownBirthTime) return null
+  const held = activations.filter(
+    (activation) =>
+      TRANSIT_PLANET_META[activation.planet].cadence === 'fast' &&
+      !activationMoved(activation, previousActivations) &&
+      activation.planet !== todayFocus.activation.planet,
+  )
+  const heldFocus = held.length ? selectHumanDesignWeatherFocus(held, natal) : null
+  if (!heldFocus || heldFocus.kind === 'collective-weather') return null
+  if (heldFocus.activation.gate === todayFocus.activation.gate && heldFocus.activation.planet === todayFocus.activation.planet) {
+    return null
+  }
+  return `Still with you: ${heldFocus.activation.planetLabel} in ${gateLabel(heldFocus.activation)}, ${connectionPhrase(heldFocus)}.`
 }
 
 function buildTechnicalDetail(focus: HumanDesignWeatherFocus, natal: NatalDesignForTransits | null): string {
@@ -350,8 +460,9 @@ export function buildHumanDesignTransitWeather(input: {
   generatedAt: Date
   activations: LiveHumanDesignGate[]
   natal: NatalDesignForTransits | null
+  previousActivations?: LiveHumanDesignGate[]
 }): HumanDesignTransitWeather {
-  const { generatedAt, activations, natal } = input
+  const { generatedAt, activations, natal, previousActivations } = input
 
   const fastActivations = activations.filter(
     (activation) => TRANSIT_PLANET_META[activation.planet].cadence === 'fast',
@@ -360,11 +471,13 @@ export function buildHumanDesignTransitWeather(input: {
     (activation) => TRANSIT_PLANET_META[activation.planet].cadence === 'slow',
   )
 
-  const todayFocus = selectHumanDesignWeatherFocus(
+  const todayFocus = selectDailyHumanDesignFocus(
     fastActivations.length ? fastActivations : activations,
     natal,
+    previousActivations,
   )
   const today = buildCard(todayFocus, natal, 'today')
+  const stillWithYou = stillWithYouLine(activations, natal, previousActivations, todayFocus)
 
   let holding: HumanDesignWeatherCard | null = null
   if (natal?.hasKnownBirthTime && slowActivations.length) {
@@ -405,6 +518,7 @@ export function buildHumanDesignTransitWeather(input: {
         : null,
     guidance,
     today,
+    stillWithYou,
     holding,
   }
 }
