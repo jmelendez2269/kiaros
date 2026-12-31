@@ -5,6 +5,7 @@ import { Stars } from "@/components/insights/HomeParts";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
+import { resumeInviteAction } from "@/app/(app)/year/shared/actions";
 import { WeekPreviewGeneratingPanel } from "@/components/onboarding/WeekPreviewGeneratingPanel";
 import { iaOnboarding5FlagEnabled } from "@/lib/onboarding/ia-onboarding-flag";
 import {
@@ -233,7 +234,11 @@ export default function OnboardingGeneratingPage() {
 
   function finishAndRedirect() {
     localStorage.removeItem(STUDY_FOCUS_KEY);
-    router.replace("/today");
+    void resumeInviteAction().then((back) => {
+      router.replace(back.next ?? "/today");
+    }).catch(() => {
+      router.replace("/today");
+    });
   }
 
   function onBlueprintReady() {
