@@ -14,6 +14,7 @@ import { computeNatalAspects } from '@/lib/ephemeris/natal-aspects'
 import { areaActivationWeeks, areaHouseDetails, getAreaDefinition, slugifyAreaName } from '@/lib/areas'
 import { SelfView, type AreaPreview } from '@/components/self/SelfView'
 import { loadCurrentBlueprint } from '@/lib/blueprint/load'
+import { isLifeTimelineEnabled } from '@/lib/life-timeline/flag'
 import type { NatalChart } from '@/types/blueprint'
 
 function todayISO(): string {
@@ -151,6 +152,7 @@ export default async function SelfPage() {
       lifeArc={lifeArc}
       areaPreviews={areaPreviews}
       currentQuarter={currentQuarter}
+      lifeTimelineEnabled={isLifeTimelineEnabled()}
     />
   )
 }
