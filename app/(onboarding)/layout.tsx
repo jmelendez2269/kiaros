@@ -2,6 +2,8 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { getAppProfile } from "@/lib/app/get-app-profile";
 import { DataUnavailable } from "@/components/shared/DataUnavailable";
+import { isPracticeEnabled } from "@/lib/practice/flag";
+import Link from "next/link";
 
 export default async function OnboardingRootLayout({
   children,
@@ -27,6 +29,11 @@ export default async function OnboardingRootLayout({
 
   return (
     <div className="min-h-screen bg-stone-950 bg-shell-glow">
+      {isPracticeEnabled() ? (
+        <p className="px-4 pt-4 text-sm text-bone-muted">
+          <Link href="/forecasts/practice/joined" className="underline-offset-4 hover:underline">Spaces you joined</Link>
+        </p>
+      ) : null}
       {children}
     </div>
   );
