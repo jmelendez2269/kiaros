@@ -5,6 +5,7 @@ import { OracleConversation } from './OracleConversation'
 import { StelloquyOrb } from './StelloquyOrb'
 import { isIaOverlaysEnabled } from '@/lib/ia-overlays-flag'
 import { Stars } from '@/components/insights/HomeParts'
+import Link from 'next/link'
 
 const ORACLE_TRADITIONS = [
   { id: 'evolutionary', label: 'Evolutionary' },
@@ -21,13 +22,14 @@ interface Props {
   userTradition?: string | null
   /** Side panel on what the conversation is holding. Shown beside the chat on wide screens. */
   aside?: React.ReactNode
+  actionsEnabled?: boolean
 }
 
 /**
  * /oracle page layout — header with 4-tradition tabs, one OracleConversation
  * instance per tab, lazy-mounted and kept alive so history survives tab switches.
  */
-export function OracleChat({ today, userTradition, aside = null }: Props) {
+export function OracleChat({ today, userTradition, aside = null, actionsEnabled = false }: Props) {
   const defaultTab: OracleTradition =
     (ORACLE_TRADITIONS.find((t) => t.id === userTradition)?.id) ?? 'synthesis'
 
@@ -60,7 +62,12 @@ export function OracleChat({ today, userTradition, aside = null }: Props) {
               </p>
             </div>
           </div>
-          <div className="rounded-full border border-leather-400/30 bg-leather-400/10 px-4 py-2 text-sm text-bone-muted">{today}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            {actionsEnabled ? (
+              <Link href="/oracle/traditions" className="rounded-full border border-leather-400/30 px-4 py-2 text-sm text-bone-muted hover:text-bone">Two traditions</Link>
+            ) : null}
+            <div className="rounded-full border border-leather-400/30 bg-leather-400/10 px-4 py-2 text-sm text-bone-muted">{today}</div>
+          </div>
         </div>
 
         <div className="mt-5 flex items-center gap-3 overflow-x-auto">

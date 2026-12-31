@@ -1,0 +1,53 @@
+/** User-facing strings for Stelloquy actions. Keep them warm and plain. */
+
+export const ACTION_COPY = {
+  calculatedSky: 'Calculated sky',
+  calculatedSkyNote: 'These positions come from the ephemeris. Interpretation stays modest.',
+  timelineTitle: 'Sky events in this stretch',
+  timelineNote: 'Dates are calculated. What they mean for you is a reading, not a verdict.',
+  windowTitle: 'Windows for this intention',
+  windowNote: 'Ranked with the rules listed on each day. You choose whether any of them fit.',
+  proposalTitle: 'Planner proposal',
+  proposalNote: 'Nothing on the planner changes until you approve.',
+  reworkTitle: 'Proposed changes to later weeks',
+  reworkNote: 'Past weeks stay as they are. The current Blueprint stays until you approve.',
+  approve: 'Approve',
+  decline: 'Decline',
+  approved: 'Approved',
+  declined: 'Declined',
+  restore: 'Restore this version',
+  viewVersions: 'Earlier Blueprint versions',
+  traditionsTitle: 'Two traditions, one question',
+  traditionsLede:
+    'Each column is an AI-written reading through one tradition. The chart facts are calculated. The readings are modest, and they can differ.',
+  traditionsUsage: 'Each column counts as one Stelloquy message.',
+  aiWritten: 'AI-written',
+  humanAstrologer:
+    'For a major life question, a conversation with a human astrologer can sit beside this reading.',
+  flagOff: 'This Stelloquy action is not available.',
+  noAccess: 'Stelloquy actions need an active Planner + Oracle plan.',
+  crisisHold: 'Planning tools stay quiet while this conversation needs care first.',
+  missingChart: 'A natal chart is needed before personal transits can be calculated.',
+  proposalMissing: 'That proposal could not be found.',
+  proposalGone: 'That proposal is no longer waiting.',
+  ownership: 'That item is not on your planner.',
+  plansPrivate: 'Planner items stay private while plans are not shared with Stelloquy.',
+  checkInsPrivate: 'Check-ins stay private while they are not shared with Stelloquy.',
+  limitRework: 'This month already has the allowed Blueprint rework proposals.',
+  monthLimit: 'This month\'s Stelloquy limit has been reached.',
+} as const
+
+export const BANNED_COPY_PATTERNS: RegExp[] = [
+  /\u2014/,
+  /\u2013/,
+  /&/,
+  /\byou need\b/i,
+  /\byou should\b/i,
+  /\byou must\b/i,
+  /\bactually\b/i,
+  /\bgenuinely\b/i,
+  /\brather than\b/i,
+  /\bfate\b/i,
+  /\burgent\b/i,
+  /\bimmediately\b/i,
+]

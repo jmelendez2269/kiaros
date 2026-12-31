@@ -6,6 +6,8 @@ import type { UIMessage } from 'ai'
 import { buildCaptureOptions, capturePanelCopy, captureSavedLabel, type CaptureMode } from '@/lib/oracle/capture-options'
 import { StelloquyOrb } from './StelloquyOrb'
 import { useStelloquy } from './StelloquyProvider'
+import { StelloquyActionCards } from './StelloquyActionCards'
+import { toolPartsOf } from '@/lib/stelloquy-actions/persist'
 
 interface Props {
   message: UIMessage
@@ -217,6 +219,7 @@ export function OracleMessage({ message, precedingUserText, onCapture }: Props) 
         >
           {text}
         </div>
+        <StelloquyActionCards parts={toolPartsOf(message)} />
         {onCapture ? (
           <div className="flex flex-col items-start gap-2 pl-1">
             <div className="flex flex-wrap items-center gap-2">
