@@ -6,6 +6,7 @@ import { resolveUserAccess, loadOrderSubscriptionMap, extractStripeOrderIds, typ
 import { createServerSupabase } from '@/lib/supabase/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
 import { BRAND } from '@/lib/brand'
+import { stelloquyActionsEnabled } from '@/lib/stelloquy-actions/flag'
 
 function OracleUpgradeState({ hasReadOnlyPlannerAccess }: { hasReadOnlyPlannerAccess: boolean }) {
   return (
@@ -97,6 +98,7 @@ export default async function OraclePage() {
       today={today}
       userTradition={profile?.tradition ?? null}
       aside={profile?.id ? <OracleHoldingPanel supabase={supabase} profileId={profile.id} today={today} /> : null}
+      actionsEnabled={stelloquyActionsEnabled()}
     />
   )
 }
