@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminSupabase } from '@/lib/supabase/admin'
+import { loadBlueprintForYear } from '@/lib/blueprint/load'
 import { requireStelloquyActionAccess } from '@/lib/stelloquy-actions/access'
 import { restoreBlueprintVersion } from '@/lib/stelloquy-actions/proposals'
 import { restoreBlueprintSchema } from '@/lib/stelloquy-actions/schemas'
@@ -11,6 +12,8 @@ export async function GET(req: Request) {
   if (!Number.isInteger(planYear)) {
     return NextResponse.json({ error: 'A plan year is required.' }, { status: 400 })
   }
+  const loaded = await loadBlueprintForYear(access.profileId, planYear, false)
+  if (!loaded) return NextResponse.json({ error: 'That Blueprint year is not available.' }, { status: 403 })
   const admin = createAdminSupabase()
   const { data, error } = await admin
     .from('blueprints')

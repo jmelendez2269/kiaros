@@ -20,3 +20,38 @@ export function mergeFutureWeeks(
     }
   })
 }
+
+export function previewWeekChanges(
+  weeks: Array<{
+    weekNumber: number
+    startDate: string
+    endDate: string
+    theme: string
+    intentions: string[]
+    energyType: string
+    cosmicContext: string
+  }>,
+  patches: WeekPatch[],
+) {
+  return patches.flatMap((patch) => {
+    const current = weeks.find((week) => week.weekNumber === patch.weekNumber)
+    if (!current) return []
+    return [{
+      weekNumber: patch.weekNumber,
+      startDate: current.startDate,
+      endDate: current.endDate,
+      current: {
+        theme: current.theme,
+        intentions: current.intentions,
+        energyType: current.energyType,
+        cosmicContext: current.cosmicContext,
+      },
+      proposed: {
+        theme: patch.theme,
+        intentions: patch.intentions,
+        energyType: patch.energyType,
+        cosmicContext: patch.cosmicContext,
+      },
+    }]
+  })
+}

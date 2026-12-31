@@ -156,8 +156,8 @@ function PlannerCard({ data }: { data: Record<string, unknown> }) {
         {changes.map((c, i) => (
           <li key={i}>
             {c.action === 'add' ? `Add ${String(c.title)} on ${String(c.itemDate)}` : null}
-            {c.action === 'move' ? `Move an item to ${String(c.itemDate)}` : null}
-            {c.action === 'set_aside' ? 'Set an item aside' : null}
+            {c.action === 'move' ? `Move ${String(c.title ?? '')} from ${String(c.currentDate ?? '')} to ${String(c.itemDate)}` : null}
+            {c.action === 'set_aside' ? `Set aside ${String(c.title ?? '')} on ${String(c.currentDate ?? c.itemDate ?? '')}` : null}
           </li>
         ))}
       </ul>
@@ -172,7 +172,7 @@ function ReworkCard({ data }: { data: Record<string, unknown> }) {
     const weeks = Array.isArray(data.futureWeeks) ? data.futureWeeks as Array<Record<string, unknown>> : []
     return (
       <CardShell kicker={ACTION_COPY.reworkTitle}>
-        <p className="text-xs text-bone-muted">{String(data.note ?? ACTION_COPY.reworkNote)}</p>
+        <p className="text-xs text-bone-muted">{ACTION_COPY.reworkNote}</p>
         <ul className="mt-3 space-y-1 text-xs text-bone-muted">
           {weeks.slice(0, 8).map((w) => (
             <li key={String(w.weekNumber)}>Week {String(w.weekNumber)} · {String(w.theme)}</li>
@@ -181,15 +181,29 @@ function ReworkCard({ data }: { data: Record<string, unknown> }) {
       </CardShell>
     )
   }
-  const weeks = Array.isArray(data.weeks) ? data.weeks as Array<Record<string, unknown>> : []
+  const preview = Array.isArray(data.preview) ? data.preview as Array<Record<string, unknown>> : []
   return (
     <CardShell kicker={ACTION_COPY.reworkTitle}>
       <p className="text-sm text-bone">{String(data.lifeChange ?? '')}</p>
       <p className="mt-1 text-xs text-bone-muted">{ACTION_COPY.reworkNote}</p>
-      <ul className="mt-3 space-y-2 text-xs text-bone">
-        {weeks.map((w) => (
-          <li key={String(w.weekNumber)}>Week {String(w.weekNumber)} · {String(w.theme)}</li>
-        ))}
+      <ul className="mt-3 space-y-3 text-xs text-bone">
+        {preview.map((week) => {
+          const current = (week.current ?? {}) as Record<string, unknown>
+          const proposed = (week.proposed ?? {}) as Record<string, unknown>
+          return (
+            <li key={String(week.weekNumber)}>
+              <p>Week {String(week.weekNumber)} · {String(week.startDate)} to {String(week.endDate)}</p>
+              <p className="text-bone-muted">Theme now: {String(current.theme ?? '')}</p>
+              <p>Theme proposed: {String(proposed.theme ?? '')}</p>
+              <p className="text-bone-muted">Intentions now: {Array.isArray(current.intentions) ? (current.intentions as string[]).join(', ') : ''}</p>
+              <p>Intentions proposed: {Array.isArray(proposed.intentions) ? (proposed.intentions as string[]).join(', ') : ''}</p>
+              <p className="text-bone-muted">Energy now: {String(current.energyType ?? '')}</p>
+              <p>Energy proposed: {String(proposed.energyType ?? '')}</p>
+              <p className="text-bone-muted">Sky note now: {String(current.cosmicContext ?? '')}</p>
+              <p>Sky note proposed: {String(proposed.cosmicContext ?? '')}</p>
+            </li>
+          )
+        })}
       </ul>
       {typeof data.proposalId === 'string' ? <ProposalActions proposalId={data.proposalId} status={String(data.status ?? 'pending')} /> : null}
       <VersionRestore planYear={Number(data.planYear)} />

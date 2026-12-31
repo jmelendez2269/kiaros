@@ -13,7 +13,8 @@ import { consumeOraclePreseed } from '@/lib/oracle/preseed'
 import { consumeFocus, sourcesIn } from '@/lib/oracle/focus'
 import { buildCaptureOptions, capturePanelCopy, captureSavedLabel, type CaptureMode as ThreadCaptureMode } from '@/lib/oracle/capture-options'
 import { summarizeCaptureTopics, type CaptureTopic } from '@/lib/oracle/capture-topic-summary'
-import { readPersistedThread, shouldPersistThread, threadStorageKey, writePersistedThread } from '@/lib/stelloquy-actions/persist'
+import { useUser } from '@clerk/nextjs'
+import { clearStelloquyThreads, readPersistedThread, shouldPersistThread, threadStorageKey, writePersistedThread } from '@/lib/stelloquy-actions/persist'
 
 const ROLE_LABEL: Record<string, string> = {
   user: 'YOU',
@@ -101,7 +102,9 @@ export function OracleConversation({
     }),
     [tradition]
   )
-  const persistKey = threadStorageKey(tradition, false)
+  const { user, isLoaded, isSignedIn } = useUser()
+  const userId = user?.id ?? ''
+  const persistKey = userId ? threadStorageKey(userId, tradition, false) : ''
   const localChat = useChat({ transport })
   const useShared = useSharedChat && sharedChat !== null
   const { messages, sendMessage, status, error, setMessages } = useShared
@@ -110,16 +113,23 @@ export function OracleConversation({
   const restored = useRef(false)
 
   useEffect(() => {
-    if (useShared || !setMessages) return
-    const stored = readPersistedThread(persistKey)
+    if (useShared || !setMessages || !isLoaded) return
+    if (!isSignedIn || !userId) {
+      clearStelloquyThreads()
+      setMessages([])
+      restored.current = true
+      return
+    }
+    clearStelloquyThreads(userId)
+    const stored = persistKey ? readPersistedThread(persistKey) : []
     if (stored.length > 0) setMessages(stored)
     restored.current = true
     // Restore once per tradition thread.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [persistKey, useShared])
+  }, [persistKey, useShared, isLoaded, isSignedIn, userId])
 
   useEffect(() => {
-    if (useShared || !restored.current || messages.length === 0) return
+    if (useShared || !restored.current || !persistKey || messages.length === 0) return
     if (!shouldPersistThread(persistKey, messages)) return
     writePersistedThread(persistKey, messages)
   }, [messages, persistKey, useShared])

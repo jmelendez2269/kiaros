@@ -17,6 +17,10 @@ export const ACTION_COPY = {
   declined: 'Declined',
   restore: 'Restore this version',
   viewVersions: 'Earlier Blueprint versions',
+  setAsideTitle: 'Set aside',
+  setAsideNote: 'These planner items were set aside. You can put one back.',
+  putBack: 'Put back',
+  setAsideEmpty: 'Nothing is set aside right now.',
   traditionsTitle: 'Two traditions, one question',
   traditionsLede:
     'Each column is an AI-written reading through one tradition. The chart facts are calculated. The readings are modest, and they can differ.',

@@ -2,9 +2,26 @@ import type { UIMessage } from 'ai'
 
 const PREFIX = 'kiaros.stelloquy.thread.'
 
-export function threadStorageKey(tradition?: string | null, shared = false): string {
-  if (shared) return `${PREFIX}shared`
-  return `${PREFIX}${tradition || 'default'}`
+export function threadStorageKey(userId: string, tradition?: string | null, shared = false): string {
+  const scope = shared ? 'shared' : (tradition || 'default')
+  return `${PREFIX}${userId}.${scope}`
+}
+
+export function clearStelloquyThreads(keepUserId?: string | null): void {
+  if (typeof window === 'undefined') return
+  try {
+    const keys: string[] = []
+    for (let i = 0; i < window.sessionStorage.length; i += 1) {
+      const key = window.sessionStorage.key(i)
+      if (key?.startsWith(PREFIX)) keys.push(key)
+    }
+    for (const key of keys) {
+      if (keepUserId && key.startsWith(`${PREFIX}${keepUserId}.`)) continue
+      window.sessionStorage.removeItem(key)
+    }
+  } catch {
+    // Storage can be blocked. The live thread still works.
+  }
 }
 
 export function readPersistedThread(key: string): UIMessage[] {

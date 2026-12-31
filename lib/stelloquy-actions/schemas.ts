@@ -58,6 +58,17 @@ export const yearReworkInputSchema = z.object({
   weeks: z.array(weekPatchSchema).max(40).optional(),
 })
 
+export const yearReworkStoredSchema = z.object({
+  lifeChange: z.string().trim().min(8).max(800),
+  planYear: z.number().int().min(2000).max(3000),
+  previousVersion: z.number().int().min(1),
+  weeks: z.array(weekPatchSchema).min(1).max(40),
+})
+
+export const setAsideRestoreSchema = z.object({
+  id: z.string().uuid(),
+})
+
 export const proposalDecisionSchema = z.object({
   proposalId: z.string().uuid(),
   decision: z.enum(['approve', 'decline']),

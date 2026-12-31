@@ -1,28 +1,45 @@
 import 'server-only'
-import { stepCountIs, type ToolSet } from 'ai'
+import { stepCountIs, type ToolSet, type UIMessage } from 'ai'
 import type { NatalChart } from '@/types/blueprint'
 import { buildStelloquyActionsPrompt } from '@/lib/ai/stelloquy-actions-system-prompt'
-import { isCrisisMessage } from './crisis'
+import { threadHasCrisis, userTextsFromMessages } from './crisis'
 import { stelloquyActionsEnabled } from './flag'
 import { buildStelloquyActionTools } from './tools'
+import { createServerSupabase } from '@/lib/supabase/server'
 
 export const STELLOQUY_ACTION_STEP_LIMIT = 6
 
-export function stelloquyActionChatOptions(opts: {
-  latestQuestion: string
+async function plannerIdBlock(plansShared: boolean, today: string): Promise<string> {
+  if (!plansShared) return ''
+  const supabase = await createServerSupabase()
+  const { data } = await supabase
+    .from('plan_items')
+    .select('id, item_date, title')
+    .gte('item_date', today)
+    .order('item_date', { ascending: true })
+    .limit(20)
+  if (!data || data.length === 0) return ''
+  const lines = data.map((item) => `- ${item.id}: ${item.item_date} ${item.title}`)
+  return `Planner item ids for move or set aside:\n${lines.join('\n')}`
+}
+
+export async function stelloquyActionChatOptions(opts: {
+  messages: UIMessage[]
   profileId: string
   natalChart: NatalChart | null
   today: string
   plansShared: boolean
-}): {
+}): Promise<{
   extraSystem: string
   tools?: ToolSet
   stopWhen?: ReturnType<typeof stepCountIs>
-} {
+}> {
   if (!stelloquyActionsEnabled()) return { extraSystem: '' }
-  const crisis = isCrisisMessage(opts.latestQuestion)
+  const crisis = threadHasCrisis(userTextsFromMessages(opts.messages))
+  const ids = crisis ? '' : await plannerIdBlock(opts.plansShared, opts.today)
+  const prompt = buildStelloquyActionsPrompt({ crisis, plansShared: opts.plansShared })
   return {
-    extraSystem: buildStelloquyActionsPrompt({ crisis, plansShared: opts.plansShared }),
+    extraSystem: ids ? `${prompt}\n\n${ids}` : prompt,
     tools: buildStelloquyActionTools({
       profileId: opts.profileId,
       natalChart: opts.natalChart,

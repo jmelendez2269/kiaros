@@ -396,7 +396,7 @@ export async function POST(req: Request) {
       tradition: requestTradition ?? profileRes.data?.tradition ?? null,
     })
 
-    const userMessages = await convertToModelMessages(messages)
+    const userMessages = await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true })
 
     // Build system messages. The static layer (persona + natal chart + blueprint)
     // is marked for Anthropic prompt caching — ~90% discount on repeated reads.
@@ -412,8 +412,8 @@ export async function POST(req: Request) {
     }
     systemMessages.push({ role: 'system', content: dynamic })
 
-    const actionChat = stelloquyActionChatOptions({
-      latestQuestion,
+    const actionChat = await stelloquyActionChatOptions({
+      messages,
       profileId,
       natalChart: (profileRes.data?.natal_chart ?? null) as NatalChart | null,
       today,
@@ -430,15 +430,15 @@ export async function POST(req: Request) {
       messages: [...systemMessages, ...userMessages],
       ...(actionChat.tools ? { tools: actionChat.tools, stopWhen: actionChat.stopWhen } : {}),
       ...(providerOptions ? { providerOptions } : {}),
-      onFinish: async ({ usage: finalUsage, providerMetadata }) => {
+      onFinish: async ({ totalUsage, providerMetadata }) => {
         await recordUsage({
           userId: profileId,
           feature: 'oracle',
           model: modelId,
           messages: 1,
-          inputTokens: finalUsage.inputTokens ?? 0,
-          ...cacheTokenUsage(provider, finalUsage, providerMetadata),
-          outputTokens: finalUsage.outputTokens ?? 0,
+          inputTokens: totalUsage.inputTokens ?? 0,
+          ...cacheTokenUsage(provider, totalUsage, providerMetadata),
+          outputTokens: totalUsage.outputTokens ?? 0,
         })
       },
     })
