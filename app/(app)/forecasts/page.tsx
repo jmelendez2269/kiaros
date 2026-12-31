@@ -13,6 +13,8 @@ import { ForecastHome } from '@/components/forecasts/ForecastHome'
 import { ForecastTabs } from '@/components/forecasts/ForecastTabs'
 import { appProfileId, getAppProfile } from '@/lib/app/get-app-profile'
 import { isForecastsEnabled } from '@/lib/feature-flags'
+import { isPracticeEnabled } from '@/lib/practice/flag'
+import Link from 'next/link'
 
 export const metadata = { title: 'Forecasts — Kairos' }
 
@@ -51,15 +53,24 @@ export default async function ForecastsPage({
   const profileId = isForecastsEnabled() && userId ? appProfileId(await getAppProfile(userId)) : null
   // Links into one library entry, the due list or the library's own form keep opening the library.
   const wantsLibrary = params.tab === 'library' || !!(params.open || params.add || params.span || params.due || params.creator)
+  const practiceLink = isPracticeEnabled() ? (
+    <p className="mb-4 text-sm">
+      <Link href="/forecasts/practice" className="text-leather-200 underline-offset-4 hover:underline">
+        Kairos for astrologers
+      </Link>
+    </p>
+  ) : null
   if (profileId && !wantsLibrary)
     return (
       <div className="pt-3">
         <ForecastTabs tab="timeline" />
+        {practiceLink}
         <ForecastHome profileId={profileId} today={today} params={params} imports={bookmarks.data.filter((b) => b.origin === 'import')} />
       </div>
     )
   return (
     <div className={profileId ? 'pt-3' : undefined}>
+    {practiceLink}
     {profileId && <ForecastTabs tab="library" />}
     <ForecastLibrary
       key={[selected, day, span, params.due, creator].join(':')}
