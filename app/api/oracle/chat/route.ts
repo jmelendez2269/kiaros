@@ -1,5 +1,4 @@
 import { streamText, convertToModelMessages, type UIMessage, type ModelMessage } from 'ai'
-import { loadStelloquyConsent } from '@/lib/stelloquy-actions/consent'
 import { stelloquyActionChatOptions } from '@/lib/stelloquy-actions/chat-options'
 import type { NatalChart } from '@/types/blueprint'
 import { auth, currentUser } from '@clerk/nextjs/server'
@@ -134,8 +133,6 @@ export async function POST(req: Request) {
       }
     }
     const journalRecallColumn = 'include_in_stelloquy'
-    const consent = await loadStelloquyConsent(supabase)
-
     const consent = await loadOwnConsent(supabase)
     const [
       profileRes,
@@ -177,21 +174,11 @@ export async function POST(req: Request) {
         .gte('scheduled_for', today)
         .order('scheduled_for', { ascending: true })
         .limit(5),
-<<<<<<< HEAD
-      consent.checkIns
-        ? supabase
-        .from('daily_logs')
-        .select('log_date, energy_level, mood_tag, notes')
-        .order('log_date', { ascending: false })
-        .limit(3)
-        : Promise.resolve({ data: [] as Array<{ log_date: string; energy_level: number | null; mood_tag: string | null; notes: string | null }>, error: null }),
-=======
       ifShared(consent.checkIns, () => supabase
         .from('daily_logs')
         .select('log_date, energy_level, mood_tag, notes')
         .order('log_date', { ascending: false })
         .limit(3)),
->>>>>>> origin/cursor/checkin-plan-consent-006f
       supabase
         .from('journal_entries')
         .select('id, entry_date, title, body, mood_tag, is_ritual')
@@ -221,23 +208,13 @@ export async function POST(req: Request) {
         .order('plan_year', { ascending: false })
         .order('quarter', { ascending: false })
         .limit(8),
-<<<<<<< HEAD
-      consent.plans
-        ? supabase
-=======
       ifShared(consent.plans, () => supabase
->>>>>>> origin/cursor/checkin-plan-consent-006f
         .from('plan_items')
         .select('item_date, title, start_minute, duration_minutes, completed_at, source, area_goals(title)')
         .gte('item_date', today)
         .order('item_date', { ascending: true })
         .order('start_minute', { ascending: true })
-<<<<<<< HEAD
-        .limit(20)
-        : Promise.resolve({ data: [] as Array<{ item_date: string; title: string; start_minute: number | null; duration_minutes: number; completed_at: string | null; source: string; area_goals: { title: string } | { title: string }[] | null }>, error: null }),
-=======
         .limit(20)),
->>>>>>> origin/cursor/checkin-plan-consent-006f
       supabase
         .from('product_entitlements')
         .select('id, user_id, source, source_order_id, product_tier, planner_year, oracle_enabled, starts_at, ends_at, status, created_at, access_plan')
