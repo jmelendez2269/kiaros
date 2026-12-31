@@ -24,4 +24,5 @@ export const PUBLIC_ROUTE_PATTERNS: readonly string[] = [
   "/api/cron/(.*)",
   "/api/email/(.*)",
   "/api/analytics/events",
+  "/api/calendar-feed/(.*)",
 ];
