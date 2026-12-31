@@ -43,6 +43,7 @@ interface Props {
   lifeArc: LifeArcResult
   areaPreviews: AreaPreview[]
   currentQuarter: { number: number; theme: string } | null
+  lifeTimelineEnabled: boolean
 }
 
 const PLANET_KEYS: { planet: Planet; glyph: GlyphKey }[] = [
@@ -91,6 +92,7 @@ export function SelfView({
   lifeArc,
   areaPreviews,
   currentQuarter,
+  lifeTimelineEnabled,
 }: Props) {
   const anchorIds = useMemo(() => {
     const ids: string[] = CHAPTERS.map((c) => c.id)
@@ -186,7 +188,7 @@ export function SelfView({
           <ChapterQuarterFooter quarter={currentQuarter} />
         </div>
         <div>
-          <LifeArcChapter lifeArc={lifeArc} />
+          <LifeArcChapter lifeArc={lifeArc} timelineEnabled={lifeTimelineEnabled} />
           <ChapterQuarterFooter quarter={currentQuarter} />
         </div>
         <div>
