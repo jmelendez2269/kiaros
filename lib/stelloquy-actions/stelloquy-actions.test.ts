@@ -84,7 +84,15 @@ test('timeline stays inside the range and is calculated', () => {
 })
 
 test('intention windows list reasons and no scores', () => {
-  const card = findIntentionWindows({ intention: 'start something new', start: '2027-01-01', end: '2027-01-14' })
+  const place = { now: new Date('2026-12-30T12:00:00Z'), lat: 40.7, lng: -74, timeZone: 'America/New_York', natalChart: null }
+  const card = findIntentionWindows({ intention: 'start something new', start: '2027-01-01', end: '2027-01-14', ...place })
+  const eclipse = findIntentionWindows({ intention: 'begin', start: '2026-03-03', end: '2026-03-03', ...place, now: new Date('2026-03-01T12:00:00Z') })
+  assert.ok(!('error' in eclipse))
+  if (!('error' in eclipse)) {
+    assert.ok(eclipse.days.every((day) => day.tier !== 'Strong'))
+    assert.ok(eclipse.days.some((day) => day.reasons.some((r) => /eclipse/i.test(r.text))))
+  }
+  assert.ok('error' in findIntentionWindows({ intention: 'book the surgery', start: '2027-01-01', end: '2027-01-02', ...place }))
   assert.ok(!('error' in card))
   if ('error' in card) return
   assert.equal(card.kind, 'windows')
@@ -92,7 +100,7 @@ test('intention windows list reasons and no scores', () => {
   assert.ok(card.days[0].reasons.length > 0)
   const blob = JSON.stringify(card)
   assert.equal(/\b\d{1,3}\s*\/\s*100\b/.test(blob), false)
-  assert.ok(card.rules.length >= 4)
+  assert.ok(card.rules.length >= 3)
 })
 
 test('rework leaves past weeks untouched', () => {

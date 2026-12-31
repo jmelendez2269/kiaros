@@ -40,6 +40,10 @@ import {
 } from '@/lib/feature-flags'
 import { PeriodReviewGate } from '@/components/period-review/PeriodReviewGate'
 import { SectionTabs } from '@/components/app/SectionTabs'
+import { isLifeTimelineEnabled } from '@/lib/life-timeline/flag'
+import { dateFinderEnabled } from '@/lib/timing/flag'
+import { isSharedYearEnabled } from '@/lib/shared-year/flag'
+import { isCalendarFeedEnabled } from '@/lib/calendar-feed/flag'
 import { periodReviewPublicFlagEnabled } from '@/lib/period-review/flag'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -277,6 +281,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   <SectionTabs
                     hasOracleAccess={isAppAdmin || access.hasOracleAccess}
                     reviewsTimeline={isPeriodReviewEnabled() && periodReviewPublicFlagEnabled()}
+                    lifeTimeline={isLifeTimelineEnabled()}
+                    dateFinder={dateFinderEnabled()}
+                    sharedYear={isSharedYearEnabled()}
+                    calendarFeed={isCalendarFeedEnabled()}
                   />
                 )}
                 <FirstVisitProvider key={profile.id} initial={access.hasPlannerAccess ? firstVisit : null}>

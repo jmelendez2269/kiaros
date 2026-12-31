@@ -36,3 +36,13 @@ it('keeps the date across calendar views', () => {
   assert.equal(at('/year?view=month&month=2027-03')!.tabs[0].href, '/planner?date=2027-03-01')
   assert.equal(at('/year?view=week&date=bad')!.tabs[0].href, '/planner')
 })
+
+it('adds optional pages only while their features are on', () => {
+  const on = { ...all, lifeTimeline: true, dateFinder: true, sharedYear: true, calendarFeed: true }
+  assert.ok(!at('/insights/map')!.tabs.some((t) => t.label === 'Life timeline'))
+  assert.ok(!at('/planner')!.tabs.some((t) => t.label === 'Subscribe'))
+  for (const url of ['/insights/timeline', '/planner/find-a-time', '/year/shared', '/year/subscribe']) {
+    const tabs = at(url, on)!.tabs
+    assert.deepEqual(tabs.filter((t) => t.active).map((t) => t.href), [url])
+  }
+})

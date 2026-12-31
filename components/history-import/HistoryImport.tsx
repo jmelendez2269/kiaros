@@ -65,9 +65,11 @@ export function HistoryImport({
   photoMonthlyMax,
   readingImportOn,
   memoryImportOn,
+  timelineOn = false,
 }: {
   inbox: InboxItem[]
   story: LifeStoryItem[]
+  timelineOn?: boolean
   photosUsed: number
   photoMonthlyMax: number
   readingImportOn: boolean
@@ -530,6 +532,15 @@ export function HistoryImport({
                   </p>
                 ) : null}
                 <p className="mt-2 whitespace-pre-wrap text-sm">{item.body}</p>
+                {timelineOn ? (
+                  <Link
+                    href={`/insights/timeline?date=${item.date}&zoom=years`}
+                    className="mt-2 mr-4 inline-block text-sm underline"
+                    style={{ color: ACCENT.hi }}
+                  >
+                    See this date on your life timeline
+                  </Link>
+                ) : null}
                 <Link href={item.href} className="mt-2 inline-block text-sm underline" style={{ color: ACCENT.hi }}>
                   Open
                 </Link>

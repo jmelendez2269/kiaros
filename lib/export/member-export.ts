@@ -36,6 +36,28 @@ export const EXPORT_TABLES: ExportTable[] = [
     'feedback',
   ),
   { table: 'journal_entry_sky', order: ['journal_entry_id'] },
+  // Roadmap features. Tables that do not exist yet are listed as unavailable.
+  ...byId(
+    'history_inbox_items', 'history_photo_attempts',
+    'ai_connector_settings', 'ai_connector_rate',
+    'date_finder_settings', 'date_finder_choices',
+    'stelloquy_action_proposals', 'stelloquy_set_aside_items',
+    'practice_profiles', 'practice_spaces', 'practice_moments', 'practice_notes',
+    'practice_recaps', 'practice_recap_items', 'practice_guides', 'practice_guide_entries',
+    'practice_guide_follows', 'practice_guide_reflections', 'practice_referrals',
+    'shared_year_spaces', 'shared_year_members', 'shared_year_intentions', 'shared_year_journal_notes',
+  ),
+  // Secret hashes stay out.
+  {
+    table: 'ai_connector_tokens',
+    order: ['id'],
+    columns: 'id, user_id, token_prefix, created_at, last_used_at, revoked_at',
+  },
+  {
+    table: 'calendar_feeds',
+    order: ['id'],
+    columns: 'id, user_id, enabled, include_personal_transits, include_moons, include_eclipses_stations, include_rest_weeks, include_planner_items, include_reminders, created_at, updated_at, rotated_at',
+  },
   { table: 'journal_entry_themes', order: ['entry_id'] },
   { table: 'reflection_report_versions', order: ['report_id', 'version'] },
   { table: 'reflection_feedback', order: ['report_id', 'claim_key'] },

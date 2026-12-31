@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { NatalChart } from '@/types/blueprint'
 import { cacheGet, cacheSet } from './cache'
 import { computeLongCycles, lifeHorizon, progressedAt, releasingAt, type CycleBirth } from './cycles'
-import { CONSENT_COLUMNS, consentFrom, type SourceConsent } from './consent'
+import { loadOwnConsent } from '@/lib/context/load-consent'
 import { clampDate, maxDate } from './dates'
 import { loadPaged } from './page'
 import { deriveNotes, type CheckInRow, type PlanRow } from './patterns'
@@ -99,13 +99,6 @@ export function buildOverview(profile: TimelineProfile, chart: NatalChart, today
   })
 }
 
-async function loadConsent(db: SupabaseClient): Promise<SourceConsent> {
-  const result = await db.from('context_preferences').select(CONSENT_COLUMNS).maybeSingle()
-  return consentFrom({
-    data: (result.data as { include_check_ins?: boolean | null; include_plans?: boolean | null } | null) ?? null,
-    error: result.error,
-  })
-}
 
 export async function loadDetail(opts: {
   db: SupabaseClient
@@ -130,7 +123,7 @@ export async function loadDetail(opts: {
   const transitWindow = transitDetailWindow(date, from, to)
 
   const errors: LayerError[] = []
-  const consent = await loadConsent(opts.db)
+  const consent = await loadOwnConsent(opts.db)
 
   const [checkPaged, journalPaged, planPaged, momentPaged, forecastPaged, followedPaged] = await Promise.all([
     loadPaged((a, b) =>

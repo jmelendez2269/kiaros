@@ -9,6 +9,7 @@ import { listInbox, loadLifeStory, photosUsedThisMonth } from '@/lib/history-imp
 import { createServerSupabase } from '@/lib/supabase/server'
 import { DataUnavailable } from '@/components/shared/DataUnavailable'
 import { PHOTO_MONTHLY_MAX } from '@/lib/history-import/limits'
+import { isLifeTimelineEnabled } from '@/lib/life-timeline/flag'
 
 export const metadata = { title: 'Bring in history · Kairos' }
 
@@ -34,6 +35,7 @@ export default async function HistoryImportPage() {
           photoMonthlyMax={PHOTO_MONTHLY_MAX}
           readingImportOn={isReadingImportEnabled()}
           memoryImportOn={isMemoryImportEnabled()}
+          timelineOn={isLifeTimelineEnabled()}
         />
         {aiConnectorEnabled() ? (
           <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">

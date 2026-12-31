@@ -5,6 +5,7 @@ import { ACTION_COPY } from './copy'
 import { calculateSkyForDate } from './sky'
 import { skyTimeline } from './timeline'
 import { findIntentionWindows } from './windows'
+import { dateFinderContext } from '@/lib/timing/service'
 import {
   currentBlueprintWeeks,
   enrichPlannerChanges,
@@ -28,9 +29,21 @@ export interface ActionToolContext {
   crisis: boolean
 }
 
-/** Kept as a thin wrapper so the date finder can replace the window rules later. */
-export function intentionWindowsForTool(input: { intention: string; start: string; end: string }) {
-  return findIntentionWindows(input)
+/** Scores windows with the Find a good time engine, for the member's place and chart. */
+export async function intentionWindowsForTool(
+  ctx: ActionToolContext,
+  input: { intention: string; start: string; end: string },
+) {
+  const place = await dateFinderContext()
+  if (!place) return { error: 'Your birth details are needed before windows can be suggested.' }
+  return findIntentionWindows({
+    ...input,
+    now: place.now,
+    lat: place.lat,
+    lng: place.lng,
+    timeZone: place.timeZone,
+    natalChart: ctx.natalChart ?? place.natalChart,
+  })
 }
 
 export function buildStelloquyActionTools(ctx: ActionToolContext) {
@@ -52,9 +65,9 @@ export function buildStelloquyActionTools(ctx: ActionToolContext) {
   })
 
   const findIntentionWindow = tool({
-    description: 'Find a few dates for an intention using moon phase, planetary day, retrogrades and eclipses. Reasons are listed. No scores.',
+    description: 'Suggest a few windows for an intention with the same timing as Find a good time. Reasons are listed. No scores.',
     inputSchema: windowInputSchema,
-    execute: async ({ intention, start, end }) => intentionWindowsForTool({ intention, start, end }),
+    execute: async ({ intention, start, end }) => intentionWindowsForTool(ctx, { intention, start, end }),
   })
 
   const tools = {

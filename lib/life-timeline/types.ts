@@ -1,4 +1,4 @@
-import type { SourceConsent } from './consent'
+import type { SourceConsent } from '@/lib/context/consent'
 import type { LongCycles } from './cycles'
 import type { CheckInRow, DerivedNotes, PlanRow } from './patterns'
 import type { ProgressedSnapshot } from './progressions'

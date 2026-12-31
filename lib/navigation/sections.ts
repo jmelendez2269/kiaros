@@ -21,15 +21,20 @@ export interface SectionOptions {
   hasOracleAccess: boolean
   /** The Reviews timeline is on; without it /reviews opens Reflections. */
   reviewsTimeline: boolean
+  /** Optional pages, each shown only while its feature is on. */
+  lifeTimeline?: boolean
+  dateFinder?: boolean
+  sharedYear?: boolean
+  calendarFeed?: boolean
 }
 
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`)
 
 export function sectionForPath(pathname: string, view: string | null = null): SectionKey | null {
-  if (['/insights/map', '/insights/connections', '/insights/mind-map', '/journal/patterns'].some((p) => under(pathname, p))) return 'patterns'
+  if (['/insights/map', '/insights/connections', '/insights/mind-map', '/insights/timeline', '/journal/patterns'].some((p) => under(pathname, p))) return 'patterns'
   if (['/reviews', '/reflections', '/period-review', '/year/unwrapped', '/journal/look-back'].some((p) => under(pathname, p))) return 'reviews'
   if (pathname === '/year') return view === 'review' ? 'reviews' : 'calendar'
-  if (under(pathname, '/planner')) return 'calendar'
+  if (under(pathname, '/planner') || under(pathname, '/year/shared') || under(pathname, '/year/subscribe')) return 'calendar'
   return null
 }
 
@@ -59,6 +64,7 @@ export function sectionTabs(pathname: string, params: URLSearchParams, options: 
       tabs: [
         tab('Patterns', '/insights/map', under(pathname, '/insights/map') || under(pathname, '/journal/patterns')),
         tab('Connections', '/insights/connections', under(pathname, '/insights/connections')),
+        ...(options.lifeTimeline ? [tab('Life timeline', '/insights/timeline', under(pathname, '/insights/timeline'))] : []),
         // The mind map is built from Stelloquy conversations.
         ...(options.hasOracleAccess ? [tab('Mind map', '/insights/mind-map', under(pathname, '/insights/mind-map'))] : []),
       ],
@@ -84,10 +90,13 @@ export function sectionTabs(pathname: string, params: URLSearchParams, options: 
     key,
     label: 'Calendar',
     tabs: [
-      tab('Planner', date ? `/planner?date=${date}` : '/planner', !onYear),
+      tab('Planner', date ? `/planner?date=${date}` : '/planner', under(pathname, '/planner') && !under(pathname, '/planner/find-a-time')),
       tab('Week', `/year?view=week${date ? `&date=${date}` : ''}`, onYear && view === 'week'),
       tab('Month', `/year?view=month${month ? `&month=${month}` : ''}`, onYear && view === 'month'),
       tab('Year', '/year', onYear && view !== 'week' && view !== 'month'),
+      ...(options.dateFinder ? [tab('Find a time', '/planner/find-a-time', under(pathname, '/planner/find-a-time'))] : []),
+      ...(options.sharedYear ? [tab('Shared year', '/year/shared', under(pathname, '/year/shared'))] : []),
+      ...(options.calendarFeed ? [tab('Subscribe', '/year/subscribe', under(pathname, '/year/subscribe'))] : []),
     ],
   }
 }

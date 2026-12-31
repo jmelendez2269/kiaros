@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
-import { consentFrom } from '../consent'
+import { consentFrom } from '@/lib/context/consent'
 import { deriveNotes } from '../patterns'
 
 describe('consentFrom', () => {

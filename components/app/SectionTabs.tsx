@@ -10,6 +10,7 @@ import { sectionTabs, type SectionOptions } from '@/lib/navigation/sections'
 export function SectionTabs(options: SectionOptions) {
   const pathname = usePathname()
   const params = useSearchParams()
+  // A tab's own page can sit outside its section's paths, such as Find a time under the planner.
   const section = sectionTabs(pathname, new URLSearchParams(params.toString()), options)
   if (!section) return null
   const accent = FEATURE_ACCENT[section.key === 'calendar' ? 'year' : 'insights']

@@ -88,10 +88,13 @@ function WindowCard({ data }: { data: Record<string, unknown> }) {
     <CardShell kicker={ACTION_COPY.windowTitle}>
       <p className="text-sm text-bone">For {String(data.intentionLabel)}</p>
       <p className="mt-1 text-xs text-bone-muted">{ACTION_COPY.windowNote}</p>
+      {(Array.isArray(data.notes) ? data.notes as unknown[] : []).map((note, i) => (
+        <p key={i} className="mt-1 text-xs text-bone-muted">{String(note)}</p>
+      ))}
       <ul className="mt-3 space-y-3">
         {days.map((day) => (
-          <li key={String(day.date)}>
-            <p className="text-sm text-bone">{String(day.date)}</p>
+          <li key={`${String(day.date)}-${String(day.when ?? '')}`}>
+            <p className="text-sm text-bone">{String(day.date)}{day.when ? ` · ${String(day.when)}` : ''}{day.tier ? ` · ${String(day.tier)}` : ''}</p>
             <ul className="mt-1 space-y-1 text-xs text-bone-muted">
               {(Array.isArray(day.reasons) ? day.reasons as Array<Record<string, unknown>> : []).map((r, i) => (
                 <li key={i}>{String(r.text)}</li>
