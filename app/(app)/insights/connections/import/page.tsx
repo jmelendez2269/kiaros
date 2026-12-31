@@ -1,6 +1,8 @@
 import { auth } from '@clerk/nextjs/server'
 import { notFound, redirect } from 'next/navigation'
 import { HistoryImport } from '@/components/history-import/HistoryImport'
+import { ConnectorPanel } from '@/components/history-import/ConnectorPanel'
+import { aiConnectorEnabled } from '@/lib/connector/flag'
 import { isMemoryImportEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
 import { historyImportEnabled } from '@/lib/history-import/flag'
 import { listInbox, loadLifeStory, photosUsedThisMonth } from '@/lib/history-import/service'
@@ -24,14 +26,21 @@ export default async function HistoryImportPage() {
       photosUsedThisMonth(profile.id),
     ])
     return (
-      <HistoryImport
-        inbox={inbox}
-        story={story}
-        photosUsed={photosUsed}
-        photoMonthlyMax={PHOTO_MONTHLY_MAX}
-        readingImportOn={isReadingImportEnabled()}
-        memoryImportOn={isMemoryImportEnabled()}
-      />
+      <>
+        <HistoryImport
+          inbox={inbox}
+          story={story}
+          photosUsed={photosUsed}
+          photoMonthlyMax={PHOTO_MONTHLY_MAX}
+          readingImportOn={isReadingImportEnabled()}
+          memoryImportOn={isMemoryImportEnabled()}
+        />
+        {aiConnectorEnabled() ? (
+          <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+            <ConnectorPanel />
+          </div>
+        ) : null}
+      </>
     )
   } catch {
     return <DataUnavailable title="Your history could not load just now." />
