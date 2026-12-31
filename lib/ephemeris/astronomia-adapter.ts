@@ -326,6 +326,41 @@ export function getSlowPlanetLongitudeForDate(
   }
 }
 
+/** Sun through Saturn. Timing searches skip the outer planets, which they do not score. */
+export type ClassicalLongitudes = Pick<
+  DailyPlanetLongitudes,
+  'sun' | 'moon' | 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn'
+>
+
+export function getClassicalLongitudes(jde: number): ClassicalLongitudes {
+  const sunLon = getSunLongitude(jde)
+  return {
+    sun: sunLon,
+    moon: getMoonLongitude(jde),
+    mercury: planetGeocentricLon(mercuryPlanet, jde),
+    venus: planetGeocentricLon(venusPlanet, jde),
+    mars: planetGeocentricLon(marsPlanet, jde),
+    jupiter: planetGeocentricLon(jupiterPlanet, jde),
+    saturn: planetGeocentricLon(saturnPlanet, jde),
+  }
+}
+
+const CLASSICAL_PLANET: Record<'Mercury' | 'Venus' | 'Mars' | 'Jupiter' | 'Saturn', unknown> = {
+  Mercury: mercuryPlanet,
+  Venus: venusPlanet,
+  Mars: marsPlanet,
+  Jupiter: jupiterPlanet,
+  Saturn: saturnPlanet,
+}
+
+/** One classical planet, for a retrograde check that already has today's longitude. */
+export function getPlanetLongitude(
+  planet: 'Mercury' | 'Venus' | 'Mars' | 'Jupiter' | 'Saturn',
+  jde: number,
+): number {
+  return planetGeocentricLon(CLASSICAL_PLANET[planet], jde)
+}
+
 /** Get daily longitudes for a specific calendar date (noon UTC) */
 export function getDailyLongitudesForDate(dateStr: string): DailyPlanetLongitudes {
   const utcNoon = new Date(`${dateStr}T12:00:00Z`)

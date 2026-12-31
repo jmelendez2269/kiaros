@@ -118,6 +118,105 @@ test('tonight is still offered when the range includes today', () => {
   assert.ok(out.windows.some((w) => w.slot === 'tonight' || w.date === '2026-12-30'))
 })
 
+test('a begin search on the 3 March 2026 eclipse is not Strong and carries a caution', () => {
+  const out = scoreWindows({
+    intentionId: 'begin',
+    from: '2026-03-03',
+    to: '2026-03-03',
+    now: new Date('2026-03-02T12:00:00Z'),
+    lat: 40.7,
+    lng: -74,
+    timeZone: 'America/New_York',
+    natalChart: null,
+  })
+  assert.ok(out.windows.length >= 1)
+  for (const w of out.windows) {
+    assert.notEqual(w.tier, 'Strong')
+    assert.equal(w.caution, true)
+    assert.ok(w.reasonsAgainst.some((r) => /eclipse/i.test(r.text) && /astrologers often/i.test(r.text) && !/\bA annular\b/.test(r.text)))
+    for (const s of walkStrings(w)) {
+      for (const re of BANNED) assert.equal(re.test(s), false, s)
+    }
+  }
+})
+
+test('eclipse caution follows the local date across a year boundary and a time zone', () => {
+  const tokyo = scoreWindows({
+    intentionId: 'ask',
+    from: '2029-01-01',
+    to: '2029-01-01',
+    now: new Date('2028-12-30T00:00:00Z'),
+    lat: 35.7,
+    lng: 139.7,
+    timeZone: 'Asia/Tokyo',
+    natalChart: null,
+  })
+  assert.ok(tokyo.windows.length >= 1)
+  for (const w of tokyo.windows) {
+    assert.notEqual(w.tier, 'Strong')
+    assert.ok(w.reasonsAgainst.some((r) => /2029-01-01/.test(r.text) && /eclipse/i.test(r.text)))
+  }
+
+  const losAngeles = scoreWindows({
+    intentionId: 'begin',
+    from: '2026-08-27',
+    to: '2026-08-27',
+    now: new Date('2026-08-26T12:00:00Z'),
+    lat: 34.05,
+    lng: -118.25,
+    timeZone: 'America/Los_Angeles',
+    natalChart: null,
+  })
+  assert.ok(losAngeles.windows.some((w) => w.reasonsAgainst.some((r) => /2026-08-27/.test(r.text) && /eclipse/i.test(r.text))))
+  for (const w of losAngeles.windows) assert.notEqual(w.tier, 'Strong')
+
+  const clear = scoreWindows({
+    intentionId: 'begin',
+    from: '2026-03-06',
+    to: '2026-03-06',
+    now: new Date('2026-03-05T12:00:00Z'),
+    lat: 40.7,
+    lng: -74,
+    timeZone: 'America/New_York',
+    natalChart: null,
+  })
+  assert.equal(clear.windows.some((w) => w.reasonsAgainst.some((r) => /eclipse/i.test(r.text))), false)
+
+  const release = scoreWindows({
+    intentionId: 'release',
+    from: '2026-03-03',
+    to: '2026-03-03',
+    now: new Date('2026-03-02T12:00:00Z'),
+    lat: 40.7,
+    lng: -74,
+    timeZone: 'America/New_York',
+    natalChart: null,
+  })
+  assert.equal(release.windows.some((w) => w.reasonsAgainst.some((r) => /eclipse/i.test(r.text))), false)
+})
+
+test('the scoring engine stays free of the flag, the database, and Next', () => {
+  const files = [
+    'lib/timing/score-windows.ts',
+    'lib/timing/sky-cache.ts',
+    'lib/timing/eclipses.ts',
+    'lib/timing/hours.ts',
+    'lib/timing/dignity.ts',
+    'lib/blueprint/year-anchors.ts',
+  ]
+  for (const file of files) {
+    const src = readFileSync(file, 'utf8')
+    assert.equal(/from ['"]next/.test(src), false, file)
+    assert.equal(src.includes('server-only'), false, file)
+    assert.equal(src.includes('supabase'), false, file)
+    assert.equal(src.includes('dateFinderEnabled'), false, file)
+    assert.equal(src.includes('process.env'), false, file)
+  }
+  const service = readFileSync('lib/timing/service.ts', 'utf8')
+  assert.equal(service.includes('dateFinderEnabled'), false)
+  assert.equal(service.includes('KIAROS_DATE_FINDER'), true)
+})
+
 test('copy strings stay inside the voice rules', () => {
   for (const s of walkStrings({ PAGE, BASIS_LABEL })) {
     for (const re of BANNED) assert.equal(re.test(s), false, s)

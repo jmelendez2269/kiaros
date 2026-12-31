@@ -21,6 +21,13 @@ import {
 import { nudgesFromOutcomes, nudgesFromStudies, type StudyBundle } from './personal-tuning'
 import { scoreWindows, type PersonalNudge } from './score-windows'
 
+/**
+ * findWindows and dateFinderContext do not read KIAROS_DATE_FINDER.
+ * The find-a-time page and actions check that flag. Other callers, including
+ * Stelloquy, can use these functions, or scoreWindows in score-windows.ts,
+ * without turning the page on.
+ */
+
 type Result<T> = { success: true; data: T } | { success: false; error: string }
 
 const fail = (what: string, code?: string): { success: false; error: string } => {

@@ -3,24 +3,33 @@
  * Magical mode from reports/Ritual timing scoring research.md, using only
  * factors that can be computed from the existing ephemeris and almanac libs.
  * Internal weights stay in this module. Callers receive word tiers and reasons.
+ *
+ * Entry point: scoreWindows. It does not read KIAROS_DATE_FINDER, the database,
+ * or Next. The find-a-time page and actions check the flag before they call in.
+ * Stelloquy can call scoreWindows directly with a place, a range, and a chart.
  */
 
 import {
-  getDailyLongitudes,
   getMoonIllumination,
   lonToSign,
-  msToJDE,
   normalizeDeg,
+  type ClassicalLongitudes,
 } from '@/lib/ephemeris/astronomia-adapter'
-import { getVoidOfCourseWindows, type VoidOfCourseWindow } from '@/lib/ephemeris/moon-events'
+import { type VoidOfCourseWindow } from '@/lib/ephemeris/moon-events'
 import { angularSep } from '@/lib/ephemeris/transit-calculator'
 import { DAY_RULER, SIGN_RULER, moonPhaseDirection, type MoonPhaseDirection } from '@/lib/almanac/good-for'
 import { localMinutesSinceDate, type PlanetaryHourRuler } from '@/lib/planetary/planetary-hours'
-import { computeNatalChart } from '@/lib/ephemeris/astronomia-adapter'
 import type { NatalChart, ZodiacSign } from '@/types/blueprint'
 import { getTimingIntention, type TimingIntention, type TimingIntentionId } from './intentions'
 import { dignityOf, dignityPhrase, dignityPoints } from './dignity'
-import { computeTimingHourBands } from './hours'
+import { eclipseCautionText, eclipsesNearLocalDate } from './eclipses'
+import {
+  cachedClassicalLongitudes,
+  cachedHourBands,
+  cachedMomentChart,
+  cachedPlanetLongitude,
+  cachedVoidWindows,
+} from './sky-cache'
 import {
   WAKING_END,
   WAKING_START,
@@ -109,12 +118,16 @@ function lonDelta(a: number, b: number): number {
   return d
 }
 
-function isRetrograde(planet: PlanetaryHourRuler, ms: number): boolean {
+function isRetrograde(planet: PlanetaryHourRuler, ms: number, sky?: ClassicalLongitudes): boolean {
   if (planet === 'Sun' || planet === 'Moon') return false
-  const key = PLANET_KEY[planet]
-  const now = getDailyLongitudes(msToJDE(ms))[key]
-  const prev = getDailyLongitudes(msToJDE(ms - 2 * 86_400_000))[key]
+  const key = PLANET_KEY[planet] as 'mercury' | 'venus' | 'mars' | 'jupiter' | 'saturn'
+  const now = sky ? sky[key] : cachedPlanetLongitude(planet, ms)
+  const prev = cachedPlanetLongitude(planet, ms - 2 * 86_400_000)
   return lonDelta(now, prev) < 0
+}
+
+function holdsBeginnings(intention: TimingIntention): boolean {
+  return intention.polarity === 'increase' || intention.matterClass === 'beginnings' || intention.matterClass === 'favour'
 }
 
 function clock(at: Date, timeZone: string): string {
@@ -220,14 +233,11 @@ function scoreCandidate(
   intention: TimingIntention,
   voids: VoidOfCourseWindow[],
   natal: NatalChart | null,
-  lat: number,
-  lng: number,
   timeZone: string,
-  withAngles: boolean,
 ): Candidate {
   const ms = c.mid.getTime()
-  const sky = getDailyLongitudes(msToJDE(ms))
-  const later = getDailyLongitudes(msToJDE(ms + 40 * 60_000))
+  const sky = cachedClassicalLongitudes(ms)
+  const later = cachedClassicalLongitudes(ms + 40 * 60_000)
   const moonSign = lonToSign(sky.moon)
   const phase = moonPhaseDirection(sky.sun, sky.moon)
   const elong = normalizeDeg(sky.moon - sky.sun)
@@ -303,7 +313,7 @@ function scoreCandidate(
     }
   }
 
-  if (isRetrograde(primary, ms)) {
+  if (isRetrograde(primary, ms, sky)) {
     factors.push({
       points: -2,
       reason: {
@@ -419,7 +429,7 @@ function scoreCandidate(
     })
   }
 
-  if (intention.matterClass === 'communication' && isRetrograde('Mercury', ms)) {
+  if (intention.matterClass === 'communication' && isRetrograde('Mercury', ms, sky)) {
     factors.push({
       points: -1.5,
       reason: {
@@ -427,7 +437,7 @@ function scoreCandidate(
         basis: 'modern',
       },
     })
-  } else if ((intention.matterClass === 'rest' || intention.polarity === 'still') && isRetrograde('Mercury', ms)) {
+  } else if ((intention.matterClass === 'rest' || intention.polarity === 'still') && isRetrograde('Mercury', ms, sky)) {
     factors.push({
       points: 0.5,
       reason: {
@@ -435,6 +445,17 @@ function scoreCandidate(
         basis: 'modern',
       },
     })
+  }
+
+  if (holdsBeginnings(intention)) {
+    const eclipse = eclipsesNearLocalDate(c.date, timeZone)[0]
+    if (eclipse) {
+      factors.push({
+        points: -3,
+        caution: true,
+        reason: { text: eclipseCautionText(eclipse), basis: 'traditional' },
+      })
+    }
   }
 
   if (natal) {
@@ -464,56 +485,6 @@ function scoreCandidate(
     }
   }
 
-  if (withAngles) {
-    try {
-      const moment = computeNatalChart({
-        date: localDateOf(c.mid, timeZone),
-        time: localTimeHHmm(c.mid, timeZone),
-        timezone: timeZone,
-        lat,
-        lng,
-        timeUnknown: false,
-      })
-      const asc = moment.ascendantLongitude
-      const mc = moment.midheavenLongitude
-      if (asc != null && mc != null) {
-        const near = (lon: number) => angularSep(lon, asc) <= 5 || angularSep(lon, mc) <= 5
-        if (near(primaryLon)) {
-          factors.push({
-            points: 2,
-            reason: {
-              text: `${primary} is rising or culminating where you are.`,
-              basis: 'traditional',
-            },
-          })
-        }
-        const sectMaleficLon = c.isDaytime ? sky.mars : sky.saturn
-        if (angularSep(sectMaleficLon, asc) <= 3 || angularSep(sectMaleficLon, mc) <= 3) {
-          factors.push({
-            points: -5,
-            caution: true,
-            reason: {
-              text: `${c.isDaytime ? 'Mars' : 'Saturn'} is on the horizon or the midheaven. Work with it gently.`,
-              basis: 'traditional',
-            },
-          })
-        }
-        const helper = c.isDaytime ? sky.jupiter : sky.venus
-        if (near(helper) || applying(sky.moon, later.moon, helper, c.isDaytime ? later.jupiter : later.venus)) {
-          factors.push({
-            points: 1,
-            reason: {
-              text: `${c.isDaytime ? 'Jupiter' : 'Venus'}, often read as the ${c.isDaytime ? 'day' : 'night'} helper, is in view of the Moon or an angle.`,
-              basis: 'traditional',
-            },
-          })
-        }
-      }
-    } catch {
-      // Angles stay out if the moment chart cannot be computed.
-    }
-  }
-
   const score = factors.reduce((s, f) => s + f.points, 0)
   return {
     ...c,
@@ -523,6 +494,74 @@ function scoreCandidate(
     moonSign,
     phase,
     voidNow: !!voc,
+  }
+}
+
+/** Angle factors only. The cheap pass already scored the sky for this window. */
+function addAngles(
+  c: Candidate,
+  intention: TimingIntention,
+  lat: number,
+  lng: number,
+  timeZone: string,
+): Candidate {
+  const ms = c.mid.getTime()
+  const sky = cachedClassicalLongitudes(ms)
+  const later = cachedClassicalLongitudes(ms + 40 * 60_000)
+  const primary = intention.planets.primary
+  const primaryLon = sky[PLANET_KEY[primary]]
+  const factors = [...c.factors]
+  try {
+    const moment = cachedMomentChart({
+      date: localDateOf(c.mid, timeZone),
+      time: localTimeHHmm(c.mid, timeZone),
+      timezone: timeZone,
+      lat,
+      lng,
+    })
+    const asc = moment.ascendantLongitude
+    const mc = moment.midheavenLongitude
+    if (asc != null && mc != null) {
+      const near = (lon: number) => angularSep(lon, asc) <= 5 || angularSep(lon, mc) <= 5
+      if (near(primaryLon)) {
+        factors.push({
+          points: 2,
+          reason: {
+            text: `${primary} is rising or culminating where you are.`,
+            basis: 'traditional',
+          },
+        })
+      }
+      const sectMaleficLon = c.isDaytime ? sky.mars : sky.saturn
+      if (angularSep(sectMaleficLon, asc) <= 3 || angularSep(sectMaleficLon, mc) <= 3) {
+        factors.push({
+          points: -5,
+          caution: true,
+          reason: {
+            text: `${c.isDaytime ? 'Mars' : 'Saturn'} is on the horizon or the midheaven. Work with it gently.`,
+            basis: 'traditional',
+          },
+        })
+      }
+      const helper = c.isDaytime ? sky.jupiter : sky.venus
+      if (near(helper) || applying(sky.moon, later.moon, helper, c.isDaytime ? later.jupiter : later.venus)) {
+        factors.push({
+          points: 1,
+          reason: {
+            text: `${c.isDaytime ? 'Jupiter' : 'Venus'}, often read as the ${c.isDaytime ? 'day' : 'night'} helper, is in view of the Moon or an angle.`,
+            basis: 'traditional',
+          },
+        })
+      }
+    }
+  } catch {
+    // Angles stay out if the moment chart cannot be computed.
+  }
+  return {
+    ...c,
+    factors,
+    score: factors.reduce((s, f) => s + f.points, 0),
+    caution: factors.some((f) => f.caution),
   }
 }
 
@@ -562,9 +601,13 @@ function assignTiers(candidates: Candidate[]): Map<string, Tier> {
 function pickReasons(factors: Factor[]): { for: TimingReason[]; against: TimingReason[] } {
   const pos = factors.filter((f) => f.points > 0).sort((a, b) => b.points - a.points)
   const neg = factors.filter((f) => f.points < 0).sort((a, b) => a.points - b.points)
+  const eclipse = neg.find((f) => f.caution && f.reason.text.includes('eclipse'))
+  const against = eclipse
+    ? [eclipse, ...neg.filter((f) => f !== eclipse)].slice(0, 3)
+    : neg.slice(0, 2)
   return {
     for: pos.slice(0, 3).map((f) => f.reason),
-    against: neg.slice(0, 2).map((f) => f.reason),
+    against: against.map((f) => f.reason),
   }
 }
 
@@ -614,13 +657,13 @@ export function scoreWindows(input: ScoreInput, hideStrongest = false): ScoreOut
   const dates = rangeDates(input.from, input.to)
   const rangeStart = instantAtMinute(input.from, 0, input.timeZone)
   const rangeEnd = instantAtMinute(addDays(input.to, 1), 0, input.timeZone)
-  const voids = getVoidOfCourseWindows(rangeStart, rangeEnd)
+  const voids = cachedVoidWindows(rangeStart, rangeEnd)
   const earliest = new Date(input.now.getTime() + 30 * 60_000)
 
   const raw: Array<Omit<Candidate, 'score' | 'factors' | 'caution' | 'moonSign' | 'phase' | 'voidNow'>> = []
   let equalHours = false
   for (const date of dates) {
-    const bands = computeTimingHourBands({ date, lat: input.lat, lng: input.lng, timeZone: input.timeZone })
+    const bands = cachedHourBands({ date, lat: input.lat, lng: input.lng, timeZone: input.timeZone })
     if (bands.some((b) => b.equalHours)) equalHours = true
     for (const band of bands) {
       const startMinute = Math.max(band.startMinute, WAKING_START)
@@ -646,7 +689,7 @@ export function scoreWindows(input: ScoreInput, hideStrongest = false): ScoreOut
   }
 
   const cheap = raw.map((c) =>
-    scoreCandidate(c, intention, voids, input.natalChart, input.lat, input.lng, input.timeZone, false),
+    scoreCandidate(c, intention, voids, input.natalChart, input.timeZone),
   )
   cheap.sort((a, b) => b.score - a.score)
   const tonightDate = localDateOf(input.now, input.timeZone)
@@ -655,7 +698,7 @@ export function scoreWindows(input: ScoreInput, hideStrongest = false): ScoreOut
 
   const refined = cheap.map((c) => {
     if (!refineIds.has(c.id)) return c
-    return scoreCandidate(c, intention, voids, input.natalChart, input.lat, input.lng, input.timeZone, true)
+    return addAngles(c, intention, input.lat, input.lng, input.timeZone)
   })
 
   const tuningNotes: string[] = []
