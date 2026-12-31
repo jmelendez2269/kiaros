@@ -42,6 +42,33 @@ function inWindow(day: string, from: string, to: string): boolean {
   return day >= from && day <= to
 }
 
+/**
+ * A station is found in the two days before `keyDate`, and a time zone can
+ * shift that local day by one. Skip the hourly search when even that span
+ * cannot land inside the feed window.
+ */
+export function stationKeyDateMayAffectWindow(keyDate: string, from: string, to: string): boolean {
+  return keyDate >= addDays(from, -1) && keyDate <= addDays(to, 3)
+}
+
+/** Remember station days for the life of the process. Time zone is part of the key. */
+export function cachedStationDay(
+  timeZone: string,
+  resolve: (planet: NonNullable<SkyCycle['planet']>, keyDate: string) => string,
+  cache: Map<string, string> = STATION_DAY_CACHE,
+): (planet: NonNullable<SkyCycle['planet']>, keyDate: string) => string {
+  return (planet, keyDate) => {
+    const key = `${timeZone}|${planet}|${keyDate}`
+    const hit = cache.get(key)
+    if (hit) return hit
+    const day = resolve(planet, keyDate)
+    cache.set(key, day)
+    return day
+  }
+}
+
+const STATION_DAY_CACHE = new Map<string, string>()
+
 function moonEvents(
   phases: MoonPhaseEvent[],
   timeZone: string,
@@ -107,6 +134,7 @@ function stationEvents(
       { keyDate: cycle.endDate, moment: 'direct' },
     ]
     for (const pair of pairs) {
+      if (!stationKeyDateMayAffectWindow(pair.keyDate, from, to)) continue
       const day = stationDay(cycle.planet, pair.keyDate)
       if (!inWindow(day, from, to)) continue
       events.push({
@@ -237,7 +265,12 @@ export function collectFeedEvents(input: {
   }
   if (input.settings.include_eclipses_stations) {
     events.push(...eclipseEvents(input.collective, input.from, input.to))
-    events.push(...stationEvents(input.collective, input.stationDay, input.from, input.to))
+    events.push(...stationEvents(
+      input.collective,
+      cachedStationDay(input.timeZone, input.stationDay),
+      input.from,
+      input.to,
+    ))
   }
   if (input.settings.include_rest_weeks) {
     events.push(...restWeekEvents(input.weeks, input.restPeriods, input.from, input.to))
@@ -271,4 +304,8 @@ export function alarmUidsFor(events: FeedEvent[], remindersOn: boolean): Set<str
 
 export function rollingWindow(today: string, back: number, ahead: number): { from: string; to: string } {
   return { from: addDays(today, -back), to: addDays(today, ahead) }
+}
+
+export function nextReminderEvent(events: FeedEvent[], alarmUids: ReadonlySet<string>, today: string): FeedEvent | null {
+  return events.find((event) => alarmUids.has(event.uid) && event.startDate >= today) ?? null
 }

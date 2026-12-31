@@ -5,7 +5,7 @@ import { SkyHeader } from '@/components/insights/HomeParts'
 import { CalendarFeedPanel } from '@/components/year/CalendarFeedPanel'
 import { isCalendarFeedEnabled } from '@/lib/calendar-feed/flag'
 import { feedContext, loadFeedSettings } from '@/lib/calendar-feed/service'
-import { requireActivePlannerAccess } from '@/lib/commerce/access'
+import { clerkHasCalendarFeedPlan } from '@/lib/calendar-feed/planner-access'
 import { BRAND } from '@/lib/brand'
 
 export const metadata = { title: `Calendar feed · ${BRAND.product}` }
@@ -14,9 +14,9 @@ export default async function CalendarFeedPage() {
   if (!isCalendarFeedEnabled()) notFound()
   const { userId } = await auth()
   const c = userId ? await feedContext() : null
-  const [settings, denied] = c && userId
-    ? await Promise.all([loadFeedSettings(c), requireActivePlannerAccess(userId)])
-    : [null, true]
+  const [settings, canWrite] = c && userId
+    ? await Promise.all([loadFeedSettings(c), clerkHasCalendarFeedPlan(userId)])
+    : [null, false]
 
   return (
     <div className="space-y-6 pb-28">
@@ -32,7 +32,7 @@ export default async function CalendarFeedPage() {
           Your calendar feed could not load. Please refresh the page.
         </p>
       ) : (
-        <CalendarFeedPanel settings={settings.data} canWrite={!denied} timeZone={c.timeZone} />
+        <CalendarFeedPanel settings={settings.data} canWrite={canWrite} timeZone={c.timeZone} />
       )}
     </div>
   )

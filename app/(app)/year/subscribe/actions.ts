@@ -13,7 +13,7 @@ import {
   replaceFeed,
   updateFeedLayers,
 } from '@/lib/calendar-feed/service'
-import { requireActivePlannerAccess } from '@/lib/commerce/access'
+import { clerkHasCalendarFeedPlan } from '@/lib/calendar-feed/planner-access'
 
 type Outcome = { error?: string; url?: string; webcal?: string; google?: string }
 
@@ -39,7 +39,7 @@ async function gate(writing: boolean): Promise<{ error: string } | { userId: str
   if (!isCalendarFeedEnabled()) return { error: 'Calendar feeds are unavailable right now.' }
   const { userId } = await auth()
   if (!userId) return { error: 'Please sign in again.' }
-  if (writing && (await requireActivePlannerAccess(userId))) {
+  if (writing && !(await clerkHasCalendarFeedPlan(userId))) {
     return { error: 'A calendar link comes with an active plan.' }
   }
   return { userId }

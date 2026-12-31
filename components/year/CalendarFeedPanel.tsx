@@ -20,7 +20,7 @@ const LAYERS: Array<{ key: LayerKey; label: string; hint: string }> = [
   { key: 'include_eclipses_stations', label: 'Eclipses and stations', hint: 'Eclipse days, and the days a planet turns retrograde or direct.' },
   { key: 'include_rest_weeks', label: 'Rest weeks', hint: 'Weeks your Blueprint marks as rest.' },
   { key: 'include_planner_items', label: 'Planner items', hint: 'Off until you turn it on. Titles only, never journal text.' },
-  { key: 'include_reminders', label: 'Gentle reminders', hint: 'A calendar alarm on a few of the most marked days each month. Off until you turn it on.' },
+  { key: 'include_reminders', label: 'Gentle reminders', hint: 'Off until you turn it on. A subscribed calendar often drops these alarms. Google Calendar ignores them. Apple Calendar removes them unless you change that.' },
 ]
 
 function layersFrom(settings: CalendarFeedSettings | null): Record<LayerKey, boolean> {
@@ -188,6 +188,28 @@ export function CalendarFeedPanel({
             </li>
           ))}
         </ul>
+        <div className="mt-4 grid gap-3 text-sm leading-7 text-bone-muted">
+          <p>
+            Google Calendar ignores alarms that arrive with a subscribed calendar. You can add a notification for that whole calendar in Google Calendar settings.
+          </p>
+          <p>
+            Apple Calendar removes subscription alerts unless you change that. On a Mac, when you subscribe, deselect the Remove checkbox for alerts, and leave Ignore alerts off. On iPhone, open Subscription Details and turn Remove Alerts off before you confirm. If the calendar is already subscribed, remove it and subscribe again with Remove Alerts off.
+          </p>
+          <p>
+            A downloaded reminder file is one event you add yourself, with its alarm attached. Google Calendar may still ignore an imported alarm.
+          </p>
+          {layers.include_reminders && enabled && !pending ? (
+            <p>
+              <a
+                href="/year/subscribe/reminder"
+                className="underline-offset-4 hover:underline"
+                style={{ color: ACCENT.hi }}
+              >
+                Download the next reminder file
+              </a>
+            </p>
+          ) : null}
+        </div>
         <p className="mt-4 text-sm leading-7 text-bone-muted">
           Sky cycle emails, if you already turned them on, stay a separate note in your inbox. This calendar does not send email or push notices.
         </p>

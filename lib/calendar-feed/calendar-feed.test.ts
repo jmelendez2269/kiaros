@@ -1,9 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { PUBLIC_ROUTE_PATTERNS } from '@/lib/marketing/public-routes'
 import { isCalendarFeedEnabled } from './flag'
 import { buildCalendarIcs, escapeIcsText, foldIcsLine } from './ics'
-import { alarmUidsFor, collectFeedEvents } from './events'
+import {
+  alarmUidsFor,
+  cachedStationDay,
+  collectFeedEvents,
+  nextReminderEvent,
+  stationKeyDateMayAffectWindow,
+} from './events'
 import { hashFeedToken, newFeedToken } from './token'
 import { feedUrls, localDateFromUtc, parseFeedToken } from './model'
 import type { SkyCycle } from '@/lib/sky-cycles/types'
@@ -167,4 +174,140 @@ test('subscribe links', () => {
   assert.equal(urls.https, 'https://example.com/api/calendar-feed/abc')
   assert.equal(urls.webcal, 'webcal://example.com/api/calendar-feed/abc')
   assert.match(urls.google, /calendar\.google\.com/)
+})
+
+test('station search skips dates outside the window and caches repeats', () => {
+  assert.equal(stationKeyDateMayAffectWindow('2024-01-01', '2026-12-16', '2027-06-28'), false)
+  assert.equal(stationKeyDateMayAffectWindow('2026-12-15', '2026-12-16', '2027-06-28'), true)
+  assert.equal(stationKeyDateMayAffectWindow('2026-12-14', '2026-12-16', '2027-06-28'), false)
+  assert.equal(stationKeyDateMayAffectWindow('2027-07-01', '2026-12-16', '2027-06-28'), true)
+  assert.equal(stationKeyDateMayAffectWindow('2027-07-02', '2026-12-16', '2027-06-28'), false)
+
+  const far: SkyCycle = {
+    id: 'retrograde:Saturn:2024-06-30',
+    kind: 'retrograde',
+    scope: 'collective',
+    title: 'Saturn retrograde',
+    subtitle: 'in Pisces',
+    startDate: '2024-06-30',
+    endDate: '2024-11-16',
+    headsUpDays: 7,
+    keyDates: ['2024-06-30', '2024-11-16'],
+    planet: 'Saturn',
+    familyKey: 'retrograde:Saturn',
+  }
+  const near: SkyCycle = {
+    id: 'retrograde:Mercury:2026-12-09',
+    kind: 'retrograde',
+    scope: 'collective',
+    title: 'Mercury retrograde',
+    subtitle: 'in Sagittarius',
+    startDate: '2026-12-09',
+    endDate: '2026-12-29',
+    headsUpDays: 7,
+    keyDates: ['2026-12-09', '2026-12-29'],
+    planet: 'Mercury',
+    familyKey: 'retrograde:Mercury',
+  }
+
+  let calls = 0
+  const events = collectFeedEvents({
+    settings: {
+      include_personal_transits: false,
+      include_moons: false,
+      include_eclipses_stations: true,
+      include_rest_weeks: false,
+      include_planner_items: false,
+    },
+    timeZone: 'Pacific/Auckland',
+    from: '2026-12-01',
+    to: '2027-01-31',
+    collective: [far, near],
+    personal: [],
+    moons: [],
+    weeks: [],
+    restPeriods: [],
+    plannerItems: [],
+    stationDay: (_planet, keyDate) => {
+      calls += 1
+      return keyDate
+    },
+  })
+  assert.equal(calls, 2)
+  assert.equal(events.filter((e) => e.kind === 'station').length, 2)
+  assert.equal(events.some((e) => e.uid.includes('Saturn')), false)
+
+  const cache = new Map<string, string>()
+  let resolves = 0
+  const cached = cachedStationDay('UTC', (_planet, keyDate) => {
+    resolves += 1
+    return keyDate
+  }, cache)
+  assert.equal(cached('Mars', '2027-01-11'), '2027-01-11')
+  assert.equal(cached('Mars', '2027-01-11'), '2027-01-11')
+  assert.equal(resolves, 1)
+})
+
+test('HEAD probes the feed and does not rebuild the calendar', () => {
+  const route = readFileSync('app/api/calendar-feed/[token]/route.ts', 'utf8')
+  assert.match(route, /export async function HEAD[\s\S]*probeFeedForToken/)
+  assert.doesNotMatch(route, /export async function HEAD[\s\S]*renderFeedForToken/)
+  const serve = readFileSync('lib/calendar-feed/serve.ts', 'utf8')
+  assert.match(serve, /export async function probeFeedForToken/)
+  assert.match(serve, /Does not build the calendar/)
+})
+
+test('creating and serving a feed use the same planner rule', () => {
+  const access = readFileSync('lib/calendar-feed/planner-access.ts', 'utf8')
+  const serve = readFileSync('lib/calendar-feed/serve.ts', 'utf8')
+  const actions = readFileSync('app/(app)/year/subscribe/actions.ts', 'utf8')
+  const page = readFileSync('app/(app)/year/subscribe/page.tsx', 'utf8')
+  assert.equal(access.includes('isAdmin'), false)
+  assert.equal(access.includes('requireActivePlannerAccess'), false)
+  assert.match(access, /hasPlannerAccess/)
+  assert.match(serve, /profileHasCalendarFeedPlan/)
+  assert.match(actions, /clerkHasCalendarFeedPlan/)
+  assert.match(page, /clerkHasCalendarFeedPlan/)
+  assert.equal(actions.includes('requireActivePlannerAccess'), false)
+  assert.equal(page.includes('requireActivePlannerAccess'), false)
+})
+
+test('reminder copy is honest and a single event file keeps its alarm', () => {
+  const panel = readFileSync('components/year/CalendarFeedPanel.tsx', 'utf8')
+  assert.match(panel, /Google Calendar ignores alarms/)
+  assert.match(panel, /Remove Alerts/)
+  assert.match(panel, /Download the next reminder file/)
+  assert.equal(PUBLIC_ROUTE_PATTERNS.includes('/year/subscribe/reminder'), false)
+  assert.equal(PUBLIC_ROUTE_PATTERNS.some((p) => p.includes('subscribe/reminder')), false)
+
+  const events = collectFeedEvents({
+    settings: {
+      include_personal_transits: false,
+      include_moons: true,
+      include_eclipses_stations: false,
+      include_rest_weeks: false,
+      include_planner_items: false,
+    },
+    timeZone: 'UTC',
+    from: '2026-12-01',
+    to: '2027-01-31',
+    collective: [],
+    personal: [],
+    moons: [{ date: '2026-12-30', time: '12:00', phase: 'full', sign: 'Cancer', longitude: 100 }],
+    weeks: [],
+    restPeriods: [],
+    plannerItems: [],
+    stationDay: (_planet, keyDate) => keyDate,
+  })
+  const alarms = alarmUidsFor(events, true)
+  const next = nextReminderEvent(events, alarms, '2026-12-30')
+  assert.ok(next)
+  const ics = buildCalendarIcs({
+    events: [next],
+    alarmUids: new Set([next.uid]),
+    timeZone: 'UTC',
+    stamp: new Date('2026-12-30T17:00:00Z'),
+  })
+  assert.match(ics, /BEGIN:VALARM/)
+  assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 1)
 })
