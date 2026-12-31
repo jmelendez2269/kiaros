@@ -31,6 +31,7 @@ import type { EnergyWindow } from '@/lib/planetary/energy-windows'
 import { resolvePlannerLocation } from '@/lib/planner/resolve-planner-location'
 import { getPlannerYearWithOverride } from '@/lib/commerce/planner-year'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
+import { CalendarFeedYearLink } from '@/components/year/CalendarFeedYearLink'
 
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.year
@@ -500,6 +501,7 @@ async function YearChartView() {
   return (
     <div className="space-y-6">
       <YearPlannerPageHeader calendarDayEnabled={isCalendarDayEnabled()} current="year" />
+      <CalendarFeedYearLink />
       {loaded ? (
         <div className="space-y-6">
           {loaded.access.access === 'windowed' ? (
