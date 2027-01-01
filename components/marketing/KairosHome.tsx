@@ -6,6 +6,7 @@ import { FunnelAttributionCapture } from "@/components/analytics/FunnelAttributi
 import { COMMERCE_TIERS, formatUsd } from "@/lib/commerce/config";
 import { getSalesYearCopy } from "@/lib/commerce/planner-year";
 import { buildLiveSkyTicker } from "@/lib/marketing/live-sky-ticker";
+import { SLOW_START_PATH, isSlowStartSeason } from "@/lib/marketing/slow-start";
 import { FieldNotesFooterSignup } from "@/components/marketing/FieldNotesFooterSignup";
 import { FieldNotesHeroSignup } from "@/components/marketing/FieldNotesHeroSignup";
 import { BrandMark } from "@/components/shared/BrandMark";
@@ -184,6 +185,17 @@ function Hero() {
                 className="whitespace-nowrap underline decoration-almanac-line-hi underline-offset-4 transition-colors hover:text-almanac-ink"
               >
                 Or give someone their {salesCopy.sellingYear} &rarr;
+              </Link>
+            </p>
+          ) : null}
+          {isSlowStartSeason() ? (
+            <p className="mt-5 max-w-md text-[0.92rem] leading-6 text-almanac-ink-dim">
+              Mars is retrograde from January 10 to April 1.{" "}
+              <Link
+                href={SLOW_START_PATH}
+                className="whitespace-nowrap text-almanac-copper-hi underline decoration-almanac-line-hi underline-offset-4 transition-colors hover:text-almanac-ink"
+              >
+                See your Slow Start card &rarr;
               </Link>
             </p>
           ) : null}

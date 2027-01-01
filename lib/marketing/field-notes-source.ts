@@ -10,6 +10,7 @@ export const FIELD_NOTES_SIGNUP_SOURCES = [
   "sampler_success",
   "onboarding",
   "field_notes_page",
+  "slow_start",
 ] as const;
 
 export type FieldNotesSignupSource = (typeof FIELD_NOTES_SIGNUP_SOURCES)[number];

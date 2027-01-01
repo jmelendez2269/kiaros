@@ -9,7 +9,7 @@ const siteName = BRAND.product;
 function openGraphAndTwitter(
   title: string,
   description: string,
-  path: "/" | "/pricing" | "/field-notes",
+  path: "/" | "/pricing" | "/field-notes" | "/slow-start",
 ): Pick<Metadata, "openGraph" | "twitter"> {
   const url = marketingCanonicalUrl(path);
   return {
@@ -79,5 +79,23 @@ export const fieldNotesMarketingMetadata: Metadata = {
   ),
   alternates: {
     canonical: marketingCanonicalUrl("/field-notes"),
+  },
+};
+
+export const SLOW_START_MARKETING_TITLE = "The Slow Start: Mars retrograde 2027 in your chart | Kairos";
+
+export const SLOW_START_MARKETING_DESCRIPTION =
+  "Mars is retrograde from January 10 to April 1, 2027. See where that season falls in your chart and keep a free card.";
+
+export const slowStartMarketingMetadata: Metadata = {
+  title: SLOW_START_MARKETING_TITLE,
+  description: SLOW_START_MARKETING_DESCRIPTION,
+  ...openGraphAndTwitter(
+    SLOW_START_MARKETING_TITLE,
+    SLOW_START_MARKETING_DESCRIPTION,
+    "/slow-start",
+  ),
+  alternates: {
+    canonical: marketingCanonicalUrl("/slow-start"),
   },
 };

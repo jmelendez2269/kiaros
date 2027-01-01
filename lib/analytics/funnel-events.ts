@@ -113,6 +113,7 @@ const FIELD_NOTES_SUBMIT_SOURCES = new Set([
   "sampler_success",
   "onboarding",
   "field_notes_page",
+  "slow_start",
 ]);
 
 const EVENT_NAMES = new Set<string>(FUNNEL_EVENT_NAMES);
