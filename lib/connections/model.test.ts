@@ -46,13 +46,13 @@ test('migration preserves IDs, enforces both owners, consent, uniqueness and cle
  create function app_current_clerk_user_id() returns text language sql as $$select current_setting('test.member')$$;
  create table user_profiles(id uuid primary key,clerk_user_id text);
  insert into user_profiles values ('${a}','a'),('${b}','b');
- create table journal_entries(id uuid,user_id uuid,title text,entry_date date,lunar_phase text,lunar_sign text,include_in_insights boolean);
+ create table journal_entries(id uuid,user_id uuid,title text,body text,entry_date date,lunar_phase text,lunar_sign text,include_in_insights boolean);
  create table journal_entry_aspects(user_id uuid,journal_entry_id uuid,entry_date date,aspect_key text);
- create table oracle_captures(id uuid,user_id uuid,created_at timestamptz,include_in_insights boolean);
+ create table oracle_captures(id uuid,user_id uuid,captured_text text,created_at timestamptz,include_in_insights boolean);
  create table capture_topics(capture_id uuid,user_id uuid,kind text,label text);
  create table user_pattern_insights(id uuid,user_id uuid,pattern_type text,pattern_key text,last_seen date);
  grant select on all tables in schema public to authenticated;
- insert into journal_entries(id,user_id,include_in_insights) values ('${a}','${a}',true),('${b}','${b}',true);
+ insert into journal_entries(id,user_id,body,include_in_insights) values ('${a}','${a}','I started painting again.',true),('${b}','${b}','A private note.',true);
  insert into user_pattern_insights(id,user_id) values ('${a}','${a}');`)
     await db.exec(readFileSync('supabase/migrations/0071_forecasts.sql', 'utf8'))
     await db.exec(`insert into forecasts(id,user_id,title,astrologer,video,cadence,starts,ends) values ('${a}','${a}','A','A','abcdefghijkl'::varchar(11),'Week',current_date,current_date);
@@ -65,7 +65,7 @@ test('migration preserves IDs, enforces both owners, consent, uniqueness and cle
     await db.exec(readFileSync('supabase/migrations/0078_research_tools.sql', 'utf8'))
     await db.exec(`update journal_entries set entry_date=current_date;
     insert into journal_entry_aspects values ('${a}','${a}',current_date,'Sun:trine:Venus'),('${b}','${a}',current_date,'Mars:square:Moon');`)
-    await db.exec(`insert into oracle_captures values ('${a}','${a}',now(),true),('${b}','${a}',now(),false);
+    await db.exec(`insert into oracle_captures values ('${a}','${a}','The studio felt quiet after everyone left.',now(),true),('${b}','${a}','A hidden conversation.',now(),false);
       insert into capture_topics values ('${a}','${a}','theme','rest'),('${b}','${a}','theme','rest');`)
     await db.exec("set role authenticated;set test.member='a'")
     const measured = (

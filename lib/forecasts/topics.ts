@@ -104,4 +104,6 @@ export type TopicBrief = {
   theme: Theme | null
   href: string
   when: string
+  skyEvent?: string | null
+  forSign?: string | null
 }

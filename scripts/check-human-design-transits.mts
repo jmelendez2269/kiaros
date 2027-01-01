@@ -93,9 +93,10 @@ const weather = buildHumanDesignTransitWeather({
   natal: natal([7]),
 })
 assert.equal(weather.personalization, 'personalized')
-assert.equal(weather.today.headline, 'Leadership may feel more available right now')
+assert.equal(weather.today.headline, 'Sun in Gate 31.3 meets your Gate 7')
 assert.match(weather.today.detail, /completing a channel with your natal design/)
 assert.match(weather.today.detail, /toward leadership right now/)
+assert.equal(weather.stillWithYou, null)
 assert.match(weather.today.technicalDetail, /Gate 31\.3/)
 assert.match(weather.today.technicalDetail, /Channel 7–31, Alpha/)
 assert.match(weather.today.technicalDetail, /Throat/)
@@ -117,6 +118,7 @@ assert.ok(splitWeather.holding, 'a personal slow-planet connection should produc
 assert.equal(splitWeather.holding?.focus.activation.planet, 'saturn')
 assert.equal(splitWeather.holding?.focus.kind, 'channel-completion')
 assert.match(splitWeather.holding?.headline ?? '', /building in the background/)
+assert.match(splitWeather.holding?.headline ?? '', /Saturn in Gate 51\.3/)
 assert.match(splitWeather.holding?.detail ?? '', /this stretch/)
 
 // slow planet with no personal connection collapses to collective weather,
@@ -127,5 +129,52 @@ const noHoldingWeather = buildHumanDesignTransitWeather({
   natal: natal([99]), // no natal gate completes either transit
 })
 assert.equal(noHoldingWeather.holding, null)
+
+// A Sun connection that did not move stays beside the read. The Moon's new line is the headline.
+const heldSun = buildHumanDesignTransitWeather({
+  generatedAt: new Date('2026-07-30T16:00:00.000Z'),
+  activations: [
+    activation('sun', 31, { line: 3 }),
+    activation('moon', 56, { line: 4, theme: 'Curiosity', shadow: 'Distraction' }),
+  ],
+  previousActivations: [
+    activation('sun', 31, { line: 3 }),
+    activation('moon', 56, { line: 2, theme: 'Curiosity', shadow: 'Distraction' }),
+  ],
+  natal: natal([7]),
+})
+assert.equal(heldSun.today.focus.activation.planet, 'moon')
+assert.equal(heldSun.today.headline, 'Moon in Gate 56.4 is today’s shared weather')
+assert.match(heldSun.stillWithYou ?? '', /Still with you: Sun in Gate 31\.3, meets your Gate 7/)
+
+const nextMoonLine = buildHumanDesignTransitWeather({
+  generatedAt: new Date('2026-07-31T16:00:00.000Z'),
+  activations: [
+    activation('sun', 31, { line: 3 }),
+    activation('moon', 56, { line: 5, theme: 'Curiosity', shadow: 'Distraction' }),
+  ],
+  previousActivations: [
+    activation('sun', 31, { line: 3 }),
+    activation('moon', 56, { line: 4, theme: 'Curiosity', shadow: 'Distraction' }),
+  ],
+  natal: natal([7]),
+})
+assert.notEqual(heldSun.today.headline, nextMoonLine.today.headline)
+assert.equal(nextMoonLine.today.headline, 'Moon in Gate 56.5 is today’s shared weather')
+
+const moonMeetsChart = buildHumanDesignTransitWeather({
+  generatedAt: new Date('2026-07-30T16:00:00.000Z'),
+  activations: [
+    activation('sun', 31, { line: 3 }),
+    activation('moon', 11, { line: 2, theme: 'Ideas', shadow: 'Obscurity' }),
+  ],
+  previousActivations: [
+    activation('sun', 31, { line: 3 }),
+    activation('moon', 56, { line: 6, theme: 'Curiosity', shadow: 'Distraction' }),
+  ],
+  natal: natal([56]),
+})
+assert.equal(moonMeetsChart.today.focus.activation.planet, 'moon')
+assert.equal(moonMeetsChart.today.headline, 'Moon in Gate 11.2 meets your Gate 56')
 
 console.log('Human Design transit model checks passed.')

@@ -25,6 +25,8 @@ import type { LunarPhase, Planet, ZodiacSign } from '@/types/blueprint'
 interface Props {
   context: TodayContext
   weekTheme?: string | null
+  /** Today's intention line. When present, it is the headline. */
+  intentionLine?: string | null
   humanDesignWeather?: HumanDesignTransitWeather | null
   moonDayNudge?: MoonDayRitualNudgeProps | null
   /** Which hemisphere's seasons tint the sky (Settings). */
@@ -160,7 +162,7 @@ function useSkyMood(): { mood: SkyMoodId; blendSeconds: number } {
   return state
 }
 
-export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge, hemisphere = 'north' }: Props) {
+export function SkyBanner({ context, weekTheme, intentionLine, humanDesignWeather, moonDayNudge, hemisphere = 'north' }: Props) {
   const { today, sabian, meta } = context
   const { hasOracleAccess } = useStelloquy()
   const [hdOpen, setHdOpen] = useState(false)
@@ -181,7 +183,12 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
     ? buildHumanDesignWeatherPrompt(humanDesignWeather, 'holding')
     : null
   const hasHd = Boolean(humanDesignWeather && humanDesignPrompt)
-  const headline = weekTheme ?? 'the sky is editing. Trust the small revision.'
+  const moonHeadline = `${phaseLabel} · Moon in ${today.moon.sign}`
+  const headline = intentionLine?.trim() || moonHeadline
+  const dayRead = [
+    moonHeadline,
+    humanDesignWeather?.today.headline,
+  ].filter(Boolean).join('. ')
 
   return (
     <div
@@ -285,6 +292,7 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
             }}
           >
             {meta.longLabel}
+            {weekTheme ? ` · ${weekTheme}` : ''}
           </div>
           <h1
             aria-label={headline}
@@ -316,13 +324,26 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
             className="td-rise"
             style={{
               margin: '14px 0 0',
+              fontFamily: K.fBody,
+              fontSize: 16,
+              lineHeight: 1.45,
+              color: K.starlight,
+              animationDelay: '0.55s',
+            }}
+          >
+            {dayRead}.
+          </p>
+          <p
+            className="td-rise"
+            style={{
+              margin: '10px 0 0',
               paddingLeft: 14,
               borderLeft: `1px solid ${ACCENT.base}80`,
               fontFamily: K.fSerif,
               fontStyle: 'italic',
-              fontSize: 17,
+              fontSize: 15,
               lineHeight: 1.45,
-              color: K.starlight,
+              color: K.inkDim,
               animationDelay: '0.7s',
             }}
           >
@@ -486,6 +507,11 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
             <span className="line-clamp-2 block" style={cellValue}>
               {humanDesignWeather.today.headline}
             </span>
+            {humanDesignWeather.stillWithYou ? (
+              <span className="line-clamp-2 block" style={cellSub}>
+                {humanDesignWeather.stillWithYou}
+              </span>
+            ) : null}
             <span className="flex items-center gap-1" style={{ ...cellSub, color: K.kairosHi }}>
               {hdOpen ? 'Close today’s design' : 'Read today’s design'}
               <ChevronDown
@@ -574,6 +600,20 @@ export function SkyBanner({ context, weekTheme, humanDesignWeather, moonDayNudge
                 >
                   {humanDesignWeather.today.detail}
                 </p>
+                {humanDesignWeather.stillWithYou ? (
+                  <p
+                    style={{
+                      marginTop: 10,
+                      maxWidth: 720,
+                      fontFamily: K.fBody,
+                      fontSize: 14.5,
+                      color: K.inkDim,
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {humanDesignWeather.stillWithYou}
+                  </p>
+                ) : null}
                 <p
                   style={{
                     marginTop: 10,

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { createServerSupabase } from '@/lib/supabase/server'
 import { agenda, nextReview } from '@/lib/forecasts/reviews'
 import { loadTopics } from '@/lib/forecasts/load-topics'
-import { momentsForToday } from '@/lib/forecasts/today'
+import { momentsForDay, momentsForToday } from '@/lib/forecasts/today'
 import { addDays } from '@/lib/sky-cycles/detect'
 import { TopicList } from './TopicList'
 export async function ForecastToday({ today, todayFirst = false, profileId = null }: { today: string; todayFirst?: boolean; profileId?: string | null }) {
@@ -13,6 +13,7 @@ export async function ForecastToday({ today, todayFirst = false, profileId = nul
     loadTopics(profileId, today, weekEnd, 60),
   ])
   const week = momentsForToday(topics, today, weekEnd)
+  const coveringToday = momentsForDay(topics, today)
   if (error) return <Link href="/forecasts">Forecasts couldn’t load. Open the library →</Link>
   const { due, active, upcoming } = agenda(data, today)
   if (todayFirst) due.sort((a, b) => Number(nextReview(b) === today) - Number(nextReview(a) === today))
@@ -21,7 +22,7 @@ export async function ForecastToday({ today, todayFirst = false, profileId = nul
     { name: 'Covering today', items: active },
     { name: 'Coming up', items: upcoming },
   ]
-  if (todayFirst && !data.length && !week.length) return null
+  if (todayFirst && !data.length && !week.length && !coveringToday.length) return null
   const library = (
     <section className="grid min-w-0 gap-3 rounded-2xl border border-border bg-stone-900 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -79,13 +80,18 @@ export async function ForecastToday({ today, todayFirst = false, profileId = nul
   )
   if (!todayFirst) return library
   return (
-    <details className="rounded-2xl border border-border bg-stone-900">
-      <summary className="cursor-pointer px-4 py-3 text-sm">
-        Forecasts
-        {week.length > 0 && <span className="ml-2 text-leather-200">{week.length} this week</span>}
-        {due.length > 0 && <span className="ml-2 text-moss-200">{due.length} ready to review</span>}
-      </summary>
-      {library}
-    </details>
+    <div className="grid gap-3">
+      {coveringToday.length > 0 ? (
+        <TopicList heading="From the forecasts you follow, today" topics={coveringToday} fullTake />
+      ) : null}
+      <details className="rounded-2xl border border-border bg-stone-900">
+        <summary className="cursor-pointer px-4 py-3 text-sm">
+          Forecasts
+          {week.length > 0 && <span className="ml-2 text-leather-200">{week.length} this week</span>}
+          {due.length > 0 && <span className="ml-2 text-moss-200">{due.length} ready to review</span>}
+        </summary>
+        {library}
+      </details>
+    </div>
   )
 }

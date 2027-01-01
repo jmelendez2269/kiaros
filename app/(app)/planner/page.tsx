@@ -77,6 +77,7 @@ export default async function PlannerPage({
         date={date}
         today={today}
         dayPlan={dayPlan}
+        profileId={profile.id}
         kicker="Planner"
         showViewToggles
         activeView="day"

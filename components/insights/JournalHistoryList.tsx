@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { entryContext, entryContextLabel } from '@/lib/journal/entry-context'
 import { JournalConsentControls } from '@/components/journal/JournalConsentControls'
 import { journalConsentSaveMessage, type JournalConsentState } from '@/lib/journal/consent'
+import { memoryName } from '@/lib/connections/memory-name'
 import { MoonDisc } from '@/components/insights/HomeParts'
 import { phaseKey } from '@/lib/moon/phase-key'
 
@@ -141,7 +142,7 @@ function JournalHistoryCard({
       <div className="min-w-0 flex-1">
       <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-3">
         <div className="min-w-0">
-          <p className="font-serif text-[1.15rem] leading-snug text-bone">{entry.title || 'Untitled entry'}</p>
+          <p className="font-serif text-[1.15rem] leading-snug text-bone">{memoryName({ id: entry.id, title: entry.title, body: entry.body, fallback: 'Untitled entry' })}</p>
           <p className="mt-1 text-[0.78rem] font-semibold text-bone-muted/70">{day.weekday}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 md:justify-end">

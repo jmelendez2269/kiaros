@@ -2,6 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { requireOracleAccess } from '@/lib/commerce/access'
 import { loadItems, loadEdges, loadSkies } from '@/lib/connections/load'
+import { nameConnectionItems } from '@/lib/connections/name-items'
 import { selectSkies, type Preview } from '@/lib/connections/explorer'
 import { oracleOnly } from '@/lib/connections/model'
 import { createServerSupabase } from '@/lib/supabase/server'
@@ -29,8 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
   ])
   if (!all || !links || moments.error || location.error)
     return <DataUnavailable title="Your connections couldn’t load." />
-  const items = all
-    .filter((i) => !denied || !oracleOnly(i.key))
+  const items = (await nameConnectionItems(db, all.filter((i) => !denied || !oracleOnly(i.key))))
     .sort((a, b) => (b.day ?? '').localeCompare(a.day ?? ''))
   const keys = new Set(items.map((i) => i.key))
   const edges = links.filter((e) => keys.has(e.a) && keys.has(e.b))

@@ -13,6 +13,7 @@ import { Frame, Kicker, K } from '@/components/almanac'
 import { YearPlannerPageHeader } from '@/components/year/YearPlannerPageHeader'
 import { MonthChartView } from '@/components/year/MonthChartView'
 import { ForecastCalendarStrip } from '@/components/forecasts/ForecastCalendarStrip'
+import { forecastTitlesByDate } from '@/lib/forecasts/load-topics'
 import { isCalendarDayEnabled, isPeriodReviewEnabled } from '@/lib/feature-flags'
 import { formQuarterStatus, isFormQuarterlyReviewRow } from '@/lib/reviews/quarter-review-row'
 import { activityStatsSnapshotFromReviewRow, indexFormQuarterlyReviewsByQuarter } from '@/lib/reviews/quarterly-review-get'
@@ -524,6 +525,7 @@ async function YearChartView() {
             to={`${loaded.planYear}-12-31`}
             groupBy="month"
             heading={`Your ${loaded.planYear} in the forecasts you follow`}
+            includeWholeYear
           />
 
           <CosmicPlanView blueprint={loaded.blueprint} planYear={loaded.planYear} />
@@ -578,6 +580,7 @@ async function WeekChartView({ searchParams }: { searchParams: SearchParams }) {
 
   const weekDates = getWeekDates(selectedDate)
   const energyByDate = buildDayCharacters(weekDates, yearEphemeris, plannerContext)
+  const forecastTitles = await forecastTitlesByDate(supabaseUserId, weekDates)
   const first = new Date(`${weekDates[0]}T12:00:00`)
   const last = new Date(`${weekDates[6]}T12:00:00`)
   const rangeLabel = `${first.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} – ${last.toLocaleDateString('en-US', {
@@ -652,6 +655,7 @@ async function WeekChartView({ searchParams }: { searchParams: SearchParams }) {
         areaGoals={areaGoals}
         energyByDate={energyByDate}
         today={todayIso}
+        forecastTitlesByDate={forecastTitles}
       />
       <ForecastCalendarStrip
         profileId={supabaseUserId}

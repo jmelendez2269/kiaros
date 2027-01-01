@@ -13,6 +13,8 @@ import {
   weekOverlapsPlanYear,
 } from '@/lib/calendar/load-week-chart-data'
 import { currentBlueprintRowExists } from '@/lib/blueprint/load'
+import { forecastTitlesByDate } from '@/lib/forecasts/load-topics'
+import { ForecastCalendarStrip } from '@/components/forecasts/ForecastCalendarStrip'
 
 type PlanItemRow = Tables<'plan_items'>
 
@@ -130,6 +132,7 @@ export async function CalendarWeekViewPanel({ date }: Props) {
 
   const weekDates = getWeekDates(selectedDate)
   const energyByDate = buildDayCharacters(weekDates, yearEphemeris, plannerContext)
+  const forecastTitles = await forecastTitlesByDate(supabaseUserId, weekDates)
   const previousDate = shiftDate(selectedDate, -7)
   const nextDate = shiftDate(selectedDate, 7)
   const canGoPrevious = weekOverlapsPlanYear(previousDate, loaded.planYear)
@@ -190,6 +193,14 @@ export async function CalendarWeekViewPanel({ date }: Props) {
         areaGoals={areaGoals}
         energyByDate={energyByDate}
         today={todayIso}
+        forecastTitlesByDate={forecastTitles}
+      />
+      <ForecastCalendarStrip
+        profileId={supabaseUserId}
+        from={weekDates[0]!}
+        to={weekDates[6]!}
+        groupBy="day"
+        heading="This week in the forecasts you follow"
       />
     </div>
   )

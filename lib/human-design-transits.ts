@@ -10,6 +10,8 @@ import {
   type HumanDesignTransitWeather,
 } from '@/lib/human-design-transit-model'
 
+export type { LiveHumanDesignGate }
+
 const ZODIAC_SIGNS = [
   'Aries',
   'Taurus',
@@ -48,6 +50,31 @@ function zodiacFor(longitude: number): {
   }
 }
 
+export function humanDesignActivationsAt(instant: Date): LiveHumanDesignGate[] {
+  const { personality } = computeDesignAndPersonality(currentMomentBirthInput(instant))
+
+  return TRANSIT_PLANETS.map((planet) => {
+    const activation = personality.activations[planet]
+    const frequencies = getGeneKeyFrequencies(activation.gate)
+    const zodiac = zodiacFor(activation.longitude)
+    const meta = TRANSIT_PLANET_META[planet]
+
+    return {
+      planet,
+      planetLabel: meta.label,
+      planetGlyph: meta.glyph,
+      gate: activation.gate,
+      line: activation.line,
+      longitude: activation.longitude,
+      zodiacSign: zodiac.zodiacSign,
+      degreeInSign: zodiac.degreeInSign,
+      theme: frequencies.gift,
+      shadow: frequencies.shadow,
+      boundarySensitive: activation.boundaryDistance < 0.2,
+    }
+  })
+}
+
 function natalContext(chart: HumanDesignChart | null): NatalDesignForTransits | null {
   if (!chart) return null
   return {
@@ -70,32 +97,13 @@ export function calculateHumanDesignTransitWeather(
   instant: Date,
   chart: HumanDesignChart | null,
 ): HumanDesignTransitWeather {
-  const { personality } = computeDesignAndPersonality(currentMomentBirthInput(instant))
-
-  const activations: LiveHumanDesignGate[] = TRANSIT_PLANETS.map((planet) => {
-    const activation = personality.activations[planet]
-    const frequencies = getGeneKeyFrequencies(activation.gate)
-    const zodiac = zodiacFor(activation.longitude)
-    const meta = TRANSIT_PLANET_META[planet]
-
-    return {
-      planet,
-      planetLabel: meta.label,
-      planetGlyph: meta.glyph,
-      gate: activation.gate,
-      line: activation.line,
-      longitude: activation.longitude,
-      zodiacSign: zodiac.zodiacSign,
-      degreeInSign: zodiac.degreeInSign,
-      theme: frequencies.gift,
-      shadow: frequencies.shadow,
-      boundarySensitive: activation.boundaryDistance < 0.2,
-    }
-  })
+  const activations = humanDesignActivationsAt(instant)
+  const previousActivations = humanDesignActivationsAt(new Date(instant.getTime() - 86_400_000))
 
   return buildHumanDesignTransitWeather({
     generatedAt: instant,
     activations,
+    previousActivations,
     natal: natalContext(chart),
   })
 }

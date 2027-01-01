@@ -34,6 +34,7 @@ import {
 } from '@/lib/year/month-chart-shared'
 import { FEATURE_ACCENT } from '@/components/almanac/feature-tones'
 import { ForecastCalendarStrip } from '@/components/forecasts/ForecastCalendarStrip'
+import { forecastTitlesByDate } from '@/lib/forecasts/load-topics'
 
 /** This section's accent (see feature-tones.ts). */
 const ACCENT = FEATURE_ACCENT.year
@@ -84,11 +85,16 @@ export async function MonthChartView({
   const quarterBlueprint = loaded?.blueprint.quarters.find((q) => q.quarter === quarterNumber)
   const events = eventsForMonth(monthBlueprint, selected.year, selected.month)
   const monthPrefix = `${selected.year}-${String(selected.month + 1).padStart(2, '0')}-`
-  const monthSessions = curriculumSessions.filter((s) => s.scheduled_for.startsWith(monthPrefix))
   const monthDates = Array.from(
     { length: new Date(selected.year, selected.month + 1, 0).getDate() },
-    (_, index) => `${monthPrefix}${String(index + 1).padStart(2, '0')}`
+    (_, index) => `${monthPrefix}${String(index + 1).padStart(2, '0')}`,
   )
+  const forecastTitles = await forecastTitlesByDate(supabaseUserId, monthDates)
+  const forecastTitlesByDay = new Map<number, string[]>()
+  for (const [date, titles] of forecastTitles) {
+    forecastTitlesByDay.set(Number(date.slice(8, 10)), titles)
+  }
+  const monthSessions = curriculumSessions.filter((s) => s.scheduled_for.startsWith(monthPrefix))
   const charactersByDate = buildDayCharacters(monthDates, yearEphemeris, plannerContext)
   const energyByDay = new Map<number, EnergyWindow>()
   for (const [date, character] of charactersByDate) {
@@ -598,6 +604,7 @@ export async function MonthChartView({
               retrogradeByDay={retrogradeByDay}
               readingsByDay={readingsOn ? readingsByDay : undefined}
               hearBackByDay={readingsOn ? hearBackByDay : undefined}
+              forecastTitlesByDay={forecastTitlesByDay}
             />
           </Frame>
         </div>

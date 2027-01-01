@@ -3,6 +3,7 @@
  * Run tests: node --test lib/journal/__tests__/recent-entries.test.ts
  */
 import { entryContext, entryContextLabel } from './entry-context.ts'
+import { memoryName } from '../connections/memory-name.ts'
 
 export interface RecentEntrySource {
   id: string
@@ -80,7 +81,7 @@ export function recentEntryRow(entry: RecentEntrySource): RecentEntryRow {
     id: entry.id,
     dateLabel: entryDateLabel(entry.entry_date),
     sky: entrySkyLabel(entry),
-    title: entry.title?.trim() || 'Untitled',
+    title: memoryName({ id: entry.id, title: entry.title, body: entry.body, fallback: 'Untitled' }),
     excerpt,
     consent: entryConsentLabel(entry),
     context: entryContextLabel(entryContext(entry.transit_context)),
