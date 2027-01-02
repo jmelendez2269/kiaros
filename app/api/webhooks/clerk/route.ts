@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import type { WebhookEvent } from "@clerk/nextjs/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { removeMemberForecastFiles } from "@/lib/forecasts/files";
 import { removeMemberJournalPhotos } from "@/lib/journal/reading-photo";
 
 export const runtime = "nodejs";
@@ -66,8 +67,10 @@ export async function POST(req: Request) {
   } else if (evt.type === "user.deleted") {
     const { id } = evt.data;
     if (id) {
-      // Photos live in storage, outside the rows the profile delete cascades to.
+      // Photos and forecast files live in storage, outside the rows the profile delete cascades to.
       await removeMemberJournalPhotos(supabase, id);
+      const { data: profile } = await supabase.from("user_profiles").select("id").eq("clerk_user_id", id).maybeSingle();
+      if (profile?.id) await removeMemberForecastFiles(profile.id);
       const { error } = await supabase.from("user_profiles").delete().eq("clerk_user_id", id);
       if (error) {
         return NextResponse.json({ error: error.message }, { status: 500 });

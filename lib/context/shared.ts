@@ -53,7 +53,7 @@ export function allowedContext(ctx: SharedContext, includeForecasts: boolean): S
 }
 
 export const topicLine = (t: ContextTopic) =>
-  `${t.astrologer} (astrologer), ${t.period_start} to ${t.period_end}: "${t.title}"${t.take ? `. Their take: ${t.take}` : ''}${t.outcome ? ` [The member later marked this: ${verdict[t.outcome]}]` : ''}`
+  `${t.astrologer} (astrologer), ${t.period_start} to ${t.period_end}: "${t.title}"${t.take ? `. Their words: ${t.take}` : ''}${t.outcome ? ` [The member later marked this: ${verdict[t.outcome]}]` : ''}`
 export const studyLine = (p: StudyProgress) =>
   `"${p.question}" (following ${p.sky} since ${p.started}${p.finished ? `, closed ${p.finished}` : ''}): ${progressLine(p)}`
 

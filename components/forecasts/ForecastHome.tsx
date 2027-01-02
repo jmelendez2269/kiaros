@@ -34,7 +34,7 @@ export async function ForecastHome({ profileId, today, params, imports }: {
       <header className="shell-panel grid justify-items-start gap-4 px-5 py-6 md:px-8 [&>form]:w-full">
         <h1 className="font-serif text-3xl text-bone md:text-4xl">Forecasts</h1>
         <p className="max-w-2xl text-sm leading-7 text-bone-muted">
-          Bring in an astrologer&apos;s forecast. Their topics land across your year, credited to them and placed in your own chart, so you can come back and see what happened.
+          Bring in a forecast you follow, from a video or a file. Their topics and their words land across your year, credited to them and placed in your own chart.
         </p>
         <FollowForecastForm today={today} plannerYear={plannerYear} startOpen={!forecasts.data.length} />
       </header>

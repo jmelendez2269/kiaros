@@ -7,6 +7,7 @@ import { isForecastsEnabled } from '@/lib/feature-flags'
 import { requireOracleAccess } from '@/lib/commerce/access'
 import { loadTopicHistory } from '@/lib/forecasts/load-topic-history'
 import { themeOf } from '@/lib/forecasts/topics'
+import { listForecastFiles } from '@/lib/forecasts/files'
 import { getForecast, linkToLibrary, skyForForecast } from '@/lib/forecasts/service'
 import { momentChartNote, momentEvent, momentWhen, signLineFor } from '@/lib/forecasts/present'
 import { ForecastView } from '@/components/forecasts/ForecastView'
@@ -43,7 +44,11 @@ export default async function ForecastPage({
   const plannerYear = getPlannerYearWithOverride()
   const yearOptions = Array.from(new Set([plannerYear - 1, plannerYear, plannerYear + 1, forecast.plan_year])).sort()
   const libraryId = await linkToLibrary(profileId, forecast)
-  const [past, denied] = await Promise.all([loadTopicHistory(moments.map((m) => m.id)), requireOracleAccess(userId)])
+  const [past, denied, files] = await Promise.all([
+    loadTopicHistory(moments.map((m) => m.id)),
+    requireOracleAccess(userId),
+    listForecastFiles(profileId, forecast.id),
+  ])
   const initialStart = Math.max(0, Math.floor(Number(t) || 0))
 
   return (
@@ -64,6 +69,8 @@ export default async function ForecastPage({
           notes: forecast.notes,
           readAt: forecast.read_at,
           showOnCalendar: forecast.show_on_calendar,
+          sourceText: forecast.source_text,
+          files: files.success ? files.data : [],
         }}
         moments={moments.map((m) => {
           const event = momentEvent(m.cycle_id, events)

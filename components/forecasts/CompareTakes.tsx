@@ -59,7 +59,7 @@ export function CompareTakes({
         disabled={busy}
         className="justify-self-start rounded-2xl border border-leather-400/50 bg-leather-500/35 px-5 py-3 text-sm font-semibold text-bone disabled:opacity-50"
       >
-        {busy ? 'Comparing…' : stale ? 'Compare their takes again' : 'Compare their takes'}
+        {busy ? 'Comparing…' : stale ? 'Compare their words again' : 'Compare their words'}
       </button>
       {error ? (
         <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-950/25 p-4 text-sm text-red-100">

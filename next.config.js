@@ -13,6 +13,8 @@ const periodReviewPreviewBranch =
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // pdf-parse loads its own worker. Bundling it makes PDF text extraction fail.
+  serverExternalPackages: ['pdf-parse'],
   env: {
     NEXT_PUBLIC_KIAROS_PERIOD_REVIEW: periodReviewPreviewBranch
       ? 'true'

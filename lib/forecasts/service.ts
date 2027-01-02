@@ -6,11 +6,11 @@
  * Privacy and credit:
  * - Every row belongs to one member and is only ever read back for them.
  * - We keep the video's public details (title, channel) to credit and link
- *   the astrologer. We never store a transcript: one pasted for a reading is
- *   read once and dropped.
- * - A reading follows the astrologer's own topics: each moment carries a
- *   short title in their framing and a one-or-two-sentence gist of their
- *   take, credited to them in the app beside the link back to the video.
+ *   the creator. The transcript or forecast text the member adds is kept
+ *   privately and shown with that name. Uploaded files are kept the same way.
+ * - A reading follows the creator's own topics: each moment carries a short
+ *   title in their framing and a short passage in their own words, credited
+ *   to them beside the link back to the video or the file.
  *   Dates and the member's chart line come from our own sky tables.
  */
 
@@ -74,6 +74,8 @@ export interface FollowedForecast {
   cadence: Period
   starts: string | null
   ends: string | null
+  /** The transcript or forecast text the member added. Null when none was saved. */
+  source_text: string | null
 }
 
 export interface ForecastMoment {
@@ -83,7 +85,7 @@ export interface ForecastMoment {
   cycle_id: string | null
   month: number | null
   title: string
-  /** The astrologer's take, from a reading; null for moments the member marked. */
+  /** A short passage in the creator's own words, from a reading; null for moments the member marked. */
   take: string | null
   period_start: string
   period_end: string
@@ -95,7 +97,7 @@ export interface ForecastMoment {
 }
 
 const FORECAST_COLUMNS =
-  'id, video_id, title, channel_name, channel_url, thumbnail_url, plan_year, for_sign, notes, read_at, show_on_calendar, created_at, library_id, cadence, starts, ends'
+  'id, video_id, title, channel_name, channel_url, thumbnail_url, plan_year, for_sign, notes, read_at, show_on_calendar, created_at, library_id, cadence, starts, ends, source_text'
 const MOMENT_COLUMNS = 'id, forecast_id, start_seconds, cycle_id, month, title, take, period_start, period_end, source, theme, timed, for_sign'
 
 /** Turns a DB error into a message for the member; logs the detail. */
@@ -172,12 +174,22 @@ const spanOf = (f: Pick<FollowedForecast, 'cadence' | 'starts' | 'ends' | 'plan_
  * already saved for the same video. Returns the library id, or null on failure.
  */
 export async function linkToLibrary(profileId: string, f: FollowedForecast): Promise<string | null> {
-  if (f.library_id) return f.library_id
-  if (!f.video_id) return null
   const admin = createAdminSupabase()
+  const source = f.source_text?.trim().slice(0, 120_000) ?? ''
+  if (f.library_id) {
+    if (!f.video_id && source) {
+      const updated = await admin.from('forecasts').update({ note: source, origin: 'import' }).eq('user_id', profileId).eq('id', f.library_id)
+      if (updated.error) dbFailure('update library text', updated.error)
+    }
+    return f.library_id
+  }
+  // A file forecast joins the library once its words are kept. The library needs that text when there is no video.
+  if (!f.video_id && !source) return null
   const span = spanOf(f)
   const [saved, linked] = await Promise.all([
-    admin.from('forecasts').select('id,starts,cadence,seconds').eq('user_id', profileId).eq('video', f.video_id).order('seconds'),
+    f.video_id
+      ? admin.from('forecasts').select('id,starts,cadence,seconds').eq('user_id', profileId).eq('video', f.video_id).order('seconds')
+      : Promise.resolve({ data: [] as { id: string; starts: string; cadence: string; seconds: number }[], error: null }),
     admin.from('followed_forecasts').select('library_id').eq('user_id', profileId).not('library_id', 'is', null),
   ])
   if (saved.error || linked.error) {
@@ -196,6 +208,7 @@ export async function linkToLibrary(profileId: string, f: FollowedForecast): Pro
         channel: f.channel_url ? channelKey(f.channel_url) : null,
         title: f.title.slice(0, 180),
         video: f.video_id,
+        ...(f.video_id ? {} : { origin: 'import', note: source, seconds: 0 }),
         ...span,
       })
       .select('id')
@@ -463,6 +476,8 @@ export async function updateForecast(
 }
 
 export async function unfollowForecast(profileId: string, forecastId: string): Promise<ServiceResult<null>> {
+  const { removeForecastFiles } = await import('./files')
+  await removeForecastFiles(profileId, forecastId)
   const { error } = await createAdminSupabase()
     .from('followed_forecasts')
     .delete()
@@ -560,7 +575,7 @@ async function topicsWithHistory(profileId: string, ids: string[]): Promise<Set<
 /**
  * Reads a transcript the member pasted and replaces the forecast's read
  * topics. Their own moments, and topics with reviews or links, stay.
- * The transcript itself is not stored.
+ * The transcript is kept privately with the forecast, under the creator's name.
  */
 export async function readForecastTranscript(
   profileId: string,
@@ -574,6 +589,13 @@ export async function readForecastTranscript(
   const found = await getForecast(profileId, forecastId)
   if (!found.success) return found
   const { forecast } = found.data
+
+  const kept = await createAdminSupabase()
+    .from('followed_forecasts')
+    .update({ source_text: transcript.trim().slice(0, 120_000) })
+    .eq('user_id', profileId)
+    .eq('id', forecastId)
+  if (kept.error) return dbFailure('keep forecast text', kept.error)
 
   const used = await getMonthlyUsage(profileId, 'forecast_reading')
   if (used.messageCount >= FORECAST_MONTHLY_READING_LIMIT)
@@ -638,9 +660,9 @@ export async function readForecastTranscript(
   const previous = found.data.moments.filter((m) => m.source === 'reading')
   const history = await topicsWithHistory(profileId, previous.map((m) => m.id))
   if (!history) return fail('Something went wrong saving your forecast. Please try again.', 500)
-  const kept = previous.filter((m) => history.has(m.id))
+  const keptTopics = previous.filter((m) => history.has(m.id))
   const stale = previous.filter((m) => !history.has(m.id)).map((m) => m.id)
-  const fresh = withoutKept(reading.moments, kept)
+  const fresh = withoutKept(reading.moments, keptTopics)
 
   let saved: ForecastMoment[] = []
   if (fresh.length > 0) {
@@ -674,13 +696,46 @@ export async function readForecastTranscript(
 
   const stamped = await admin
     .from('followed_forecasts')
-    .update({ for_sign: reading.forSign, read_at: new Date().toISOString() })
+    .update({
+      for_sign: reading.forSign,
+      read_at: new Date().toISOString(),
+      source_text: transcript.trim().slice(0, 120_000),
+    })
     .eq('user_id', profileId)
     .eq('id', forecastId)
   if (stamped.error) return dbFailure('stamp reading', stamped.error)
-  await linkToLibrary(profileId, forecast)
+  await linkToLibrary(profileId, { ...forecast, source_text: transcript.trim().slice(0, 120_000) })
 
-  return ok({ moments: [...kept, ...saved], forSign: reading.forSign, unreadTail })
+  return ok({ moments: [...keptTopics, ...saved], forSign: reading.forSign, unreadTail })
+}
+
+/** Save a forecast that arrived as a file or pasted text, with no video. */
+export async function saveFileForecast(
+  profileId: string,
+  input: { title?: unknown; channelName?: unknown; cadence?: unknown; day?: unknown },
+): Promise<ServiceResult<FollowedForecast>> {
+  const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
+  const title = clean(input.title, 180)
+  const channelName = clean(input.channelName, 100)
+  if (!title || !channelName) return fail('Add a title and the name of the person who made it.')
+  const span = chosenSpan(input.cadence ?? 'Year', input.day ?? `${getPlannerYearWithOverride()}-01-01`)
+  if (!span) return fail('Choose dates close to this year.')
+
+  const { data, error } = await createAdminSupabase()
+    .from('followed_forecasts')
+    .insert({
+      user_id: profileId,
+      video_id: null,
+      title,
+      channel_name: channelName,
+      plan_year: Number(span.starts.slice(0, 4)),
+      ...span,
+    })
+    .select(FORECAST_COLUMNS)
+    .single()
+  if (error) return dbFailure('insert file forecast', error)
+  const created = data as FollowedForecast
+  return ok({ ...created, library_id: await linkToLibrary(profileId, created) })
 }
 
 // ─── Comparing astrologers ────────────────────────────────────────────────
