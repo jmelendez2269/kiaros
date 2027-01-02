@@ -72,6 +72,7 @@ interface JournalComposerProps {
   recentDay?: { date: string; label: string } | null
   /** Offer "Bring in a reading" beside a new entry. */
   readingImportEnabled?: boolean
+  sealedLettersEnabled?: boolean
 }
 
 const PRIVATE_CONSENT: JournalConsentState = {
@@ -116,6 +117,7 @@ export function JournalComposer({
   recentEntries = [],
   recentDay = null,
   readingImportEnabled = false,
+  sealedLettersEnabled = false,
 }: JournalComposerProps) {
   const iaJournal = iaJournalShell || iaJournalFlagEnabled(process.env.NEXT_PUBLIC_IA_JOURNAL)
   const isEditing = Boolean(initialEntry)
@@ -331,6 +333,11 @@ export function JournalComposer({
               {entryCount} {entryCount === 1 ? 'entry' : 'entries'}
             </span>
             <span className="channel-memory channel-pill">{memoryCount} in memory</span>
+            {sealedLettersEnabled ? (
+              <Link href="/journal/letters" className="channel-mine channel-pill transition-colors hover:text-bone">
+                Sealed letters
+              </Link>
+            ) : null}
             {readingImportEnabled ? (
               <Link href="/journal/readings" className="channel-mine channel-pill transition-colors hover:text-bone">
                 Your readings

@@ -3,7 +3,7 @@ import { JournalComposer } from '@/components/journal/JournalComposer'
 import { studyPromptForDay } from '@/components/studies/StudyPrompt'
 import { memberHasOracleAccess } from '@/lib/commerce/member-oracle-access'
 import type { ProductEntitlementRecord } from '@/lib/commerce/entitlements'
-import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled, isReadingImportEnabled } from '@/lib/feature-flags'
+import { isIaJournalEnabled, isJournalConsentV2Enabled, isMemoryDefaultsEnabled, isReadingImportEnabled, isSealedLettersEnabled } from '@/lib/feature-flags'
 import { loadImportedReading } from '@/lib/journal/load-imported-reading'
 import { ReadingView } from '@/components/journal/ReadingView'
 import { loadJournalMemorySettings } from '@/lib/journal/load-memory-settings'
@@ -175,6 +175,7 @@ export default async function JournalPage({
       recentEntries={recentEntries}
       recentDay={dayFilter && !selectedEntryRes.data ? { date: dayFilter, label: skyStampLabel } : null}
       readingImportEnabled={readingImportEnabled}
+      sealedLettersEnabled={isSealedLettersEnabled()}
     />
   )
 }
