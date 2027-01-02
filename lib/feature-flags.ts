@@ -140,7 +140,7 @@ export function isForecastsEnabled(): boolean {
   return enabled(value);
 }
 
-/** Letters sealed until a sky returns. Off until migration 0086 is applied: set KIAROS_SEALED_LETTERS=true. */
+/** Letters sealed until a sky returns. Off until migration 0087 is applied: set KIAROS_SEALED_LETTERS=true. */
 export function isSealedLettersEnabled(): boolean {
   return enabled(process.env.KIAROS_SEALED_LETTERS);
 }

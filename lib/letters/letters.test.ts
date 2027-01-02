@@ -46,7 +46,7 @@ test('states, waits and the calendar reminder', () => {
   assert.match(letterCalendarFile({ id: 'a', opens_on: '2027-12-31', opens_under: 'x' }, new Date()), /DTEND;VALUE=DATE:20280101/)
 })
 
-test('0086 keeps words sealed until their day and private to their writer', async () => {
+test('0087 keeps words sealed until their day and private to their writer', async () => {
   const db = new PGlite()
   const A = '00000000-0000-0000-0000-00000000000a', B = '00000000-0000-0000-0000-00000000000b'
   const one = async (q: string) => Object.values((await db.query<Record<string, unknown>>(q)).rows[0] ?? {})[0]
@@ -57,7 +57,7 @@ test('0086 keeps words sealed until their day and private to their writer', asyn
       create function app_current_clerk_user_id() returns text language sql as $$select current_setting('test.member', true)$$;
       create table user_profiles(id uuid primary key, clerk_user_id text);
       insert into user_profiles values ('${A}','a'),('${B}','b'); grant select on user_profiles to authenticated;`)
-    const sql = readFileSync('supabase/migrations/0086_sealed_letters.sql', 'utf8')
+    const sql = readFileSync('supabase/migrations/0087_sealed_letters.sql', 'utf8')
     await db.exec(sql); await db.exec(sql)
     await as('a')
     await db.exec(add(A, `'2021-01-01'`)); await db.exec(add(A, `current_date + 30`))

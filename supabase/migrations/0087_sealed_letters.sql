@@ -1,4 +1,4 @@
--- 0086: letters a member seals until a sky returns. Private to the member and
+-- 0087: letters a member seals until a sky returns. Private to the member and
 -- never read by Insights or Stelloquy. Turn on with KIAROS_SEALED_LETTERS=true.
 begin;
 
