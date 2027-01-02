@@ -19,7 +19,8 @@ export async function POST(req: Request) {
     } finally {
       await parser.destroy()
     }
-  } catch {
+  } catch (err) {
+    console.error('[forecasts] pdf extract failed', err instanceof Error ? err.message : err)
     return new Response(null, { status: 422 })
   }
 }

@@ -1,7 +1,7 @@
 /**
  * Turns the model's reading of a forecast video into moments we store: the
- * astrologer's own topics, each with where it starts, a short title in their
- * framing, a brief gist of their take, and dates. Dates come from what they
+ * creator's own topics, each with where it starts, a short title in their
+ * framing, a short passage in their own words, and dates. Dates come from what they
  * said, checked against the year, or from the sky event the topic is about,
  * which also gives the member's own chart line. Timestamps are snapped to
  * real transcript lines.
@@ -22,8 +22,8 @@ export const ZODIAC = [
 /** No reading makes more moments than this. */
 export const MAX_MOMENTS = 40
 export const MAX_TITLE_CHARS = 90
-/** Well under the column's 600; the prompt asks for at most 40 words. */
-export const MAX_TAKE_CHARS = 400
+/** Under the column's 1200; the prompt asks for at most 80 words in the creator's own words. */
+export const MAX_TAKE_CHARS = 900
 
 export interface RawReading {
   forSign: string | null

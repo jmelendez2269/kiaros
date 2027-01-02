@@ -16,7 +16,7 @@ Only entries you include in Stelloquy can be recalled. Besides matching words, S
 
 | Material | What Stelloquy sees |
 | --- | --- |
-| [Forecasts](forecast-timeline.md) | Credited topics and takes, and the outcome you chose, while sharing is on. Your written reflections stay private. |
+| [Forecasts](forecast-timeline.md) | Credited topics and the creator’s words, and the outcome you chose, while sharing is on. Your written reflections stay private. |
 | [Self-discovery](research.md) | Only questions you share, with counts of your answers. Notes and private discoveries stay private. |
 | [Connections](connections.md) | Names of items already shared with Stelloquy. Other items are described only by their type. |
 | Look backs | A recent look back, when every journal entry behind it is also shared with Stelloquy. |

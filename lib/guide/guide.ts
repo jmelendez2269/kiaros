@@ -21,7 +21,7 @@ export function welcomeGuide(a: GuideAccess): GuidePart[] {
     { id: 'plan', title: 'Plan', lead: 'See the shape of your year.', tone: 'blueprint', places: [
       { name: 'Blueprint', glyph: '◐', href: '/blueprint', tone: 'blueprint', body: 'Your year, written week by week from your chart, your goals and the real sky.' },
       { name: 'Calendar', glyph: '▦', href: '/year', tone: 'year', body: 'Your week, month and year laid out beside the sky.' },
-      ...(a.forecasts ? [{ name: 'Forecasts', glyph: '✧', href: '/forecasts', tone: 'year' as const, body: 'Bring in videos from astrologers you follow and see their topics across your year, always credited to them.' }] : []),
+      ...(a.forecasts ? [{ name: 'Forecasts', glyph: '✧', href: '/forecasts', tone: 'year' as const, body: 'Bring in a video, PDF or other forecast you follow. Their topics and their words stay credited to them.' }] : []),
     ] },
     { id: 'live', title: 'Live', lead: 'Meet one day at a time.', tone: 'today', places: [
       { name: 'Today', glyph: '☉', href: '/today', tone: 'today', body: 'The sky right now, an intention from your Blueprint and a small, optional check-in.' },
@@ -54,7 +54,7 @@ const reflections = g('Reflections', 'insights',
   ['A reflection for each period', 'Weeks, months, quarters and years each have one. A period with nothing recorded is read from the sky you moved through.'],
   ['You have the last word', 'Under an observation you can say whether it rings true. A correction is kept and shapes later reflections.'])
 const forecasts = g('Forecasts', 'year',
-  ['Add a forecast', 'Paste a YouTube link and check the astrologer’s name. Add the transcript now or later. Kairos never downloads one itself.'],
+  ['Add a forecast', 'Paste a YouTube link, or add a PDF or other file. Check the creator’s name. Add the transcript or the file’s words now or later. Kairos never downloads a transcript itself.'],
   ['Topics across your year', 'The timeline places each topic by date. Add a second astrologer to see where they agree and differ.'],
   ['Open a topic', 'Record what happened, connect a memory or start a Self-discovery question. What you write about what happened stays private.'],
   ['Library and comparison', 'The Library holds everything you saved, and Forecast Intelligence compares sources with your chart and experiences.'])

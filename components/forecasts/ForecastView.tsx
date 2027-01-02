@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { TopicHistory } from '@/lib/forecasts/load-topic-history'
 import { ERROR_CLASS, INPUT_CLASS, PRIMARY_BUTTON, QUIET_BUTTON, landedHref, send } from './client'
 import { TopicActions, type TopicContext } from './TopicActions'
-import { TranscriptInput } from './TranscriptInput'
+import { TranscriptInput, type KeptFile } from './TranscriptInput'
 import { embedUrl, formatTimestamp, parseTimestamp, watchUrl } from '@/lib/forecasts/youtube'
 
 export interface ForecastViewMoment {
@@ -41,6 +41,8 @@ export interface ForecastViewProps {
     notes: string | null
     readAt: string | null
     showOnCalendar: boolean
+    sourceText: string | null
+    files: Array<{ id: string; file_name: string; mime_type: string }>
   }
   moments: ForecastViewMoment[]
   /** A gentle line about a sign-by-sign video and the member's own signs. */
@@ -96,7 +98,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
               ) : (
                 <span className="font-medium text-bone">{forecast.channelName}</span>
               )}
-              . Kairos keeps the gist of their take on each topic; their full reading is {forecast.videoId ? 'in the video' : 'in the original'}.
+              . Their words stay here, credited to them. The full reading is {forecast.videoId ? 'in the video' : 'in the file they shared'}.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -199,7 +201,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
           <p className="mt-2 text-sm leading-6 text-bone-muted">
             {forecast.readAt
               ? `We didn't find topics about ${forecast.covers} in the transcript. Try it again, or mark moments yourself below.`
-              : `Paste the transcript and Kairos will note each topic ${forecast.channelName} covers, with the gist of their take, through your chart.`}
+              : `Add the transcript or the file, and Kairos will place each topic ${forecast.channelName} covers, in their own words, through your chart.`}
           </p>
         )}
 
@@ -210,6 +212,7 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
             planYear={forecast.planYear}
             hasRead={Boolean(forecast.readAt)}
             video={!!forecast.videoId}
+            sourceText={forecast.sourceText}
             onRead={() => {
               setReaderOpen(false)
               router.refresh()
@@ -222,8 +225,51 @@ export function ForecastView({ forecast, moments, signLine, yearOptions, initial
         ) : null}
       </section>
 
+      <ForecastSource forecast={forecast} />
+
       <NotesAndYear forecast={forecast} yearOptions={yearOptions} onSaved={() => router.refresh()} />
     </div>
+  )
+}
+
+function ForecastSource({ forecast }: { forecast: ForecastViewProps['forecast'] }) {
+  const router = useRouter()
+  const [error, setError] = useState<string | null>(null)
+  if (!forecast.sourceText && forecast.files.length === 0) return null
+  return (
+    <section className="shell-panel px-5 py-5 md:px-7 md:py-6" aria-labelledby="source-title">
+      <h2 id="source-title" className="text-lg font-semibold text-bone">From {forecast.channelName}</h2>
+      <p className="mt-1 text-sm leading-6 text-bone-muted">Their words and the files you added. Only you see these.</p>
+      {forecast.files.length > 0 && (
+        <ul className="mt-4 grid gap-2">
+          {forecast.files.map((file) => (
+            <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 px-4 py-3">
+              <a href={`/api/forecasts/${forecast.id}/files/${file.id}`} className="min-w-0 truncate text-sm text-bone underline" target="_blank" rel="noopener noreferrer">
+                {file.file_name}
+              </a>
+              <button
+                type="button"
+                className="text-xs text-bone-muted underline"
+                onClick={() => {
+                  void send(`/api/forecasts/${forecast.id}/files/${file.id}`, 'DELETE').then((result) => {
+                    if (result.ok) router.refresh()
+                    else setError(result.error)
+                  })
+                }}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {forecast.sourceText ? (
+        <div className="mt-4 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-2xl bg-stone-950/50 p-4 text-sm leading-6 text-bone">
+          {forecast.sourceText}
+        </div>
+      ) : null}
+      {error ? <p role="alert" className={`mt-3 ${ERROR_CLASS}`}>{error}</p> : null}
+    </section>
   )
 }
 
@@ -275,7 +321,7 @@ function MomentRow({
         </p>
         {moment.take ? (
           <p className="mt-2 text-sm leading-6 text-bone">
-            <span className="font-semibold text-leather-300">{channelName}&apos;s take: </span>
+            <span className="font-semibold text-leather-300">{channelName}: </span>
             {moment.take}
           </p>
         ) : null}
@@ -351,6 +397,7 @@ function TranscriptReader({
   planYear,
   hasRead,
   video,
+  sourceText,
   onRead,
 }: {
   forecastId: string
@@ -358,18 +405,37 @@ function TranscriptReader({
   planYear: number
   hasRead: boolean
   video: boolean
+  sourceText: string | null
   /** After a reading: the card closes the reader, then the member is taken to their year. */
   onRead: () => void
 }) {
   const router = useRouter()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(sourceText ?? '')
+  const [files, setFiles] = useState<KeptFile[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function read() {
-    if (!text.trim() || busy) return
+    if (busy || (!text.trim() && files.length === 0)) return
     setBusy(true)
     setError(null)
+    for (const item of files) {
+      const body = new FormData()
+      body.set('file', item.file)
+      const kept = await fetch(`/api/forecasts/${forecastId}/files`, { method: 'POST', body })
+      const json = (await kept.json().catch(() => null)) as { success?: boolean; error?: string } | null
+      if (!kept.ok || !json?.success) {
+        setBusy(false)
+        setError(json?.error ?? 'The file could not be kept with this forecast.')
+        return
+      }
+    }
+    if (!text.trim()) {
+      setBusy(false)
+      setFiles([])
+      onRead()
+      return
+    }
     const result = await send(`/api/forecasts/${forecastId}/reading`, 'POST', { transcript: text })
     setBusy(false)
     if (!result.ok) {
@@ -386,10 +452,10 @@ function TranscriptReader({
   return (
     <div className="mt-5 grid gap-3 rounded-2xl border border-border/60 bg-stone-950/40 p-4">
       <p className="text-sm text-bone">Find the topics {channelName} covers</p>
-      <TranscriptInput value={text} onChange={setText} video={video} />
+      <TranscriptInput value={text} onChange={setText} files={files} onFiles={setFiles} video={video} />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={read} disabled={busy || !text.trim()} className={PRIMARY_BUTTON}>
-          {busy ? 'Reading… this takes up to a minute' : hasRead ? 'Read again' : 'Find the topics'}
+        <button type="button" onClick={read} disabled={busy || (!text.trim() && files.length === 0)} className={PRIMARY_BUTTON}>
+          {busy ? 'Reading… this takes up to a minute' : !text.trim() && files.length ? 'Keep the file' : hasRead ? 'Read again' : 'Find the topics'}
         </button>
         {hasRead ? <span className="text-xs text-bone-muted/70">Topics you marked, reviewed or linked stay. The others are replaced.</span> : null}
       </div>
